@@ -74,7 +74,7 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | `web/core/physics.js` | the physics layer: flexo's `twin_physics.py` model built as MJCF for MuJoCo WASM, servos, contacts, cache |
 | `web/core/screens.js` | pictures over ports (encodings, layer sets, screen textures) |
 | `web/core/readout.js` | the twin's readout sentences (`twin:doc:readout`) |
-| `web/app/` | the page: stage (render, HDRI, AO, camera), HUD, panel, and `window.kami` (automation API) |
+| `web/app/` | the page: stage (render, HDRI, AO, camera), HUD, panel (Aspecto, the object's Mandos, and its MCP tools under Avanzado), and `window.kami` (automation API) |
 | `out/` | films (not versioned) |
 
 flexo's folder is only ever read.

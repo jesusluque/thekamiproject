@@ -11,6 +11,7 @@ const NOT_HERE = {
   port_step: "Solo en el MCP de flexo.",
 };
 const num = (v) => +(+v).toFixed(4);
+const HDRI_NAMES = { interior: "Habitación (la de flexo)", studio: "Estudio", room: "Sala neutra" };
 
 export class Panel {
   constructor(app, el, picker) {
@@ -21,7 +22,8 @@ export class Panel {
     // live: a button is down while the pointer holds it
     el.addEventListener("pointerdown", (e) => this.onHold(e, 1));
     for (const ev of ["pointerup", "pointerleave", "pointercancel"]) el.addEventListener(ev, (e) => this.onHold(e, 0), true);
-    el.addEventListener("toggle", (e) => { if (e.target.dataset?.sec === "view") this.viewOpen = e.target.open; }, true);
+    this.open = new Set();   // the collapsible sections the person has opened
+    el.addEventListener("toggle", (e) => { const k = e.target.dataset?.sec; if (k) e.target.open ? this.open.add(k) : this.open.delete(k); }, true);
     picker.addEventListener("click", (e) => this.onPick(e));
     picker.querySelector("input").addEventListener("input", () => this.renderPicker());
     addEventListener("keydown", (e) => { if (e.key === "Escape" && !this.picker.hidden && this.app.world.sessions.size) this.closePicker(); });
@@ -37,35 +39,42 @@ export class Panel {
       `<button class="chip ${x.id === app.selected ? "on" : ""}" data-sel="${x.id}" title="${esc(x.title)}">${esc(x.id)}</button>`).join("")}
       <button class="chip add" data-open-picker>+ Añadir</button></div></section>`;
 
-    h += `<details class="sec" data-sec="view" ${this.viewOpen ? "open" : ""}><summary>Vista</summary>
-      <div class="row"><label><input type="checkbox" data-v="bg" ${V.bg ? "checked" : ""}> Fondo HDRI</label>
-        <select data-hdri>${HDRIS.map((n) => `<option ${n === V.hdri ? "selected" : ""}>${n}</option>`).join("")}</select></div>
-      <div class="sliders"><span>Desenfoque</span><input type="range" min="0" max="1" step="0.01" value="${V.blur}" data-v="blur">
-        <span>Brillo</span><input type="range" min="0" max="2" step="0.01" value="${V.bgi}" data-v="bgi"></div>
-      <div class="row"><label><input type="checkbox" data-v="ao" ${V.ao ? "checked" : ""}> Oclusión ambiental</label><span class="dim">GTAO</span></div>
-      <div class="sliders"><span>Intensidad</span><input type="range" min="0" max="2" step="0.01" value="${V.aoi}" data-v="aoi">
-        <span>Radio</span><input type="range" min="0.02" max="1" step="0.01" value="${V.aor}" data-v="aor"></div></details>`;
+    const off = (on) => (on ? "" : "disabled");
+    h += `<details class="sec" data-sec="view" ${this.open.has("view") ? "open" : ""}><summary>Aspecto</summary>
+      <div class="row"><span title="La luz que ilumina el objeto">Luz</span>
+        <select data-hdri>${HDRIS.map((n) => `<option value="${n}" ${n === V.hdri ? "selected" : ""}>${HDRI_NAMES[n] || n}</option>`).join("")}</select></div>
+      <div class="row"><label title="Muestra la foto de 360° que da la luz detrás del objeto"><input type="checkbox" data-v="bg" ${V.bg ? "checked" : ""}> Ver el entorno de fondo</label></div>
+      <div class="sliders ${V.bg ? "" : "off"}"><span>Desenfoque</span><input type="range" min="0" max="1" step="0.01" value="${V.blur}" data-v="blur" ${off(V.bg)}>
+        <span>Brillo</span><input type="range" min="0" max="2" step="0.01" value="${V.bgi}" data-v="bgi" ${off(V.bg)}></div>
+      <div class="row"><label title="Oscurece rincones y huecos entre piezas (oclusión ambiental); más realista, algo más lento"><input type="checkbox" data-v="ao" ${V.ao ? "checked" : ""}> Sombras en rincones</label></div>
+      <div class="sliders ${V.ao ? "" : "off"}"><span>Intensidad</span><input type="range" min="0" max="2" step="0.01" value="${V.aoi}" data-v="aoi" ${off(V.ao)}>
+        <span>Alcance</span><input type="range" min="0.02" max="1" step="0.01" value="${V.aor}" data-v="aor" ${off(V.ao)}></div></details>`;
 
     if (s) {
-      const m = s.manifest;
-      h += `<section class="server"><div class="srv"><b>${esc(m.server || s.id)}</b><span class="dim">${m.tools.length} herramientas · manifiesto ${m.derived ? "derivado" : "del USD"}</span></div>
+      const m = s.manifest, ctl = (c) => m.tools.find((t) => t._meta?.["twin/control"] === c.id);
+      const nb = s.tw.physicsMode === "dynamic" ? s.tw.phys.bodyNames.length : 0;
+      h += `<section class="server"><div class="srv"><b>${esc(s.title || s.id)}</b></div>
         <label class="live"><span class="switch"><input type="checkbox" data-live ${app.live ? "checked" : ""}><span></span></span>
-          <span>En vivo <span class="dim">${app.live ? "los controles actúan al tocarlos; el reloj corre en tiempo real" : "cada control es una llamada MCP que se reproduce"}</span></span></label>
-        <div class="dim phys">${s.tw.physicsMode === "dynamic" ? `Física: MuJoCo ${s.tw.phys.bodyNames.length} cuerpos` : `Física: cinemática`}${s.tw.physicsNote ? ` · ${esc(s.tw.physicsNote)}` : ""}</div>
+          <span>En vivo <span class="dim">${app.live ? "Mantén pulsado un botón o arrastra un mando: el objeto responde al momento." : "Cada acción se calcula entera y luego se reproduce, como la haría un agente por MCP."}</span></span></label>
+        <div class="dim phys" title="${nb ? "MuJoCo, el mismo modelo físico que usa flexo" : ""}">${nb ? `Física real: ${nb} piezas con masa, muelles y choques` : "Sin física: las piezas siguen a los mandos directamente"}${s.tw.physicsNote ? ` · ${esc(s.tw.physicsNote)}` : ""}</div>
         ${app.busy ? `<div class="busy">Ejecutando…</div>` : ""}</section>`;
-      h += `<section><h2>Controles</h2>${s.tw.B.controls.map((c) => {
-        const tool = m.tools.find((t) => t._meta?.["twin/control"] === c.id);
-        return tool ? this.controlRow(s, c, tool) : "";
-      }).join("")}</section>`;
-      h += `<section><h2>Herramientas</h2>${m.tools.filter((t) => !t._meta?.["twin/control"]).map((t) => this.toolForm(t)).join("")}</section>`;
+      const cs = s.tw.B.controls.filter(ctl), keys = cs.filter((c) => ctl(c)._meta["twin/verb"] === "press"), rest = cs.filter((c) => !keys.includes(c));
+      h += `<section><h2>Mandos</h2>
+        ${keys.length ? `<div class="keys">${keys.map((c) => this.keyButton(c, ctl(c))).join("")}</div>` : ""}
+        ${rest.map((c) => this.controlRow(s, c, ctl(c))).join("")}</section>`;
       const ports = Object.values(s.ports || {});
       if (ports.length || world.links.length) {
-        h += `<section><h2>Puertos</h2>${ports.map((p) => `<p class="port"><code>${esc(s.id)}.${esc(p.name)}</code> ${p.direction === "in" ? "entrada" : "salida"} · ${esc(p.kind)}</p>`).join("")}
+        h += `<section><h2>Conexiones</h2>${ports.map((p) => `<p class="port"><code>${esc(s.id)}.${esc(p.name)}</code> ${p.direction === "in" ? "entrada" : "salida"} · ${esc(p.kind)}</p>`).join("")}
           ${world.links.map((l) => `<p class="link">${esc(linkLine(world, l))}</p>`).join("")}</section>`;
       }
+      const tools = m.tools.filter((t) => !t._meta?.["twin/control"]), usable = tools.filter((t) => !NOT_HERE[t.name]);
+      h += `<details class="sec" data-sec="adv" ${this.open.has("adv") ? "open" : ""}><summary>Avanzado · herramientas MCP (${usable.length})</summary>
+        <p class="note">Lo que ve un agente conectado al servidor MCP <code>${esc(m.server || s.id)}</code>. No hace falta para usar el objeto: los mandos de arriba ya son llamadas a estas herramientas.${tools.length > usable.length ? ` Otras ${tools.length - usable.length} solo funcionan en el MCP de flexo.` : ""}</p>
+        ${usable.map((t) => this.toolForm(t)).join("")}</details>`;
     }
     const r = app.last;
-    if (r) h += `<section><h2>Resultado</h2><p class="call"><code>${esc(r.call)}</code></p><pre class="${r.ok ? "" : "err"}">${esc(typeof r.r === "string" ? r.r : JSON.stringify(r.r, null, 1))}</pre></section>`;
+    if (r) h += `<details class="sec" data-sec="result" ${this.open.has("result") ? "open" : ""}><summary>Última llamada · <code>${esc(r.call.split("(")[0])}</code>${r.ok ? "" : " · error"}</summary>
+      <p class="call"><code>${esc(r.call)}</code></p><pre class="${r.ok ? "" : "err"}">${esc(typeof r.r === "string" ? r.r : JSON.stringify(r.r, null, 1))}</pre></details>`;
 
     const opened = new Set([...this.el.querySelectorAll("details[open][data-tool]")].map((d) => d.dataset.tool)), top = this.el.scrollTop;
     this.el.innerHTML = h;
@@ -83,8 +92,14 @@ export class Panel {
     else if (verb === "toggle") w = `<label class="switch"><input type="checkbox" data-t="${tool.name}" data-k="toggle" ${v > 0.5 ? "checked" : ""}><span></span></label>`;
     else w = `<input type="range" min="${lo}" max="${hi}" step="${(hi - lo) / 400}" value="${v}" data-t="${tool.name}" data-k="set">
       <input type="number" min="${lo}" max="${hi}" step="any" value="${num(v)}" data-t="${tool.name}" data-k="setn">`;
-    return `<div class="ctl" data-c="${c.id}"><div class="head"><span class="lab" title="${esc(c.desc || "")}">${esc(c.label || c.id)}</span><span class="val">${num(v)}</span></div>
-      <code class="tool">${esc(tool.name)}</code><div class="w">${w}</div></div>`;
+    return `<div class="ctl" data-c="${c.id}"><div class="head"><span class="lab" title="${esc([c.desc, tool.name].filter(Boolean).join(" · "))}">${esc(c.label || c.id)}</span><span class="val">${num(v)}</span></div>
+      <div class="w">${w}</div></div>`;
+  }
+
+  /** A push button as a key: down while held (live), or one press call. */
+  keyButton(c, tool) {
+    const lab = c.label || c.id;
+    return `<button class="btn key${lab.length > 5 ? " wide" : ""}" data-c="${c.id}" data-t="${tool.name}" data-press="${c.id}" title="${esc([c.desc, tool.name].filter(Boolean).join(" · "))}">${esc(lab)}</button>`;
   }
 
   toolForm(tool) {
@@ -137,9 +152,10 @@ export class Panel {
   liveValues() {
     const s = this.app.world.sessions.get(this.app.selected);
     if (!s) return;
-    for (const row of this.el.querySelectorAll(".ctl[data-c]")) {
+    for (const row of this.el.querySelectorAll(".ctl[data-c], .key[data-c]")) {
       const c = s.ctl[row.dataset.c]; if (!c) continue;
       const v = s.ctlAt(c, this.app.world.t);
+      if (row.matches(".key")) { if (row !== this.held) row.classList.toggle("down", v > 0.5); continue; }
       row.querySelector(".val").textContent = num(v);
       const r = row.querySelector('[data-k="set"]'), n = row.querySelector('[data-k="setn"]'), cb = row.querySelector('[data-k="toggle"]');
       if (r && document.activeElement !== r) r.value = v;
@@ -155,7 +171,7 @@ export class Panel {
       return;
     }
     if (!f.dataset.v) return;
-    this.app.setView({ [f.dataset.v]: f.type === "checkbox" ? f.checked : +f.value }, false);
+    this.app.setView({ [f.dataset.v]: f.type === "checkbox" ? f.checked : +f.value }, f.type === "checkbox");
   }
   onChange(e) {
     const f = e.target;
@@ -197,13 +213,13 @@ export class Panel {
   /** Highlight the widget of a tool (scroll it into view; fill a form's fields with args). */
   point(tool, args = {}) {
     for (const x of this.el.querySelectorAll(".hl, .hit")) x.classList.remove("hl", "hit");
-    let box = this.el.querySelector(`[data-t="${tool}"]`)?.closest(".ctl");
+    let box = this.el.querySelector(`[data-t="${tool}"]`)?.closest(".ctl, .key");
     if (box) {
       const r = box.querySelector('[data-k="set"]'), n = box.querySelector('[data-k="setn"]'), cb = box.querySelector('[data-k="toggle"]');
       if (args.value !== undefined && r) { r.value = args.value; n.value = args.value; }
       if (cb && args.on !== undefined) cb.checked = args.on;
     } else if ((box = this.el.querySelector(`details[data-tool="${tool}"]`))) {
-      box.open = true;
+      for (let d = box; d; d = d.parentElement?.closest("details")) d.open = true;
       for (const [k, v] of Object.entries(args)) {
         const f = box.querySelector(`[data-f="${k}"]`);
         if (f) { if (f.type === "checkbox") f.checked = !!v; else f.value = typeof v === "object" ? JSON.stringify(v) : v; }
@@ -216,14 +232,15 @@ export class Panel {
     return true;
   }
   hit(tool) {
-    const b = this.el.querySelector(`.hl [data-t="${tool}"], .hl [data-form="${tool}"]`);
+    const b = this.el.querySelector(`.hl[data-t="${tool}"], .hl [data-t="${tool}"], .hl [data-form="${tool}"]`);
     if (b) b.classList.add("hit");
     return !!b;
   }
   /** Show the control values of frame i of a recorded timeline C {control: [v]}. */
   showValues(C, i) {
-    for (const row of this.el.querySelectorAll(".ctl[data-c]")) {
+    for (const row of this.el.querySelectorAll(".ctl[data-c], .key[data-c]")) {
       const v = C[row.dataset.c]?.[i]; if (v === undefined) continue;
+      if (row.matches(".key")) { row.classList.toggle("down", v > 0.5); continue; }
       row.querySelector(".val").textContent = num(v);
       const r = row.querySelector('[data-k="set"]'), n = row.querySelector('[data-k="setn"]'), cb = row.querySelector('[data-k="toggle"]');
       if (r) r.value = v; if (n) n.value = num(v); if (cb) cb.checked = v > 0.5;
