@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { USDComposer } from "three/addons/loaders/usd/USDComposer.js";
 import * as RT from "/flexo/twin_runtime.mjs";
 import { parseUsda } from "./usda.js";
+import { Physics, readDecl } from "./physics.js";
 
 // --- every material the composer builds remembers its USD path (the composer makes one per mesh)
 const _apply = USDComposer.prototype._applyMaterial;
@@ -77,21 +78,75 @@ function bodyMatrices(B, jv) {
 // ------------------------------------------------------------------ the twin: USD -> three scene + function
 export class Twin {
   /** Read package/<id>/<id>.usda and build the twin; onStatus gets progress lines. */
-  static async load(id, onStatus = () => {}) {
+  static async load(id, onStatus = () => {}, opts = {}) {
     const base = `/pkg/${id}/`;
     onStatus(`Leyendo ${id}.usda…`);
+    const T = { t0: performance.now() }, lap = (k) => { T[k] = Math.round(performance.now() - T.t0); };
     const res = await fetch(`${base}${id}.usda`);
     if (!res.ok) throw new Error(`${id}: no se pudo leer el USD (HTTP ${res.status})`);
+    const bytes = +res.headers.get("content-length") || 0;
+    if (bytes > 0x1fffffe8) {        // V8's longest string: such a package cannot be read as text in a browser
+      res.body?.cancel();
+      throw new Error(`${id}: el USD ocupa ${(bytes / 1e9).toFixed(2)} GB, más de lo que un navegador puede leer como texto (512 MB)`);
+    }
     const text = await res.text();
+    const stamp = `${res.headers.get("last-modified") || ""}|${text.length}`;
+    lap("fetch");
     onStatus(`Interpretando el USD (${(text.length / 1e6).toFixed(1)} MB)…`);
     await new Promise((r) => setTimeout(r, 0));
     const { data, L, B } = parseUsda(text);
+    lap("parse");
     onStatus("Componiendo la escena…");
     await new Promise((r) => setTimeout(r, 0));
     const composer = new USDComposer();
     const group = composer.compose(data, {}, {}, base);
+    lap("compose");
     await Promise.allSettled(composer.texturePromises);
-    return new Twin(id, L, B, group);
+    lap("textures");
+    const tw = new Twin(id, L, B, group);
+    tw.stamp = stamp;
+    lap("twin");
+    await tw.initPhysics(onStatus, opts.physics);
+    lap("physics");
+    delete T.t0;
+    console.info(`${id}: loaded ${(text.length / 1e6).toFixed(1)} MB in ms ${JSON.stringify(T)}`);
+    return tw;
+  }
+
+  /** The physics layer: MuJoCo where the package's physics builds (mode "auto"), else kinematic with the reason. */
+  async initPhysics(onStatus = () => {}, mode = "auto") {
+    this.phys = null; this.physicsMode = "kinematic"; this.physicsNote = "";
+    if (mode === "kinematic" || !this.B.bodies.length) { this.physicsNote = mode === "kinematic" ? "physics off" : "no bodies"; return; }
+    const decl = await readDecl(this);
+    if (decl.mode === "kinematic") { this.physicsNote = decl.why || "declared kinematic (twin:physics mode)"; return; }
+    onStatus("Construyendo la física (MuJoCo)…");
+    await new Promise((r) => setTimeout(r, 0));
+    try {
+      const t0 = performance.now();
+      this.phys = await Physics.create(this, decl, this.stamp ? `${this.id}|${this.stamp}` : null);
+      this.physicsMode = "dynamic";
+      if (typeof window !== "undefined") (window.__phys ||= {})[this.id] = this.phys;
+      if (decl.cables?.length) this.physicsNote = "cables are not simulated in kami yet";
+      console.info(`${this.id}: physics built in ${Math.round(performance.now() - t0)} ms (${this.phys.bodyNames.length} bodies, ${this.phys.m.ngeom} geoms${this.phys.cached ? ", from cache" : ""}) ${JSON.stringify(Object.fromEntries(Object.entries(this.phys.timing).map(([k, v]) => [k, Math.round(v)])))}`);
+    } catch (e) {
+      this.physicsNote = `kinematic fallback: ${e.message || e}`;
+      console.warn(`${this.id}: ${this.physicsNote}`, e.stack || "");
+      if (mode === "dynamic") throw e;
+    }
+  }
+
+  /** What the twin would set kinematically: control joints (normalised over the joint range) + joint effects. */
+  jointTargets(cv, ev) {
+    const jv = {};
+    for (const c of this.B.controls) {
+      const j = this.jmap[c.joint];
+      if (j && j.range) {
+        const [lo, hi] = j.range, [r0, r1] = c.range;
+        jv[j.id] = lo + Math.min(Math.max((cv[c.id] - r0) / Math.max(r1 - r0, 1e-9), 0), 1) * (hi - lo);
+      }
+    }
+    for (const e of this.B.effects) if (e.kind === "joint" && e.target) jv[e.target.split("/").pop()] = Number(ev?.[e.name] ?? 0);
+    return jv;
   }
 
   constructor(id, L, B, group) {
@@ -166,31 +221,26 @@ export class Twin {
     this.cv = Object.fromEntries(this.B.controls.map((c) => [c.id, R.C[c.id][i]]));
     this.S = Object.fromEntries(this.B.states.map((s) => [s.id, R.X[s.id][i]]));
     this.ev = Object.fromEntries(this.B.effects.map((e) => [e.name, R.E[e.name][i]]));
+    if (R.J) this.JV = R.J[i];
     this.apply();
   }
 
   /** Show frame i of a recorded timeline without touching the live state (the world keeps stepping from it). */
   showFrame(R, i) {
-    const live = { t: this.t, cv: this.cv, S: this.S, ev: this.ev };
+    const live = { t: this.t, cv: this.cv, S: this.S, ev: this.ev, JV: this.JV };
     this.setFrame(R, i);
     Object.assign(this, live);
   }
 
   /** Effects -> scene, as tools/twin_runtime.py make_tracks writes them into USD. */
   apply() {
-    const B = this.B, jv = {};
-    for (const c of B.controls) {
-      const j = this.jmap[c.joint];
-      if (j && j.range) {
-        const [lo, hi] = j.range, [r0, r1] = c.range;
-        jv[j.id] = lo + Math.min(Math.max((this.cv[c.id] - r0) / Math.max(r1 - r0, 1e-9), 0), 1) * (hi - lo);
-      }
-    }
+    const B = this.B;
+    const jv = this.phys && this.JV ? this.JV : this.jointTargets(this.cv, null);   // dynamic: where the physics put them
     for (const e of B.effects) {
       const v = Number(this.ev[e.name] ?? 0);
       const tgt = e.target;
       if (!tgt) { continue; }
-      if (e.kind === "joint") { jv[tgt.split("/").pop()] = v; continue; }
+      if (e.kind === "joint") { if (!(this.phys && this.JV)) jv[tgt.split("/").pop()] = v; continue; }
       if (e.kind === "visibility") { const o = this.byPath.get(tgt); if (o) { o.visible = v > 0.5; } continue; }
       if (e.kind === "light") {
         const o = this.byPath.get(tgt);

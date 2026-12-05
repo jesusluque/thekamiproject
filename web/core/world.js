@@ -20,6 +20,7 @@ export class World {
     s.hold = Object.fromEntries(tw.B.controls.map((c) => [c.id, c.default]));
     tw.S = tw.fn.init();
     tw.t = this.t;
+    this.resetPhysics(s);
     this.stepAll([s], 0, 1 / (this.fps * this.substeps));   // its frame 0 = one step
     this.finishFrame([s]);
     tw.apply();
@@ -40,6 +41,7 @@ export class World {
       s.keys = {}; s.channel = {};
       s.hold = Object.fromEntries(s.tw.B.controls.map((c) => [c.id, c.default]));
       s.tw.S = s.tw.fn.init(); s.tw.t = 0;
+      this.resetPhysics(s);
     }
     this.copyLinks();
     this.stepAll(all, 0, 1 / (this.fps * this.substeps));
@@ -51,8 +53,27 @@ export class World {
     for (const [dst, kv] of vals) for (const [k, v] of kv) dst.channel[k] = v;
   }
 
+  resetPhysics(s) {
+    const ph = s.tw.phys;
+    if (!ph) return;
+    ph.reset(); s.tw.jeff = null;
+    Object.assign(s.channel, ph.feedback());
+  }
+
+  /** One substep of every twin; with physics, the function's joint targets drive MuJoCo, which steps after it. */
   stepAll(list, t, dt) {
-    for (const s of list) s.tw.S = s.tw.fn.step(s.tw.S, s.controls(t), t, dt);
+    for (const s of list) {
+      const tw = s.tw, cv = s.controls(t);
+      tw.S = tw.fn.step(tw.S, cv, t, dt);
+      const ph = tw.phys;
+      if (ph) {
+        const jv = tw.jointTargets(cv, null);
+        if (tw.jeff) Object.assign(jv, tw.jeff);
+        ph.setTargets(jv, ph.when && Object.keys(ph.when).length ? { ...cv, ...tw.S } : null);
+        ph.step();
+        if (ph.feedsJoints || ph.feedsContacts) Object.assign(s.channel, ph.feedback());
+      }
+    }
   }
 
   finishFrame(list) {
@@ -60,6 +81,12 @@ export class World {
       s.tw.t = this.t;
       s.tw.cv = s.controls(this.t);
       s.tw.ev = s.tw.fn.effects(s.tw.S, s.tw.cv, this.t);
+      const ph = s.tw.phys;
+      if (ph) {          // joint effects: drive targets, refreshed once per frame; the pose comes from MuJoCo
+        s.tw.jeff = {};
+        for (const e of s.tw.B.effects) if (e.kind === "joint" && e.target) s.tw.jeff[e.target.split("/").pop()] = Number(s.tw.ev[e.name] ?? 0);
+        s.tw.JV = ph.jointValues();
+      }
     }
     this.record();
   }
@@ -117,12 +144,13 @@ export class World {
     for (const [k, a, v] of changed.slice(0, 40)) out.changed[k] = { from: a, to: v, unit: sess.sid[k]?.unit, desc: sess.sid[k]?.desc };
     const pv = this.portViews(sess);
     if (Object.keys(pv).length) out.ports = pv;
+    out.physics = sess.physicsInfo(true);
     return out;
   }
 
   record() {
     const h = { t: this.t, tw: {} };
-    for (const [id, s] of this.sessions) h.tw[id] = { C: { ...s.tw.cv }, X: s.states(), E: { ...s.tw.ev } };
+    for (const [id, s] of this.sessions) h.tw[id] = { C: { ...s.tw.cv }, X: s.states(), E: { ...s.tw.ev }, ...(s.tw.phys ? { J: s.tw.JV } : {}) };
     this.history.push(h);
   }
 
@@ -282,6 +310,7 @@ export class World {
       for (const c of B.controls) R.C[c.id] = H.map((h) => h.tw[id]?.C[c.id] ?? c.default);
       for (const st of B.states) R.X[st.id] = H.map((h) => h.tw[id]?.X[st.id] ?? 0);
       for (const e of B.effects) R.E[e.name] = H.map((h) => h.tw[id]?.E[e.name] ?? 0);
+      if (s.tw.phys) R.J = H.map((h) => h.tw[id]?.J || s.tw.JV);
       out[id] = R;
     }
     return out;

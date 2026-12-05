@@ -93,3 +93,9 @@ pre.err { color: var(--err); }
 .card .name { padding: 0 10px; font-weight: 600; } .card .size { padding: 0 10px; color: var(--dim); font-size: 12px; }
 .card.loaded { border-color: #3a4357; } .card.loaded .size { color: var(--acc); }
 .empty { color: var(--dim); }
+
+/* live mode */
+.live { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; cursor: pointer; font-size: 13px; }
+.live .dim { display: block; font-size: 11px; margin-top: 2px; }
+.phys { margin-top: 6px; font-size: 11px; }
+.btn.down { background: var(--acc); color: #111; border-color: var(--acc); }

@@ -16,7 +16,7 @@ if (!id || id.startsWith("-")) { console.error("usage: kami-film.mjs <id> [--tg 
 const W = +opt("--w", 1600), H = +opt("--h", 900);
 const spec = JSON.parse(fs.readFileSync(path.join(FLEXO, "package", id, "spec.json"), "utf8"));
 
-const q = new URLSearchParams({ ids: id });
+const q = new URLSearchParams({ ids: id, live: "0" });   // deterministic: the clock moves only with the calls
 if (opt("--hdri")) q.set("hdri", opt("--hdri"));
 if (args.includes("--bg")) q.set("bg", "1");
 if (args.includes("--ao")) q.set("ao", "1");

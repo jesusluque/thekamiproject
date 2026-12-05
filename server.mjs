@@ -8,6 +8,8 @@
 //   /pkg/<id>/<file>          flexo/package/<id>/<file>, kept in RAM after the first read (flexo's disk is slow)
 //   /flexo/twin_runtime.mjs   flexo/tools/twin_runtime.mjs, the runner of the JS each twin carries
 //   /vendor/three/…           node_modules/three
+//   /vendor/mujoco/…          node_modules/@mujoco/mujoco (MuJoCo's official WASM build: the physics layer)
+//   /flexo/physics/<id>.json  flexo/fab/objects/<id>/twin_physics.json (a twin's physics declaration, when not in its USD)
 //   /out/…                    films
 import fs from "node:fs";
 import http from "node:http";
@@ -18,9 +20,10 @@ import { ROOT, FLEXO, PORT, OUT, SKIP } from "./lib/config.mjs";
 const PKG = path.join(FLEXO, "package");
 const WEB = path.join(ROOT, "web");
 const THREE_DIR = path.join(ROOT, "node_modules", "three");
+const MUJOCO_DIR = path.join(ROOT, "node_modules", "@mujoco", "mujoco");
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml",
-  ".usda": "text/plain; charset=utf-8", ".usdz": "model/vnd.usdz+zip", ".mp4": "video/mp4", ".exr": "application/octet-stream" };
+  ".usda": "text/plain; charset=utf-8", ".usdz": "model/vnd.usdz+zip", ".mp4": "video/mp4", ".exr": "application/octet-stream", ".wasm": "application/wasm" };
 const ram = new Map();
 const THUMBS = path.join(ROOT, "cache", "thumbs");
 
@@ -45,17 +48,19 @@ const inside = (base, p) => { const r = path.resolve(base, p); return r === base
 async function readCached(file) {
   const st = await fs.promises.stat(file);
   const hit = ram.get(file);
-  if (hit && hit.mtime === st.mtimeMs) return hit.data;
+  if (hit && hit.mtime === st.mtimeMs) return hit;
   const data = await fs.promises.readFile(file);
-  if (data.length < 400e6) ram.set(file, { mtime: st.mtimeMs, data });
-  return data;
+  const e = { mtime: st.mtimeMs, data };
+  if (data.length < 400e6) ram.set(file, e);
+  return e;
 }
 
 async function send(res, file) {
   if (!file) { res.writeHead(403); return res.end(); }
   try {
-    const data = await readCached(file);
-    res.writeHead(200, { "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream", "Content-Length": data.length, "Cache-Control": "no-cache" });
+    const { data, mtime } = await readCached(file);
+    res.writeHead(200, { "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream", "Content-Length": data.length, "Cache-Control": "no-cache",
+      "Last-Modified": new Date(mtime).toUTCString() });
     res.end(data);
   } catch { res.writeHead(404); res.end("not found"); }
 }
@@ -81,6 +86,14 @@ export function start(port = PORT) {
     }
     if (p.startsWith("/pkg/")) return send(res, SKIP.has(p.split("/")[2]) ? null : inside(PKG, p.slice(5)));
     if (p.startsWith("/vendor/three/")) return send(res, inside(THREE_DIR, p.slice(14)));
+    if (p.startsWith("/vendor/mujoco/")) return send(res, inside(MUJOCO_DIR, p.slice(15)));
+    if (p.startsWith("/flexo/physics/")) {
+      const id = path.basename(p, ".json");
+      if (!/^[\w-]+$/.test(id)) { res.writeHead(404); return res.end(); }
+      const f = path.join(FLEXO, "fab", "objects", id, "twin_physics.json");
+      if (!fs.existsSync(f)) { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-cache" }); return res.end("{}"); }   // no declaration: defaults
+      return send(res, f);
+    }
     if (p.startsWith("/out/")) return send(res, inside(OUT, p.slice(5)));
     return send(res, inside(WEB, p === "/" ? "index.html" : p.slice(1)));
   });

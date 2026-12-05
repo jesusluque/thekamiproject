@@ -18,6 +18,9 @@ export class Panel {
     el.addEventListener("click", (e) => this.onClick(e));
     el.addEventListener("input", (e) => this.onInput(e));
     el.addEventListener("change", (e) => this.onChange(e));
+    // live: a button is down while the pointer holds it
+    el.addEventListener("pointerdown", (e) => this.onHold(e, 1));
+    for (const ev of ["pointerup", "pointerleave", "pointercancel"]) el.addEventListener(ev, (e) => this.onHold(e, 0), true);
     el.addEventListener("toggle", (e) => { if (e.target.dataset?.sec === "view") this.viewOpen = e.target.open; }, true);
     picker.addEventListener("click", (e) => this.onPick(e));
     picker.querySelector("input").addEventListener("input", () => this.renderPicker());
@@ -46,6 +49,9 @@ export class Panel {
     if (s) {
       const m = s.manifest;
       h += `<section class="server"><div class="srv"><b>${esc(m.server || s.id)}</b><span class="dim">${m.tools.length} herramientas · manifiesto ${m.derived ? "derivado" : "del USD"}</span></div>
+        <label class="live"><span class="switch"><input type="checkbox" data-live ${app.live ? "checked" : ""}><span></span></span>
+          <span>En vivo <span class="dim">${app.live ? "los controles actúan al tocarlos; el reloj corre en tiempo real" : "cada control es una llamada MCP que se reproduce"}</span></span></label>
+        <div class="dim phys">${s.tw.physicsMode === "dynamic" ? `Física: MuJoCo ${s.tw.phys.bodyNames.length} cuerpos` : `Física: cinemática`}${s.tw.physicsNote ? ` · ${esc(s.tw.physicsNote)}` : ""}</div>
         ${app.busy ? `<div class="busy">Ejecutando…</div>` : ""}</section>`;
       h += `<section><h2>Controles</h2>${s.tw.B.controls.map((c) => {
         const tool = m.tools.find((t) => t._meta?.["twin/control"] === c.id);
@@ -73,7 +79,7 @@ export class Panel {
     const sc = tool.inputSchema?.properties?.value || {};
     const lo = sc.minimum ?? c.range?.[0] ?? 0, hi = sc.maximum ?? c.range?.[1] ?? 1;
     let w;
-    if (verb === "press") w = `<button class="btn" data-t="${tool.name}">Pulsar</button>`;
+    if (verb === "press") w = `<button class="btn" data-t="${tool.name}" data-press="${c.id}">Pulsar</button>`;
     else if (verb === "toggle") w = `<label class="switch"><input type="checkbox" data-t="${tool.name}" data-k="toggle" ${v > 0.5 ? "checked" : ""}><span></span></label>`;
     else w = `<input type="range" min="${lo}" max="${hi}" step="${(hi - lo) / 400}" value="${v}" data-t="${tool.name}" data-k="set">
       <input type="number" min="${lo}" max="${hi}" step="any" value="${num(v)}" data-t="${tool.name}" data-k="setn">`;
@@ -105,7 +111,7 @@ export class Panel {
     if (b.dataset.sel) { this.app.select(b.dataset.sel); return; }
     if ("openPicker" in b.dataset) { this.openPicker(); return; }
     if (this.app.busy) return;
-    if (b.dataset.t) { this.app.call(this.app.selected, b.dataset.t, {}); return; }
+    if (b.dataset.t) { if (!(this.app.live && b.dataset.press)) this.app.call(this.app.selected, b.dataset.t, {}); return; }
     if (b.dataset.form) {
       const args = {};
       for (const f of b.closest("details").querySelectorAll("[data-f]")) {
@@ -119,14 +125,49 @@ export class Panel {
       this.app.call(this.app.selected, b.dataset.form, args);
     }
   }
+  onHold(e, v) {
+    const b = e.target.closest?.("[data-press]");
+    if (!this.app.live || this.app.busy || !b) return;
+    if (v) { this.held = b; b.classList.add("down"); }
+    else if (this.held !== b) return;
+    else { this.held = null; b.classList.remove("down"); }
+    this.app.setControl(this.app.selected, b.dataset.press, v);
+  }
+  /** Live: the controls' values as the clock carries them (no re-render: a slider being dragged stays in the hand). */
+  liveValues() {
+    const s = this.app.world.sessions.get(this.app.selected);
+    if (!s) return;
+    for (const row of this.el.querySelectorAll(".ctl[data-c]")) {
+      const c = s.ctl[row.dataset.c]; if (!c) continue;
+      const v = s.ctlAt(c, this.app.world.t);
+      row.querySelector(".val").textContent = num(v);
+      const r = row.querySelector('[data-k="set"]'), n = row.querySelector('[data-k="setn"]'), cb = row.querySelector('[data-k="toggle"]');
+      if (r && document.activeElement !== r) r.value = v;
+      if (n && document.activeElement !== n) n.value = num(v);
+      if (cb) cb.checked = v > 0.5;
+    }
+  }
   onInput(e) {
-    const f = e.target; if (!f.dataset.v) return;
+    const f = e.target;
+    if (this.app.live && f.dataset.k === "set" && !this.app.busy) {   // live: the slider moves the control as it is dragged
+      const cid = f.closest(".ctl")?.dataset.c;
+      if (cid) this.app.setControl(this.app.selected, cid, +f.value);
+      return;
+    }
+    if (!f.dataset.v) return;
     this.app.setView({ [f.dataset.v]: f.type === "checkbox" ? f.checked : +f.value }, false);
   }
   onChange(e) {
     const f = e.target;
     if (f.dataset.v) return;
     if (f.matches("[data-hdri]")) { this.app.setView({ hdri: f.value }); return; }
+    if (f.matches("[data-live]")) { this.app.setLive(f.checked); return; }
+    if (this.app.live && f.dataset.t && !this.app.busy) {
+      const cid = f.closest(".ctl")?.dataset.c, c = cid && this.app.world.get(this.app.selected).ctl[cid];
+      if (c && f.dataset.k === "toggle") { this.app.setControl(this.app.selected, cid, f.checked ? Math.max(...c.range) : Math.min(...c.range)); return; }
+      if (c && f.dataset.k === "setn") { this.app.setControl(this.app.selected, cid, Math.min(Math.max(+f.value, Math.min(...c.range)), Math.max(...c.range))); return; }
+      if (f.dataset.k === "set") return;
+    }
     if (this.app.busy || !f.dataset.t) return;
     if (f.dataset.k === "toggle") this.app.call(this.app.selected, f.dataset.t, { on: f.checked });
     else if (f.dataset.k === "set" || f.dataset.k === "setn") this.app.call(this.app.selected, f.dataset.t, { value: +f.value, over: 0.3 });

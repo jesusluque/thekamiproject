@@ -7,11 +7,11 @@ export function linkLine(world, l) {
   return `${l.src.id}.${l.sport.name} → ${l.dst.id}.${l.dport.name}: ${what}`;
 }
 
-export function renderHud(root, world, act) {
+export function renderHud(root, world, act, rate = null) {
   root.querySelector(".hud-objs").innerHTML = [...world.sessions.values()].map((s) =>
     `<p class="hud-obj"><b>${esc(s.title)}</b> ${esc(s.readoutBoth().es.join(" "))}</p>`).join("");
   root.querySelector(".hud-links").innerHTML = world.links.map((l) => `<p class="hud-link">${esc(linkLine(world, l))}</p>`).join("");
-  root.querySelector(".hud-t").textContent = `t = ${world.t.toFixed(2)} s`;
+  root.querySelector(".hud-t").textContent = `t = ${world.t.toFixed(2)} s` + (rate === null ? "" : rate > 0.97 ? " · en vivo" : ` · en vivo ×${rate.toFixed(2)}`);
   const a = root.querySelector(".hud-act");
   a.textContent = act; a.classList.toggle("on", !!act);
 }

@@ -6,7 +6,9 @@ kami reads a twin's package (`flexo/package/<id>/<id>.usda`) directly with three
 conversion. It runs the JavaScript the twin carries (`/<obj>/Function` `twin:script:js`, through flexo's
 `tools/twin_runtime.mjs`) and applies its effects to the scene. It exposes the twin's tools exactly as its USD manifest
 declares them (`twin:mcp:manifest`, fab/SCHEMA.md «MCP per object»). Several twins share one world and one clock, and
-can be linked port to port (fab/SCHEMA.md «Ports and connections»).
+can be linked port to port (fab/SCHEMA.md «Ports and connections»). Their bodies move under real physics: the same
+MuJoCo model flexo builds from the package's UsdPhysics data (fab/SCHEMA.md «Physics layer»), running in the browser
+(MuJoCo's official WASM build), in real time.
 
 ## Use
 
@@ -19,6 +21,16 @@ npm start                       # http://127.0.0.1:8791/
   tool, a form for every other tool, its ports and links, and the last result. Every widget makes a real tool call, and
   the scene replays what happened.
 - `/?ids=zx_spectrum,jvc_c1455`: opens objects directly.
+- **Live** (default in the app; `live=0` turns it off): the world runs on the wall clock. A button is down while you hold
+  it, a slider acts as you drag it, and what happens next (a pendulum swinging, a key springing back) plays out
+  live. With live off, each widget is an MCP tool call whose frames are replayed. The HUD shows `en vivo`, or the rate
+  (`×0.8`) when the machine cannot keep up.
+- **Physics** (`physics=auto|dynamic|kinematic`): `auto` builds the MuJoCo model wherever the package's rig allows, and
+  falls back to kinematic with the reason (panel, `describe`, every result's `physics`). The function stays the logic:
+  each substep its joint targets drive position servos with a hand's or a finger's force, MuJoCo steps, and
+  `phys.<joint>.q/.qd/.f` and `phys.<body>.contact_N` return through the port channel when the script reads them.
+  Compiled models are cached in the browser (IndexedDB), keyed by the package version, so reopening takes milliseconds.
+  Cables are not simulated yet.
 - View (panel, or URL): `hdri=interior|studio|room`, `bg=1` (HDRI background, `blur`, `bgi`), `ao=1` (ambient
   occlusion, `aoi`, `aor`), `env` (light intensity). The default HDRI is the one flexo's renders use (Poly Haven
   hotel_room, CC0).
@@ -53,12 +65,13 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | `lib/` | configuration (`KAMI_FLEXO`, `KAMI_PORT`, `KAMI_CHROME`, `KAMI_TG`, `KAMI_SKIP`) and headless-Chrome / mp4 helpers |
 | `bin/kami-mcp.mjs` | the MCP server (stdio) |
 | `bin/kami-film.mjs` | films of the app playing an object's demo |
-| `web/core/usda.js` | USDA text to layer to twin block; includes a fix for three's parser with `'''` inside strings |
+| `web/core/usda.js` | USDA text to layer to twin block; works around three's parser (`'''` and brackets inside strings) and reads the big mesh arrays itself, about twice as fast |
 | `web/core/twin.js` | the twin in three.js: scene, effects, forward kinematics |
 | `web/core/script.js` | twin_runtime's input-script grammar |
 | `web/core/expr.js` | the port-expression evaluator |
 | `web/core/session.js` | one object's MCP session: its manifest, tools and docs |
 | `web/core/world.js` | the shared clock, links and port views |
+| `web/core/physics.js` | the physics layer: flexo's `twin_physics.py` model built as MJCF for MuJoCo WASM, servos, contacts, cache |
 | `web/core/screens.js` | pictures over ports (encodings, layer sets, screen textures) |
 | `web/core/readout.js` | the twin's readout sentences (`twin:doc:readout`) |
 | `web/app/` | the page: stage (render, HDRI, AO, camera), HUD, panel, and `window.kami` (automation API) |

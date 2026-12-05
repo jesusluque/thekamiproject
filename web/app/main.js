@@ -2,7 +2,7 @@
 // bin/kami-film.mjs) drives the same page headless through window.kami.
 //
 // URL: ?ids=a,b  objects to open · headless  no panel (MCP / films) · w, h  stage size when headless · orbit  film swing
-//      hdri=interior|studio|room · bg=1 blur bgi  HDRI background · ao=1 aoi aor  ambient occlusion · env  light intensity
+//      live=0  no real-time clock (UI) · physics=auto|kinematic|dynamic · hdri=interior|studio|room · bg=1 blur bgi  HDRI background · ao=1 aoi aor  ambient occlusion · env  light intensity
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Twin } from "/core/twin.js";
 import { World } from "/core/world.js";
@@ -39,7 +39,9 @@ $("#status .dismiss").addEventListener("click", () => status.hide());
 
 const app = {
   world, stage, selected: null, busy: false, last: null, act: "", available: [],
-  render() { renderHud($("#hud"), world, app.act); stage.draw(); },
+  live: UI && Q.get("live") !== "0",      // real time: the world runs on the wall clock and the controls act as touched
+  rate: 1,                                // simulated seconds per wall second, measured (1 = real time)
+  render() { renderHud($("#hud"), world, app.act, app.live ? app.rate : null); stage.draw(); },
   refresh() { app.render(); panel?.render(); },
 
   /** Load an object into the world (once); select = make it the panel's object. */
@@ -47,7 +49,7 @@ const app = {
     if (world.sessions.has(id)) { if (select) app.select(id); return world.get(id); }
     status.show(`Cargando ${id}…`);
     try {
-      const tw = await Twin.load(id, (m) => status.show(m));
+      const tw = await Twin.load(id, (m) => status.show(m), { physics: Q.get("physics") || "auto" });
       let title = id;
       try { const sp = await (await fetch(`/pkg/${id}/spec.json`)).json(); title = String(sp.name || id).split("(")[0].trim(); } catch { /* no spec.json */ }
       stage.add(tw.group);
@@ -65,6 +67,14 @@ const app = {
     }
   },
   select(id) { app.selected = id; panel?.render(); },
+  /** Live: a control takes the value now (a hand on it); the clock carries it on. */
+  setControl(id, cid, v) {
+    const s = world.get(id), c = s.ctl[cid];
+    if (!c || world.driven(s).has(cid)) return;
+    delete s.keys[cid]; s.hold[cid] = v;
+    app.act = `${id}: ${c.label || cid}${c.kind === "button" ? (v > 0.5 ? " ↓" : " ↑") : " → " + fmt(v)}`;
+  },
+  setLive(on) { app.live = !!on; clock.reset(); panel?.render(); },
   setView(o, rerenderPanel = true) {
     const hdri = o.hdri; delete o.hdri;
     Object.assign(stage.V, o);
@@ -115,14 +125,50 @@ async function play(f0) {
   world.t = t1;
 }
 
+// ------------------------------------------------------------------ the real-time clock
+// Every display frame the world catches up with the wall clock (whole twin frames, at most MAX_CATCHUP at once: if
+// the machine cannot keep up, time slows down instead of piling up). The HUD and the panel's values refresh at 10 Hz.
+const MAX_CATCHUP = 4, KEEP = 30 * 120;
+const clock = {
+  acc: 0, last: 0, win: [], uiAt: 0,
+  reset() { this.acc = 0; this.last = performance.now(); this.win = []; },
+  tick(now) {
+    const wall = Math.min((now - this.last) / 1000, 0.25);
+    this.last = now;
+    if (!app.live || app.busy || !world.sessions.size) return false;
+    this.acc += wall * world.fps;
+    let n = Math.floor(this.acc);
+    this.acc -= n;
+    if (n > MAX_CATCHUP) { n = MAX_CATCHUP; this.acc = 0; }
+    this.win.push([now, n / world.fps, wall]);
+    while (this.win.length && now - this.win[0][0] > 1000) this.win.shift();
+    if (!n) return false;
+    world.run(n);
+    if (world.history.length > 2 * KEEP) world.history.splice(0, world.history.length - KEEP);
+    const sim = this.win.reduce((a, w) => a + w[1], 0), wl = this.win.reduce((a, w) => a + w[2], 0);
+    app.rate = wl > 0.3 ? sim / wl : 1;
+    return true;
+  },
+};
+
 // ------------------------------------------------------------------ interactive: panel, orbit, resize
 let panel = null, orbit = null;
 if (UI) {
   panel = new Panel(app, $("#panel"), $("#picker"));
   orbit = new OrbitControls(stage.camera, stage.renderer.domElement);
   orbit.enableDamping = true;
-  const loop = () => { if (orbit.update()) stage.draw(); requestAnimationFrame(loop); };
-  loop();
+  clock.reset();
+  const loop = (now) => {
+    const moved = orbit.update(), stepped = clock.tick(now);
+    if (stepped && now - clock.uiAt > 100) {
+      clock.uiAt = now;
+      renderHud($("#hud"), world, app.act, app.live ? app.rate : null);
+      panel.liveValues();
+    }
+    if (moved || stepped) stage.draw();
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
   addEventListener("resize", () => {
     [W, H] = size(); host.style.width = W + "px"; host.style.height = H + "px";
     stage.resize(W, H); app.render();

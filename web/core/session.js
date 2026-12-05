@@ -91,6 +91,7 @@ export class Session {
       out.effects = this.tw.B.effects.map((e) => ({ effect: e.name, kind: e.kind, target: e.target, state: e.state, value: Number(this.tw.ev[e.name] ?? 0) }));
       out.effects_active = out.effects.filter((e) => Math.abs(e.value) > 1e-9).length;
     }
+    out.physics = this.physicsInfo(true);
     const pv = this.world.portViews(this);
     if (Object.keys(pv).length) out.ports = pv;
     return out;
@@ -99,7 +100,14 @@ export class Session {
   describe(lang = "en") {
     const pick = (k) => (lang === "both" ? { en: this.doc[`${k}:en`], es: this.doc[`${k}:es`] } : this.doc[`${k}:${lang}`] || this.doc[`${k}:en`] || "");
     return { object: this.id, name: this.tw.B.name, summary: pick("summary"), howto: this.doc.howto || "", states: this.doc.states || "",
-      laws: this.doc.laws || "", limits: this.doc.limits || "", prelude: this.doc.prelude || "", ports: Object.values(this.ports) };
+      laws: this.doc.laws || "", limits: this.doc.limits || "", prelude: this.doc.prelude || "", ports: Object.values(this.ports),
+      physics: this.tw.physicsMode, ...(this.tw.physicsNote ? { physics_note: this.tw.physicsNote } : {}) };
+  }
+
+  /** {mode, note?, engine, dt, joints, contacts} as flexo's twin_mcp results carry it. */
+  physicsInfo(full = true) {
+    const tw = this.tw;
+    return { mode: tw.physicsMode || "kinematic", ...(tw.physicsNote ? { note: tw.physicsNote } : {}), ...(tw.phys && full ? tw.phys.summary() : {}) };
   }
 
   listControls() {

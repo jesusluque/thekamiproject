@@ -1,15 +1,61 @@
 // USDA text -> layer specs (three's USDAParser) -> the twin's Function block (as flexo's tools/twin_runtime.py reads it).
 import { USDAParser } from "three/addons/loaders/usd/USDAParser.js";
 
+// ------------------------------------------------------------------ big numeric arrays, outside three's parser
+// Most of a package's text is mesh arrays (normals, UVs, indices, points) on single lines of megabytes, which three's
+// parser scans character by character and then builds as nested arrays. They are taken out of the text first, read
+// natively in one pass into one flat array (same values, same order), and a short placeholder stands in their place.
+const BIGARRAY = /^[ \t]*(?:custom |uniform )*(?:point|normal|vector|color|float|double|half|int|uint|texCoord)[\w]*\[\] [\w:]+ = \[/gm;
+const MARK = "[9.87654321e+307, ";
+let BIG = [];
+function extractArrays(text) {
+  BIG = [];
+  const out = [];
+  let last = 0, m;
+  BIGARRAY.lastIndex = 0;
+  while ((m = BIGARRAY.exec(text))) {
+    const a = BIGARRAY.lastIndex - 1, b = text.indexOf("]", a);
+    if (b < 0) break;
+    if (b - a > 4096 && text.lastIndexOf("\n", b) < a) {          // one line, large
+      let body = text.slice(a + 1, b).replace(/[()]/g, "").trimEnd();
+      if (body.endsWith(",")) body = body.slice(0, -1);
+      let v = null;
+      try { v = JSON.parse("[" + body + "]"); } catch { v = null; }
+      if (v) { out.push(text.slice(last, a), MARK + BIG.length + "]"); BIG.push(v); last = b + 1; }
+    }
+    BIGARRAY.lastIndex = b + 1;
+  }
+  out.push(text.slice(last));
+  return out.join("");
+}
+const parseValue = USDAParser.prototype._parseAttributeValue;
+USDAParser.prototype._parseAttributeValue = function (type, raw) {
+  if (typeof raw === "string" && raw.length < 40) {
+    const s = raw.trim();
+    if (s.startsWith(MARK)) { const v = BIG[+s.slice(MARK.length, -1)]; if (v) return v; }
+  }
+  return parseValue.call(this, type, raw);
+};
+
 // ------------------------------------------------------------------ USDA text: triple-quoted strings, done right
 // three's USDAParser finds ''' / """ anywhere, even inside another string (a ZX Spectrum key is labelled '''), and
 // then mis-reads the rest of the layer. Here every string is scanned in order and each triple-quoted one becomes an
 // ordinary "..." string with \n and \" escapes, so the parser never sees a triple quote.
+// The parser also counts [ ] ( ) { } inside strings (an unbalanced "[1, 10)" in a script comment swallows the rest of
+// the prim), so inside strings they become private-use characters, and Layer.str turns them back.
+const BR = { "[": "\uE05B", "]": "\uE05D", "(": "\uE028", ")": "\uE029", "{": "\uE07B", "}": "\uE07D" };
+const UNBR = Object.fromEntries(Object.entries(BR).map(([a, b]) => [b, a]));
+const hideBr = (s) => s.replace(/[[\](){}]/g, (c) => BR[c]);
+export const showBr = (s) => s.replace(/[\uE05B\uE05D\uE028\uE029\uE07B\uE07D]/g, (c) => UNBR[c]);
 export function normalizeUsda(text) {
   const out = [];
   let i = 0, last = 0;
   const n = text.length;
+  const next = /["'#]/g;                               // only quotes and comments matter: jump between them
   while (i < n) {
+    next.lastIndex = i;
+    if (!next.test(text)) break;
+    i = next.lastIndex - 1;
     const ch = text.charCodeAt(i);
     if (ch === 35) {                                   // # comment to the end of the line
       const e = text.indexOf("\n", i); i = e < 0 ? n : e; continue;
@@ -27,7 +73,7 @@ export function normalizeUsda(text) {
           else if (c === '"') b += '\\"';
           else if (c === "'") b += "\\'";
           else if (c === "\n") b += "\\n";
-          else if (c !== "\r") b += c;
+          else if (c !== "\r") b += BR[c] || c;
         }
         out.push('"' + b + '"');
         i = end < 0 ? n : end + 3; last = i; continue;
@@ -41,7 +87,10 @@ export function normalizeUsda(text) {
       const seg = text.slice(s0 + 1, i - 1);
       if (seg.includes("\'\'\'") || seg.includes('"""')) {   // a triple inside: escape its quotes for the parser
         out.push(text.slice(last, s0 + 1));
-        out.push(seg.replace(/(^|[^\\])(['"])/g, "$1\\$2").replace(/(^|[^\\])(['"])/g, "$1\\$2"));
+        out.push(hideBr(seg.replace(/(^|[^\\])(['"])/g, "$1\\$2").replace(/(^|[^\\])(['"])/g, "$1\\$2")));
+        last = i - 1;
+      } else if (/[[\](){}]/.test(seg)) {
+        out.push(text.slice(last, s0 + 1), hideBr(seg));
         last = i - 1;
       }
       continue;
@@ -54,7 +103,8 @@ export function normalizeUsda(text) {
 
 /** USDA text -> {data (for USDComposer), L (Layer), B (twin block)}. */
 export function parseUsda(text) {
-  const data = new USDAParser().parseData(normalizeUsda(text));
+  const data = new USDAParser().parseData(normalizeUsda(extractArrays(text)));
+  BIG = [];
   const L = new Layer(data.specsByPath);
   return { data, L, B: readTwin(L) };
 }
@@ -84,7 +134,8 @@ export class Layer {
   get(p, name, dflt = undefined) {
     const f = this.attrs.get(p)?.get(name);
     if (!f || f.default === undefined) { return dflt; }
-    return f.default;
+    const v = f.default;
+    return typeof v === "string" ? showBr(v) : Array.isArray(v) ? v.map((x) => (typeof x === "string" ? showBr(x) : x)) : v;
   }
   num(p, name, dflt = 0) {
     const v = this.get(p, name);
