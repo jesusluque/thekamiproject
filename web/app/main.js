@@ -10,7 +10,7 @@ import { InputError } from "/core/script.js";
 import { Stage } from "./stage.js";
 import { renderHud } from "./hud.js";
 import { Panel } from "./panel.js";
-import { objectTitle, controlName, callText } from "./es.js";
+import { objectTitle, controlName, callText } from "./names.js";
 
 const Q = new URLSearchParams(location.search);
 const UI = !Q.has("headless");
@@ -48,7 +48,7 @@ const app = {
   /** Load an object into the world (once); select = make it the panel's object. */
   async open(id, select = false) {
     if (world.sessions.has(id)) { if (select) app.select(id); return world.get(id); }
-    status.show(`Cargando ${id}…`);
+    status.show(`Loading ${id}…`);
     try {
       const tw = await Twin.load(id, (m) => status.show(m), { physics: Q.get("physics") || "auto" });
       let title = id;

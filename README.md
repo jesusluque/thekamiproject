@@ -23,7 +23,7 @@ npm start                       # http://127.0.0.1:8791/
 - `/?ids=zx_spectrum,jvc_c1455`: opens objects directly.
 - **Live** (default in the app; `live=0` turns it off): the world runs on the wall clock. A button is down while you hold
   it, a slider acts as you drag it, and what happens next (a pendulum swinging, a key springing back) plays out
-  live. With live off, each widget is an MCP tool call whose frames are replayed. The HUD shows `en vivo`, or the rate
+  live. With live off, each widget is an MCP tool call whose frames are replayed. The HUD shows `live`, or the rate
   (`×0.8`) when the machine cannot keep up.
 - **Physics** (`physics=auto|dynamic|kinematic`): `auto` builds the MuJoCo model wherever the package's rig allows, and
   falls back to kinematic with the reason (panel, `describe`, every result's `physics`). The function stays the logic:
@@ -74,7 +74,7 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | `web/core/physics.js` | the physics layer: flexo's `twin_physics.py` model built as MJCF for MuJoCo WASM, servos, contacts, cache |
 | `web/core/screens.js` | pictures over ports (encodings, layer sets, screen textures) |
 | `web/core/readout.js` | the twin's readout sentences (`twin:doc:readout`) |
-| `web/app/` | the page: stage (render, HDRI, AO, camera), HUD, panel (Aspecto, the object's Mandos, and its MCP tools under Avanzado), and `window.kami` (automation API) |
+| `web/app/` | the page: stage (render, HDRI, AO, camera), HUD, panel (Look, the object's Controls, and its MCP tools under Advanced), and `window.kami` (automation API) |
 | `out/` | films (not versioned) |
 
 flexo's folder is only ever read.

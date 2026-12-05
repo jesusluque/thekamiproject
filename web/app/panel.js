@@ -3,16 +3,16 @@
 // tool call through app.call(). Also the object picker (a gallery of flexo's packages).
 import { HDRIS } from "./stage.js";
 import { esc, linkLine } from "./hud.js";
-import { TOOLS, ENUM, controlName, physicsNote } from "./es.js";
+import { TOOLS, ENUM, controlName, physicsNote } from "./names.js";
 
 const NOT_HERE = {
-  ask: "Necesita el Python de flexo (tools/twin_ask.py): disponible en el servidor MCP de kami.",
-  render_state: "Escribe ficheros USD: solo en el MCP de flexo.",
-  twin_declare_port: "Solo en el MCP de flexo.",
-  port_step: "Solo en el MCP de flexo.",
+  ask: "Needs flexo's Python (tools/twin_ask.py): available in kami's MCP server.",
+  render_state: "Writes USD files: only in flexo's MCP.",
+  twin_declare_port: "Only in flexo's MCP.",
+  port_step: "Only in flexo's MCP.",
 };
 const num = (v) => +(+v).toFixed(4);
-const HDRI_NAMES = { interior: "Habitación (la de flexo)", studio: "Estudio", room: "Sala neutra" };
+const HDRI_NAMES = { interior: "Room (as in flexo's renders)", studio: "Studio", room: "Neutral room" };
 
 export class Panel {
   constructor(app, el, picker) {
@@ -34,47 +34,47 @@ export class Panel {
   render() {
     const { app } = this, { world, stage } = app, V = stage.V;
     const s = app.selected ? world.sessions.get(app.selected) : null;
-    let h = `<header class="brand"><span class="logo">kami</span><span class="sub">gemelos de flexo · three.js · MCP</span></header>`;
+    let h = `<header class="brand"><span class="logo">kami</span><span class="sub">flexo twins · three.js · MCP</span></header>`;
 
-    h += `<section><h2>Objetos</h2><div class="chips">${[...world.sessions.values()].map((x) =>
+    h += `<section><h2>Objects</h2><div class="chips">${[...world.sessions.values()].map((x) =>
       `<button class="chip ${x.id === app.selected ? "on" : ""}" data-sel="${x.id}" title="${esc(x.id)}">${esc(x.title || x.id)}</button>`).join("")}
-      <button class="chip add" data-open-picker>+ Añadir</button></div></section>`;
+      <button class="chip add" data-open-picker>+ Add</button></div></section>`;
 
     const off = (on) => (on ? "" : "disabled");
-    h += `<details class="sec" data-sec="view" ${this.open.has("view") ? "open" : ""}><summary>Aspecto</summary>
-      <div class="row"><span title="La luz que ilumina el objeto">Luz</span>
+    h += `<details class="sec" data-sec="view" ${this.open.has("view") ? "open" : ""}><summary>Look</summary>
+      <div class="row"><span title="The light the object is lit by">Light</span>
         <select data-hdri>${HDRIS.map((n) => `<option value="${n}" ${n === V.hdri ? "selected" : ""}>${HDRI_NAMES[n] || n}</option>`).join("")}</select></div>
-      <div class="row"><label title="Muestra la foto de 360° que da la luz detrás del objeto"><input type="checkbox" data-v="bg" ${V.bg ? "checked" : ""}> Ver el entorno de fondo</label></div>
-      <div class="sliders ${V.bg ? "" : "off"}"><span>Desenfoque</span><input type="range" min="0" max="1" step="0.01" value="${V.blur}" data-v="blur" ${off(V.bg)}>
-        <span>Brillo</span><input type="range" min="0" max="2" step="0.01" value="${V.bgi}" data-v="bgi" ${off(V.bg)}></div>
-      <div class="row"><label title="Oscurece rincones y huecos entre piezas (oclusión ambiental); más realista, algo más lento"><input type="checkbox" data-v="ao" ${V.ao ? "checked" : ""}> Sombras en rincones</label></div>
-      <div class="sliders ${V.ao ? "" : "off"}"><span>Intensidad</span><input type="range" min="0" max="2" step="0.01" value="${V.aoi}" data-v="aoi" ${off(V.ao)}>
-        <span>Alcance</span><input type="range" min="0.02" max="1" step="0.01" value="${V.aor}" data-v="aor" ${off(V.ao)}></div></details>`;
+      <div class="row"><label title="Show the 360° photo that gives the light behind the object"><input type="checkbox" data-v="bg" ${V.bg ? "checked" : ""}> Show the surroundings</label></div>
+      <div class="sliders ${V.bg ? "" : "off"}"><span>Blur</span><input type="range" min="0" max="1" step="0.01" value="${V.blur}" data-v="blur" ${off(V.bg)}>
+        <span>Brightness</span><input type="range" min="0" max="2" step="0.01" value="${V.bgi}" data-v="bgi" ${off(V.bg)}></div>
+      <div class="row"><label title="Darkens corners and gaps between parts (ambient occlusion): more realistic, a little slower"><input type="checkbox" data-v="ao" ${V.ao ? "checked" : ""}> Shadows in corners</label></div>
+      <div class="sliders ${V.ao ? "" : "off"}"><span>Strength</span><input type="range" min="0" max="2" step="0.01" value="${V.aoi}" data-v="aoi" ${off(V.ao)}>
+        <span>Reach</span><input type="range" min="0.02" max="1" step="0.01" value="${V.aor}" data-v="aor" ${off(V.ao)}></div></details>`;
 
     if (s) {
       const m = s.manifest, ctl = (c) => m.tools.find((t) => t._meta?.["twin/control"] === c.id);
       const nb = s.tw.physicsMode === "dynamic" ? s.tw.phys.bodyNames.length : 0;
       h += `<section class="server"><div class="srv"><b>${esc(s.title || s.id)}</b></div>
         <label class="live"><span class="switch"><input type="checkbox" data-live ${app.live ? "checked" : ""}><span></span></span>
-          <span>En vivo <span class="dim">${app.live ? "Mantén pulsado un botón o arrastra un mando: el objeto responde al momento." : "Cada acción se calcula entera y luego se reproduce, como la haría un agente por MCP."}</span></span></label>
-        <div class="dim phys" title="${nb ? "MuJoCo, el mismo modelo físico que usa flexo" : ""}">${nb ? `Física real: ${nb} piezas con masa, muelles y choques` : "Sin física: las piezas siguen a los mandos directamente"}${s.tw.physicsNote ? ` · <span title="${esc(s.tw.physicsNote)}">${esc(physicsNote(s.tw.physicsNote))}</span>` : ""}</div>
-        ${app.busy ? `<div class="busy">Ejecutando…</div>` : ""}</section>`;
+          <span>Live <span class="dim">${app.live ? "Hold a button or drag a control: the object responds at once." : "Each action is computed in full, then played back, as an agent's MCP call would be."}</span></span></label>
+        <div class="dim phys" title="${nb ? "MuJoCo, the same physics model flexo uses" : ""}">${nb ? `Real physics: ${nb} parts with mass, springs and contacts` : "No physics: the parts follow the controls directly"}${s.tw.physicsNote ? ` · <span title="${esc(s.tw.physicsNote)}">${esc(physicsNote(s.tw.physicsNote))}</span>` : ""}</div>
+        ${app.busy ? `<div class="busy">Running…</div>` : ""}</section>`;
       const cs = s.tw.B.controls.filter(ctl), keys = cs.filter((c) => ctl(c)._meta["twin/verb"] === "press"), rest = cs.filter((c) => !keys.includes(c));
-      h += `<section><h2>Mandos</h2>
+      h += `<section><h2>Controls</h2>
         ${keys.length ? `<div class="keys">${keys.map((c) => this.keyButton(s, c, ctl(c))).join("")}</div>` : ""}
         ${rest.map((c) => this.controlRow(s, c, ctl(c))).join("")}</section>`;
       const ports = Object.values(s.ports || {});
       if (ports.length || world.links.length) {
-        h += `<section><h2>Conexiones</h2>${ports.map((p) => `<p class="port"><code>${esc(s.id)}.${esc(p.name)}</code> ${p.direction === "in" ? "entrada" : "salida"} · ${esc(p.kind)}</p>`).join("")}
+        h += `<section><h2>Connections</h2>${ports.map((p) => `<p class="port"><code>${esc(s.id)}.${esc(p.name)}</code> ${p.direction === "in" ? "input" : "output"} · ${esc(p.kind)}</p>`).join("")}
           ${world.links.map((l) => `<p class="link">${esc(linkLine(world, l))}</p>`).join("")}</section>`;
       }
       const tools = m.tools.filter((t) => !t._meta?.["twin/control"]), usable = tools.filter((t) => !NOT_HERE[t.name]);
-      h += `<details class="sec" data-sec="adv" ${this.open.has("adv") ? "open" : ""}><summary>Avanzado · herramientas MCP (${usable.length})</summary>
-        <p class="note">Lo que ve un agente conectado al servidor MCP <code>${esc(m.server || s.id)}</code>. No hace falta para usar el objeto: los mandos de arriba ya son llamadas a estas herramientas.${tools.length > usable.length ? ` Otras ${tools.length - usable.length} solo funcionan en el MCP de flexo.` : ""}</p>
+      h += `<details class="sec" data-sec="adv" ${this.open.has("adv") ? "open" : ""}><summary>Advanced · MCP tools (${usable.length})</summary>
+        <p class="note">What an agent connected to the MCP server <code>${esc(m.server || s.id)}</code> sees. You don't need it to use the object: the controls above already call these tools.${tools.length > usable.length ? ` ${tools.length - usable.length} more only work in flexo's MCP.` : ""}</p>
         ${usable.map((t) => this.toolForm(t)).join("")}</details>`;
     }
     const r = app.last;
-    if (r) h += `<details class="sec" data-sec="result" ${this.open.has("result") ? "open" : ""}><summary>Última llamada · ${esc(r.text || r.call.split("(")[0])}${r.ok ? "" : " · error"}</summary>
+    if (r) h += `<details class="sec" data-sec="result" ${this.open.has("result") ? "open" : ""}><summary>Last call · ${esc(r.text || r.call.split("(")[0])}${r.ok ? "" : " · error"}</summary>
       <p class="call"><code>${esc(r.call)}</code></p><pre class="${r.ok ? "" : "err"}">${esc(typeof r.r === "string" ? r.r : JSON.stringify(r.r, null, 1))}</pre></details>`;
 
     const opened = new Set([...this.el.querySelectorAll("details[open][data-tool]")].map((d) => d.dataset.tool)), top = this.el.scrollTop;
@@ -89,7 +89,7 @@ export class Panel {
     const sc = tool.inputSchema?.properties?.value || {};
     const lo = sc.minimum ?? c.range?.[0] ?? 0, hi = sc.maximum ?? c.range?.[1] ?? 1;
     let w;
-    if (verb === "press") w = `<button class="btn" data-t="${tool.name}" data-press="${c.id}">Pulsar</button>`;
+    if (verb === "press") w = `<button class="btn" data-t="${tool.name}" data-press="${c.id}">Press</button>`;
     else if (verb === "toggle") w = `<label class="switch"><input type="checkbox" data-t="${tool.name}" data-k="toggle" ${v > 0.5 ? "checked" : ""}><span></span></label>`;
     else w = `<input type="range" min="${lo}" max="${hi}" step="${(hi - lo) / 400}" value="${v}" data-t="${tool.name}" data-k="set">
       <input type="number" min="${lo}" max="${hi}" step="any" value="${num(v)}" data-t="${tool.name}" data-k="setn">`;
@@ -104,10 +104,10 @@ export class Panel {
   }
 
   toolForm(tool) {
-    const props = tool.inputSchema?.properties || {}, why = NOT_HERE[tool.name], es = TOOLS[tool.name] || {};
+    const props = tool.inputSchema?.properties || {}, why = NOT_HERE[tool.name], x = TOOLS[tool.name] || {};
     const field = (name, sc) => {
       const t = Array.isArray(sc.type) ? sc.type[0] : sc.type;
-      const ph = sc.default !== undefined ? `placeholder="${esc(JSON.stringify(sc.default))}"` : es.p?.[name]?.[1] ? `placeholder="${esc(es.p[name][1])}"` : "";
+      const ph = sc.default !== undefined ? `placeholder="${esc(JSON.stringify(sc.default))}"` : "";
       if (t === "boolean") return `<input type="checkbox" data-f="${name}" data-ty="boolean" ${sc.default !== false ? "checked" : ""}>`;
       if (t === "number" || t === "integer") return `<input type="number" step="any" data-f="${name}" data-ty="number" ${ph}>`;
       if (sc.enum) return `<select data-f="${name}" data-ty="string"><option value=""></option>${sc.enum.map((e) => `<option value="${esc(e)}">${esc(ENUM[e] || e)}</option>`).join("")}</select>`;
@@ -115,10 +115,10 @@ export class Panel {
       if (t === "string") return `<input type="text" data-f="${name}" data-ty="string" ${ph}>`;
       return `<input type="text" data-f="${name}" data-ty="json" ${ph || 'placeholder="JSON"'}>`;
     };
-    return `<details class="tool-form" data-tool="${tool.name}"><summary>${esc(es.t || tool.name)} <code>${esc(tool.name)}</code></summary>
-      <p class="desc">${esc(es.d || tool.description || "")}</p>
-      ${Object.entries(props).map(([k, sc]) => `<label class="f"><span title="${esc(es.p?.[k]?.[1] || sc.description || "")}">${esc(es.p?.[k]?.[0] || k)}</span>${field(k, sc)}</label>`).join("")}
-      ${why ? `<p class="note">${esc(why)}</p>` : `<button class="btn primary" data-form="${tool.name}">Llamar</button>`}</details>`;
+    return `<details class="tool-form" data-tool="${tool.name}"><summary>${esc(x.t || tool.name)} <code>${esc(tool.name)}</code></summary>
+      <p class="desc">${esc(tool.description || "")}</p>
+      ${Object.entries(props).map(([k, sc]) => `<label class="f"><span title="${esc(sc.description || "")}">${esc(x.p?.[k] || k)}</span>${field(k, sc)}</label>`).join("")}
+      ${why ? `<p class="note">${esc(why)}</p>` : `<button class="btn primary" data-form="${tool.name}">Call</button>`}</details>`;
   }
 
   // ---------------------------------------------------------------- events
@@ -199,8 +199,8 @@ export class Panel {
     const list = this.app.available.filter((t) => !q || t.id.includes(q));
     this.picker.querySelector(".grid").innerHTML = list.length ? list.map((t) => `<button class="card ${loaded.has(t.id) ? "loaded" : ""}" data-pick="${t.id}">
       ${t.hero ? `<img loading="lazy" src="/thumb/${t.id}.jpg" alt="">` : `<span class="noimg"></span>`}
-      <span class="name">${esc(t.id)}</span><span class="size">${t.usda_mb} MB${loaded.has(t.id) ? " · en escena" : ""}</span></button>`).join("")
-      : `<p class="empty">${this.app.available.length ? "Ningún objeto coincide." : "Cargando la lista…"}</p>`;
+      <span class="name">${esc(t.id)}</span><span class="size">${t.usda_mb} MB${loaded.has(t.id) ? " · in the scene" : ""}</span></button>`).join("")
+      : `<p class="empty">${this.app.available.length ? "No object matches." : "Loading the list…"}</p>`;
     this.picker.querySelector(".close").hidden = !loaded.size;
   }
   onPick(e) {

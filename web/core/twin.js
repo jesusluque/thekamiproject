@@ -80,23 +80,23 @@ export class Twin {
   /** Read package/<id>/<id>.usda and build the twin; onStatus gets progress lines. */
   static async load(id, onStatus = () => {}, opts = {}) {
     const base = `/pkg/${id}/`;
-    onStatus(`Leyendo ${id}.usda…`);
+    onStatus(`Reading ${id}.usda…`);
     const T = { t0: performance.now() }, lap = (k) => { T[k] = Math.round(performance.now() - T.t0); };
     const res = await fetch(`${base}${id}.usda`);
     if (!res.ok) throw new Error(`${id}: no se pudo leer el USD (HTTP ${res.status})`);
     const bytes = +res.headers.get("content-length") || 0;
     if (bytes > 0x1fffffe8) {        // V8's longest string: such a package cannot be read as text in a browser
       res.body?.cancel();
-      throw new Error(`${id}: el USD ocupa ${(bytes / 1e9).toFixed(2)} GB, más de lo que un navegador puede leer como texto (512 MB)`);
+      throw new Error(`${id}: the USD is ${(bytes / 1e9).toFixed(2)} GB, more than a browser can read as text (512 MB)`);
     }
     const text = await res.text();
     const stamp = `${res.headers.get("last-modified") || ""}|${text.length}`;
     lap("fetch");
-    onStatus(`Interpretando el USD (${(text.length / 1e6).toFixed(1)} MB)…`);
+    onStatus(`Parsing the USD (${(text.length / 1e6).toFixed(1)} MB)…`);
     await new Promise((r) => setTimeout(r, 0));
     const { data, L, B } = parseUsda(text);
     lap("parse");
-    onStatus("Componiendo la escena…");
+    onStatus("Composing the scene…");
     await new Promise((r) => setTimeout(r, 0));
     const composer = new USDComposer();
     const group = composer.compose(data, {}, {}, base);
@@ -119,7 +119,7 @@ export class Twin {
     if (mode === "kinematic" || !this.B.bodies.length) { this.physicsNote = mode === "kinematic" ? "physics off" : "no bodies"; return; }
     const decl = await readDecl(this);
     if (decl.mode === "kinematic") { this.physicsNote = decl.why || "declared kinematic (twin:physics mode)"; return; }
-    onStatus("Construyendo la física (MuJoCo)…");
+    onStatus("Building the physics (MuJoCo)…");
     await new Promise((r) => setTimeout(r, 0));
     try {
       const t0 = performance.now();
