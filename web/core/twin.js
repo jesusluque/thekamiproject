@@ -1,0 +1,239 @@
+// A flexo twin in three.js: the scene composed from its USD (USDComposer), its effects applied to that scene,
+// its bodies moved by forward kinematics (as tools/twin_runtime.py does), its function run by flexo's twin_runtime.mjs.
+import * as THREE from "three";
+import { USDComposer } from "three/addons/loaders/usd/USDComposer.js";
+import * as RT from "/flexo/twin_runtime.mjs";
+import { parseUsda } from "./usda.js";
+
+// --- every material the composer builds remembers its USD path (the composer makes one per mesh)
+const _apply = USDComposer.prototype._applyMaterial;
+USDComposer.prototype._applyMaterial = function (material, materialPath) {
+  const r = _apply.call(this, material, materialPath);
+  const p = String(materialPath).replace(/^<|>$/g, "");
+  material.userData.usdPath = p;
+  material.name = p.split("/").pop();
+  return r;
+};
+
+/** A planar uv1 over a flat screen mesh (0..1 across its face, left to right as seen from the front, Z up). */
+export function planarUV(o) {
+  const g = o.geometry, P = g.attributes.position, N = g.attributes.normal;
+  g.computeBoundingBox();
+  const size = g.boundingBox.getSize(new THREE.Vector3());
+  // the thinnest extent is the face normal; up = Z (the USD's up) unless that is the thin one; sign from the normals
+  const ext = [size.x, size.y, size.z], thin = ext.indexOf(Math.min(...ext));
+  const axis = (k) => new THREE.Vector3(k === 0 ? 1 : 0, k === 1 ? 1 : 0, k === 2 ? 1 : 0);
+  const n = axis(thin);
+  if (N) { let sum = 0; for (let i = 0; i < N.count; i++) sum += [N.getX(i), N.getY(i), N.getZ(i)][thin]; if (sum < 0) n.negate(); }
+  const up = axis(thin === 2 ? 1 : 2);
+  const right = new THREE.Vector3().crossVectors(up, n).normalize();
+  o.updateWorldMatrix(true, false);                // the picture reads left to right as seen from the front (+X world)
+  if (right.clone().transformDirection(o.matrixWorld).x < 0) right.negate();
+  const u = new Float32Array(P.count), v = new Float32Array(P.count);
+  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  const p = new THREE.Vector3();
+  for (let i = 0; i < P.count; i++) {
+    p.fromBufferAttribute(P, i); u[i] = p.dot(right); v[i] = p.dot(up);
+    u0 = Math.min(u0, u[i]); u1 = Math.max(u1, u[i]); v0 = Math.min(v0, v[i]); v1 = Math.max(v1, v[i]);
+  }
+  const uv1 = new Float32Array(P.count * 2);
+  for (let i = 0; i < P.count; i++) { uv1[2 * i] = (u[i] - u0) / (u1 - u0 || 1); uv1[2 * i + 1] = (v[i] - v0) / (v1 - v0 || 1); }
+  g.setAttribute("uv1", new THREE.BufferAttribute(uv1, 2));
+}
+
+// ------------------------------------------------------------------ forward kinematics (twin_runtime.py)
+function jointMatrix(j, q) {
+  const d = q - j.rest, [x, y, z] = j.axis, a = j.anchor;
+  const M = new THREE.Matrix4();
+  if (j.type === "revolute" || j.type === "screw") {
+    const th = d * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
+    const R = [[c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s],
+      [y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s],
+      [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]];
+    const t = [0, 1, 2].map((i) => a[i] - (R[i][0] * a[0] + R[i][1] * a[1] + R[i][2] * a[2])
+      + (j.type === "screw" ? j.axis[i] * d / 360 * j.pitch * 0.001 : 0));
+    M.set(R[0][0], R[0][1], R[0][2], t[0], R[1][0], R[1][1], R[1][2], t[1], R[2][0], R[2][1], R[2][2], t[2], 0, 0, 0, 1);
+  } else if (j.type === "prismatic") {
+    M.makeTranslation(x * d * 0.001, y * d * 0.001, z * d * 0.001);
+  }
+  return M;
+}
+
+function bodyMatrices(B, jv) {
+  const byChild = {};
+  for (const j of B.joints) { byChild[j.child] = j; }
+  const T = {};
+  const get = (b, depth = 0) => {
+    if (T[b]) { return T[b]; }
+    const j = byChild[b];
+    T[b] = !j || depth > 64 ? new THREE.Matrix4()
+      : get(j.parent, depth + 1).clone().multiply(jointMatrix(j, jv[j.id] ?? j.rest));
+    return T[b];
+  };
+  for (const b of B.bodies) { get(b); }
+  return T;
+}
+
+// ------------------------------------------------------------------ the twin: USD -> three scene + function
+export class Twin {
+  /** Read package/<id>/<id>.usda and build the twin; onStatus gets progress lines. */
+  static async load(id, onStatus = () => {}) {
+    const base = `/pkg/${id}/`;
+    onStatus(`Leyendo ${id}.usda…`);
+    const res = await fetch(`${base}${id}.usda`);
+    if (!res.ok) throw new Error(`${id}: no se pudo leer el USD (HTTP ${res.status})`);
+    const text = await res.text();
+    onStatus(`Interpretando el USD (${(text.length / 1e6).toFixed(1)} MB)…`);
+    await new Promise((r) => setTimeout(r, 0));
+    const { data, L, B } = parseUsda(text);
+    onStatus("Componiendo la escena…");
+    await new Promise((r) => setTimeout(r, 0));
+    const composer = new USDComposer();
+    const group = composer.compose(data, {}, {}, base);
+    await Promise.allSettled(composer.texturePromises);
+    return new Twin(id, L, B, group);
+  }
+
+  constructor(id, L, B, group) {
+    this.id = id; this.L = L; this.B = B; this.group = group;
+    this.fn = RT.load(B.js);
+    this.RT = RT;
+    // prim path -> Object3D (the composer names objects by prim name, one per prim)
+    this.byPath = new Map();
+    const walk = (obj, p) => {
+      for (const ch of obj.children) {
+        const cp = (p === "/" ? "/" : p + "/") + ch.name;
+        if (!this.byPath.has(cp)) { this.byPath.set(cp, ch); }
+        walk(ch, cp);
+      }
+    };
+    walk(group, "/");
+    this.mats = new Map();     // material prim path -> [three materials]
+    group.traverse((o) => {
+      if (!o.isMesh) { return; }
+      o.castShadow = o.receiveShadow = true;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        const p = m.userData.usdPath;
+        if (p) {
+          if (!this.mats.has(p)) { this.mats.set(p, []); }
+          this.mats.get(p).push(m);
+          m.userData.base = { color: m.color.clone(), emissive: m.emissive.clone(), ei: m.emissiveIntensity };
+        }
+        if (m.transmission > 0 || m.opacity < 0.5) { m.transparent = true; m.depthWrite = false; }
+      }
+    });
+    // what the stage itself hides (visibility = invisible), and the scene parts the viewer replaces
+    for (const [p, o] of this.byPath) {
+      if (this.L.get(p, "visibility") === "invisible") { o.visible = false; }
+      const t = this.L.prim(p)?.fields.typeName;
+      if (/Env\/(Floor|Sky|Camera)$/.test(p) || t === "Camera" || t === "DomeLight") { o.visible = false; }
+      if (o.isLight) { o.userData.baseIntensity = o.intensity; }
+    }
+    for (const b of B.bodies) {
+      const o = this.byPath.get(`${B.root}/Bodies/${b}`);
+      if (o) { o.matrixAutoUpdate = false; }
+    }
+    // a picture texture on a screen whose uv0 tiles (raster UVs far outside 0..1): show it once over the face (uv1)
+    const pics = new Set(B.effects.filter((e) => e.kind === "emissive_texture" && e.target).flatMap((e) => this.mats.get(e.target) || []));
+    group.traverse((o) => {
+      if (!o.isMesh || !o.geometry.attributes.uv) { return; }
+      const ms = (Array.isArray(o.material) ? o.material : [o.material]).filter((m) => pics.has(m) && m.emissiveMap);
+      if (!ms.length) { return; }
+      const uv = o.geometry.attributes.uv; let lo = Infinity, hi = -Infinity;
+      for (let i = 0; i < uv.array.length; i++) { lo = Math.min(lo, uv.array[i]); hi = Math.max(hi, uv.array[i]); }
+      if (lo >= -0.01 && hi <= 1.01) { return; }
+      planarUV(o);
+      for (const m of ms) { m.emissiveMap.channel = 1; if (m.map) { m.map.channel = 1; } m.needsUpdate = true; }
+    });
+    this.fills = new Map();
+    for (const e of B.effects) {
+      if (e.kind === "scale" && this.byPath.get(e.target)) {
+        const o = this.byPath.get(e.target);
+        o.matrixAutoUpdate = false; o.updateMatrix();
+        this.fills.set(e.target, o.matrix.clone());
+      }
+    }
+    this.jmap = Object.fromEntries(B.joints.map((j) => [j.id, j]));
+    this.S = this.fn.init(); this.t = 0;
+    this.cv = Object.fromEntries(B.controls.map((c) => [c.id, c.default]));
+    this.ev = this.fn.effects(this.S, this.cv, 0);
+    this.apply();
+  }
+
+  /** Frame i of a recorded timeline R {T, C, X, E} becomes the twin's state. */
+  setFrame(R, i) {
+    this.t = R.T[i];
+    this.cv = Object.fromEntries(this.B.controls.map((c) => [c.id, R.C[c.id][i]]));
+    this.S = Object.fromEntries(this.B.states.map((s) => [s.id, R.X[s.id][i]]));
+    this.ev = Object.fromEntries(this.B.effects.map((e) => [e.name, R.E[e.name][i]]));
+    this.apply();
+  }
+
+  /** Show frame i of a recorded timeline without touching the live state (the world keeps stepping from it). */
+  showFrame(R, i) {
+    const live = { t: this.t, cv: this.cv, S: this.S, ev: this.ev };
+    this.setFrame(R, i);
+    Object.assign(this, live);
+  }
+
+  /** Effects -> scene, as tools/twin_runtime.py make_tracks writes them into USD. */
+  apply() {
+    const B = this.B, jv = {};
+    for (const c of B.controls) {
+      const j = this.jmap[c.joint];
+      if (j && j.range) {
+        const [lo, hi] = j.range, [r0, r1] = c.range;
+        jv[j.id] = lo + Math.min(Math.max((this.cv[c.id] - r0) / Math.max(r1 - r0, 1e-9), 0), 1) * (hi - lo);
+      }
+    }
+    for (const e of B.effects) {
+      const v = Number(this.ev[e.name] ?? 0);
+      const tgt = e.target;
+      if (!tgt) { continue; }
+      if (e.kind === "joint") { jv[tgt.split("/").pop()] = v; continue; }
+      if (e.kind === "visibility") { const o = this.byPath.get(tgt); if (o) { o.visible = v > 0.5; } continue; }
+      if (e.kind === "light") {
+        const o = this.byPath.get(tgt);
+        if (o && o.isLight) { o.intensity = (o.userData.baseIntensity || 1) * Math.max(v, 0); }
+        continue;
+      }
+      if (e.kind === "scale") {
+        const o = this.byPath.get(tgt), base = this.fills.get(tgt);
+        if (o && base) {
+          const s = Math.max(v, 1e-4);
+          o.matrix.copy(base).multiply(new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, s, e.scaleBase * (1 - s), 0, 0, 0, 1));
+          o.matrixWorldNeedsUpdate = true;
+        }
+        continue;
+      }
+      const ms = this.mats.get(tgt);
+      if (!ms) { continue; }
+      const col = e.color || [1, 1, 1];
+      for (const m of ms) {
+        if (e.kind === "emissive") {
+          m.emissive.setRGB(col[0], col[1], col[2], THREE.LinearSRGBColorSpace);
+          m.emissiveIntensity = Math.max(v, 0) * 2.0;
+        } else if (e.kind === "color") {
+          if (!m.map) { m.color.setRGB(col[0] * v, col[1] * v, col[2] * v, THREE.LinearSRGBColorSpace); }
+        } else if (e.kind === "emissive_texture") {
+          if (m.emissiveMap) {        // a connected emissiveColor texture: the factor must be white or the map multiplies to black
+            if (m.emissive.r + m.emissive.g + m.emissive.b === 0) m.emissive.setRGB(1, 1, 1);
+            m.emissiveIntensity = Math.max(v, 0);
+          } else { m.emissive.setScalar(Math.max(v, 0)); }
+        } else if (e.kind === "material_param") {
+          const p = e.param || "roughness";
+          if (p === "roughness") { m.roughness = v; } else if (p === "metallic") { m.metalness = v; }
+          else if (p === "opacity") { m.opacity = v; m.transparent = v < 1; }
+          else if (p === "coat") { m.clearcoat = v; } else if (p === "transmission") { m.transmission = v; }
+        }
+      }
+    }
+    if (B.bodies.length) {
+      const T = bodyMatrices(B, jv);
+      for (const b of B.bodies) {
+        const o = this.byPath.get(`${B.root}/Bodies/${b}`);
+        if (o) { o.matrix.copy(T[b]); o.matrixWorldNeedsUpdate = true; }
+      }
+    }
+  }
+}

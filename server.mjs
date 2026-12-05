@@ -1,81 +1,93 @@
-// kami server: serves the three.js twin viewer and, READ ONLY, flexo's twin packages and runtime.
-//   node server.mjs [--port 8791]
-// /                      -> web/index.html (twin list)      /twin.html?id=<twin>   -> the viewer
-// /pkg/<id>/<file>       -> /Volumes/extern/luc/flexo/package/<id>/<file>  (kept in RAM after the first read:
-//                           flexo's disk is slow and busy)
-// /flexo/twin_runtime.mjs -> flexo tools/twin_runtime.mjs (the embedded-JS runner, used as is)
-// /api/twins             -> [{id, usda_mb, hero}]
+// kami's server: the three.js app, and flexo's twin packages and runtime, READ ONLY.
+//   node server.mjs            (KAMI_PORT, KAMI_FLEXO)
+//
+//   /                         the app (?ids=a,b opens objects; see README)
+//   /world.html, /twin.html   old addresses, redirected to /
+//   /api/twins                [{id, usda_mb, hero}]
+//   /thumb/<id>.jpg           a small JPEG of the package's renders/hero.png (made once with sips, kept in cache/)
+//   /pkg/<id>/<file>          flexo/package/<id>/<file>, kept in RAM after the first read (flexo's disk is slow)
+//   /flexo/twin_runtime.mjs   flexo/tools/twin_runtime.mjs, the runner of the JS each twin carries
+//   /vendor/three/…           node_modules/three
+//   /out/…                    films
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { execFile } from "node:child_process";
+import { ROOT, FLEXO, PORT, OUT, SKIP } from "./lib/config.mjs";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const FLEXO = "/Volumes/extern/luc/flexo";
 const PKG = path.join(FLEXO, "package");
-const WEB = path.join(HERE, "web");
-const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript",
-  ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
-  ".usda": "text/plain; charset=utf-8", ".usd": "application/octet-stream", ".usdz": "model/vnd.usdz+zip",
-  ".css": "text/css", ".mp4": "video/mp4", ".exr": "application/octet-stream", ".hdr": "application/octet-stream" };
-const AVOID = new Set(["aeron_b"]);   // 2.2 GB
+const WEB = path.join(ROOT, "web");
+const THREE_DIR = path.join(ROOT, "node_modules", "three");
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+  ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml",
+  ".usda": "text/plain; charset=utf-8", ".usdz": "model/vnd.usdz+zip", ".mp4": "video/mp4", ".exr": "application/octet-stream" };
 const ram = new Map();
+const THUMBS = path.join(ROOT, "cache", "thumbs");
 
-function inside(base, p) {
-  const r = path.resolve(base, p);
-  return r === base || r.startsWith(base + path.sep) ? r : null;
+// thumbnails: one sips at a time (flexo's disk is the bottleneck), remade when the render changes
+let thumbQueue = Promise.resolve();
+function thumb(id) {
+  const src = path.join(PKG, id, "renders", "hero.png"), dst = path.join(THUMBS, `${id}.jpg`);
+  const job = thumbQueue.then(async () => {
+    const s = await fs.promises.stat(src);
+    const d = await fs.promises.stat(dst).catch(() => null);
+    if (d && d.mtimeMs >= s.mtimeMs) return dst;
+    await fs.promises.mkdir(THUMBS, { recursive: true });
+    await new Promise((ok, ko) => execFile("sips", ["-Z", "360", "-s", "format", "jpeg", "-s", "formatOptions", "80", src, "--out", dst], (e) => (e ? ko(e) : ok())));
+    return dst;
+  });
+  thumbQueue = job.catch(() => {});
+  return job;
 }
+
+const inside = (base, p) => { const r = path.resolve(base, p); return r === base || r.startsWith(base + path.sep) ? r : null; };
 
 async function readCached(file) {
   const st = await fs.promises.stat(file);
   const hit = ram.get(file);
-  if (hit && hit.mtime === st.mtimeMs) { return hit.data; }
+  if (hit && hit.mtime === st.mtimeMs) return hit.data;
   const data = await fs.promises.readFile(file);
-  if (data.length < 400e6) { ram.set(file, { mtime: st.mtimeMs, data }); }
+  if (data.length < 400e6) ram.set(file, { mtime: st.mtimeMs, data });
   return data;
 }
 
 async function send(res, file) {
+  if (!file) { res.writeHead(403); return res.end(); }
   try {
     const data = await readCached(file);
-    res.writeHead(200, { "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
-      "Content-Length": data.length, "Cache-Control": "no-cache" });
+    res.writeHead(200, { "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream", "Content-Length": data.length, "Cache-Control": "no-cache" });
     res.end(data);
-  } catch (e) {
-    res.writeHead(404); res.end("not found");
-  }
+  } catch { res.writeHead(404); res.end("not found"); }
 }
 
-export function start(port = 8791) {
+function twins() {
+  return fs.readdirSync(PKG).filter((d) => !SKIP.has(d) && fs.existsSync(path.join(PKG, d, d + ".usda"))).sort().map((id) => ({
+    id, usda_mb: +(fs.statSync(path.join(PKG, id, id + ".usda")).size / 1e6).toFixed(1),
+    hero: fs.existsSync(path.join(PKG, id, "renders", "hero.png")) }));
+}
+
+export function start(port = PORT) {
   const srv = http.createServer(async (req, res) => {
     const u = new URL(req.url, "http://x");
     const p = decodeURIComponent(u.pathname);
-    if (p === "/api/twins") {
-      const ids = fs.readdirSync(PKG).filter((d) => !AVOID.has(d) && fs.existsSync(path.join(PKG, d, d + ".usda")));
-      const out = ids.map((id) => ({ id, usda_mb: +(fs.statSync(path.join(PKG, id, id + ".usda")).size / 1e6).toFixed(1),
-        hero: fs.existsSync(path.join(PKG, id, "renders", "hero.png")) }));
-      res.writeHead(200, { "Content-Type": "application/json" });
-      return res.end(JSON.stringify(out));
+    if (p === "/world.html") { res.writeHead(301, { Location: "/" + u.search }); return res.end(); }
+    if (p === "/twin.html") { const id = u.searchParams.get("id"); res.writeHead(301, { Location: id ? `/?ids=${encodeURIComponent(id)}` : "/" }); return res.end(); }
+    if (p === "/api/twins") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(twins())); }
+    if (p === "/flexo/twin_runtime.mjs") return send(res, path.join(FLEXO, "tools", "twin_runtime.mjs"));
+    if (p.startsWith("/thumb/")) {
+      const id = path.basename(p, ".jpg");
+      if (!/^[\w-]+$/.test(id) || SKIP.has(id)) { res.writeHead(404); return res.end(); }
+      try { return send(res, await thumb(id)); } catch { res.writeHead(404); return res.end(); }
     }
-    if (p === "/flexo/twin_runtime.mjs") { return send(res, path.join(FLEXO, "tools", "twin_runtime.mjs")); }
-    if (p.startsWith("/pkg/")) {
-      const f = inside(PKG, p.slice(5));
-      if (!f || AVOID.has(p.split("/")[2])) { res.writeHead(403); return res.end(); }
-      return send(res, f);
-    }
-    if (p.startsWith("/out/")) {
-      const f = inside(path.join(HERE, "out"), p.slice(5));
-      return f ? send(res, f) : (res.writeHead(403), res.end());
-    }
-    const f = inside(WEB, p === "/" ? "index.html" : p.slice(1));
-    return f ? send(res, f) : (res.writeHead(403), res.end());
+    if (p.startsWith("/pkg/")) return send(res, SKIP.has(p.split("/")[2]) ? null : inside(PKG, p.slice(5)));
+    if (p.startsWith("/vendor/three/")) return send(res, inside(THREE_DIR, p.slice(14)));
+    if (p.startsWith("/out/")) return send(res, inside(OUT, p.slice(5)));
+    return send(res, inside(WEB, p === "/" ? "index.html" : p.slice(1)));
   });
-  return new Promise((ok) => srv.listen(port, "127.0.0.1", () => ok(srv)));
+  return new Promise((ok, ko) => { srv.once("error", ko); srv.listen(port, "127.0.0.1", () => ok(srv)); });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const i = process.argv.indexOf("--port");
-  const port = i > 0 ? +process.argv[i + 1] : 8791;
-  await start(port);
-  console.log(`kami: http://127.0.0.1:${port}/`);
+  await start(PORT);
+  console.log(`kami: http://127.0.0.1:${PORT}/`);
 }

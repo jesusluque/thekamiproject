@@ -1,44 +1,24 @@
 #!/usr/bin/env node
-// kami-mcp: flexo's twins as MCP objects in ONE three.js world (headless Chrome), MCP stdio (JSON-RPC 2.0).
-// Laid out like flexo's multiplexer (fab/SCHEMA.md «MCP per object», `--all`): fixed tools, each with an optional
-// `object` (default: the selected one), plus «Ports and connections» (twin_ports / twin_connect / twin_disconnect /
-// twin_links) and kami's own: twin_view (a three.js picture) and twin_video (film the session, optional Telegram).
-// Every twin is read from package/<id>/<id>.usda by three.js; its tools come from its USD manifest (twin:mcp:manifest).
-// All loaded twins share one clock (a room); linked twins exchange port fields every substep (one-substep latency).
+// kami-mcp: flexo's twins as MCP objects in one three.js world (headless Chrome on kami's app), MCP over stdio.
+// Laid out like flexo's multiplexer (fab/SCHEMA.md «MCP per object»): fixed tools with an optional `object` (default:
+// the selected one), the port tools («Ports and connections»), and kami's own: twin_view (a picture) and twin_video
+// (a film of the session). Each twin's tools come from its USD manifest (twin:mcp:manifest).
 //
-//   claude mcp add kami -- node /Volumes/extern/spe/kami/kami-mcp.mjs
-import fs from "node:fs";
+//   claude mcp add kami -- node /Volumes/extern/spe/kami/bin/kami-mcp.mjs
 import path from "node:path";
 import readline from "node:readline";
-import { spawn, execFile } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import puppeteer from "puppeteer-core";
+import { execFile } from "node:child_process";
+import { FLEXO, OUT, PORT } from "../lib/config.mjs";
+import { ensureServer, openPage, mp4, telegram } from "../lib/browser.mjs";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const PORT = 8791;
-const FLEXO = "/Volumes/extern/luc/flexo";
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const W = 1280, H = 720;
 const log = (...a) => process.stderr.write(`[kami-mcp] ${a.join(" ")}\n`);
 
 class InputError extends Error {}
 let browser = null, page = null;
 
-async function ensureServer() {
-  try { await fetch(`http://127.0.0.1:${PORT}/api/twins`); return; } catch { /* start it here */ }
-  const { start } = await import("./server.mjs");
-  await start(PORT);
-}
-
 async function world() {
-  if (page) return page;
-  await ensureServer();
-  browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
-  page = await browser.newPage();
-  await page.setViewport({ width: W, height: H });
-  page.on("pageerror", (e) => log("pageerror", e.message));
-  await page.goto(`http://127.0.0.1:${PORT}/world.html?headless=1&w=${W}&h=${H}`, { timeout: 0 });
-  await page.waitForFunction("window.kami && window.kami.ready", { timeout: 0, polling: 300 });
+  if (!page) ({ browser, page } = await openPage(`headless=1&w=${W}&h=${H}`, { width: W, height: H, onError: (m) => log("page error:", m) }));
   return page;
 }
 
@@ -73,22 +53,16 @@ function ask(id, question) {
     (e, so, se) => (e ? ko(new Error((se || e.message).slice(-800))) : ok(JSON.parse(so)))));
 }
 
-async function film(from = 0, out = null, focus = null, focusAt = 0.5) {
+async function film(from = 0, focus = null, focusAt = 0.5) {
   const p = await world();
   const n = await p.evaluate((f, o, a) => kami.film(f, o, a), from, focus, focusAt);
-  out ||= path.join(HERE, "out", `world_${Date.now()}.mp4`);
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-",
-    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", out], { stdio: ["pipe", "ignore", "inherit"] });
+  const enc = mp4(path.join(OUT, `session_${Date.now()}.mp4`));
   for (let i = 0; i < n; i++) {
     await p.evaluate((i) => kami.seek(i), i);
-    const jpg = await p.screenshot({ type: "jpeg", quality: 92 });
-    if (!ff.stdin.write(jpg)) await new Promise((r) => ff.stdin.once("drain", r));
+    await enc.frame(await p.screenshot({ type: "jpeg", quality: 92 }));
   }
-  ff.stdin.end();
-  await new Promise((r) => ff.on("close", r));
   await p.evaluate("kami.view()");
-  return { path: out, frames: n, seconds: +(n / 30).toFixed(3) };
+  return enc.close();
 }
 
 // ------------------------------------------------------------------ tools
@@ -102,7 +76,7 @@ const TOOLS = [
   { name: "run_script", description: "Actions in twin_runtime's grammar, from now: '[t|+dt] press|hold|set|toggle|release|type|wait|key …' (lines or ';').", inputSchema: { type: "object", required: ["script"], properties: { ...OBJ, script: { type: "string" }, settle: { ...SETTLE, default: 1 }, duration: { type: "number", minimum: 0 } } } },
   { name: "type_keys", description: "Type keys on an object with buttons (type <keys>).", inputSchema: { type: "object", required: ["keys"], properties: { ...OBJ, keys: { type: "string" }, settle: SETTLE } } },
   { name: "get_state", description: "States (all or the names given), controls, readout, active effects and port views.", inputSchema: { type: "object", properties: { ...OBJ, names: { type: "array", items: { type: "string" } }, effects: { type: "boolean", default: true } } } },
-  { name: "ask", description: "Ask the object (flexo tools/twin_ask.py from a fresh start, from its USD); apply = also run its script live here.", inputSchema: { type: "object", required: ["question"], properties: { ...OBJ, question: { type: "string" }, apply: { type: "boolean", default: false } } } },
+  { name: "ask", description: "Ask the object in words (flexo's tools/twin_ask.py on its USD); apply = also run the script it answers with, live here.", inputSchema: { type: "object", required: ["question"], properties: { ...OBJ, question: { type: "string" }, apply: { type: "boolean", default: false } } } },
   { name: "reset", description: "Back to init() for every object in the world (t = 0, links kept).", inputSchema: { type: "object", properties: {} } },
   { name: "describe", description: "What the object is and how to operate it (twin:doc:*), and its ports.", inputSchema: { type: "object", properties: { ...OBJ, lang: { type: "string", enum: ["en", "es", "both"], default: "en" } } } },
   { name: "list_controls", description: "The object's controls with their per-object tool and inputSchema (from its USD manifest).", inputSchema: { type: "object", properties: { ...OBJ } } },
@@ -122,8 +96,9 @@ function line(r) {
   if (r.action) parts.push(r.action);
   if (r.t !== undefined) parts.push(`t=${(+r.t).toFixed(3)} s`);
   if (ro) parts.push(ro);
-  if (r.ports) for (const v of Object.values(r.ports)) if (v.direction === "in") parts.push(`${v.port}: ${v.receiving ? "receiving" + (v.shows ? ` «${v.shows.join(" / ")}»` : "") : "not receiving (" + v.why + ")"}`);
+  if (r.ports && !Array.isArray(r.ports)) for (const v of Object.values(r.ports)) if (v.direction === "in" && "receiving" in v) parts.push(`${v.port}: ${v.receiving ? "receiving" + (v.shows ? ` «${v.shows.join(" / ")}»` : "") : "not receiving (" + v.why + ")"}`);
   if (r.answer) parts.push(String(r.answer).split("\n")[0]);
+  if (!parts.length || (parts.length === 1 && r.summary)) parts.push(String(r.summary || "").slice(0, 200));
   return parts.join(" · ") || JSON.stringify(r).slice(0, 200);
 }
 const result = (r) => ({ content: [{ type: "text", text: line(r) }, { type: "text", text: JSON.stringify(r) }], structuredContent: r });
@@ -174,11 +149,8 @@ async function callTool(name, a = {}) {
       return { content: [{ type: "image", data: Buffer.from(png).toString("base64"), mimeType: "image/png" }, { type: "text", text: `objects: ${objs.join(", ") || "none"}` }] };
     }
     case "twin_video": {
-      const v = await film(a.from || 0, null, a.focus || null, a.focus_at ?? 0.5);
-      if (a.telegram) {
-        await new Promise((ok, ko) => execFile("/Users/muriel/bin/tg", ["--from", "kami", "-f", v.path, a.telegram], (e) => (e ? ko(e) : ok())));
-        v.telegram = "sent";
-      }
+      const v = await film(a.from || 0, a.focus || null, a.focus_at ?? 0.5);
+      if (a.telegram) { await telegram(v.path, a.telegram); v.telegram = "sent"; }
       return result(v);
     }
     default: throw new InputError(`unknown tool '${name}'`);
@@ -211,7 +183,7 @@ async function handle({ id, method, params = {} }) {
     let res;
     if (method === "initialize") {
       const v = ["2025-06-18", "2025-03-26", "2024-11-05"].includes(params.protocolVersion) ? params.protocolVersion : "2025-06-18";
-      res = { protocolVersion: v, serverInfo: { name: "kami", version: "0.2.0" }, capabilities: { tools: {}, resources: {} },
+      res = { protocolVersion: v, serverInfo: { name: "kami", version: "1.0.0" }, capabilities: { tools: {}, resources: {} },
         instructions: "flexo's executable twins in one three.js world. list_objects, select_object(id), then operate / run_script / get_state / ask (object defaults to the selected one). Ports: twin_ports, twin_connect(from \"<id>.<port>\", to \"<id>.<port>\"), twin_links. twin_view shows the world; twin_video films the session." };
     } else if (method === "ping") res = {};
     else if (method === "tools/list") res = { tools: TOOLS };

@@ -1,0 +1,226 @@
+// kami: flexo's twins in one three.js world. A person gets the stage and the MCP panel; automation (bin/kami-mcp.mjs,
+// bin/kami-film.mjs) drives the same page headless through window.kami.
+//
+// URL: ?ids=a,b  objects to open · headless  no panel (MCP / films) · w, h  stage size when headless · orbit  film swing
+//      hdri=interior|studio|room · bg=1 blur bgi  HDRI background · ao=1 aoi aor  ambient occlusion · env  light intensity
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { Twin } from "/core/twin.js";
+import { World } from "/core/world.js";
+import { InputError } from "/core/script.js";
+import { Stage } from "./stage.js";
+import { renderHud } from "./hud.js";
+import { Panel } from "./panel.js";
+
+const Q = new URLSearchParams(location.search);
+const UI = !Q.has("headless");
+const $ = (s) => document.querySelector(s);
+const PANEL_W = 380;
+const fmt = (v) => { if (Math.abs(v) < 1e-9) v = 0; const a = Math.abs(v); return a >= 1e6 || (a > 0 && a < 0.001) ? v.toExponential(2) : String(Math.round(v * 1000) / 1000); };
+const num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
+
+document.body.classList.toggle("ui", UI);
+const host = $("#stage");
+const size = () => (UI ? [Math.max(320, innerWidth - PANEL_W), innerHeight] : [num("w", 1280), num("h", 720)]);
+let [W, H] = size();
+host.style.width = W + "px"; host.style.height = H + "px";
+
+const stage = new Stage(host, W, H, {
+  hdri: Q.get("hdri") || "interior", env: num("env", 1), bg: Q.get("bg") === "1", blur: num("blur", 0.25), bgi: num("bgi", 0.6),
+  ao: Q.get("ao") === "1", aoi: num("aoi", 1), aor: num("aor", 0.25) }, num("orbit", 14));
+await stage.setHdri(stage.V.hdri);
+
+const world = new World();
+const status = {
+  show(msg) { const el = $("#status"); el.className = "status loading"; el.querySelector(".msg").textContent = msg; el.hidden = !msg; },
+  error(msg) { const el = $("#status"); el.className = "status error"; el.querySelector(".msg").textContent = msg; el.hidden = false; },
+  hide() { $("#status").hidden = true; },
+};
+$("#status .dismiss").addEventListener("click", () => status.hide());
+
+const app = {
+  world, stage, selected: null, busy: false, last: null, act: "", available: [],
+  render() { renderHud($("#hud"), world, app.act); stage.draw(); },
+  refresh() { app.render(); panel?.render(); },
+
+  /** Load an object into the world (once); select = make it the panel's object. */
+  async open(id, select = false) {
+    if (world.sessions.has(id)) { if (select) app.select(id); return world.get(id); }
+    status.show(`Cargando ${id}…`);
+    try {
+      const tw = await Twin.load(id, (m) => status.show(m));
+      let title = id;
+      try { const sp = await (await fetch(`/pkg/${id}/spec.json`)).json(); title = String(sp.name || id).split("(")[0].trim(); } catch { /* no spec.json */ }
+      stage.add(tw.group);
+      const s = world.add(tw);
+      s.title = title;
+      if (select || !app.selected) app.selected = id;
+      stage.layout([...world.sessions.values()].map((x) => x.tw.group));
+      if (orbit) { orbit.target.copy(stage.ctr); orbit.update(); }
+      status.hide();
+      app.refresh();
+      return s;
+    } catch (e) {
+      if (UI) status.error(`No se pudo abrir ${id}: ${e.message}`); else status.hide();
+      throw e;
+    }
+  },
+  select(id) { app.selected = id; panel?.render(); },
+  setView(o, rerenderPanel = true) {
+    const hdri = o.hdri; delete o.hdri;
+    Object.assign(stage.V, o);
+    const done = hdri && hdri !== stage.V.hdri ? stage.setHdri(hdri) : Promise.resolve(stage.applyView());
+    return done.then(() => { app.render(); if (rerenderPanel) panel?.render(); return { ...stage.V }; });
+  },
+
+  /** One tool call: the object's own tools, or the world's port tools. Animated unless `still`. */
+  async call(id, name, args = {}, still = false) {
+    if (app.busy) return null;
+    app.busy = true; panel?.render();
+    const f0 = world.history.length;
+    const label = `${id}.${name}(${JSON.stringify(args)})`;
+    try {
+      let r;
+      if (name === "twin_ports") r = { objects: world.portsInfo(args.object || null) };
+      else if (name === "twin_connect") r = world.connect(args.from, args.to);
+      else if (name === "twin_disconnect") r = world.disconnect(args.to);
+      else if (name === "twin_links") r = links();
+      else r = world.get(id).call(name, args);
+      if (r?.action) app.act = `${id}: ${r.action}`;
+      app.last = { call: label, ok: true, r };
+      if (!still) await play(Math.max(0, f0 - 1));
+      return r;
+    } catch (e) {
+      app.last = { call: label, ok: false, r: String(e.message || e) };
+      throw e;
+    } finally {
+      app.busy = false; app.refresh();
+    }
+  },
+};
+const links = () => ({ links: world.links.map((l) => ({ ...world.describeLink(l), receiver: world.inView(l.dst, l.dport) })) });
+
+/** The frames a call added, in real time; the scene ends at the present. */
+async function play(f0) {
+  const n = world.history.length - f0;
+  if (n <= 1) return;
+  const R = world.timeline(f0), t1 = world.t, ids = [...world.sessions.keys()], t0 = performance.now();
+  for (;;) {
+    const i = Math.min(n - 1, Math.floor((performance.now() - t0) / 1000 * world.fps));
+    for (const id of ids) world.get(id).tw.showFrame(R[id], i);
+    world.t = R[ids[0]].T[i];
+    app.render();
+    if (i >= n - 1) break;
+    await new Promise((r) => requestAnimationFrame(r));
+  }
+  world.t = t1;
+}
+
+// ------------------------------------------------------------------ interactive: panel, orbit, resize
+let panel = null, orbit = null;
+if (UI) {
+  panel = new Panel(app, $("#panel"), $("#picker"));
+  orbit = new OrbitControls(stage.camera, stage.renderer.domElement);
+  orbit.enableDamping = true;
+  const loop = () => { if (orbit.update()) stage.draw(); requestAnimationFrame(loop); };
+  loop();
+  addEventListener("resize", () => {
+    [W, H] = size(); host.style.width = W + "px"; host.style.height = H + "px";
+    stage.resize(W, H); app.render();
+  });
+  fetch("/api/twins").then((r) => r.json()).then((t) => { app.available = t; if (!$("#picker").hidden) panel.renderPicker(); });
+}
+
+// ------------------------------------------------------------------ automation API (MCP server, films)
+const wrap = (f) => async (...a) => {
+  try { return { ok: true, result: await f(...a) }; }
+  catch (e) { return { ok: false, input: e instanceof InputError, error: String(e.message || e) }; }
+};
+const sess = (id) => world.get(id || app.selected);
+let film = null, seg = null;
+
+/** The caption of frame i: the last control change of the second before it. */
+function caption(R, i) {
+  for (const [id, s] of world.sessions) {
+    const C = R[id].C;
+    for (let k = i; k > Math.max(0, i - world.fps); k--) {
+      for (const c of s.tw.B.controls) {
+        const v = C[c.id];
+        if (Math.abs(v[k] - v[k - 1]) > 1e-9 && (c.kind !== "button" || v[k] > v[k - 1])) return `${id}: ${c.label || c.id}${c.kind === "button" ? "" : " → " + fmt(v[k])}`;
+      }
+    }
+  }
+  return "";
+}
+
+window.kami = {
+  ready: false,
+  open: wrap(async (id) => { const s = await app.open(id); return { object: id, manifest: s.manifest, ports: Object.values(s.ports) }; }),
+  select: wrap(async (id) => { await app.open(id, true); return { selected: id }; }),
+  objects: () => [...world.sessions.keys()],
+  selected: () => app.selected,
+  manifest: (id) => sess(id).manifest,
+  /** control id -> {kind, default, tool, verb} (from the manifest) */
+  controls: (id) => Object.fromEntries(sess(id).tw.B.controls.map((c) => {
+    const t = sess(id).manifest.tools.find((x) => x._meta?.["twin/control"] === c.id);
+    return [c.id, { kind: c.kind, default: c.default, tool: t?.name, verb: t?._meta?.["twin/verb"] }];
+  })),
+  call: wrap((id, name, args) => app.call(id || app.selected, name, args || {}, true)),
+  resource: wrap((uri) => sess(/^twin:\/\/([^/]+)/.exec(uri)?.[1]).resource(uri)),
+  ports: wrap((id) => world.portsInfo(id)),
+  connect: wrap((from, to) => app.call(app.selected, "twin_connect", { from, to }, true)),
+  disconnect: wrap((to) => app.call(app.selected, "twin_disconnect", { to }, true)),
+  links: wrap(() => links()),
+  frames: () => world.history.length,
+  view: () => { stage.place(0.5); app.render(); return true; },
+  settings: (o = {}) => app.setView({ ...o }),
+
+  /** Film the history from frame `from`: n = film(); then seek(i) for i < n. focus = an object whose screen the camera closes in on. */
+  film(from = 0, focus = null, focusAt = 0.5) {
+    film = { R: world.timeline(from), focus, focusAt };
+    return film.R[[...world.sessions.keys()][0]].T.length;
+  },
+  seek(i) {
+    const ids = [...world.sessions.keys()], R = film.R, n = R[ids[0]].T.length;
+    for (const id of ids) world.get(id).tw.showFrame(R[id], i);
+    world.t = R[ids[0]].T[i];
+    world.paintScreens();
+    app.act = caption(R, i);
+    const u = i / Math.max(n - 1, 1), s = film.focus && world.sessions.get(film.focus);
+    const close = s?.screen ? stage.closeUp(s.tw.group, s.screen.mats) : null;
+    stage.place(u, close ? Math.min(1, Math.max(0, (u - film.focusAt) / 0.12)) : 0, close);
+    app.render();
+    return true;
+  },
+
+  /** Filming the panel: point at a tool's widget, press it, run the call still, then show its frames one by one. */
+  ui: {
+    point: (tool, args) => panel?.point(tool, args) ?? false,
+    hit: (tool) => panel?.hit(tool) ?? false,
+    async call(id, tool, args) {
+      const f0 = world.history.length;
+      let error = null;
+      try { await app.call(id, tool, args, true); } catch (e) { error = String(e.message || e); }
+      const n = world.history.length - f0;
+      seg = n > 0 ? { R: world.timeline(f0), n, t1: world.t } : null;
+      panel?.point(tool, args);
+      return { frames: n, ok: !error, error };
+    },
+    frame(i) {
+      if (!seg) return false;
+      for (const id of world.sessions.keys()) world.get(id).tw.showFrame(seg.R[id], i);
+      world.t = i === seg.n - 1 ? seg.t1 : seg.R[[...world.sessions.keys()][0]].T[i];
+      const C = seg.R[app.selected]?.C;
+      if (C) panel?.showValues(C, i);
+      app.render();
+      return true;
+    },
+  },
+};
+
+// ------------------------------------------------------------------ start
+const ids = (Q.get("ids") || "").split(",").filter(Boolean);
+for (const id of ids) { try { await app.open(id); } catch { /* shown in the status card */ } }
+if (UI && !world.sessions.size) panel.openPicker();
+panel?.render();
+app.render();
+window.kami.ready = true;

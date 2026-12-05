@@ -1,16 +1,16 @@
 {
   "name": "kami",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "description": "flexo's executable USD twins in three.js, each one an MCP object",
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.mjs",
+    "mcp": "node bin/kami-mcp.mjs",
+    "film": "node bin/kami-film.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
-    "puppeteer-core": "^24.43.1"
+    "puppeteer-core": "^24.43.1",
+    "three": "0.187.0"
   }
 }

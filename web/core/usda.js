@@ -1,0 +1,171 @@
+// USDA text -> layer specs (three's USDAParser) -> the twin's Function block (as flexo's tools/twin_runtime.py reads it).
+import { USDAParser } from "three/addons/loaders/usd/USDAParser.js";
+
+// ------------------------------------------------------------------ USDA text: triple-quoted strings, done right
+// three's USDAParser finds ''' / """ anywhere, even inside another string (a ZX Spectrum key is labelled '''), and
+// then mis-reads the rest of the layer. Here every string is scanned in order and each triple-quoted one becomes an
+// ordinary "..." string with \n and \" escapes, so the parser never sees a triple quote.
+export function normalizeUsda(text) {
+  const out = [];
+  let i = 0, last = 0;
+  const n = text.length;
+  while (i < n) {
+    const ch = text.charCodeAt(i);
+    if (ch === 35) {                                   // # comment to the end of the line
+      const e = text.indexOf("\n", i); i = e < 0 ? n : e; continue;
+    }
+    if (ch === 34 || ch === 39) {                      // " or '
+      const q = text[i];
+      if (text[i + 1] === q && text[i + 2] === q) {   // triple
+        const end = text.indexOf(q + q + q, i + 3);
+        const body = text.slice(i + 3, end < 0 ? n : end);
+        out.push(text.slice(last, i));
+        let b = "";
+        for (let k = 0; k < body.length; k++) {
+          const c = body[k];
+          if (c === "\\") { b += c + (body[k + 1] ?? ""); k++; }
+          else if (c === '"') b += '\\"';
+          else if (c === "'") b += "\\'";
+          else if (c === "\n") b += "\\n";
+          else if (c !== "\r") b += c;
+        }
+        out.push('"' + b + '"');
+        i = end < 0 ? n : end + 3; last = i; continue;
+      }
+      const s0 = i;
+      for (i = i + 1; i < n; i++) {                   // single-line string with escapes
+        const c = text.charCodeAt(i);
+        if (c === 92) i++; else if (text[i] === q || c === 10) break;
+      }
+      i++;
+      const seg = text.slice(s0 + 1, i - 1);
+      if (seg.includes("\'\'\'") || seg.includes('"""')) {   // a triple inside: escape its quotes for the parser
+        out.push(text.slice(last, s0 + 1));
+        out.push(seg.replace(/(^|[^\\])(['"])/g, "$1\\$2").replace(/(^|[^\\])(['"])/g, "$1\\$2"));
+        last = i - 1;
+      }
+      continue;
+    }
+    i++;
+  }
+  out.push(text.slice(last));
+  return out.join("");
+}
+
+/** USDA text -> {data (for USDComposer), L (Layer), B (twin block)}. */
+export function parseUsda(text) {
+  const data = new USDAParser().parseData(normalizeUsda(text));
+  const L = new Layer(data.specsByPath);
+  return { data, L, B: readTwin(L) };
+}
+
+// ------------------------------------------------------------------ reading the USD layer (specsByPath)
+export class Layer {
+  constructor(specs) {
+    this.specs = specs;
+    this.attrs = new Map();        // "/prim/path" -> Map(attrName -> fields)
+    for (const key of Object.keys(specs)) {
+      const slash = key.lastIndexOf("/");
+      const dot = key.indexOf(".", slash);
+      if (dot < 0) { continue; }
+      const prim = key.slice(0, dot);
+      let name = key.slice(dot + 1);
+      const sp = name.lastIndexOf(" ");
+      if (sp >= 0) { name = name.slice(sp + 1); }   // "string fab:desc" -> "fab:desc"
+      if (!this.attrs.has(prim)) { this.attrs.set(prim, new Map()); }
+      this.attrs.get(prim).set(name, specs[key].fields);
+    }
+  }
+  prim(p) { return this.specs[p]; }
+  children(p) {
+    const s = this.specs[p];
+    return s && s.fields.primChildren ? s.fields.primChildren.map((c) => (p === "/" ? "/" : p + "/") + c) : [];
+  }
+  get(p, name, dflt = undefined) {
+    const f = this.attrs.get(p)?.get(name);
+    if (!f || f.default === undefined) { return dflt; }
+    return f.default;
+  }
+  num(p, name, dflt = 0) {
+    const v = this.get(p, name);
+    if (v === undefined || v === null) { return dflt; }
+    const x = typeof v === "string"
+      ? (/^\s*[([]/.test(v) ? v.replace(/[()[\]\s]/g, "").split(",").filter(Boolean).map(Number) : parseFloat(v))
+      : Array.isArray(v) ? v : +v;
+    return Array.isArray(x) ? x.map(Number) : Number.isFinite(x) ? x : dflt;
+  }
+  str(p, name, dflt = "") {
+    const v = this.get(p, name);
+    if (v === undefined || v === null) { return dflt; }
+    let s = String(v);
+    for (const q of ['""', "''"]) {   // a """triple""" or '''triple''' string comes back with two quotes left
+      if (s.length >= 4 && s.startsWith(q) && s.endsWith(q)) { return s.slice(2, -2); }
+    }
+    if (s.length >= 2 && s[0] === s[s.length - 1] && (s[0] === '"' || s[0] === "'")) { s = s.slice(1, -1); }
+    return s;
+  }
+  rel(p, name) {
+    const f = this.attrs.get(p)?.get(name);
+    const t = f && (f.targetPaths || f.default);
+    if (!t) { return null; }
+    const first = Array.isArray(t) ? t[0] : t;
+    return first ? String(first).replace(/^<|>$/g, "") : null;
+  }
+}
+
+/** The twin's Function block, read like tools/twin_runtime.py read_twin. */
+export function readTwin(L) {
+  const root = L.children("/")[0];
+  const fn = root + "/Function";
+  if (!L.prim(fn)) { throw new Error(`${root}: no Function prim, not a functional twin`); }
+  const B = { root, name: root.slice(1), fps: L.num(fn, "twin:fps", 30) | 0, substeps: L.num(fn, "twin:substeps", 20) | 0,
+    js: L.str(fn, "twin:script:js"), python: L.str(fn, "twin:script:python"),
+    controls: [], states: [], effects: [], joints: [], bodies: [] };
+  const sid = {};
+  for (const p of L.children(fn + "/State")) {
+    const id = L.str(p, "twin:id", p.split("/").pop());
+    sid[p] = id;
+    B.states.push({ id, prim: p, unit: L.str(p, "fab:unit"), desc: L.str(p, "fab:desc"),
+      init: L.num(p, "twin:init", null), min: L.num(p, "twin:min", null), max: L.num(p, "twin:max", null) });
+  }
+  for (const p of L.children(fn + "/Controls")) {
+    const rg = L.num(p, "fab:range", [0, 1]);
+    const j = L.rel(p, "fab:joint");
+    let d = L.num(p, "twin:default", null);
+    if (d === null) { d = L.num(p, "fab:value", 0); }
+    B.controls.push({ id: L.str(p, "twin:id", p.split("/").pop()), prim: p, kind: L.str(p, "fab:kind", "slider"),
+      label: L.str(p, "fab:label"), desc: L.str(p, "fab:desc"), default: +d || 0,
+      range: Array.isArray(rg) ? [+rg[0], +rg[1]] : [0, 1], joint: j ? j.split("/").pop() : null });
+  }
+  for (const p of L.children(fn + "/Effects")) {
+    const st = L.rel(p, "fab:state");
+    B.effects.push({ name: p.split("/").pop(), kind: L.str(p, "fab:kind"), target: L.rel(p, "fab:target"),
+      state: st ? sid[st] : null, color: L.num(p, "twin:color", null), nits: L.num(p, "twin:nits", null),
+      param: L.str(p, "fab:param", "") || null, scaleBase: L.num(p, "twin:scaleBase", 0) });
+  }
+  for (const p of L.children(root + "/Joints")) {
+    const typ = L.str(p, "fab:type");
+    const b0 = L.rel(p, "physics:body0"), b1 = L.rel(p, "physics:body1");
+    if (!typ || typ === "fixed" || !b0 || !b1) { continue; }
+    const q = L.num(p, "physics:localRot0", null);      // three's USDAParser gives quatf as (x, y, z, w)
+    const [x, y, z, w] = Array.isArray(q) ? q : [0, 0, 0, 1];
+    let ax = [1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)];
+    const n = Math.hypot(...ax) || 1;
+    ax = ax.map((a) => a / n);
+    const k = typ === "prismatic" ? 1000 : 1;
+    const lo = L.num(p, "physics:lowerLimit", null), hi = L.num(p, "physics:upperLimit", null);
+    B.joints.push({ id: p.split("/").pop(), type: typ, parent: b0.split("/").pop(), child: b1.split("/").pop(),
+      anchor: L.num(p, "physics:localPos0", [0, 0, 0]).map(Number), axis: ax, rest: L.num(p, "fab:rest", 0),
+      pitch: L.num(p, "fab:pitch", 0), range: lo !== null && hi !== null ? [lo * k, hi * k] : null });
+  }
+  try { B.readout = JSON.parse(L.str(fn, "twin:doc:readout", "[]")); } catch { B.readout = []; }
+  B.ports = {};                                   // twin:port:<name> (JSON, port_api 1)
+  for (const [name] of L.attrs.get(fn) || []) {
+    if (!name.startsWith("twin:port:")) continue;
+    try { const p = JSON.parse(L.str(fn, name)); if (p && p.name && p.direction) B.ports[p.name] = p; } catch { /* not a port */ }
+  }
+  for (const p of L.children(root + "/Bodies")) {
+    if (L.attrs.get(p)?.has("xformOp:transform")) { B.bodies.push(p.split("/").pop()); }
+  }
+  return B;
+}
