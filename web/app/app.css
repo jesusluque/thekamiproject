@@ -104,3 +104,4 @@ pre.err { color: var(--err); }
 .btn.key { padding: 8px 4px; font-weight: 600; text-align: center; user-select: none; touch-action: none; }
 #panel .sec > summary code { text-transform: none; letter-spacing: 0; }
 .btn.key.wide { grid-column: span 2; }
+.compat { margin-top: 4px; font-size: 11px; color: var(--link); }

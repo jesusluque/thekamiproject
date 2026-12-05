@@ -63,7 +63,7 @@ const app = {
       app.refresh();
       return s;
     } catch (e) {
-      if (UI) status.error(`No se pudo abrir ${id}: ${e.message}`); else status.hide();
+      if (UI) status.error(`Could not open ${id}: ${e.message}`); else status.hide();
       throw e;
     }
   },

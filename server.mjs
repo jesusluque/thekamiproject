@@ -7,6 +7,7 @@
 //   /thumb/<id>.jpg           a small JPEG of the package's renders/hero.png (made once with sips, kept in cache/)
 //   /pkg/<id>/<file>          flexo/package/<id>/<file>, kept in RAM after the first read (flexo's disk is slow)
 //   /flexo/twin_runtime.mjs   flexo/tools/twin_runtime.mjs, the runner of the JS each twin carries
+//   /flexo/twin_compat.mjs    flexo/tools/twin_compat.mjs, the compatibility layer's evaluator (twin:compat)
 //   /vendor/three/…           node_modules/three
 //   /vendor/mujoco/…          node_modules/@mujoco/mujoco (MuJoCo's official WASM build: the physics layer)
 //   /flexo/physics/<id>.json  flexo/fab/objects/<id>/twin_physics.json (a twin's physics declaration, when not in its USD)
@@ -79,6 +80,7 @@ export function start(port = PORT) {
     if (p === "/twin.html") { const id = u.searchParams.get("id"); res.writeHead(301, { Location: id ? `/?ids=${encodeURIComponent(id)}` : "/" }); return res.end(); }
     if (p === "/api/twins") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(twins())); }
     if (p === "/flexo/twin_runtime.mjs") return send(res, path.join(FLEXO, "tools", "twin_runtime.mjs"));
+    if (p === "/flexo/twin_compat.mjs") return send(res, path.join(FLEXO, "tools", "twin_compat.mjs"));
     if (p.startsWith("/thumb/")) {
       const id = path.basename(p, ".jpg");
       if (!/^[\w-]+$/.test(id) || SKIP.has(id)) { res.writeHead(404); return res.end(); }

@@ -58,6 +58,7 @@ export class Panel {
         <label class="live"><span class="switch"><input type="checkbox" data-live ${app.live ? "checked" : ""}><span></span></span>
           <span>Live <span class="dim">${app.live ? "Hold a button or drag a control: the object responds at once." : "Each action is computed in full, then played back, as an agent's MCP call would be."}</span></span></label>
         <div class="dim phys" title="${nb ? "MuJoCo, the same physics model flexo uses" : ""}">${nb ? `Real physics: ${nb} parts with mass, springs and contacts` : "No physics: the parts follow the controls directly"}${s.tw.physicsNote ? ` · <span title="${esc(s.tw.physicsNote)}">${esc(physicsNote(s.tw.physicsNote))}</span>` : ""}</div>
+        ${s.compat ? `<div class="dim compat" title="The standard view of this object (OmniGibson / AI2-THOR predicates, twin:compat)">${this.compatLine(s)}</div>` : ""}
         ${app.busy ? `<div class="busy">Running…</div>` : ""}</section>`;
       const cs = s.tw.B.controls.filter(ctl), keys = cs.filter((c) => ctl(c)._meta["twin/verb"] === "press"), rest = cs.filter((c) => !keys.includes(c));
       h += `<section><h2>Controls</h2>
@@ -97,6 +98,21 @@ export class Panel {
       <div class="w">${w}</div></div>`;
   }
 
+  /** The object's standard predicates now: "on · open 0.5 · 21.3 °C". */
+  compatLine(s) {
+    const { values } = s.compatValues(), out = [];
+    for (const [k, v] of Object.entries(values)) {
+      if (v === null) continue;
+      if (k === "temperature_c") out.push(`${(+v).toFixed(1)} °C`);
+      else if (k === "openness") out.push(`openness ${(+v).toFixed(2)}`);
+      else if (k === "fill_liquid") { if (v !== "none") out.push(String(v)); }
+      else if (k === "toggled_on") out.push(v ? "on" : "off");
+      else if (v === true) out.push(k.replace("_", " "));
+      else if (k === "open" || k === "filled") out.push(k === "open" ? "closed" : "empty");
+    }
+    return `State: ${out.join(" · ")}`;
+  }
+
   /** A push button as a key: down while held (live), or one press call. */
   keyButton(s, c, tool) {
     const lab = controlName(s, c);
@@ -104,7 +120,7 @@ export class Panel {
   }
 
   toolForm(tool) {
-    const props = tool.inputSchema?.properties || {}, why = NOT_HERE[tool.name], x = TOOLS[tool.name] || {};
+    const props = tool.inputSchema?.properties || {}, why = NOT_HERE[tool.name], x = TOOLS[tool._meta?.["twin/compat"] || tool.name] || {};
     const field = (name, sc) => {
       const t = Array.isArray(sc.type) ? sc.type[0] : sc.type;
       const ph = sc.default !== undefined ? `placeholder="${esc(JSON.stringify(sc.default))}"` : "";
@@ -153,6 +169,8 @@ export class Panel {
   liveValues() {
     const s = this.app.world.sessions.get(this.app.selected);
     if (!s) return;
+    const cl = this.el.querySelector(".compat");
+    if (cl && s.compat) cl.textContent = this.compatLine(s);
     for (const row of this.el.querySelectorAll(".ctl[data-c], .key[data-c]")) {
       const c = s.ctl[row.dataset.c]; if (!c) continue;
       const v = s.ctlAt(c, this.app.world.t);

@@ -21,7 +21,7 @@ export function callText(s, name, args = {}) {
     if (verb === "toggle") return `${n} ${args.on === undefined ? "toggled" : args.on ? "on" : "off"}`;
     return `${n} → ${+(+args.value).toFixed(3)}`;
   }
-  const x = TOOLS[name];
+  const x = TOOLS[t?._meta?.["twin/compat"] || name];
   return x ? `${x.t}${args.keys ? " " + args.keys : args.seconds ? ` ${args.seconds} s` : ""}` : name;
 }
 
@@ -35,6 +35,8 @@ export const TOOLS = {
   describe: { t: "Describe", p: { lang: "Language" } },
   list_controls: { t: "List the controls" },
   ask: { t: "Ask" },
+  toggle_on: { t: "Switch on" }, toggle_off: { t: "Switch off" }, open: { t: "Open", p: { openness: "Openness" } },
+  close: { t: "Close" }, fill: { t: "Fill", p: { liquid: "Liquid" } }, empty: { t: "Empty" },
   twin_ports: { t: "Ports", p: { object: "Object" } },
   twin_connect: { t: "Connect", p: { from: "From", to: "To", peer: "Peer" } },
   twin_disconnect: { t: "Disconnect", p: { to: "Input" } },

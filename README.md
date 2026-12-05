@@ -31,6 +31,12 @@ npm start                       # http://127.0.0.1:8791/
   `phys.<joint>.q/.qd/.f` and `phys.<body>.contact_N` return through the port channel when the script reads them.
   Compiled models are cached in the browser (IndexedDB), keyed by the package version, so reopening takes milliseconds.
   Cables are not simulated yet.
+- **Compatibility layer** (`twin:compat`, compat_api 1, fab/SCHEMA.md «Compatibility layer»): for a twin that declares
+  it, the standard predicates (`toggled_on`, `open`, `openness`, `temperature_c`, `filled`, `fill_liquid`…, OmniGibson /
+  AI2-THOR names) are evaluated with flexo's `tools/twin_compat.mjs` and shown in the panel (`State: …`), in
+  `get_state.compat` and in `describe.compat`. The generic actions `toggle_on`, `toggle_off`, `open`, `close`, `fill`,
+  `empty` run the twin's declared steps on its real controls, and return `compat {before, after}`. Twins without the
+  layer refuse them with a clear error.
 - View (panel, or URL): `hdri=interior|studio|room`, `bg=1` (HDRI background, `blur`, `bgi`), `ao=1` (ambient
   occlusion, `aoi`, `aor`), `env` (light intensity). The default HDRI is the one flexo's renders use (Poly Haven
   hotel_room, CC0).

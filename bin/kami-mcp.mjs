@@ -80,6 +80,14 @@ const TOOLS = [
   { name: "reset", description: "Back to init() for every object in the world (t = 0, links kept).", inputSchema: { type: "object", properties: {} } },
   { name: "describe", description: "What the object is and how to operate it (twin:doc:*), and its ports.", inputSchema: { type: "object", properties: { ...OBJ, lang: { type: "string", enum: ["en", "es", "both"], default: "en" } } } },
   { name: "list_controls", description: "The object's controls with their per-object tool and inputSchema (from its USD manifest).", inputSchema: { type: "object", properties: { ...OBJ } } },
+  ...[["toggle_on", "Switch the object on (generic action, AI2-THOR ToggleObjectOn / OmniGibson ToggledOn), mapped onto its real controls.", {}],
+    ["toggle_off", "Switch the object off (generic action, ToggleObjectOff), mapped onto its real controls.", {}],
+    ["open", "Open its lid / door / drawer to `openness` 0..1 (generic action, OpenObject).", { openness: { type: "number", minimum: 0, maximum: 1, description: "0 closed .. 1 fully open (default 1)" } }],
+    ["close", "Close its lid / door / drawer (generic action, CloseObject).", {}],
+    ["fill", "Fill it with `liquid` (generic action, FillObjectWithLiquid / Filled).", { liquid: { type: "string", maxLength: 64, description: "the liquid (describe lists them)" } }],
+    ["empty", "Empty its liquid (generic action, EmptyLiquidFromObject).", {}],
+  ].map(([name, d, props]) => ({ name, description: `${d} Objects that do not declare it (twin:compat) return an error naming what they support. Returns the changed states and compat {before, after}.`,
+    inputSchema: { type: "object", properties: { ...OBJ, ...props, settle: SETTLE } } })),
   { name: "twin_ports", description: "Ports declared by an object (twin:port:*) or by all loaded objects, and their links.", inputSchema: { type: "object", properties: { ...OBJ } } },
   { name: "twin_connect", description: "Link an out-port to an in-port of the same kind: from \"<id>.<port>\" to \"<id>.<port>\" (both objects are loaded if needed).", inputSchema: { type: "object", required: ["from", "to"], properties: { from: { type: "string" }, to: { type: "string" } } } },
   { name: "twin_disconnect", description: "Remove the link into an in-port \"<id>.<port>\".", inputSchema: { type: "object", required: ["to"], properties: { to: { type: "string" } } } },
@@ -127,6 +135,12 @@ async function callTool(name, a = {}) {
       return result(await k("call", id, name, args));
     }
     case "reset": { const id = await ensureObject(a.object); return result(await k("call", id, "reset", {})); }
+    case "toggle_on": case "toggle_off": case "open": case "close": case "fill": case "empty": {   // compat layer
+      const id = await ensureObject(a.object), m = await k("manifest", id);
+      const t = m.tools.find((x) => x._meta?.["twin/compat"] === name);
+      const args = { ...a }; delete args.object;
+      return result(await k("call", id, t ? t.name : name, args));
+    }
     case "ask": {
       const id = await ensureObject(a.object);
       const ans = await ask(id, a.question);

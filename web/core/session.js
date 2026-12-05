@@ -3,6 +3,28 @@
 import { readout } from "./readout.js";
 import { InputError, parseActions, PRESS } from "./script.js";
 import * as RT from "/flexo/twin_runtime.mjs";
+import { evalExpr, compatNames, predicates } from "/flexo/twin_compat.mjs";
+
+// The compatibility layer's vocabulary (fab/SCHEMA.md «Compatibility layer», compat_api 1): type, AI2-THOR, OmniGibson, meaning.
+const PREDICATES = {
+  toggled_on: ["bool", "isToggled", "ToggledOn", "the object's main switch is on"],
+  open: ["bool", "isOpen", "Open", "a lid, door or drawer is open"],
+  openness: ["float", "openness", "Open (joint fraction)", "how far it is open, 0 closed .. 1 fully open"],
+  temperature_c: ["float", "temperature (Hot/Cold/RoomTemp)", "Temperature", "temperature in degrees Celsius"],
+  cooked: ["bool", "isCooked", "Cooked", "its contents are cooked"],
+  burnt: ["bool", "-", "Burnt", "its contents are burnt"],
+  filled: ["bool", "isFilledWithLiquid", "Filled", "it holds a liquid"],
+  fill_liquid: ["string", "fillLiquid", "Filled (system name)", "which liquid it holds ('none' when empty)"],
+  broken: ["bool", "isBroken", "-", "it is broken"],
+  dirty: ["bool", "isDirty", "Covered (dust / stain)", "it is dirty"],
+  used_up: ["bool", "isUsedUp", "-", "its consumable is used up"],
+  on_fire: ["bool", "-", "OnFire", "it is on fire"],
+};
+export const COMPAT_ACTIONS = {
+  toggle_on: ["ToggleObjectOn", "ToggledOn.set_value(True)"], toggle_off: ["ToggleObjectOff", "ToggledOn.set_value(False)"],
+  open: ["OpenObject(openness)", "Open.set_value(True)"], close: ["CloseObject", "Open.set_value(False)"],
+  fill: ["FillObjectWithLiquid(fillLiquid)", "Filled.set_value(system, True)"], empty: ["EmptyLiquidFromObject", "Filled.set_value(system, False)"],
+};
 
 function sanitize(id) { return id.replace(/[^A-Za-z0-9_]/g, "_"); }
 function deriveManifest(tw) {
@@ -34,6 +56,9 @@ export class Session {
     const txt = L.str(fn, "twin:mcp:manifest", "");
     if (txt) { try { m = JSON.parse(txt); m.derived = false; } catch (e) { console.warn("twin:mcp:manifest is not JSON:", e.message); } }
     this.manifest = m || deriveManifest(tw);
+    this.compat = null;                     // twin:compat (compat_api 1), the standard view of the twin
+    const ct = L.str(fn, "twin:compat", "");
+    if (ct) { try { this.compat = JSON.parse(ct); } catch (e) { console.warn(`${tw.id}: twin:compat is not JSON:`, e.message); } }
     this.tools = Object.fromEntries(this.manifest.tools.map((t) => [t.name, t]));
     this.ctl = Object.fromEntries(tw.B.controls.map((c) => [c.id, c]));
     this.sid = Object.fromEntries(tw.B.states.map((s) => [s.id, s]));
@@ -59,8 +84,8 @@ export class Session {
     return { en: readout(this.tw.B, this.tw.S, "en").lines, es: readout(this.tw.B, this.tw.S, "es").lines };
   }
 
-  /** A script from now: parsed with the controls' current positions, keys shifted to the session time. */
-  apply(script, settle, duration, what) {
+  /** A script's keys from now (the controls' current positions, keys shifted to the session time): {end, log}. */
+  schedule(script) {
     const t0 = this.world.t;
     const cur = Object.fromEntries(this.tw.B.controls.map((c) => [c.id, this.ctlAt(c, t0)]));
     const { keys, end, log } = parseActions(this.tw.B, script, cur);
@@ -68,8 +93,85 @@ export class Session {
       const old = (this.keys[k] || []).filter(([t]) => t <= t0).slice(-1);
       this.keys[k] = [...old, ...v.map(([t, x]) => [t0 + t, x])];
     }
+    return { end, log };
+  }
+  runFor(secs) { this.world.run(Math.ceil(secs * this.world.fps - 1e-9)); }
+
+  /** A script from now, run to its end + settle (or `duration`). */
+  apply(script, settle, duration, what) {
+    const { end, log } = this.schedule(script);
     const secs = duration != null ? +duration : end + settle;
-    return this.world.operating(this, what, () => this.world.run(Math.ceil(secs * this.world.fps - 1e-9)), { script, actions: log });
+    return this.world.operating(this, what, () => this.runFor(secs), { script, actions: log });
+  }
+
+  // ---- the compatibility layer (twin:compat): predicates over the twin's own names, generic actions over its controls
+  compatNames() {
+    const B = this.tw.B, t = this.world.t;
+    return compatNames({ controls: B.controls, joints: B.joints, effects: B.effects },
+      { C: Object.fromEntries(B.controls.map((c) => [c.id, this.ctlAt(c, t)])), S: this.tw.S, E: this.tw.ev });
+  }
+  compatValues() { return predicates(this.compat, this.compatNames()); }
+  compatDescribe() {
+    const d = this.compat;
+    return { compat_api: d.compat_api,
+      predicates: Object.fromEntries(Object.entries(d.predicates).map(([k, p]) => {
+        const [type, ai2thor, omnigibson, meaning] = PREDICATES[k] || ["?", "-", "-", ""];
+        return [k, { type, ai2thor, omnigibson, meaning: p.desc || meaning, ...("expr" in p ? { expr: p.expr } : { cases: p.cases, else: p.else }) }];
+      })),
+      actions: Object.keys(COMPAT_ACTIONS).filter((a) => a in d.actions).map((a) => ({ action: a, ai2thor: COMPAT_ACTIONS[a][0], omnigibson: COMPAT_ACTIONS[a][1],
+        ...(a === "open" ? { args: { openness: "0..1, default 1" } } : {}), ...(a === "fill" ? { liquids: Object.keys(d.actions.fill.liquids) } : {}) })),
+      unsupported_actions: Object.keys(COMPAT_ACTIONS).filter((a) => !(a in d.actions)) };
+  }
+  /** A generic action through the twin's declared steps (tools/twin_compat.py run_action): the operating result,
+   *  the steps that ran, and compat {before, after}. */
+  compatAction(action, args = {}) {
+    if (!this.compat) throw new InputError(`${this.id} declares no compatibility layer (twin:compat): generic actions are not available; operate its own controls (list_controls)`);
+    const d = this.compat, all = Object.keys(COMPAT_ACTIONS);
+    if (!all.includes(action)) throw new InputError(`unknown generic action '${action}' (${all.join(", ")})`);
+    if (!(action in d.actions)) throw new InputError(`${this.id}: this twin does not support '${action}' (supported: ${all.filter((a) => a in d.actions).join(", ") || "none"})`);
+    let a = d.actions[action];
+    const params = {};
+    if (action === "open") {
+      const o = +(args.openness ?? 1);
+      if (!(o >= 0 && o <= 1)) throw new InputError(`${this.id}: openness ${o} must be within 0..1`);
+      params.openness = o;
+    }
+    if (action === "fill") {
+      const liqs = Object.keys(a.liquids);
+      const liq = args.liquid ?? (liqs.length === 1 ? liqs[0] : undefined);
+      if (!liqs.includes(liq)) throw new InputError(`${this.id}: this twin can be filled with ${liqs.join(", ")}, not ${liq === undefined ? "None" : `'${liq}'`}`);
+      params.liquid = liq; a = a.liquids[liq];
+    }
+    const settle = +(args.settle ?? 0.5), fps = this.world.fps;
+    const before = this.compatValues().values, extra = { steps: [] };
+    const what = action + (params.liquid ? `(${params.liquid})` : params.openness !== undefined ? `(${params.openness})` : "");
+    const r = this.world.operating(this, what, () => {
+      a.steps.forEach((st, k) => {
+        const nm = { ...this.compatNames(), ...(params.openness !== undefined ? { openness: params.openness } : {}) };
+        if ("if" in st && !(evalExpr(st.if, nm) > 0.5)) { extra.steps.push({ step: k, skipped: st.if }); return; }
+        const stSettle = +(st.settle ?? 1 / fps);         // default one frame: a pressed button is released before the next step
+        if ("do" in st) {
+          const script = st.do.replace(/\{([^{}]+)\}/g, (_, e) => String(evalExpr(e, nm)));
+          this.runFor(this.schedule(script).end + stSettle);
+          extra.steps.push({ step: k, script });
+        } else {
+          const c = this.ctl[st.control];
+          if (!c) throw new InputError(`step ${k}: no control '${st.control}' in ${this.id}`);
+          const [lo, hi] = c.range, v = "value" in st ? evalExpr(st.value, nm) : hi;
+          let line, rec;
+          if (c.kind === "button") { line = `press ${c.id} ${PRESS}`; rec = { verb: "press" }; }
+          else if (c.kind === "toggle") { const on = Math.abs(v - hi) <= Math.abs(v - lo); line = `set ${c.id} ${on ? hi : lo}`; rec = { verb: "toggle", on }; }
+          else { line = `set ${c.id} ${v}${st.over != null ? ` over ${st.over}` : ""}`; rec = { verb: "set", value: v, ...(st.over != null ? { over: st.over } : {}) }; }
+          this.runFor(this.schedule(line).end + stSettle);
+          extra.steps.push({ step: k, control: c.id, ...rec });
+        }
+      });
+      if (settle > 0) this.runFor(settle);
+    }, extra);
+    const post = this.compatValues();
+    r.compat = { before, after: post.values, ...(Object.keys(post.errors).length ? { errors: post.errors } : {}) };
+    if (!extra.steps.some((s) => !("skipped" in s))) r.note = `nothing to do: the twin is already in the state '${action}' leads to`;
+    return r;
   }
 
   operate(cid, verb, args, settle) {
@@ -94,6 +196,11 @@ export class Session {
     out.physics = this.physicsInfo(true);
     const pv = this.world.portViews(this);
     if (Object.keys(pv).length) out.ports = pv;
+    if (this.compat) {
+      const { values, errors } = this.compatValues();
+      out.compat = values;
+      if (Object.keys(errors).length) out.compat_errors = errors;
+    }
     return out;
   }
 
@@ -101,7 +208,8 @@ export class Session {
     const pick = (k) => (lang === "both" ? { en: this.doc[`${k}:en`], es: this.doc[`${k}:es`] } : this.doc[`${k}:${lang}`] || this.doc[`${k}:en`] || "");
     return { object: this.id, name: this.tw.B.name, summary: pick("summary"), howto: this.doc.howto || "", states: this.doc.states || "",
       laws: this.doc.laws || "", limits: this.doc.limits || "", prelude: this.doc.prelude || "", ports: Object.values(this.ports),
-      physics: this.tw.physicsMode, ...(this.tw.physicsNote ? { physics_note: this.tw.physicsNote } : {}) };
+      physics: this.tw.physicsMode, ...(this.tw.physicsNote ? { physics_note: this.tw.physicsNote } : {}),
+      ...(this.compat ? { compat: this.compatDescribe() } : {}) };
   }
 
   /** {mode, note?, engine, dt, joints, contacts} as flexo's twin_mcp results carry it. */
@@ -122,6 +230,8 @@ export class Session {
     const t = this.tools[name];
     const settle = +(args.settle ?? 0.5);
     if (t && t._meta?.["twin/control"]) return this.operate(t._meta["twin/control"], t._meta["twin/verb"], args, settle);
+    if (t && t._meta?.["twin/compat"]) return this.compatAction(t._meta["twin/compat"], args);
+    if (!t && name in COMPAT_ACTIONS) return this.compatAction(name, args);   // undeclared: the clear refusal
     switch (name) {
       case "advance": return this.world.operating(this, "advance", () => this.world.run(Math.round(+args.seconds * this.world.fps)), {});
       case "run_script": return this.apply(String(args.script), +(args.settle ?? 1), args.duration, "run_script");
