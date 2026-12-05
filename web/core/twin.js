@@ -125,7 +125,6 @@ export class Twin {
       const t0 = performance.now();
       this.phys = await Physics.create(this, decl, this.stamp ? `${this.id}|${this.stamp}` : null);
       this.physicsMode = "dynamic";
-      if (typeof window !== "undefined") (window.__phys ||= {})[this.id] = this.phys;
       if (decl.cables?.length) this.physicsNote = "cables are not simulated in kami yet";
       console.info(`${this.id}: physics built in ${Math.round(performance.now() - t0)} ms (${this.phys.bodyNames.length} bodies, ${this.phys.m.ngeom} geoms${this.phys.cached ? ", from cache" : ""}) ${JSON.stringify(Object.fromEntries(Object.entries(this.phys.timing).map(([k, v]) => [k, Math.round(v)])))}`);
     } catch (e) {
