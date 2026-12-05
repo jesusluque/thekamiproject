@@ -31,6 +31,11 @@ npm start                       # http://127.0.0.1:8791/
   `phys.<joint>.q/.qd/.f` and `phys.<body>.contact_N` return through the port channel when the script reads them.
   Compiled models are cached in the browser (IndexedDB), keyed by the package version, so reopening takes milliseconds.
   Cables are not simulated yet.
+- **Layers** (docs/SPEC.md §3): a package's root `subLayers`, USDA or USDC (three's `USDCParser`), each with its own
+  subLayers, are composed strongest first before the scene and the twin are read (`over` prims included). A body with a
+  rest transform (a layered package models each body in its own frame) moves from it: pose = joints · rest.
+- **Cables and drawn lines**: a `cable` or `polyline` effect's mesh follows the array the twin keeps in its state
+  (`twin:cable:key`, `twin:polyline:key`), through flexo's `cableMesh` / `polylineMesh`, live and in replays.
 - **Compatibility layer** (`twin:compat`, compat_api 1, fab/SCHEMA.md «Compatibility layer»): for a twin that declares
   it, the standard predicates (`toggled_on`, `open`, `openness`, `temperature_c`, `filled`, `fill_liquid`…, OmniGibson /
   AI2-THOR names) are evaluated with flexo's `tools/twin_compat.mjs` and shown in the panel (`State: …`), in
@@ -71,7 +76,7 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | `lib/` | configuration (`KAMI_FLEXO`, `KAMI_PORT`, `KAMI_CHROME`, `KAMI_TG`, `KAMI_SKIP`) and headless-Chrome / mp4 helpers |
 | `bin/kami-mcp.mjs` | the MCP server (stdio) |
 | `bin/kami-film.mjs` | films of the app playing an object's demo |
-| `web/core/usda.js` | USDA text to layer to twin block; works around three's parser (`'''` and brackets inside strings) and reads the big mesh arrays itself, about twice as fast |
+| `web/core/usda.js` | USDA / USDC layers, composed, to twin block; works around three's parser (`'''` and brackets inside strings) and reads the big mesh arrays itself, about twice as fast |
 | `web/core/twin.js` | the twin in three.js: scene, effects, forward kinematics |
 | `web/core/script.js` | twin_runtime's input-script grammar |
 | `web/core/expr.js` | the port-expression evaluator |

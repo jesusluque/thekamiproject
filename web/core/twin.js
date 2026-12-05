@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { USDComposer } from "three/addons/loaders/usd/USDComposer.js";
 import * as RT from "/flexo/twin_runtime.mjs";
-import { parseUsda } from "./usda.js";
+import { parseUsda, parseUsdaLayer, parseUsdcLayer, isUsdc, subLayersOf } from "./usda.js";
 import { Physics, readDecl } from "./physics.js";
 
 // --- every material the composer builds remembers its USD path (the composer makes one per mesh)
@@ -82,19 +82,43 @@ export class Twin {
     const base = `/pkg/${id}/`;
     onStatus(`Reading ${id}.usda…`);
     const T = { t0: performance.now() }, lap = (k) => { T[k] = Math.round(performance.now() - T.t0); };
-    const res = await fetch(`${base}${id}.usda`);
-    if (!res.ok) throw new Error(`${id}: no se pudo leer el USD (HTTP ${res.status})`);
-    const bytes = +res.headers.get("content-length") || 0;
-    if (bytes > 0x1fffffe8) {        // V8's longest string: such a package cannot be read as text in a browser
+    const get = async (file) => {
+      const res = await fetch(base + file);
+      if (!res.ok) throw new Error(`${id}: cannot read ${file} (HTTP ${res.status})`);
+      return res;
+    };
+    const tooBig = (res, file) => {
+      const bytes = +res.headers.get("content-length") || 0;
+      if (bytes <= 0x1fffffe8) return false;       // V8's longest string: such a layer cannot be read as text in a browser
       res.body?.cancel();
-      throw new Error(`${id}: the USD is ${(bytes / 1e9).toFixed(2)} GB, more than a browser can read as text (512 MB)`);
-    }
+      throw new Error(`${id}: ${file} is ${(bytes / 1e9).toFixed(2)} GB, more than a browser can read as text (512 MB)`);
+    };
+    const res = await get(`${id}.usda`);
+    tooBig(res, `${id}.usda`);
     const text = await res.text();
-    const stamp = `${res.headers.get("last-modified") || ""}|${text.length}`;
+    const stamps = [`${res.headers.get("last-modified") || ""}|${text.length}`];
+    // the root's subLayers (docs/SPEC.md §3), USDA or USDC, each with its own subLayers: strongest first
+    const more = [];
+    let size = text.length;
+    const sub = async (file, from) => {
+      const f = new URL(file, `http://x/${from}`).pathname.slice(1);
+      const r = await get(f);
+      const buf = await r.arrayBuffer();
+      stamps.push(`${f}|${r.headers.get("last-modified") || ""}|${buf.byteLength}`);
+      size += buf.byteLength;
+      if (isUsdc(buf)) { more.push(parseUsdcLayer(buf)); return; }
+      if (buf.byteLength > 0x1fffffe8) throw new Error(`${id}: ${f} is too big to read as text`);
+      const t = new TextDecoder().decode(buf);
+      more.push(parseUsdaLayer(t));
+      for (const s of subLayersOf(t)) await sub(s, f);
+    };
+    const layers = subLayersOf(text);
     lap("fetch");
-    onStatus(`Parsing the USD (${(text.length / 1e6).toFixed(1)} MB)…`);
+    onStatus(`Parsing the USD (${(size / 1e6).toFixed(1)} MB${layers.length ? `, ${layers.length + 1} layers` : ""})…`);
     await new Promise((r) => setTimeout(r, 0));
-    const { data, L, B } = parseUsda(text);
+    for (const s of layers) await sub(s, `${id}.usda`);
+    const stamp = stamps.join("|");
+    const { data, L, B } = parseUsda(text, more);
     lap("parse");
     onStatus("Composing the scene…");
     await new Promise((r) => setTimeout(r, 0));
@@ -109,7 +133,7 @@ export class Twin {
     await tw.initPhysics(onStatus, opts.physics);
     lap("physics");
     delete T.t0;
-    console.info(`${id}: loaded ${(text.length / 1e6).toFixed(1)} MB in ms ${JSON.stringify(T)}`);
+    console.info(`${id}: loaded ${(size / 1e6).toFixed(1)} MB (${more.length + 1} layers) in ms ${JSON.stringify(T)}`);
     return tw;
   }
 
@@ -183,9 +207,33 @@ export class Twin {
       if (/Env\/(Floor|Sky|Camera)$/.test(p) || t === "Camera" || t === "DomeLight") { o.visible = false; }
       if (o.isLight) { o.userData.baseIntensity = o.intensity; }
     }
+    // a body's rest transform (identity in flexo's flat packages; a legacy layered package models each body in its
+    // own frame): the joints move it from there, T = FK(joint values) · rest
+    this.rest = {};
     for (const b of B.bodies) {
       const o = this.byPath.get(`${B.root}/Bodies/${b}`);
-      if (o) { o.matrixAutoUpdate = false; }
+      if (o) { o.matrixAutoUpdate = false; o.updateMatrix(); this.rest[b] = o.matrix.clone(); }
+    }
+    // cables and drawn lines: the target mesh gets the runtime's fixed topology; its points follow the state's array
+    this.arrFx = [];
+    for (const e of B.effects) {
+      const M = e.arr?.mesh, o = e.target && this.byPath.get(e.target);
+      if (!M || !e.arr.key || !o?.isMesh) continue;
+      const top = e.kind === "cable" ? RT.cableTopology(M) : RT.polylineTopology(M);
+      const idx = [];
+      let at = 0;
+      for (const n of top.counts) { for (let k = 1; k + 1 < n; k++) idx.push(top.indices[at], top.indices[at + k], top.indices[at + k + 1]); at += n; }
+      const np = Math.max(...top.indices) + 1, g = new THREE.BufferGeometry();
+      const P0 = L.num(e.target, "points", null), pos = new Float32Array(np * 3);
+      if (Array.isArray(P0)) { const f = Array.isArray(P0[0]) ? P0.flat() : P0; if (f.length === pos.length) pos.set(f.map(Number)); }
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      o.geometry.dispose?.();
+      o.geometry = g;
+      o.frustumCulled = false;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.side = THREE.DoubleSide;
+      this.arrFx.push({ e, o, M, last: null });
     }
     // a picture texture on a screen whose uv0 tiles (raster UVs far outside 0..1): show it once over the face (uv1)
     const pics = new Set(B.effects.filter((e) => e.kind === "emissive_texture" && e.target).flatMap((e) => this.mats.get(e.target) || []));
@@ -221,6 +269,7 @@ export class Twin {
     this.S = Object.fromEntries(this.B.states.map((s) => [s.id, R.X[s.id][i]]));
     this.ev = Object.fromEntries(this.B.effects.map((e) => [e.name, R.E[e.name][i]]));
     if (R.J) this.JV = R.J[i];
+    if (R.K) for (const k in R.K) this.S[k] = R.K[k][i];
     this.apply();
   }
 
@@ -277,11 +326,24 @@ export class Twin {
         }
       }
     }
+    for (const a of this.arrFx) {        // cable nodes / a drawn line, from the state (twin_runtime cableMesh / polylineMesh)
+      const xs = this.S?.[a.e.arr.key];
+      if (!xs || !xs.length) continue;
+      if (a.last && a.last.length === xs.length) { let same = true; for (let i = 0; i < xs.length; i++) if (a.last[i] !== +xs[i]) { same = false; break; } if (same) continue; }
+      a.last = Float64Array.from(xs, Number);
+      const pts = a.e.kind === "cable" ? RT.cableMesh(a.M, xs) : RT.polylineMesh(a.M, xs);
+      const P = a.o.geometry.attributes.position;
+      if (pts.length !== P.count) continue;
+      for (let i = 0; i < pts.length; i++) P.setXYZ(i, pts[i][0], pts[i][1], pts[i][2]);
+      P.needsUpdate = true;
+      a.o.geometry.computeVertexNormals();
+      a.o.geometry.computeBoundingSphere();
+    }
     if (B.bodies.length) {
       const T = bodyMatrices(B, jv);
       for (const b of B.bodies) {
         const o = this.byPath.get(`${B.root}/Bodies/${b}`);
-        if (o) { o.matrix.copy(T[b]); o.matrixWorldNeedsUpdate = true; }
+        if (o) { o.matrix.copy(T[b]).multiply(this.rest[b]); o.matrixWorldNeedsUpdate = true; }
       }
     }
   }

@@ -150,7 +150,17 @@ export class World {
 
   record() {
     const h = { t: this.t, tw: {} };
-    for (const [id, s] of this.sessions) h.tw[id] = { C: { ...s.tw.cv }, X: s.states(), E: { ...s.tw.ev }, ...(s.tw.phys ? { J: s.tw.JV } : {}) };
+    for (const [id, s] of this.sessions) {
+      h.tw[id] = { C: { ...s.tw.cv }, X: s.states(), E: { ...s.tw.ev }, ...(s.tw.phys ? { J: s.tw.JV } : {}) };
+      if (s.tw.arrFx?.length) {          // the arrays cables and drawn lines read: a copy when they change, else the last one
+        const prev = this.history.at(-1)?.tw[id]?.K || {}, K = {};
+        for (const { e } of s.tw.arrFx) {
+          const k = e.arr.key, v = s.tw.S[k], p = prev[k];
+          K[k] = !Array.isArray(v) ? p : p && p.length === v.length && p.every((x, i) => x === v[i]) ? p : v.slice();
+        }
+        h.tw[id].K = K;
+      }
+    }
     this.history.push(h);
   }
 
@@ -311,6 +321,10 @@ export class World {
       for (const st of B.states) R.X[st.id] = H.map((h) => h.tw[id]?.X[st.id] ?? 0);
       for (const e of B.effects) R.E[e.name] = H.map((h) => h.tw[id]?.E[e.name] ?? 0);
       if (s.tw.phys) R.J = H.map((h) => h.tw[id]?.J || s.tw.JV);
+      if (s.tw.arrFx?.length) {
+        R.K = {};
+        for (const { e } of s.tw.arrFx) R.K[e.arr.key] = H.map((h) => h.tw[id]?.K?.[e.arr.key] || s.tw.S[e.arr.key]);
+      }
       out[id] = R;
     }
     return out;

@@ -31,7 +31,7 @@ export class PhysicsError extends Error {}
 
 // ---- compiled models, cached in the browser (IndexedDB): a key names the package version, the declaration and this
 // builder, so any change rebuilds. Bump BUILDER when the model construction changes.
-const BUILDER = 1;
+const BUILDER = 2;
 const idb = () => new Promise((ok, ko) => {
   const r = indexedDB.open("kami-physics", 1);
   r.onupgradeneeded = () => r.result.createObjectStore("models");
@@ -107,13 +107,17 @@ export class Physics {
     const fric = +(decl.friction ?? 0.5);
     const solref = decl.solref ? ` solref="${v3(decl.solref)}"` : "";
 
-    // mesh points of a body, in the body frame (metres): the layer's points, the composed scene's transforms
+    // mesh points of a body, in the body frame (metres): the layer's points, the composed scene's transforms. The MJCF
+    // body frame is the joints' frame (the Bodies scope at rest); a body's own rest transform is folded into its points.
     tw.group.updateMatrixWorld(true);
     const inv = new THREE.Matrix4(), rel = new THREE.Matrix4(), v = new THREE.Vector3();
     const bodyPoints = (bname) => {
       const bp = `${root}/Bodies/${bname}`, bo = tw.byPath.get(bp);
       if (!bo) return [];
-      inv.copy(bo.matrixWorld).invert();
+      bo.parent.updateWorldMatrix(true, false);
+      bo.matrixWorld.multiplyMatrices(bo.parent.matrixWorld, tw.rest?.[bname] || bo.matrix);
+      for (const c of L.children(bp)) tw.byPath.get(c)?.updateMatrixWorld(true);
+      inv.copy(bo.parent.matrixWorld).invert();
       const out = [];
       const walk = (p) => {
         for (const c of L.children(p)) {
@@ -157,9 +161,18 @@ export class Physics {
       const bp = `${root}/Bodies/${bname}`;
       const m = +L.num(bp, "physics:mass", 0) || 0;
       const com = L.num(bp, "physics:centerOfMass", null), di = L.num(bp, "physics:diagonalInertia", null);
-      const ipos = Array.isArray(com) ? com.map((x) => x * mpu) : [0, 0, 0];
+      let ipos = Array.isArray(com) ? com.map((x) => x * mpu) : [0, 0, 0];
       const I = Array.isArray(di) ? di.map((x) => Math.max(x * mpu * mpu, 1e-10)) : [1e-8, 1e-8, 1e-8];
-      let x = `<body name="${xa(bname)}"><inertial pos="${v3(ipos)}" mass="${f(Math.max(m, 1e-5))}" diaginertia="${v3(I)}"/>`;
+      // the centre of mass and inertia axes are in the body's own frame: through its rest transform when it has one
+      const R = tw.rest?.[bname];
+      let iq = "";
+      if (R && !R.equals(new THREE.Matrix4())) {
+        const p = new THREE.Vector3(...ipos.map((x) => x / mpu)).applyMatrix4(R).multiplyScalar(mpu);
+        ipos = [p.x, p.y, p.z];
+        const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(R));
+        iq = ` quat="${f(q.w)} ${f(q.x)} ${f(q.y)} ${f(q.z)}"`;
+      }
+      let x = `<body name="${xa(bname)}"><inertial pos="${v3(ipos)}"${iq} mass="${f(Math.max(m, 1e-5))}" diaginertia="${v3(I)}"/>`;
       const par = parentOf[bname];
       if (par) {
         const [, jp, typ] = par, jn = jp.split("/").pop();

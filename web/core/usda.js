@@ -1,5 +1,7 @@
 // USDA text -> layer specs (three's USDAParser) -> the twin's Function block (as flexo's tools/twin_runtime.py reads it).
+// A package may be several layers (docs/SPEC.md §3): the root's subLayers, USDA or USDC, are composed here.
 import { USDAParser } from "three/addons/loaders/usd/USDAParser.js";
+import { USDCParser } from "three/addons/loaders/usd/USDCParser.js";
 
 // ------------------------------------------------------------------ big numeric arrays, outside three's parser
 // Most of a package's text is mesh arrays (normals, UVs, indices, points) on single lines of megabytes, which three's
@@ -101,12 +103,52 @@ export function normalizeUsda(text) {
   return out.join("");
 }
 
-/** USDA text -> {data (for USDComposer), L (Layer), B (twin block)}. */
-export function parseUsda(text) {
+/** One USDA layer's text -> specsByPath. `over` prims are read as `def` (three's parser skips them); composition
+ *  keeps a weaker layer's type when the stronger one has none. */
+export function parseUsdaLayer(text) {
+  text = text.replace(/^([ \t]*)over(?=[ \t]+(?:[A-Za-z_]\w*[ \t]+)?")/gm, "$1def");
   const data = new USDAParser().parseData(normalizeUsda(extractArrays(text)));
   BIG = [];
-  const L = new Layer(data.specsByPath);
-  return { data, L, B: readTwin(L) };
+  return data.specsByPath;
+}
+/** A USDC layer (ArrayBuffer) -> specsByPath. */
+export const parseUsdcLayer = (buf) => new USDCParser().parseData(buf).specsByPath;
+export const isUsdc = (buf) => buf.byteLength >= 8 && new TextDecoder().decode(new Uint8Array(buf, 0, 8)) === "PXR-USDC";
+
+/** The subLayers a USDA layer's header names, strongest first. */
+export function subLayersOf(text) {
+  const head = text.slice(0, 65536), m = /^\(([\s\S]*?)^\)/m.exec(head.slice(head.indexOf("\n") + 1));
+  const sl = m && /subLayers\s*=\s*\[([^\]]*)\]/.exec(m[1]);
+  return sl ? [...sl[1].matchAll(/@([^@]+)@/g)].map((x) => x[1]) : [];
+}
+
+/** Layers (specsByPath, strongest first) -> one specsByPath: per spec, the strongest opinion of each field; prim
+ *  children and property lists united in order; property keys made canonical ("/p.string name" -> "/p.name"). */
+export function composeLayers(layers) {
+  if (layers.length === 1) return layers[0];
+  const out = {};
+  const key = (k) => { const d = k.indexOf(".", k.lastIndexOf("/")); if (d < 0) return k; const sp = k.lastIndexOf(" "); return sp > d ? k.slice(0, d + 1) + k.slice(sp + 1) : k; };
+  const union = (a, b) => { const s = new Set(a); return [...a, ...b.filter((x) => !s.has(x))]; };
+  for (const specs of layers) {
+    for (const [k0, spec] of Object.entries(specs)) {
+      const k = key(k0), have = out[k];
+      if (!have) { out[k] = { specType: spec.specType, fields: { ...spec.fields } }; continue; }
+      const F = have.fields;
+      for (const [f, v] of Object.entries(spec.fields)) {
+        if (!(f in F)) F[f] = v;
+        else if ((f === "primChildren" || f === "properties") && Array.isArray(F[f]) && Array.isArray(v)) F[f] = union(F[f], v);
+        else if (f === "typeName" && !F[f] && v) F[f] = v;
+      }
+    }
+  }
+  return out;
+}
+
+/** USDA text -> {data (for USDComposer), L (Layer), B (twin block)}; `more` = the sublayers' specs, strongest first. */
+export function parseUsda(text, more = []) {
+  const specsByPath = composeLayers([parseUsdaLayer(text), ...more]);
+  const L = new Layer(specsByPath);
+  return { data: { specsByPath }, L, B: readTwin(L) };
 }
 
 // ------------------------------------------------------------------ reading the USD layer (specsByPath)
@@ -134,7 +176,7 @@ export class Layer {
   get(p, name, dflt = undefined) {
     const f = this.attrs.get(p)?.get(name);
     if (!f || f.default === undefined) { return dflt; }
-    const v = f.default;
+    const v = ArrayBuffer.isView(f.default) ? Array.from(f.default) : f.default;    // USDC: typed arrays
     return typeof v === "string" ? showBr(v) : Array.isArray(v) ? v.map((x) => (typeof x === "string" ? showBr(x) : x)) : v;
   }
   num(p, name, dflt = 0) {
@@ -166,7 +208,8 @@ export class Layer {
 
 /** The twin's Function block, read like tools/twin_runtime.py read_twin. */
 export function readTwin(L) {
-  const root = L.children("/")[0];
+  const dp = L.specs["/"]?.fields.defaultPrim;
+  const root = dp && L.prim("/" + dp) ? "/" + dp : L.children("/")[0];
   const fn = root + "/Function";
   if (!L.prim(fn)) { throw new Error(`${root}: no Function prim, not a functional twin`); }
   const B = { root, name: root.slice(1), fps: L.num(fn, "twin:fps", 30) | 0, substeps: L.num(fn, "twin:substeps", 20) | 0,
@@ -193,6 +236,12 @@ export function readTwin(L) {
     B.effects.push({ name: p.split("/").pop(), kind: L.str(p, "fab:kind"), target: L.rel(p, "fab:target"),
       state: st ? sid[st] : null, color: L.num(p, "twin:color", null), nits: L.num(p, "twin:nits", null),
       param: L.str(p, "fab:param", "") || null, scaleBase: L.num(p, "twin:scaleBase", 0) });
+    const kind = B.effects[B.effects.length - 1].kind;
+    if (kind === "cable" || kind === "polyline") {   // a deforming mesh fed by an array in the state (cable nodes, a drawn line)
+      let M = null;
+      try { M = JSON.parse(L.str(p, `twin:${kind}:mesh`, "") || "null"); } catch { M = null; }
+      B.effects[B.effects.length - 1].arr = { key: L.str(p, `twin:${kind}:key`, ""), mesh: M };
+    }
   }
   for (const p of L.children(root + "/Joints")) {
     const typ = L.str(p, "fab:type");
