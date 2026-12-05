@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>kami · gemelos de flexo</title>
+<style>
+body{margin:0;background:#0f1115;color:#e8e6e1;font:14px ui-sans-serif,-apple-system,sans-serif;padding:24px}
+h1{font-size:20px;margin:0 0 4px} p{color:#8a8f99;margin:0 0 18px}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+a{color:inherit;text-decoration:none;background:#171a21;border:1px solid #262a33;border-radius:8px;overflow:hidden;display:block}
+a:hover{border-color:#f2b33d} img{width:100%;aspect-ratio:16/10;object-fit:cover;background:#22252d;display:block}
+.n{padding:7px 9px} .n small{color:#8a8f99;float:right}
+</style></head><body>
+<h1>kami · gemelos ejecutables de flexo</h1>
+<p>three.js lee cada <code>package/&lt;id&gt;/&lt;id&gt;.usda</code> de flexo tal cual y ejecuta la función que lleva dentro (/Function, twin:script:js).</p>
+<div id="g"></div>
+<script>
+fetch('/api/twins').then(r=>r.json()).then(L=>{document.getElementById('g').innerHTML=L.map(t=>
+`<a href="/world.html?ids=${t.id}">${t.hero?`<img loading=lazy src="/pkg/${t.id}/renders/hero.png">`:'<img>'}<div class=n>${t.id}<small>${t.usda_mb} MB</small></div></a>`).join('')})
+</script></body></html>
