@@ -10,6 +10,7 @@ import { InputError } from "/core/script.js";
 import { Stage } from "./stage.js";
 import { renderHud } from "./hud.js";
 import { Panel } from "./panel.js";
+import { objectTitle, controlName, callText } from "./es.js";
 
 const Q = new URLSearchParams(location.search);
 const UI = !Q.has("headless");
@@ -54,7 +55,7 @@ const app = {
       try { const sp = await (await fetch(`/pkg/${id}/spec.json`)).json(); title = String(sp.name || id).split("(")[0].trim(); } catch { /* no spec.json */ }
       stage.add(tw.group);
       const s = world.add(tw);
-      s.title = title;
+      s.title = objectTitle(s, title);
       if (select || !app.selected) app.selected = id;
       stage.layout([...world.sessions.values()].map((x) => x.tw.group));
       if (orbit) { orbit.target.copy(stage.ctr); orbit.update(); }
@@ -72,7 +73,7 @@ const app = {
     const s = world.get(id), c = s.ctl[cid];
     if (!c || world.driven(s).has(cid)) return;
     delete s.keys[cid]; s.hold[cid] = v;
-    app.act = `${id}: ${c.label || cid}${c.kind === "button" ? (v > 0.5 ? " ↓" : " ↑") : " → " + fmt(v)}`;
+    app.act = `${id}: ${controlName(s, c)}${c.kind === "button" ? (v > 0.5 ? " ↓" : " ↑") : " → " + fmt(v)}`;
   },
   setLive(on) { app.live = !!on; clock.reset(); panel?.render(); },
   setView(o, rerenderPanel = true) {
@@ -87,7 +88,7 @@ const app = {
     if (app.busy) return null;
     app.busy = true; panel?.render();
     const f0 = world.history.length;
-    const label = `${id}.${name}(${JSON.stringify(args)})`;
+    const label = `${id}.${name}(${JSON.stringify(args)})`, text = callText(world.sessions.get(id), name, args);
     try {
       let r;
       if (name === "twin_ports") r = { objects: world.portsInfo(args.object || null) };
@@ -95,12 +96,12 @@ const app = {
       else if (name === "twin_disconnect") r = world.disconnect(args.to);
       else if (name === "twin_links") r = links();
       else r = world.get(id).call(name, args);
-      if (r?.action) app.act = `${id}: ${r.action}`;
-      app.last = { call: label, ok: true, r };
+      app.act = `${id}: ${text}`;
+      app.last = { call: label, text, ok: true, r };
       if (!still) await play(Math.max(0, f0 - 1));
       return r;
     } catch (e) {
-      app.last = { call: label, ok: false, r: String(e.message || e) };
+      app.last = { call: label, text, ok: false, r: String(e.message || e) };
       throw e;
     } finally {
       app.busy = false; app.refresh();
@@ -191,7 +192,7 @@ function caption(R, i) {
     for (let k = i; k > Math.max(0, i - world.fps); k--) {
       for (const c of s.tw.B.controls) {
         const v = C[c.id];
-        if (Math.abs(v[k] - v[k - 1]) > 1e-9 && (c.kind !== "button" || v[k] > v[k - 1])) return `${id}: ${c.label || c.id}${c.kind === "button" ? "" : " → " + fmt(v[k])}`;
+        if (Math.abs(v[k] - v[k - 1]) > 1e-9 && (c.kind !== "button" || v[k] > v[k - 1])) return `${id}: ${controlName(s, c)}${c.kind === "button" ? "" : " → " + fmt(v[k])}`;
       }
     }
   }

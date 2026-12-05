@@ -3,6 +3,7 @@
 // tool call through app.call(). Also the object picker (a gallery of flexo's packages).
 import { HDRIS } from "./stage.js";
 import { esc, linkLine } from "./hud.js";
+import { TOOLS, ENUM, controlName, physicsNote } from "./es.js";
 
 const NOT_HERE = {
   ask: "Necesita el Python de flexo (tools/twin_ask.py): disponible en el servidor MCP de kami.",
@@ -36,7 +37,7 @@ export class Panel {
     let h = `<header class="brand"><span class="logo">kami</span><span class="sub">gemelos de flexo · three.js · MCP</span></header>`;
 
     h += `<section><h2>Objetos</h2><div class="chips">${[...world.sessions.values()].map((x) =>
-      `<button class="chip ${x.id === app.selected ? "on" : ""}" data-sel="${x.id}" title="${esc(x.title)}">${esc(x.id)}</button>`).join("")}
+      `<button class="chip ${x.id === app.selected ? "on" : ""}" data-sel="${x.id}" title="${esc(x.id)}">${esc(x.title || x.id)}</button>`).join("")}
       <button class="chip add" data-open-picker>+ Añadir</button></div></section>`;
 
     const off = (on) => (on ? "" : "disabled");
@@ -56,11 +57,11 @@ export class Panel {
       h += `<section class="server"><div class="srv"><b>${esc(s.title || s.id)}</b></div>
         <label class="live"><span class="switch"><input type="checkbox" data-live ${app.live ? "checked" : ""}><span></span></span>
           <span>En vivo <span class="dim">${app.live ? "Mantén pulsado un botón o arrastra un mando: el objeto responde al momento." : "Cada acción se calcula entera y luego se reproduce, como la haría un agente por MCP."}</span></span></label>
-        <div class="dim phys" title="${nb ? "MuJoCo, el mismo modelo físico que usa flexo" : ""}">${nb ? `Física real: ${nb} piezas con masa, muelles y choques` : "Sin física: las piezas siguen a los mandos directamente"}${s.tw.physicsNote ? ` · ${esc(s.tw.physicsNote)}` : ""}</div>
+        <div class="dim phys" title="${nb ? "MuJoCo, el mismo modelo físico que usa flexo" : ""}">${nb ? `Física real: ${nb} piezas con masa, muelles y choques` : "Sin física: las piezas siguen a los mandos directamente"}${s.tw.physicsNote ? ` · <span title="${esc(s.tw.physicsNote)}">${esc(physicsNote(s.tw.physicsNote))}</span>` : ""}</div>
         ${app.busy ? `<div class="busy">Ejecutando…</div>` : ""}</section>`;
       const cs = s.tw.B.controls.filter(ctl), keys = cs.filter((c) => ctl(c)._meta["twin/verb"] === "press"), rest = cs.filter((c) => !keys.includes(c));
       h += `<section><h2>Mandos</h2>
-        ${keys.length ? `<div class="keys">${keys.map((c) => this.keyButton(c, ctl(c))).join("")}</div>` : ""}
+        ${keys.length ? `<div class="keys">${keys.map((c) => this.keyButton(s, c, ctl(c))).join("")}</div>` : ""}
         ${rest.map((c) => this.controlRow(s, c, ctl(c))).join("")}</section>`;
       const ports = Object.values(s.ports || {});
       if (ports.length || world.links.length) {
@@ -73,7 +74,7 @@ export class Panel {
         ${usable.map((t) => this.toolForm(t)).join("")}</details>`;
     }
     const r = app.last;
-    if (r) h += `<details class="sec" data-sec="result" ${this.open.has("result") ? "open" : ""}><summary>Última llamada · <code>${esc(r.call.split("(")[0])}</code>${r.ok ? "" : " · error"}</summary>
+    if (r) h += `<details class="sec" data-sec="result" ${this.open.has("result") ? "open" : ""}><summary>Última llamada · ${esc(r.text || r.call.split("(")[0])}${r.ok ? "" : " · error"}</summary>
       <p class="call"><code>${esc(r.call)}</code></p><pre class="${r.ok ? "" : "err"}">${esc(typeof r.r === "string" ? r.r : JSON.stringify(r.r, null, 1))}</pre></details>`;
 
     const opened = new Set([...this.el.querySelectorAll("details[open][data-tool]")].map((d) => d.dataset.tool)), top = this.el.scrollTop;
@@ -92,31 +93,31 @@ export class Panel {
     else if (verb === "toggle") w = `<label class="switch"><input type="checkbox" data-t="${tool.name}" data-k="toggle" ${v > 0.5 ? "checked" : ""}><span></span></label>`;
     else w = `<input type="range" min="${lo}" max="${hi}" step="${(hi - lo) / 400}" value="${v}" data-t="${tool.name}" data-k="set">
       <input type="number" min="${lo}" max="${hi}" step="any" value="${num(v)}" data-t="${tool.name}" data-k="setn">`;
-    return `<div class="ctl" data-c="${c.id}"><div class="head"><span class="lab" title="${esc([c.desc, tool.name].filter(Boolean).join(" · "))}">${esc(c.label || c.id)}</span><span class="val">${num(v)}</span></div>
+    return `<div class="ctl" data-c="${c.id}"><div class="head"><span class="lab" title="${esc([c.desc, tool.name].filter(Boolean).join(" · "))}">${esc(controlName(s, c))}</span><span class="val">${num(v)}</span></div>
       <div class="w">${w}</div></div>`;
   }
 
   /** A push button as a key: down while held (live), or one press call. */
-  keyButton(c, tool) {
-    const lab = c.label || c.id;
+  keyButton(s, c, tool) {
+    const lab = controlName(s, c);
     return `<button class="btn key${lab.length > 5 ? " wide" : ""}" data-c="${c.id}" data-t="${tool.name}" data-press="${c.id}" title="${esc([c.desc, tool.name].filter(Boolean).join(" · "))}">${esc(lab)}</button>`;
   }
 
   toolForm(tool) {
-    const props = tool.inputSchema?.properties || {}, why = NOT_HERE[tool.name];
+    const props = tool.inputSchema?.properties || {}, why = NOT_HERE[tool.name], es = TOOLS[tool.name] || {};
     const field = (name, sc) => {
       const t = Array.isArray(sc.type) ? sc.type[0] : sc.type;
-      const ph = sc.default !== undefined ? `placeholder="${esc(JSON.stringify(sc.default))}"` : "";
+      const ph = sc.default !== undefined ? `placeholder="${esc(JSON.stringify(sc.default))}"` : es.p?.[name]?.[1] ? `placeholder="${esc(es.p[name][1])}"` : "";
       if (t === "boolean") return `<input type="checkbox" data-f="${name}" data-ty="boolean" ${sc.default !== false ? "checked" : ""}>`;
       if (t === "number" || t === "integer") return `<input type="number" step="any" data-f="${name}" data-ty="number" ${ph}>`;
-      if (sc.enum) return `<select data-f="${name}" data-ty="string"><option value=""></option>${sc.enum.map((e) => `<option>${esc(e)}</option>`).join("")}</select>`;
-      if (t === "string" && /script|keys|question/.test(name)) return `<textarea data-f="${name}" data-ty="string" rows="3"></textarea>`;
+      if (sc.enum) return `<select data-f="${name}" data-ty="string"><option value=""></option>${sc.enum.map((e) => `<option value="${esc(e)}">${esc(ENUM[e] || e)}</option>`).join("")}</select>`;
+      if (t === "string" && /script|keys|question/.test(name)) return `<textarea data-f="${name}" data-ty="string" rows="3" ${ph}></textarea>`;
       if (t === "string") return `<input type="text" data-f="${name}" data-ty="string" ${ph}>`;
-      return `<input type="text" data-f="${name}" data-ty="json" placeholder="JSON">`;
+      return `<input type="text" data-f="${name}" data-ty="json" ${ph || 'placeholder="JSON"'}>`;
     };
-    return `<details class="tool-form" data-tool="${tool.name}"><summary><code>${esc(tool.name)}</code></summary>
-      <p class="desc">${esc(tool.description || "")}</p>
-      ${Object.entries(props).map(([k, sc]) => `<label class="f"><span title="${esc(sc.description || "")}">${esc(k)}</span>${field(k, sc)}</label>`).join("")}
+    return `<details class="tool-form" data-tool="${tool.name}"><summary>${esc(es.t || tool.name)} <code>${esc(tool.name)}</code></summary>
+      <p class="desc">${esc(es.d || tool.description || "")}</p>
+      ${Object.entries(props).map(([k, sc]) => `<label class="f"><span title="${esc(es.p?.[k]?.[1] || sc.description || "")}">${esc(es.p?.[k]?.[0] || k)}</span>${field(k, sc)}</label>`).join("")}
       ${why ? `<p class="note">${esc(why)}</p>` : `<button class="btn primary" data-form="${tool.name}">Llamar</button>`}</details>`;
   }
 
