@@ -100,6 +100,10 @@ export class Session {
   /** A script from now, run to its end + settle (or `duration`). */
   apply(script, settle, duration, what) {
     const { end, log } = this.schedule(script);
+    // a script from the very start (frame 0, nothing run yet) with actions at t = 0: frame 0 is computed again with
+    // them, as flexo's runtime does (its frame 0 is the first step under the script's t = 0 controls)
+    const w = this.world;
+    if (w.frame === 0 && w.history.length <= 1 && log.some((a) => a.t <= 1e-9)) w.reset(true);
     const secs = duration != null ? +duration : end + settle;
     return this.world.operating(this, what, () => this.runFor(secs), { script, actions: log });
   }

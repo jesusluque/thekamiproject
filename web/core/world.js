@@ -35,12 +35,13 @@ export class World {
     return s;
   }
 
-  reset() {
+  /** Back to init() for every object (t = 0). keep: the controls' keys and holds stay (frame 0 again with them). */
+  reset(keep = false) {
     this.t = 0; this.frame = 0; this.history = [];
     const all = [...this.sessions.values()];
     for (const s of all) {
-      s.keys = {}; s.channel = {};
-      s.hold = Object.fromEntries(s.tw.B.controls.map((c) => [c.id, c.default]));
+      if (!keep) { s.keys = {}; s.hold = Object.fromEntries(s.tw.B.controls.map((c) => [c.id, c.default])); }
+      s.channel = {};
       s.tw.S = s.tw.fn.init(); s.tw.t = 0;
       this.resetPhysics(s);
     }

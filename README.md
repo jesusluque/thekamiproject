@@ -110,7 +110,7 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | path | what |
 |---|---|
 | `server.mjs` | serves the app, plus flexo's packages and runtime read-only (`/pkg`, `/flexo`), and three (`/vendor/three`) |
-| `lib/` | configuration (`KAMI_FLEXO`, `KAMI_PORT`, `KAMI_CHROME`, `KAMI_TG`, `KAMI_SKIP`) and headless-Chrome / mp4 helpers |
+| `lib/` | configuration (`KAMI_FLEXO`, `KAMI_PORT`, `KAMI_CHROME`, `KAMI_TG`, `KAMI_SKIP`, `KAMI_ARCHETYPE`, `KAMI_ARCHETYPE_CLI`) and headless-Chrome / mp4 helpers |
 | `bin/kami-mcp.mjs` | the MCP server (stdio) |
 | `bin/kami-film.mjs` | films of the app playing an object's demo |
 | `bin/kami-scene.mjs` | runs (and films) a scene shared with Archetype |

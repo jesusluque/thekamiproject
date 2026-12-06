@@ -282,6 +282,8 @@ window.kami = {
   disconnect: wrap((to) => app.call(app.selected, "twin_disconnect", { to }, true)),
   links: wrap(() => links()),
   frames: () => world.history.length,
+  /** The history from frame `from` per object: {T, C, X, E} (time, controls, states, effects per frame). */
+  timeline: (from = 0) => world.timeline(from),
   view: () => { stage.place(0.5); app.render(); return true; },
   settings: (o = {}) => app.setView({ ...o }),
 
