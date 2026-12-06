@@ -98,7 +98,8 @@ function flowPath(p, write = false) {
   const m = /^(archetype|kami):(.+)$/.exec(p || "");
   if (!m || !m[2].endsWith(".arch")) return null;
   if (m[1] === "kami") return /^[\w. -]+\.arch$/.test(m[2]) ? path.join(FLOWS, m[2]) : null;
-  return inside(write ? ARCH_EX : ARCHETYPE, m[2]);
+  const f = inside(ARCHETYPE, m[2]);
+  return write && f && !f.startsWith(ARCH_EX + path.sep) ? null : f;      // Archetype is written only in its examples/
 }
 function listFlows() {
   const out = [];
