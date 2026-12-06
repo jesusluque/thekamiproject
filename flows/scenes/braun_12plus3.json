@@ -1,0 +1,20 @@
+{
+ "objects": [
+  {
+   "package": "braun_et66",
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  }
+ ],
+ "links": [],
+ "script": [
+  "braun_et66.set_case {\"value\": 1, \"over\": 0.8}",
+  "braun_et66.press_k_on {}",
+  "braun_et66.type_keys {\"keys\": \"12+3=\"}",
+  "wait 1"
+ ]
+}

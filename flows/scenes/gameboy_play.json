@@ -1,0 +1,24 @@
+{
+ "objects": [
+  {
+   "package": "gameboy_dmg01",
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  }
+ ],
+ "links": [],
+ "script": [
+  "gameboy_dmg01: toggle power",
+  "wait 1.5",
+  "gameboy_dmg01: press start 0.3",
+  "wait 0.7",
+  "gameboy_dmg01: press dpad_right 1.5",
+  "gameboy_dmg01: press A 0.3",
+  "gameboy_dmg01: set contrast 0.9 over 1.0",
+  "wait 1"
+ ]
+}

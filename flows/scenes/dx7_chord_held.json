@@ -1,0 +1,18 @@
+{
+ "objects": [
+  {
+   "package": "yamaha_dx7",
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  }
+ ],
+ "links": [],
+ "script": [
+  "yamaha_dx7: 0.3 press key_60 1.5\n0.3 press key_64 1.5\n0.32 press key_67 1.5",
+  "wait 1"
+ ]
+}

@@ -18,7 +18,7 @@
 //   /api/arch/plugins         the node types (archetype-cli plugins --json), /api/arch/describe?id= one type's params
 //   /api/arch/check           POST a flow's text: archetype-cli script --check
 //   /api/arch/stat?path=      {mtime}: the Flow tab follows a file an agent is editing
-//   /api/sim?path=            a file Archetype's twin nodes wrote under flexo/sim (state.json, metrics.json), read only
+//   /api/sim?path=            a file Archetype's twin nodes wrote under flexo/sim or kami's out/ (state.json, metrics.json), read only
 //   /api/rig?path=            the flexo package whose layers include this rig (by file name), for Rig Physics nodes
 //   /api/twinsha?id=          {sha256}: the twin's script hash (twin:script:sha256), to tell whether a result is from today's twin
 //   /api/chat                 GET: is a model configured; POST {messages, tools}: one turn of the chat (lib/llm.mjs)
@@ -179,7 +179,8 @@ export function start(port = PORT) {
     if (p === "/world.html") { res.writeHead(301, { Location: "/" + u.search }); return res.end(); }
     if (p === "/twin.html") { const id = u.searchParams.get("id"); res.writeHead(301, { Location: id ? `/?ids=${encodeURIComponent(id)}` : "/" }); return res.end(); }
     if (p === "/api/sim") {
-      const f = inside(path.join(FLEXO, "sim"), path.relative(path.join(FLEXO, "sim"), u.searchParams.get("path") || ""));
+      const want = path.resolve(u.searchParams.get("path") || "/");
+      const f = [path.join(FLEXO, "sim"), OUT].map((root) => want.startsWith(root + path.sep) ? inside(root, path.relative(root, want)) : null).find(Boolean);
       if (!f || !/\.(json|csv|log)$/.test(f)) return json(res, { error: "not a flexo/sim result" }, 403);
       try { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-cache" }); return res.end(await fs.promises.readFile(f)); }
       catch { res.writeHead(404); return res.end(); }

@@ -1,0 +1,285 @@
+{
+ "scene": "gameboy_play.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 56.694,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open gameboy_dmg01",
+   "ok": true
+  },
+  {
+   "step": "gameboy_dmg01: toggle power",
+   "ok": true,
+   "ms": 14,
+   "frames": 0,
+   "readout": {
+    "en": [],
+    "es": []
+   },
+   "t": 0
+  },
+  {
+   "step": "wait 1.5",
+   "ok": true,
+   "ms": 156,
+   "frames": 45,
+   "readout": {
+    "en": [],
+    "es": []
+   },
+   "t": 1.5
+  },
+  {
+   "step": "gameboy_dmg01: press start 0.3",
+   "ok": true,
+   "ms": 42,
+   "frames": 9,
+   "readout": {
+    "en": [],
+    "es": []
+   },
+   "t": 1.8
+  },
+  {
+   "step": "wait 0.7",
+   "ok": true,
+   "ms": 67,
+   "frames": 21,
+   "readout": {
+    "en": [],
+    "es": []
+   },
+   "t": 2.5
+  },
+  {
+   "step": "gameboy_dmg01: press dpad_right 1.5",
+   "ok": true,
+   "ms": 177,
+   "frames": 45,
+   "readout": {
+    "en": [],
+    "es": []
+   },
+   "t": 4
+  },
+  {
+   "step": "gameboy_dmg01: press A 0.3",
+   "ok": true,
+   "ms": 61,
+   "frames": 9,
+   "readout": {
+    "en": [],
+    "es": []
+   },
+   "t": 4.3
+  },
+  {
+   "step": "gameboy_dmg01: set contrast 0.9 over 1.0",
+   "ok": true,
+   "ms": 95,
+   "frames": 30,
+   "readout": {
+    "en": [],
+    "es": []
+   },
+   "t": 5.3
+  },
+  {
+   "step": "wait 1",
+   "ok": true,
+   "ms": 110,
+   "frames": 30,
+   "readout": {
+    "en": [],
+    "es": []
+   },
+   "t": 6.3
+  }
+ ],
+ "links": {
+  "links": []
+ },
+ "objects": {
+  "gameboy_dmg01": {
+   "t": 6.3,
+   "readout": {
+    "en": [],
+    "es": []
+   },
+   "states": {
+    "on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "powered: slide ON and the cells above ~3.6 V (3.7 V to start)"
+    },
+    "slide": {
+     "value": 0.9999999999999987,
+     "unit": "0..1",
+     "desc": "OFF/ON slide position (its tab locks the Game Pak; a Game Pak part-way in blocks it)"
+    },
+    "cart_pos": {
+     "value": 0,
+     "unit": "0..1",
+     "desc": "Game Pak pulled out (fraction of 60 mm); held while ON"
+    },
+    "cart_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "Game Pak travel out of the slot"
+    },
+    "cart_in": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "Game Pak seated on the connector"
+    },
+    "cart_boot": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "a Game Pak was on the bus at power-on (its header logo is read by the boot ROM)"
+    },
+    "bat_set": {
+     "value": 1,
+     "unit": "0..1",
+     "desc": "charge of the cells put in (BATTERIES control)"
+    },
+    "bat_q": {
+     "value": 0.00004213938802233697,
+     "unit": "0..1",
+     "desc": "fraction of the cells' capacity used"
+    },
+    "bat_V": {
+     "value": 6.297064797606997,
+     "unit": "V",
+     "desc": "pack voltage, 4 x LR6 in series under load"
+    },
+    "I_mA": {
+     "value": 47.641243919548934,
+     "unit": "mA",
+     "desc": "supply current drawn from the cells"
+    },
+    "P_mW": {
+     "value": 300,
+     "unit": "mW",
+     "desc": "consumption (rating 700 mW)"
+    },
+    "led": {
+     "value": 0.9949258401785391,
+     "unit": "0..1",
+     "desc": "BATTERY LED brightness (fed from the cells: dims as they run down)"
+    },
+    "phase": {
+     "value": 5,
+     "unit": "",
+     "desc": "0 off, 1 boot ROM with LCD off, 2 logo scrolling, 3 pause after the ding, 4 locked (logo check failed: no Game Pak), 5 Game Pak program running"
+    },
+    "boot_t": {
+     "value": 6.2733333333335,
+     "unit": "s",
+     "desc": "time since power-on"
+    },
+    "boot_k": {
+     "value": 132,
+     "unit": "",
+     "desc": "boot ROM scroll-loop passes (100 scroll + 32 pause)"
+    },
+    "scy": {
+     "value": 0,
+     "unit": "px",
+     "desc": "SCY scroll register during the boot (100 -> 0)"
+    },
+    "snd_hz": {
+     "value": 2080.5079365079364,
+     "unit": "Hz",
+     "desc": "sound channel 1 frequency"
+    },
+    "snd_t": {
+     "value": 0.703333333333336,
+     "unit": "s",
+     "desc": "time since the last note started"
+    },
+    "snd_step": {
+     "value": 0.046875,
+     "unit": "s",
+     "desc": "envelope step of the note"
+    },
+    "snd_on": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "channel 1 sounding"
+    },
+    "env": {
+     "value": 0,
+     "unit": "0..15",
+     "desc": "channel 1 volume envelope"
+    },
+    "spk_level": {
+     "value": 0,
+     "unit": "0..1",
+     "desc": "speaker drive (envelope x VOL wheel, audio taper)"
+    },
+    "spk_dB": {
+     "value": 0,
+     "unit": "dB SPL",
+     "desc": "speaker level at 10 cm (0 = silent)"
+    },
+    "lcd_dark": {
+     "value": 0.9999999984300098,
+     "unit": "0..1",
+     "desc": "darkness of the driven LCD pixels (CONTRAST wheel, supply)"
+    },
+    "lcd_bg": {
+     "value": 0.23333139847612636,
+     "unit": "0..1",
+     "desc": "greying of the undriven background at high contrast"
+    },
+    "prog_t": {
+     "value": 0.6850000000000023,
+     "unit": "s",
+     "desc": "time the Game Pak program has been running"
+    },
+    "spr_x": {
+     "value": 74,
+     "unit": "px",
+     "desc": "test sprite x (LCD px, left edge)"
+    },
+    "spr_y": {
+     "value": 62,
+     "unit": "px",
+     "desc": "test sprite y (LCD px, top edge)"
+    },
+    "spr_inv": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "SELECT: inner shades of the sprite swapped"
+    },
+    "joy": {
+     "value": 0,
+     "unit": "",
+     "desc": "joypad bits as the program reads them: R 1, L 2, U 4, D 8, A 16, B 32, SELECT 64, START 128"
+    },
+    "a_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "edge memory"
+    },
+    "b_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "edge memory"
+    },
+    "sel_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "edge memory"
+    },
+    "st_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "edge memory"
+    }
+   }
+  }
+ },
+ "console_errors": []
+}

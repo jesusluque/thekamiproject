@@ -1,0 +1,34 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1","app":"kami"}
+%%@project {"fps":[30,1],"range":[1,100],"format":{"w":1920,"h":1080,"par":1,"name":"HD_1080"},"colorspace":"sRGB","orientation":"lr"}
+flowchart LR
+  n1["Calculator<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin":"archetype.aofx.twinfunction","name":"Calculator","pos":[-300,-500],"inputs":1,"params":{"twin":{"v":"/Volumes/extern/luc/flexo/package/braun_et66/braun_et66.usda"},"script":{"v":"0.5 set case 1 over 0.8\n+0.9 press ON\n+0.3 type 12+3="},"output":{"v":"/Volumes/extern/spe/kami/out/arch/braun_et66"},"python":{"v":"/Volumes/extern/luc/flexo/fab/.venv/bin/python"}}}
+  n2["View Calculator"]
+  %%@node n2 {"kind":"viewer","name":"View Calculator","pos":[0,-500],"inputs":1}
+  n3["GameBoy<br/><small>twinfunction</small>"]
+  %%@node n3 {"plugin":"archetype.aofx.twinfunction","name":"GameBoy","pos":[-300,-300],"inputs":1,"params":{"twin":{"v":"/Volumes/extern/luc/flexo/package/gameboy_dmg01/gameboy_dmg01.usda"},"script":{"v":"0.5 toggle power\n2.0 press start 0.3\n3.0 press dpad_right 1.5\n5.0 press A 0.3\n6.0 set contrast 0.9 over 1.0"},"output":{"v":"/Volumes/extern/spe/kami/out/arch/gameboy_dmg01"},"python":{"v":"/Volumes/extern/luc/flexo/fab/.venv/bin/python"},"duration":{"v":8}}}
+  n4["View GameBoy"]
+  %%@node n4 {"kind":"viewer","name":"View GameBoy","pos":[0,-300],"inputs":1}
+  n5["Walkman<br/><small>twinfunction</small>"]
+  %%@node n5 {"plugin":"archetype.aofx.twinfunction","name":"Walkman","pos":[-300,-100],"inputs":1,"params":{"twin":{"v":"/Volumes/extern/luc/flexo/package/walkman_tpsl2/walkman_tpsl2.usda"},"script":{"v":"0.5 press play\n3.0 set vol_l 0.8 over 1.0\n5.0 hold ff 1.0\n7.0 set stop_eject 0.5 over 0.2\n+0.3 set stop_eject 0 over 0.2"},"output":{"v":"/Volumes/extern/spe/kami/out/arch/walkman_tpsl2"},"python":{"v":"/Volumes/extern/luc/flexo/fab/.venv/bin/python"},"duration":{"v":9}}}
+  n6["View Walkman"]
+  %%@node n6 {"kind":"viewer","name":"View Walkman","pos":[0,-100],"inputs":1}
+  n7["DX7 chord<br/><small>twinfunction</small>"]
+  %%@node n7 {"plugin":"archetype.aofx.twinfunction","name":"DX7 chord","pos":[-300,100],"inputs":1,"params":{"twin":{"v":"/Volumes/extern/luc/flexo/package/yamaha_dx7/yamaha_dx7.usda"},"script":{"v":"0.3 press key_60 1.5\n0.3 press key_64 1.5\n0.32 press key_67 1.5"},"output":{"v":"/Volumes/extern/spe/kami/out/arch/yamaha_dx7"},"python":{"v":"/Volumes/extern/luc/flexo/fab/.venv/bin/python"},"duration":{"v":3}}}
+  n8["View DX7 chord"]
+  %%@node n8 {"kind":"viewer","name":"View DX7 chord","pos":[0,100],"inputs":1}
+  n9["Atari<br/><small>twinfunction</small>"]
+  %%@node n9 {"plugin":"archetype.aofx.twinfunction","name":"Atari","pos":[-300,300],"inputs":1,"params":{"twin":{"v":"/Volumes/extern/luc/flexo/package/atari_2600/atari_2600.usda"},"script":{"v":"0.5 set cartridge 1 over 1.2\n2.0 toggle power\n3.5 press game_select"},"output":{"v":"/Volumes/extern/spe/kami/out/arch/atari_2600"},"python":{"v":"/Volumes/extern/luc/flexo/fab/.venv/bin/python"},"duration":{"v":5}}}
+  n10["View Atari"]
+  %%@node n10 {"kind":"viewer","name":"View Atari","pos":[0,300],"inputs":1}
+  n11["Spectrum<br/><small>twinfunction</small>"]
+  %%@node n11 {"plugin":"archetype.aofx.twinfunction","name":"Spectrum","pos":[-300,500],"inputs":1,"params":{"twin":{"v":"/Volumes/extern/luc/flexo/package/zx_spectrum/zx_spectrum.usda"},"script":{"v":"0.5 toggle power\n1.0 press tv_main_power\n1.5 set tv_band 1 over 0.3\n2.0 set tv_tuning 0.28869 over 0.8"},"output":{"v":"/Volumes/extern/spe/kami/out/arch/zx_spectrum"},"python":{"v":"/Volumes/extern/luc/flexo/fab/.venv/bin/python"},"duration":{"v":8}}}
+  n12["View Spectrum"]
+  %%@node n12 {"kind":"viewer","name":"View Spectrum","pos":[0,500],"inputs":1}
+  n1 -->|0| n2
+  n3 -->|0| n4
+  n5 -->|0| n6
+  n7 -->|0| n8
+  n9 -->|0| n10
+  n11 -->|0| n12

@@ -1,0 +1,22 @@
+{
+ "objects": [
+  {
+   "package": "walkman_tpsl2",
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  }
+ ],
+ "links": [],
+ "script": [
+  "walkman_tpsl2: press play",
+  "walkman_tpsl2: set vol_l 0.8 over 1.0",
+  "wait 1.5",
+  "walkman_tpsl2: hold ff 1.0",
+  "walkman_tpsl2: set stop_eject 0.5 over 0.2\n+0.3 set stop_eject 0 over 0.2",
+  "wait 1"
+ ]
+}

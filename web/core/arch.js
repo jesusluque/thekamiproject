@@ -157,7 +157,12 @@ export class ArchDoc {
   nextId() {
     let max = 0;
     for (const id of this.nodes.keys()) max = Math.max(max, +id.slice(1));
-    for (const s of this.lines) for (const m of s.matchAll(/\b[ng](\d+)\b/g)) max = Math.max(max, +m[1]);   // ids are never reused
+    // ids are never reused: also those named only in lines this model does not index (outside JSON strings)
+    for (const s of this.lines) {
+      const m = /^\s*(?:%%@\w+\s+)?(?:subgraph\s+)?([ng])(\d+)\b/.exec(s), e = RX.edge.exec(s);
+      if (m) max = Math.max(max, +m[2]);
+      if (e) max = Math.max(max, +e[2].slice(1), +e[4].slice(1));
+    }
     return `n${max + 1}`;
   }
   uniqueName(base) {

@@ -1,0 +1,1725 @@
+{
+ "scene": "zx_on_jvc.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 66.26,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open zx_spectrum",
+   "ok": true
+  },
+  {
+   "step": "open jvc_c1455",
+   "ok": true
+  },
+  {
+   "step": "link zx_spectrum.rf -> jvc_c1455.antenna",
+   "ok": true
+  },
+  {
+   "step": "zx_spectrum.toggle_power {\"on\": true}",
+   "ok": true,
+   "ms": 85,
+   "frames": 15,
+   "readout": {
+    "en": [
+     "The JVC does not show the Spectrum (TV on 0, tuned to 195.00 MHz; the Spectrum sends 591.25 MHz).",
+     "The screen is dark (no power)."
+    ],
+    "es": [
+     "The JVC does not show the Spectrum (TV on 0, tuned to 195.00 MHz; the Spectrum sends 591.25 MHz).",
+     "The screen is dark (no power)."
+    ]
+   },
+   "t": 0.5
+  },
+  {
+   "step": "jvc_c1455.press_main_power {}",
+   "ok": true,
+   "ms": 56,
+   "frames": 20,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 21 cd/m²; mains power 57 W.",
+     "The tuner is at 195 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 21 cd/m²; mains power 57 W.",
+     "The tuner is at 195 MHz."
+    ]
+   },
+   "t": 1.166666667
+  },
+  {
+   "step": "jvc_c1455.set_band {\"value\": 1, \"over\": 0.3}",
+   "ok": true,
+   "ms": 77,
+   "frames": 24,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 42 cd/m²; mains power 59 W.",
+     "The tuner is at 680 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 42 cd/m²; mains power 59 W.",
+     "The tuner is at 680 MHz."
+    ]
+   },
+   "t": 1.966666667
+  },
+  {
+   "step": "jvc_c1455.set_tuning {\"value\": 0.28869, \"over\": 0.8}",
+   "ok": true,
+   "ms": 115,
+   "frames": 39,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 60 cd/m²; mains power 61 W.",
+     "The tuner is at 591 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 60 cd/m²; mains power 61 W.",
+     "The tuner is at 591 MHz."
+    ]
+   },
+   "t": 3.266666667
+  },
+  {
+   "step": "wait 6",
+   "ok": true,
+   "ms": 412,
+   "frames": 180,
+   "readout": {
+    "en": [
+     "The JVC does not show the Spectrum (TV on 0, tuned to 195.00 MHz; the Spectrum sends 591.25 MHz).",
+     "The bottom line shows '© 1982 Sinclair Research Ltd'.",
+     "Border colour 7 (0 black, 1 blue, 2 red, 3 magenta, 4 green, 5 cyan, 6 yellow, 7 white).",
+     "Case temperature 22.0 °C, regulator heat sink 22.7 °C."
+    ],
+    "es": [
+     "The JVC does not show the Spectrum (TV on 0, tuned to 195.00 MHz; the Spectrum sends 591.25 MHz).",
+     "The bottom line shows '© 1982 Sinclair Research Ltd'.",
+     "Border colour 7 (0 black, 1 blue, 2 red, 3 magenta, 4 green, 5 cyan, 6 yellow, 7 white).",
+     "Case temperature 22.0 °C, regulator heat sink 22.7 °C."
+    ]
+   },
+   "t": 9.266666667
+  }
+ ],
+ "links": {
+  "links": [
+   {
+    "from": "zx_spectrum.rf",
+    "to": "jvc_c1455.antenna",
+    "kind": "rf_video",
+    "channel": [
+     "antenna.video",
+     "antenna.border",
+     "antenna.flash",
+     "antenna.power"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "antenna",
+     "kind": "rf_video",
+     "direction": "in",
+     "linked": [
+      "zx_spectrum.rf"
+     ],
+     "tuned": {
+      "state": "tuned_mhz",
+      "value": 591.2498,
+      "carrier": 591.25,
+      "tolerance": 3
+     },
+     "receiving": true,
+     "payload": {
+      "from": "zx_spectrum.rf",
+      "kind": "rf_video",
+      "carrier": {
+       "band": "UHF",
+       "channel": 36,
+       "system": "PAL-I",
+       "mhz": 591.25
+      },
+      "active": true,
+      "fields": {
+       "video": 1,
+       "border": 7,
+       "flash": 0,
+       "power": 1,
+       "audio": 0,
+       "mhz": 591.25
+      },
+      "layer_set": "zx_spectrum_text",
+      "arrays": {
+       "cells": {
+        "shape": [
+         24,
+         32
+        ],
+        "encoding": "zx_spectrum_char",
+        "count": 160,
+        "nonzero": {
+         "23_0": 127,
+         "23_1": 32,
+         "23_2": 49,
+         "23_3": 57,
+         "23_4": 56,
+         "23_5": 50,
+         "23_6": 32,
+         "23_7": 83,
+         "23_8": 105,
+         "23_9": 110,
+         "23_10": 99,
+         "23_11": 108,
+         "23_12": 97,
+         "23_13": 105,
+         "23_14": 114,
+         "23_15": 32,
+         "23_16": 82,
+         "23_17": 101,
+         "23_18": 115,
+         "23_19": 101,
+         "23_20": 97,
+         "23_21": 114,
+         "23_22": 99,
+         "23_23": 104,
+         "23_24": 32,
+         "23_25": 76,
+         "23_26": 116,
+         "23_27": 100
+        },
+        "text": [
+         {
+          "row": 23,
+          "text": "© 1982 Sinclair Research Ltd"
+         }
+        ]
+       }
+      }
+     },
+     "shows": [
+      "© 1982 Sinclair Research Ltd"
+     ]
+    }
+   }
+  ]
+ },
+ "objects": {
+  "zx_spectrum": {
+   "t": 9.266666667,
+   "readout": {
+    "en": [
+     "The JVC does not show the Spectrum (TV on 0, tuned to 195.00 MHz; the Spectrum sends 591.25 MHz).",
+     "The bottom line shows '© 1982 Sinclair Research Ltd'.",
+     "Border colour 7 (0 black, 1 blue, 2 red, 3 magenta, 4 green, 5 cyan, 6 yellow, 7 white).",
+     "Case temperature 22.0 °C, regulator heat sink 22.7 °C."
+    ],
+    "es": [
+     "The JVC does not show the Spectrum (TV on 0, tuned to 195.00 MHz; the Spectrum sends 591.25 MHz).",
+     "The bottom line shows '© 1982 Sinclair Research Ltd'.",
+     "Border colour 7 (0 black, 1 blue, 2 red, 3 magenta, 4 green, 5 cyan, 6 yellow, 7 white).",
+     "Case temperature 22.0 °C, regulator heat sink 22.7 °C."
+    ]
+   },
+   "states": {
+    "pw": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "9 V present (plug in)"
+    },
+    "up": {
+     "value": 9.266666666667302,
+     "unit": "s",
+     "desc": "time since power-on"
+    },
+    "boot": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "ROM start-up done (RAM test ~1.5 s, est.)"
+    },
+    "video": {
+     "value": 1,
+     "unit": "",
+     "desc": "picture on (0 during the RAM test)"
+    },
+    "mode": {
+     "value": 0,
+     "unit": "",
+     "desc": "cursor mode 0 K, 1 L, 2 C"
+    },
+    "caps": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "CAPS LOCK"
+    },
+    "elen": {
+     "value": 0,
+     "unit": "tokens",
+     "desc": "edit line length (tokens: characters and keywords)"
+    },
+    "ecur": {
+     "value": 0,
+     "unit": "tokens",
+     "desc": "cursor position in the edit line"
+    },
+    "lmode": {
+     "value": 0,
+     "unit": "",
+     "desc": "lower screen: 0 copyright message, 1 editing, 2 report"
+    },
+    "rep": {
+     "value": 0,
+     "unit": "",
+     "desc": "last report code (0 OK, 6 Number too big, 11 B Integer out of range, 20 K Invalid colour, 10 A Invalid argument)"
+    },
+    "rstmt": {
+     "value": 0,
+     "unit": "",
+     "desc": "statement number of the report"
+    },
+    "errpos": {
+     "value": -1,
+     "unit": "",
+     "desc": "syntax-error marker position (-1 none)"
+    },
+    "prow": {
+     "value": 0,
+     "unit": "row",
+     "desc": "upper-screen print row"
+    },
+    "pcol": {
+     "value": 0,
+     "unit": "col",
+     "desc": "upper-screen print column"
+    },
+    "border": {
+     "value": 7,
+     "unit": "",
+     "desc": "border colour 0-7 (BORDER n)"
+    },
+    "ink_lower": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "lower-screen ink white (border colour 0-3)"
+    },
+    "kprev": {
+     "value": -1,
+     "unit": "",
+     "desc": "key held (index) at the previous step"
+    },
+    "khold": {
+     "value": 0,
+     "unit": "s",
+     "desc": "time the key has been held (auto-repeat)"
+    },
+    "keys": {
+     "value": 0,
+     "unit": "",
+     "desc": "key strokes accepted"
+    },
+    "result": {
+     "value": 0,
+     "unit": "",
+     "desc": "last number printed"
+    },
+    "nprint": {
+     "value": 0,
+     "unit": "",
+     "desc": "numbers printed"
+    },
+    "v_in": {
+     "value": 10,
+     "unit": "V",
+     "desc": "supply voltage at the socket (unregulated PSU under load, est. 10 V)"
+    },
+    "i_in": {
+     "value": 0.65,
+     "unit": "A",
+     "desc": "supply current (~0.65 A)"
+    },
+    "p_in": {
+     "value": 6.5,
+     "unit": "W",
+     "desc": "power drawn"
+    },
+    "p_reg": {
+     "value": 3.25,
+     "unit": "W",
+     "desc": "7805 regulator dissipation (V - 5) x I"
+    },
+    "t_hs": {
+     "value": 22.74607359188741,
+     "unit": "degC",
+     "desc": "regulator heat-sink temperature"
+    },
+    "t_case": {
+     "value": 22.03938923100834,
+     "unit": "degC",
+     "desc": "case (top surface) temperature"
+    },
+    "flash": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "FLASH phase (0.32 s)"
+    },
+    "key_held": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "any key down"
+    },
+    "ed_00": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 0 (character code or keyword token 165-255)"
+    },
+    "ed_01": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 1 (character code or keyword token 165-255)"
+    },
+    "ed_02": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 2 (character code or keyword token 165-255)"
+    },
+    "ed_03": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 3 (character code or keyword token 165-255)"
+    },
+    "ed_04": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 4 (character code or keyword token 165-255)"
+    },
+    "ed_05": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 5 (character code or keyword token 165-255)"
+    },
+    "ed_06": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 6 (character code or keyword token 165-255)"
+    },
+    "ed_07": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 7 (character code or keyword token 165-255)"
+    },
+    "ed_08": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 8 (character code or keyword token 165-255)"
+    },
+    "ed_09": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 9 (character code or keyword token 165-255)"
+    },
+    "ed_10": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 10 (character code or keyword token 165-255)"
+    },
+    "ed_11": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 11 (character code or keyword token 165-255)"
+    },
+    "ed_12": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 12 (character code or keyword token 165-255)"
+    },
+    "ed_13": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 13 (character code or keyword token 165-255)"
+    },
+    "ed_14": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 14 (character code or keyword token 165-255)"
+    },
+    "ed_15": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 15 (character code or keyword token 165-255)"
+    },
+    "ed_16": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 16 (character code or keyword token 165-255)"
+    },
+    "ed_17": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 17 (character code or keyword token 165-255)"
+    },
+    "ed_18": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 18 (character code or keyword token 165-255)"
+    },
+    "ed_19": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 19 (character code or keyword token 165-255)"
+    },
+    "ed_20": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 20 (character code or keyword token 165-255)"
+    },
+    "ed_21": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 21 (character code or keyword token 165-255)"
+    },
+    "ed_22": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 22 (character code or keyword token 165-255)"
+    },
+    "ed_23": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 23 (character code or keyword token 165-255)"
+    },
+    "ed_24": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 24 (character code or keyword token 165-255)"
+    },
+    "ed_25": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 25 (character code or keyword token 165-255)"
+    },
+    "ed_26": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 26 (character code or keyword token 165-255)"
+    },
+    "ed_27": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 27 (character code or keyword token 165-255)"
+    },
+    "ed_28": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 28 (character code or keyword token 165-255)"
+    },
+    "ed_29": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 29 (character code or keyword token 165-255)"
+    },
+    "ed_30": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 30 (character code or keyword token 165-255)"
+    },
+    "ed_31": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 31 (character code or keyword token 165-255)"
+    },
+    "ed_32": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 32 (character code or keyword token 165-255)"
+    },
+    "ed_33": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 33 (character code or keyword token 165-255)"
+    },
+    "ed_34": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 34 (character code or keyword token 165-255)"
+    },
+    "ed_35": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 35 (character code or keyword token 165-255)"
+    },
+    "ed_36": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 36 (character code or keyword token 165-255)"
+    },
+    "ed_37": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 37 (character code or keyword token 165-255)"
+    },
+    "ed_38": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 38 (character code or keyword token 165-255)"
+    },
+    "ed_39": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 39 (character code or keyword token 165-255)"
+    },
+    "ed_40": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 40 (character code or keyword token 165-255)"
+    },
+    "ed_41": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 41 (character code or keyword token 165-255)"
+    },
+    "ed_42": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 42 (character code or keyword token 165-255)"
+    },
+    "ed_43": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 43 (character code or keyword token 165-255)"
+    },
+    "ed_44": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 44 (character code or keyword token 165-255)"
+    },
+    "ed_45": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 45 (character code or keyword token 165-255)"
+    },
+    "ed_46": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 46 (character code or keyword token 165-255)"
+    },
+    "ed_47": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 47 (character code or keyword token 165-255)"
+    },
+    "ed_48": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 48 (character code or keyword token 165-255)"
+    },
+    "ed_49": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 49 (character code or keyword token 165-255)"
+    },
+    "ed_50": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 50 (character code or keyword token 165-255)"
+    },
+    "ed_51": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 51 (character code or keyword token 165-255)"
+    },
+    "ed_52": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 52 (character code or keyword token 165-255)"
+    },
+    "ed_53": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 53 (character code or keyword token 165-255)"
+    },
+    "ed_54": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 54 (character code or keyword token 165-255)"
+    },
+    "ed_55": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 55 (character code or keyword token 165-255)"
+    },
+    "ed_56": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 56 (character code or keyword token 165-255)"
+    },
+    "ed_57": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 57 (character code or keyword token 165-255)"
+    },
+    "ed_58": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 58 (character code or keyword token 165-255)"
+    },
+    "ed_59": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 59 (character code or keyword token 165-255)"
+    },
+    "ed_60": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 60 (character code or keyword token 165-255)"
+    },
+    "ed_61": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 61 (character code or keyword token 165-255)"
+    },
+    "ed_62": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 62 (character code or keyword token 165-255)"
+    },
+    "ed_63": {
+     "value": 0,
+     "unit": "code",
+     "desc": "edit line token 63 (character code or keyword token 165-255)"
+    },
+    "c00_00": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 0: character code (+256 inverse video)"
+    },
+    "c00_01": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 1: character code (+256 inverse video)"
+    },
+    "c00_02": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 2: character code (+256 inverse video)"
+    },
+    "c00_03": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 3: character code (+256 inverse video)"
+    },
+    "c00_04": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 4: character code (+256 inverse video)"
+    },
+    "c00_05": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 5: character code (+256 inverse video)"
+    },
+    "c00_06": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 6: character code (+256 inverse video)"
+    },
+    "c00_07": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 7: character code (+256 inverse video)"
+    },
+    "c00_08": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 8: character code (+256 inverse video)"
+    },
+    "c00_09": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 9: character code (+256 inverse video)"
+    },
+    "c00_10": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 10: character code (+256 inverse video)"
+    },
+    "c00_11": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 11: character code (+256 inverse video)"
+    },
+    "c00_12": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 12: character code (+256 inverse video)"
+    },
+    "c00_13": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 13: character code (+256 inverse video)"
+    },
+    "c00_14": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 14: character code (+256 inverse video)"
+    },
+    "c00_15": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 15: character code (+256 inverse video)"
+    },
+    "c00_16": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 16: character code (+256 inverse video)"
+    },
+    "c00_17": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 17: character code (+256 inverse video)"
+    },
+    "c00_18": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 18: character code (+256 inverse video)"
+    },
+    "c00_19": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 19: character code (+256 inverse video)"
+    },
+    "c00_20": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 20: character code (+256 inverse video)"
+    },
+    "c00_21": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 21: character code (+256 inverse video)"
+    },
+    "c00_22": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 22: character code (+256 inverse video)"
+    },
+    "c00_23": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 23: character code (+256 inverse video)"
+    },
+    "c00_24": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 24: character code (+256 inverse video)"
+    },
+    "c00_25": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 25: character code (+256 inverse video)"
+    },
+    "c00_26": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 26: character code (+256 inverse video)"
+    },
+    "c00_27": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 27: character code (+256 inverse video)"
+    },
+    "c00_28": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 28: character code (+256 inverse video)"
+    },
+    "c00_29": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 29: character code (+256 inverse video)"
+    },
+    "c00_30": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 30: character code (+256 inverse video)"
+    },
+    "c00_31": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 0 column 31: character code (+256 inverse video)"
+    },
+    "c01_00": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 0: character code (+256 inverse video)"
+    },
+    "c01_01": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 1: character code (+256 inverse video)"
+    },
+    "c01_02": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 2: character code (+256 inverse video)"
+    },
+    "c01_03": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 3: character code (+256 inverse video)"
+    },
+    "c01_04": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 4: character code (+256 inverse video)"
+    },
+    "c01_05": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 5: character code (+256 inverse video)"
+    },
+    "c01_06": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 6: character code (+256 inverse video)"
+    },
+    "c01_07": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 7: character code (+256 inverse video)"
+    },
+    "c01_08": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 8: character code (+256 inverse video)"
+    },
+    "c01_09": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 9: character code (+256 inverse video)"
+    },
+    "c01_10": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 10: character code (+256 inverse video)"
+    },
+    "c01_11": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 11: character code (+256 inverse video)"
+    },
+    "c01_12": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 12: character code (+256 inverse video)"
+    },
+    "c01_13": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 13: character code (+256 inverse video)"
+    },
+    "c01_14": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 14: character code (+256 inverse video)"
+    },
+    "c01_15": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 15: character code (+256 inverse video)"
+    },
+    "c01_16": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 16: character code (+256 inverse video)"
+    },
+    "c01_17": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 17: character code (+256 inverse video)"
+    },
+    "c01_18": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 18: character code (+256 inverse video)"
+    },
+    "c01_19": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 19: character code (+256 inverse video)"
+    },
+    "c01_20": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 20: character code (+256 inverse video)"
+    },
+    "c01_21": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 21: character code (+256 inverse video)"
+    },
+    "c01_22": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 22: character code (+256 inverse video)"
+    },
+    "c01_23": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 23: character code (+256 inverse video)"
+    },
+    "c01_24": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 24: character code (+256 inverse video)"
+    },
+    "c01_25": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 25: character code (+256 inverse video)"
+    },
+    "c01_26": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 26: character code (+256 inverse video)"
+    },
+    "c01_27": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 27: character code (+256 inverse video)"
+    },
+    "c01_28": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 28: character code (+256 inverse video)"
+    },
+    "c01_29": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 29: character code (+256 inverse video)"
+    },
+    "c01_30": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 30: character code (+256 inverse video)"
+    },
+    "c01_31": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 1 column 31: character code (+256 inverse video)"
+    },
+    "c02_00": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 0: character code (+256 inverse video)"
+    },
+    "c02_01": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 1: character code (+256 inverse video)"
+    },
+    "c02_02": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 2: character code (+256 inverse video)"
+    },
+    "c02_03": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 3: character code (+256 inverse video)"
+    },
+    "c02_04": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 4: character code (+256 inverse video)"
+    },
+    "c02_05": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 5: character code (+256 inverse video)"
+    },
+    "c02_06": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 6: character code (+256 inverse video)"
+    },
+    "c02_07": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 7: character code (+256 inverse video)"
+    },
+    "c02_08": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 8: character code (+256 inverse video)"
+    },
+    "c02_09": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 9: character code (+256 inverse video)"
+    },
+    "c02_10": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 10: character code (+256 inverse video)"
+    },
+    "c02_11": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 11: character code (+256 inverse video)"
+    },
+    "c02_12": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 12: character code (+256 inverse video)"
+    },
+    "c02_13": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 13: character code (+256 inverse video)"
+    },
+    "c02_14": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 14: character code (+256 inverse video)"
+    },
+    "c02_15": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 15: character code (+256 inverse video)"
+    },
+    "c02_16": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 16: character code (+256 inverse video)"
+    },
+    "c02_17": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 17: character code (+256 inverse video)"
+    },
+    "c02_18": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 18: character code (+256 inverse video)"
+    },
+    "c02_19": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 19: character code (+256 inverse video)"
+    },
+    "c02_20": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 20: character code (+256 inverse video)"
+    },
+    "c02_21": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 21: character code (+256 inverse video)"
+    },
+    "c02_22": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 22: character code (+256 inverse video)"
+    },
+    "c02_23": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 23: character code (+256 inverse video)"
+    },
+    "c02_24": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 24: character code (+256 inverse video)"
+    },
+    "c02_25": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 25: character code (+256 inverse video)"
+    },
+    "c02_26": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 26: character code (+256 inverse video)"
+    },
+    "c02_27": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 27: character code (+256 inverse video)"
+    },
+    "c02_28": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 28: character code (+256 inverse video)"
+    },
+    "c02_29": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 29: character code (+256 inverse video)"
+    },
+    "c02_30": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 30: character code (+256 inverse video)"
+    },
+    "c02_31": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 2 column 31: character code (+256 inverse video)"
+    },
+    "c22_00": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 0: character code (+256 inverse video)"
+    },
+    "c22_01": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 1: character code (+256 inverse video)"
+    },
+    "c22_02": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 2: character code (+256 inverse video)"
+    },
+    "c22_03": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 3: character code (+256 inverse video)"
+    },
+    "c22_04": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 4: character code (+256 inverse video)"
+    },
+    "c22_05": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 5: character code (+256 inverse video)"
+    },
+    "c22_06": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 6: character code (+256 inverse video)"
+    },
+    "c22_07": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 7: character code (+256 inverse video)"
+    },
+    "c22_08": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 8: character code (+256 inverse video)"
+    },
+    "c22_09": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 9: character code (+256 inverse video)"
+    },
+    "c22_10": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 10: character code (+256 inverse video)"
+    },
+    "c22_11": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 11: character code (+256 inverse video)"
+    },
+    "c22_12": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 12: character code (+256 inverse video)"
+    },
+    "c22_13": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 13: character code (+256 inverse video)"
+    },
+    "c22_14": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 14: character code (+256 inverse video)"
+    },
+    "c22_15": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 15: character code (+256 inverse video)"
+    },
+    "c22_16": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 16: character code (+256 inverse video)"
+    },
+    "c22_17": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 17: character code (+256 inverse video)"
+    },
+    "c22_18": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 18: character code (+256 inverse video)"
+    },
+    "c22_19": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 19: character code (+256 inverse video)"
+    },
+    "c22_20": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 20: character code (+256 inverse video)"
+    },
+    "c22_21": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 21: character code (+256 inverse video)"
+    },
+    "c22_22": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 22: character code (+256 inverse video)"
+    },
+    "c22_23": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 23: character code (+256 inverse video)"
+    },
+    "c22_24": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 24: character code (+256 inverse video)"
+    },
+    "c22_25": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 25: character code (+256 inverse video)"
+    },
+    "c22_26": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 26: character code (+256 inverse video)"
+    },
+    "c22_27": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 27: character code (+256 inverse video)"
+    },
+    "c22_28": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 28: character code (+256 inverse video)"
+    },
+    "c22_29": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 29: character code (+256 inverse video)"
+    },
+    "c22_30": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 30: character code (+256 inverse video)"
+    },
+    "c22_31": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 22 column 31: character code (+256 inverse video)"
+    },
+    "c23_00": {
+     "value": 127,
+     "unit": "code",
+     "desc": "screen cell row 23 column 0: character code (+256 inverse video)"
+    },
+    "c23_01": {
+     "value": 32,
+     "unit": "code",
+     "desc": "screen cell row 23 column 1: character code (+256 inverse video)"
+    },
+    "c23_02": {
+     "value": 49,
+     "unit": "code",
+     "desc": "screen cell row 23 column 2: character code (+256 inverse video)"
+    },
+    "c23_03": {
+     "value": 57,
+     "unit": "code",
+     "desc": "screen cell row 23 column 3: character code (+256 inverse video)"
+    },
+    "c23_04": {
+     "value": 56,
+     "unit": "code",
+     "desc": "screen cell row 23 column 4: character code (+256 inverse video)"
+    },
+    "c23_05": {
+     "value": 50,
+     "unit": "code",
+     "desc": "screen cell row 23 column 5: character code (+256 inverse video)"
+    },
+    "c23_06": {
+     "value": 32,
+     "unit": "code",
+     "desc": "screen cell row 23 column 6: character code (+256 inverse video)"
+    },
+    "c23_07": {
+     "value": 83,
+     "unit": "code",
+     "desc": "screen cell row 23 column 7: character code (+256 inverse video)"
+    },
+    "c23_08": {
+     "value": 105,
+     "unit": "code",
+     "desc": "screen cell row 23 column 8: character code (+256 inverse video)"
+    },
+    "c23_09": {
+     "value": 110,
+     "unit": "code",
+     "desc": "screen cell row 23 column 9: character code (+256 inverse video)"
+    },
+    "c23_10": {
+     "value": 99,
+     "unit": "code",
+     "desc": "screen cell row 23 column 10: character code (+256 inverse video)"
+    },
+    "c23_11": {
+     "value": 108,
+     "unit": "code",
+     "desc": "screen cell row 23 column 11: character code (+256 inverse video)"
+    },
+    "c23_12": {
+     "value": 97,
+     "unit": "code",
+     "desc": "screen cell row 23 column 12: character code (+256 inverse video)"
+    },
+    "c23_13": {
+     "value": 105,
+     "unit": "code",
+     "desc": "screen cell row 23 column 13: character code (+256 inverse video)"
+    },
+    "c23_14": {
+     "value": 114,
+     "unit": "code",
+     "desc": "screen cell row 23 column 14: character code (+256 inverse video)"
+    },
+    "c23_15": {
+     "value": 32,
+     "unit": "code",
+     "desc": "screen cell row 23 column 15: character code (+256 inverse video)"
+    },
+    "c23_16": {
+     "value": 82,
+     "unit": "code",
+     "desc": "screen cell row 23 column 16: character code (+256 inverse video)"
+    },
+    "c23_17": {
+     "value": 101,
+     "unit": "code",
+     "desc": "screen cell row 23 column 17: character code (+256 inverse video)"
+    },
+    "c23_18": {
+     "value": 115,
+     "unit": "code",
+     "desc": "screen cell row 23 column 18: character code (+256 inverse video)"
+    },
+    "c23_19": {
+     "value": 101,
+     "unit": "code",
+     "desc": "screen cell row 23 column 19: character code (+256 inverse video)"
+    },
+    "c23_20": {
+     "value": 97,
+     "unit": "code",
+     "desc": "screen cell row 23 column 20: character code (+256 inverse video)"
+    },
+    "c23_21": {
+     "value": 114,
+     "unit": "code",
+     "desc": "screen cell row 23 column 21: character code (+256 inverse video)"
+    },
+    "c23_22": {
+     "value": 99,
+     "unit": "code",
+     "desc": "screen cell row 23 column 22: character code (+256 inverse video)"
+    },
+    "c23_23": {
+     "value": 104,
+     "unit": "code",
+     "desc": "screen cell row 23 column 23: character code (+256 inverse video)"
+    },
+    "c23_24": {
+     "value": 32,
+     "unit": "code",
+     "desc": "screen cell row 23 column 24: character code (+256 inverse video)"
+    },
+    "c23_25": {
+     "value": 76,
+     "unit": "code",
+     "desc": "screen cell row 23 column 25: character code (+256 inverse video)"
+    },
+    "c23_26": {
+     "value": 116,
+     "unit": "code",
+     "desc": "screen cell row 23 column 26: character code (+256 inverse video)"
+    },
+    "c23_27": {
+     "value": 100,
+     "unit": "code",
+     "desc": "screen cell row 23 column 27: character code (+256 inverse video)"
+    },
+    "c23_28": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 23 column 28: character code (+256 inverse video)"
+    },
+    "c23_29": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 23 column 29: character code (+256 inverse video)"
+    },
+    "c23_30": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 23 column 30: character code (+256 inverse video)"
+    },
+    "c23_31": {
+     "value": 0,
+     "unit": "code",
+     "desc": "screen cell row 23 column 31: character code (+256 inverse video)"
+    },
+    "rf_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "UHF modulator output present (9 V in)"
+    },
+    "rf_mhz": {
+     "value": 591.25,
+     "unit": "MHz",
+     "desc": "vision carrier of the TV output: UK UHF channel 36 (590-598 MHz, vision 591.25 MHz)"
+    },
+    "rf_audio": {
+     "value": 0,
+     "unit": "",
+     "desc": "sound on the RF output: always 0 (the 48K's beeper is internal, the modulator carries no sound)"
+    },
+    "rf_lock": {
+     "value": 0,
+     "unit": "",
+     "desc": "how well the JVC receives the computer: 1 = on, warmed and tuned within +-2 MHz, 0 = beyond +-3 MHz or off"
+    },
+    "pic_lum": {
+     "value": 0,
+     "unit": "cd/m2",
+     "desc": "peak luminance of the computer's picture on the JVC tube (TV BRIGHT x PICTURE x warm-up x lock)"
+    },
+    "tv_mains": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "TV: MAIN POWER latched on"
+    },
+    "tv_standby_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "TV: POWER (stand-by) state; the set remembers ON"
+    },
+    "tv_tv_on": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "TV: picture and sound on"
+    },
+    "tv_channel": {
+     "value": 4,
+     "unit": "",
+     "desc": "TV: memorised channel number"
+    },
+    "tv_volume_level": {
+     "value": 0.35,
+     "unit": "",
+     "desc": "TV: volume 0..1 (on-screen bar)"
+    },
+    "tv_screen_luminance": {
+     "value": 0,
+     "unit": "cd/m2",
+     "desc": "TV: peak white luminance (quick-start tube: picture in ~5 s; gone ~0.1 s after switch-off)"
+    },
+    "tv_cathode_warm": {
+     "value": 0,
+     "unit": "-",
+     "desc": "TV: cathode emission 0..1 (warm-up after switch-on)"
+    },
+    "tv_color_saturation": {
+     "value": 1,
+     "unit": "",
+     "desc": "TV: saturation multiplier 0..2"
+    },
+    "tv_hue_shift": {
+     "value": 0,
+     "unit": "",
+     "desc": "TV: hue shift (turns)"
+    },
+    "tv_tuned_mhz": {
+     "value": 195,
+     "unit": "MHz",
+     "desc": "TV: tuner frequency set by band + TUNING VR"
+    },
+    "tv_audio_w": {
+     "value": 0,
+     "unit": "W",
+     "desc": "TV: audio output (1.2 W max, manual p.1)"
+    },
+    "tv_power_draw_w": {
+     "value": 0,
+     "unit": "W",
+     "desc": "TV: mains power (87 W max, 60 W avg; rating plate)"
+    },
+    "tv_temp_c": {
+     "value": 22,
+     "unit": "degC",
+     "desc": "TV: air temperature inside the cabinet"
+    },
+    "tv_led_on": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "TV: LED channel display lit"
+    },
+    "tv_m_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "TV: previous MAIN POWER state (edge detection)"
+    },
+    "tv_p_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "TV: previous POWER state"
+    },
+    "tv_cu_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "TV: previous CHANNEL + state"
+    },
+    "tv_cd_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "TV: previous CHANNEL - state"
+    }
+   }
+  },
+  "jvc_c1455": {
+   "t": 9.266666667,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 75 cd/m²; mains power 63 W.",
+     "The tuner is at 591 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 75 cd/m²; mains power 63 W.",
+     "The tuner is at 591 MHz."
+    ]
+   },
+   "states": {
+    "mains": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "MAIN POWER latched on"
+    },
+    "standby_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "POWER (stand-by) state; the set remembers ON"
+    },
+    "tv_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "picture and sound on"
+    },
+    "channel": {
+     "value": 4,
+     "unit": "",
+     "desc": "memorised channel number"
+    },
+    "volume_level": {
+     "value": 0.35,
+     "unit": "",
+     "desc": "volume 0..1 (on-screen bar)"
+    },
+    "screen_luminance": {
+     "value": 74.65484386335936,
+     "unit": "cd/m2",
+     "desc": "peak white luminance (quick-start tube: picture in ~5 s; gone ~0.1 s after switch-off)"
+    },
+    "cathode_warm": {
+     "value": 0.9958271944125929,
+     "unit": "-",
+     "desc": "cathode emission 0..1 (warm-up after switch-on)"
+    },
+    "color_saturation": {
+     "value": 1,
+     "unit": "",
+     "desc": "saturation multiplier 0..2"
+    },
+    "hue_shift": {
+     "value": 0,
+     "unit": "",
+     "desc": "hue shift (turns)"
+    },
+    "tuned_mhz": {
+     "value": 591.2498,
+     "unit": "MHz",
+     "desc": "tuner frequency set by band + TUNING VR"
+    },
+    "audio_w": {
+     "value": 0.147,
+     "unit": "W",
+     "desc": "audio output (1.2 W max, manual p.1)"
+    },
+    "power_draw_w": {
+     "value": 63.134581263603124,
+     "unit": "W",
+     "desc": "mains power (87 W max, 60 W avg; rating plate)"
+    },
+    "temp_c": {
+     "value": 22.178536878748435,
+     "unit": "degC",
+     "desc": "air temperature inside the cabinet"
+    },
+    "led_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "LED channel display lit"
+    },
+    "m_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous MAIN POWER state (edge detection)"
+    },
+    "p_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous POWER state"
+    },
+    "cu_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous CHANNEL + state"
+    },
+    "cd_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous CHANNEL - state"
+    }
+   }
+  }
+ },
+ "console_errors": []
+}
