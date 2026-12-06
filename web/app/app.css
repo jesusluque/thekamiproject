@@ -200,3 +200,15 @@ body.focus .dock, body.focus .split { display: none; }
 .btn.on { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
 .fl-props input[type=text], .fl-props input[type=number], .fl-props select, .fl-props textarea { width: 100%; min-width: 0; }
 .fl-props .f { grid-template-columns: 90px minmax(0, 1fr); }
+
+/* ---- chat */
+.chat { display: flex; flex-direction: column; gap: 6px; }
+.chat-st { font-size: 11px; }
+.chat-log { list-style: none; margin: 0; padding: 0; max-height: 46vh; overflow: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.chat-log li { padding: 6px 8px; border-radius: 8px; }
+.chat-log li.me { background: #262d3b; align-self: flex-end; max-width: 90%; }
+.chat-log li.ai { background: var(--field); border: 1px solid var(--line); }
+.chat-log li.tool { color: var(--dim); font-family: var(--mono); font-size: 11px; padding: 0 4px; }
+.chat-log li.err { color: var(--err); }
+.chat-in textarea { width: 100%; font-family: var(--sans); font-size: 13px; }
+.chat-in .row { margin: 4px 0 0; }

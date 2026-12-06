@@ -9,5 +9,6 @@ import timeline from "./timeline.js";
 import plots from "./plots.js";
 import log from "./log.js";
 import flow from "./flow.js";
+import chat from "./chat.js";
 
-export const MODULES = [objects, inspector, look, controls, connections, mcp, timeline, plots, log, flow];
+export const MODULES = [objects, inspector, look, controls, connections, mcp, timeline, plots, log, chat, flow];

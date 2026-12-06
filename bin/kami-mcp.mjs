@@ -2,7 +2,9 @@
 // kami-mcp: flexo's twins as MCP objects in one three.js world (headless Chrome on kami's app), MCP over stdio.
 // Laid out like flexo's multiplexer (fab/SCHEMA.md «MCP per object»): fixed tools with an optional `object` (default:
 // the selected one), the port tools («Ports and connections»), and kami's own: twin_view (a picture) and twin_video
-// (a film of the session). Each twin's tools come from its USD manifest (twin:mcp:manifest).
+// (a film of the session). Each twin's tools come from its USD manifest (twin:mcp:manifest). And the flow_* tools:
+// Archetype flows (.arch) built, edited, checked and saved into kami's flows/ (web/app/flowtools.js); a kami page with
+// that flow open in its Flow tab follows every change.
 //
 //   claude mcp add kami -- node /Volumes/extern/spe/kami/bin/kami-mcp.mjs
 import path from "node:path";
@@ -10,6 +12,7 @@ import readline from "node:readline";
 import { execFile } from "node:child_process";
 import { FLEXO, OUT, PORT } from "../lib/config.mjs";
 import { ensureServer, openPage, mp4, telegram } from "../lib/browser.mjs";
+import { FLOW_TOOLS } from "../web/app/flowtools.js";
 
 const W = 1280, H = 720;
 const log = (...a) => process.stderr.write(`[kami-mcp] ${a.join(" ")}\n`);
@@ -94,6 +97,7 @@ const TOOLS = [
   { name: "twin_links", description: "Current links with what each receiver makes of them (receiving, why, shows).", inputSchema: { type: "object", properties: {} } },
   { name: "twin_view", description: "A three.js picture of the world now (every loaded object, readouts, links).", inputSchema: { type: "object", properties: {} } },
   { name: "twin_video", description: "Film the session from a frame of its history as mp4 (three.js); telegram = caption to send it to the user.", inputSchema: { type: "object", properties: { from: { type: "integer", minimum: 0, default: 0 }, focus: { type: "string", description: "object whose screen the camera closes in on" }, focus_at: { type: "number", minimum: 0, maximum: 1, default: 0.5, description: "fraction of the film where the close-up starts" }, telegram: { type: "string" } } } },
+  ...FLOW_TOOLS.map((t) => ({ name: t.name, description: t.description, inputSchema: t.input })),
 ];
 
 function line(r) {
@@ -112,6 +116,12 @@ function line(r) {
 const result = (r) => ({ content: [{ type: "text", text: line(r) }, { type: "text", text: JSON.stringify(r) }], structuredContent: r });
 
 async function callTool(name, a = {}) {
+  if (FLOW_TOOLS.some((t) => t.name === name)) {
+    const p = await world();
+    const r = await p.evaluate((n, x) => window.kami.flowTool(n, x), name, a);
+    if (!r.ok) throw r.input ? new InputError(r.error) : new Error(r.error);
+    return { content: [{ type: "text", text: typeof r.result === "string" ? r.result : JSON.stringify(r.result) }], structuredContent: typeof r.result === "object" && !Array.isArray(r.result) ? r.result : { result: r.result } };
+  }
   switch (name) {
     case "list_objects": {
       const all = await twinsAvailable(); const loaded = page ? await k("objects") : [];

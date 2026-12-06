@@ -32,6 +32,12 @@ npm start                       # http://127.0.0.1:8791/
   - Edits are line by line: an unedited file is written back byte for byte, and an edit changes only its own lines (all 67 of Archetype's examples round-trip).
   - A **Twin Function** node (any node whose `twin` is a flexo package) gets **▶ Run the twin in the scene**, which opens the object and runs the node's script live.
   - **Focus** (top bar) hides the docks so the centre takes the page.
+  - The Flow tab follows its file on disk: when an agent changes it (kami-mcp's `flow_*` tools), the graph updates unless you have unsaved edits.
+- **Chat** (a module, left dock): ask for a flow in words.
+  - A language model behind kami's server (`lib/llm.mjs`), any OpenAI-compatible API with tool calling, DeepSeek by default, uses the same tools as an agent over MCP. They run on the page's own model, so the Flow tab shows the flow being built, and every change is saved into `flows/`.
+  - Configure it where the server runs: `DEEPSEEK_API_KEY` (or `KAMI_LLM_KEY`, with `KAMI_LLM_BASE` and `KAMI_LLM_MODEL` for another provider). The key never reaches the page. Without one, the module says so.
+  - `KAMI_LLM=mock` is a scripted stand-in for tests.
+  - Your messages and the open flow go to the provider.
 - `/?ids=zx_spectrum,jvc_c1455`: opens objects directly.
 - **Live** (default in the app; `live=0` turns it off): the world runs on the wall clock. A button is down while you hold
   it, a slider acts as you drag it, and what happens next (a pendulum swinging, a key springing back) plays out
@@ -68,7 +74,11 @@ claude mcp add kami -- node /Volumes/extern/spe/kami/bin/kami-mcp.mjs
 The MCP server drives the same app headless. It offers `list_objects`, `select_object`, `operate`, `advance`,
 `run_script`, `type_keys`, `get_state`, `ask` (flexo's `twin_ask.py`), `reset`, `describe` and `list_controls`, the
 port tools `twin_ports`, `twin_connect`, `twin_disconnect` and `twin_links`, and `twin_view` (a picture) and
-`twin_video` (a film, optionally sent to Telegram). Each object's documentation and manifest are MCP resources
+`twin_video` (a film, optionally sent to Telegram). For Archetype flows it offers `flow_list`, `flow_open`, `flow_new`, `flow_show`,
+`flow_node_types`, `flow_describe_node_type`, `flow_add_node`, `flow_connect`, `flow_disconnect`, `flow_set_param`,
+`flow_move`, `flow_rename`, `flow_delete`, `flow_check`, `flow_save`, `flow_text`, `flow_run_twin`, `twin_list` and
+`twin_controls` (one list, `web/app/flowtools.js`, shared with the chat). Every change is saved into `flows/` at once;
+nothing is ever written into Archetype from MCP. Each object's documentation and manifest are MCP resources
 (`twin://<id>/…`).
 
 ### Films
@@ -102,6 +112,8 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | `web/app/shell.js` | the frame: top bar, centre, docks of modules, layout kept in the browser |
 | `web/core/arch.js` | Archetype's `.arch` format, read and edited line by line (no DOM, no three.js) |
 | `flows/` | kami's own Archetype flows |
+| `web/app/flowtools.js` | the flow tools for agents (kami-mcp's `flow_*`, the chat) and their runner |
+| `lib/llm.mjs` | the chat's model: an OpenAI-compatible API behind the server (DeepSeek by default), and a scripted stand-in |
 | `web/app/modules/` | one file per module (objects, inspector, look, controls, connections, mcp, timeline, plots, log, and flow, which takes the centre); each is `create(app) -> {id, title, dock, mount, update}` and hears the app's events (world, select, busy, call, tick, frame, view, log) |
 | `web/app/stage.js`, `hud.js`, `names.js` | the three.js stage (render, HDRI, AO, camera), the overlay on it, the plain names |
 | `out/` | films (not versioned) |

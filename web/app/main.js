@@ -14,6 +14,7 @@ import { renderHud } from "./hud.js";
 import { Shell } from "./shell.js";
 import { MODULES } from "./modules/index.js";
 import flowModule from "./modules/flow.js";
+import { runFlowTool } from "./flowtools.js";
 import { objectTitle, controlName, callText } from "./names.js";
 
 const Q = new URLSearchParams(location.search);
@@ -305,6 +306,9 @@ window.kami = {
   /** Archetype flows: the same model the Flow tab edits (web/app/modules/flow.js); the page shows every change. */
   flow: Object.fromEntries(["list", "open", "create", "summary", "addNode", "connect", "disconnect", "setParam", "setPos", "rename", "remove", "text", "save", "validate", "describe", "runTwin"]
     .map((k) => [k, wrap(async (...a) => { if (UI && shell.center !== "flow" && k !== "runTwin") shell.setCenter("flow"); return app.flow[k](...a); })])),
+
+  /** One of the agents' flow tools (web/app/flowtools.js: kami-mcp's flow_*, the chat). */
+  flowTool: wrap((name, args) => runFlowTool(app, name, args || {})),
 
   /** Filming the panel: point at a tool's widget, press it, run the call still, then show its frames one by one. */
   ui: {

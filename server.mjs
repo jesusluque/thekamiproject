@@ -17,12 +17,15 @@
 //                             or archetype:… with the header X-Kami-Confirm: archetype (the person said yes)
 //   /api/arch/plugins         the node types (archetype-cli plugins --json), /api/arch/describe?id= one type's params
 //   /api/arch/check           POST a flow's text: archetype-cli script --check
+//   /api/arch/stat?path=      {mtime}: the Flow tab follows a file an agent is editing
+//   /api/chat                 GET: is a model configured; POST {messages, tools}: one turn of the chat (lib/llm.mjs)
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import os from "node:os";
 import { ROOT, FLEXO, PORT, OUT, SKIP, ARCHETYPE, ARCHETYPE_CLI, FLOWS } from "./lib/config.mjs";
+import * as llm from "./lib/llm.mjs";
 
 const PKG = path.join(FLEXO, "package");
 const WEB = path.join(ROOT, "web");
@@ -121,6 +124,10 @@ async function archApi(req, res, p, u) {
     if (!/^[\w.]+$/.test(id)) return json(res, { error: "bad id" }, 400);
     return json(res, (await cliJson(`d:${id}`, ["describe", id, "--json"])) || { error: "not described" });
   }
+  if (p === "/api/arch/stat") {
+    const f = flowPath(u.searchParams.get("path"));
+    try { return json(res, { mtime: (await fs.promises.stat(f)).mtimeMs }); } catch { return json(res, { mtime: 0 }); }
+  }
   if (p === "/api/arch/file") {
     const f = flowPath(u.searchParams.get("path"), req.method === "PUT");
     if (!f) return json(res, { error: "not a flow path" }, 403);
@@ -150,6 +157,10 @@ export function start(port = PORT) {
     const p = decodeURIComponent(u.pathname);
     if (p === "/world.html") { res.writeHead(301, { Location: "/" + u.search }); return res.end(); }
     if (p === "/twin.html") { const id = u.searchParams.get("id"); res.writeHead(301, { Location: id ? `/?ids=${encodeURIComponent(id)}` : "/" }); return res.end(); }
+    if (p === "/api/chat") {
+      if (req.method !== "POST") return json(res, llm.status());
+      try { return json(res, { message: await llm.complete(JSON.parse(await body(req))) }); } catch (e) { return json(res, { error: String(e.message || e) }, 502); }
+    }
     if (p.startsWith("/api/arch/")) { try { return await archApi(req, res, p, u); } catch (e) { return json(res, { error: String(e.message || e) }, 500); } }
     if (p === "/api/twins") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(twins())); }
     if (p === "/flexo/twin_runtime.mjs") return send(res, path.join(FLEXO, "tools", "twin_runtime.mjs"));

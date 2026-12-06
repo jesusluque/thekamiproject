@@ -25,6 +25,7 @@ export default (app) => {
     async open(path) {
       const r = await fetch(`/api/arch/file?path=${encodeURIComponent(path)}`);
       if (!r.ok) throw new Error(`cannot open ${path}`);
+      F.mtime = await F.stat(path);
       F.doc = new ArchDoc(await r.text()); F.path = path; F.dirty = false; F.level = null; F.sel = null; F.selEdge = null; F.check = null;
       F.fit(); m.render(); app.emit("flow");
       return F.summary();
@@ -50,6 +51,8 @@ export default (app) => {
       if (o.inputs === undefined) o.inputs = o.kind === "viewer" ? 1 : o.kind === "dot" ? 1 : F.describeNow(o.plugin)?.clips?.filter((c) => !c.output).length ?? 1;
       const id = d.addNode({ ...o, group: o.group ?? F.level });
       F.sel = id; changed();
+      const r = m.svg?.getBoundingClientRect(), p = d.info(id).pos, X = p[0] * F.view.k + F.view.x, Y = p[1] * F.view.k + F.view.y;
+      if (r && r.width && (X < NW / 2 || Y < NH || X > r.width - NW / 2 || Y > r.height - NH)) { F.fit(); m.draw(); }    // keep what was added in view
       return id;
     },
     connect(from, to, input = 0) { need().connect(from, to, input); changed(); return true; },
@@ -66,7 +69,7 @@ export default (app) => {
       const r = await fetch(`/api/arch/file?path=${encodeURIComponent(path)}`, { method: "PUT", body: d.text(), headers: confirmArchetype ? { "X-Kami-Confirm": "archetype" } : {} });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "not saved");
-      F.path = path; F.dirty = false; F.msg = `Saved ${path}`;
+      F.path = path; F.dirty = false; F.msg = `Saved ${path}`; F.mtime = await F.stat(path);
       m.render(); F.list().catch(() => {}); app.emit("flow");
       return j;
     },
@@ -81,6 +84,16 @@ export default (app) => {
       const d = await F.desc.get(id);
       F.desc.set(id, Promise.resolve(d)); F.descNow ||= new Map(); F.descNow.set(id, d);
       return d;
+    },
+    async stat(path) { try { return (await (await fetch(`/api/arch/stat?path=${encodeURIComponent(path)}`)).json()).mtime; } catch { return 0; } },
+    /** Someone else (an agent through kami-mcp) changed the open file: take their version if ours has no edits. */
+    async follow() {
+      if (!F.path || F.dirty || m.following) return;
+      m.following = true;
+      try {
+        const t = await F.stat(F.path);
+        if (t && F.mtime && t > F.mtime + 1) { const keep = { level: F.level, sel: F.sel, view: { ...F.view } }; await F.open(F.path); Object.assign(F, keep); F.msg = "Updated: the file changed on disk"; m.render(); }
+      } finally { m.following = false; }
     },
     describeNow(id) { return F.descNow?.get(id) || null; },
     /** The project's orientation: lr (inputs on the left, output on the right) or tb (top to bottom). */
@@ -143,6 +156,7 @@ export default (app) => {
       }
     });
     F.list().catch(() => {});
+    setInterval(() => { if (!m.el.hidden && m.el.isConnected) F.follow(); }, 1500);
     fetch("/api/arch/plugins").then((r) => r.json()).then((j) => { F.plugins = j.plugins || []; F.kinds = j.kinds || F.kinds; m.renderAdd(); }).catch(() => {});
     new ResizeObserver(() => { if (F.doc && !m.fitted) { F.fit(); m.fitted = true; } m.draw(); }).observe(m.svg);
     m.render();
