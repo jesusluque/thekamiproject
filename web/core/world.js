@@ -183,6 +183,16 @@ export class World {
     if (src.tw.B.fps !== dst.tw.B.fps || src.tw.B.substeps !== dst.tw.B.substeps) throw new InputError("linked twins must step at the same rate");
     const want = dport.reads;
     const fieldMap = Object.entries(sport.fields || {}).filter(([f]) => !want || want.includes(f)).map(([f, d]) => [f, d.state]);
+    // refuse a link the receiver cannot read (rather than fail at every step after it): no common field, or a drive
+    // expression naming a field the sender does not send
+    const sends = Object.keys(sport.fields || {}), fits = (p) => !p.reads || p.reads.some((f) => sends.includes(f));
+    const other = () => Object.values(dst.ports).filter((p) => p !== dport && p.direction === "in" && p.kind === sport.kind && fits(p)).map((p) => `${dst.id}.${p.name}`);
+    const why = (m) => { const o = other(); return new InputError(`${from} -> ${to}: ${m} (${from} sends ${sends.join(", ") || "nothing"})${o.length ? `; try ${o.join(" or ")}` : ""}`); };
+    if (want && sends.length && !fieldMap.length) throw why(`${to} reads ${want.join(", ")}`);
+    const probe = Object.fromEntries([...sends.map((f) => [f, 0]), ["active", 0]]);
+    for (const [cid, ex] of Object.entries(dport.drive || {})) {
+      try { compileExpr(ex)(probe); } catch (e) { throw why(`its drive of ${cid} (${ex}) cannot be computed: ${e.message || e}`); }
+    }
     const l = { src, sport, dst, dport, fieldMap };
     this.links.push(l);
     this.paintScreens();
