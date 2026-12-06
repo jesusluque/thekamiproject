@@ -4,6 +4,7 @@
 // confirms). A Twin Function node runs its object live in the scene: the bridge between a flow and the twins.
 // The same model is driven by automation (window.kami.flow, kami-mcp's flow_* tools, the chat).
 import { ArchDoc } from "/core/arch.js";
+import { parseActions } from "/core/script.js";
 import { esc } from "../hud.js";
 
 const NW = 156, NH = 42;                         // a node's box
@@ -12,7 +13,7 @@ const SVGNS = "http://www.w3.org/2000/svg";
 export default (app) => {
   const F = {
     doc: null, path: null, dirty: false, level: null, sel: null, selEdge: null, msg: "", check: null,
-    files: [], plugins: [], kinds: ["viewer", "dot", "backdrop"], desc: new Map(), view: { x: 0, y: 0, k: 1 },
+    files: [], plugins: [], kinds: ["viewer", "dot", "backdrop"], desc: new Map(), view: { x: 0, y: 0, k: 1 }, cache: new Map(),
   };
   const m = { id: "flow", title: "Flow", dock: "center" };
   app.flow = F;
@@ -62,6 +63,8 @@ export default (app) => {
     rename(id, name) { need().rename(id, name); changed(); return true; },
     remove(id) { need().deleteNode(id); if (F.sel === id) F.sel = null; changed(); return true; },
     text() { return need().text(); },
+    /** Select a node (its panel opens on the right). */
+    select(id) { if (!need().info(id)) throw new Error(`no node ${id}`); F.sel = id; F.selEdge = null; m.draw?.(); m.renderProps?.(); return need().info(id); },
     async save(path = null, confirmArchetype = false) {
       const d = need();
       path ||= F.path;
@@ -107,6 +110,76 @@ export default (app) => {
       await app.open(pk[1], true);
       if (script.trim()) await app.call(pk[1], "run_script", { script, settle: 1 });
       return { object: pk[1], script };
+    },
+    /** The flexo package a twin node names ({id} or null): Twin Function by its `twin`, Rig Physics by its rig's file. */
+    async twinOf(id) {
+      const n = need().info(id);
+      if (n.params.twin?.v) { const pk = /\/package\/([^/]+)\/\1\.usd[acz]?$/.exec(String(n.params.twin.v)); return pk ? pk[1] : null; }
+      if (n.params.rig?.v) {
+        const k = `rig:${n.params.rig.v}`;
+        if (!F.cache.has(k)) F.cache.set(k, fetch(`/api/rig?path=${encodeURIComponent(n.params.rig.v)}`).then((r) => r.json()).then((j) => (F.cache.get(k).value = j.package)).catch(() => null));
+        return F.cache.get(k);
+      }
+      return null;
+    },
+    /** A package's controls (its spec.json), for writing and checking a Twin Function script. */
+    async controlsOf(pkg) {
+      const k = `ctl:${pkg}`;
+      if (!F.cache.has(k)) F.cache.set(k, fetch(`/pkg/${pkg}/spec.json`).then((r) => r.json()).then((j) => (j.controls || []).map((c) => ({ id: c.id, label: c.label || "", kind: c.kind || "slider", range: c.range || [0, 1], default: +c.default || 0 }))).catch(() => []));
+      return F.cache.get(k);
+    },
+    /** A result the node's tool left under flexo/sim (state.json, metrics.json), or null. */
+    async result(dir, file) {
+      if (!dir) return null;
+      try { const r = await fetch(`/api/sim?path=${encodeURIComponent(String(dir).replace(/\/$/, "") + "/" + file)}`); return r.ok ? await r.json() : null; } catch { return null; }
+    },
+    /** The twin's function hash today (twin:script:sha256), as Archetype's state.json records it. */
+    async twinSha(pkg) {
+      const k = `sha:${pkg}`;
+      if (!F.cache.has(k)) F.cache.set(k, fetch(`/api/twinsha?id=${pkg}`).then((r) => r.json()).then((j) => j.sha256).catch(() => null));
+      return F.cache.get(k);
+    },
+    /** Check a Twin Function script against its object's controls (kami's port of twin_runtime's grammar). */
+    async checkScript(id) {
+      const n = need().info(id), pkg = await F.twinOf(id);
+      if (!pkg) return { ok: false, error: "the twin is not a flexo package" };
+      const controls = await F.controlsOf(pkg);
+      try { const { end, log } = parseActions({ controls }, String(n.params.script?.v || "")); return { ok: true, actions: log.length, ends: +end.toFixed(3), log }; }
+      catch (e) { return { ok: false, error: String(e.message || e) }; }
+    },
+    /** Replay Archetype's last run of a Twin Function node (its state.json: the exact actions and duration) in kami,
+     *  from the twin's start, and compare every state at the end. */
+    async compareTwin(id) {
+      const n = need().info(id), pkg = await F.twinOf(id);
+      if (!pkg) throw new Error(`${n.name}: its twin is not a flexo package`);
+      const st = await F.result(n.params.output?.v, "state.json");
+      if (!st) throw new Error(`${n.name}: no state.json in its output directory yet (Archetype has not run it)`);
+      const now = await F.twinSha(pkg);
+      const older = !!(st.sha256 && now && st.sha256 !== now);
+      const script = st.actions.map((a) => a.action === "press" ? `${a.t} press ${a.control} ${a.duration ?? 0.15}`
+        : a.action === "hold" ? `${a.t} hold ${a.control} ${a.duration}` : a.action === "release" ? `${a.t} release ${a.control}`
+        : `${a.t} set ${a.control} ${a.value}${a.over ? ` over ${a.over}` : ""}`).join("\n");
+      const tEnd = st.T.at(-1);
+      app.shell?.setCenter("scene");
+      const s = await app.open(pkg, true);
+      await app.call(pkg, "reset", {}, true);
+      try { await app.call(pkg, "run_script", { script, settle: 0, duration: tEnd }, true); }
+      catch (e) {
+        if (!older) throw e;
+        const r = { object: pkg, stale: true, why: `Archetype ran an older version of ${pkg}, whose controls differ (${e.message || e}). Run the node in Archetype again, then compare.` };
+        F.compared ||= {}; F.compared[id] = r; m.renderProps(); return r;
+      }
+      const differ = [];
+      let same = 0;
+      for (const [k, a] of Object.entries(st.final || {})) {
+        const b = Number(s.tw.S[k]);
+        if (!Number.isFinite(b)) continue;
+        if (Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a))) same++; else differ.push({ state: k, archetype: a, kami: b });
+      }
+      const r = { object: pkg, older, actions: st.actions.length, seconds: +tEnd.toFixed(3), runtime: st.runtime, same, differ,
+        physics: s.tw.physicsMode, readout: s.readoutBoth().en.join(" ") };
+      F.compared ||= {}; F.compared[id] = r; m.renderProps();
+      return r;
     },
     fit() {
       const lv = F.doc ? F.doc.level(F.level) : [];
@@ -216,10 +289,15 @@ export default (app) => {
       h += `<path class="edge${on ? " on" : ""}" data-edge="${e.to}:${e.input}" d="${dpath}"/>`;
     }
     for (const n of nodes) {
+      const tv = String(n.params.twin?.v || ""), pm = /\/package\/([^/]+)\/\1\.usd[acz]?$/.exec(tv);
+      const rk = n.params.rig?.v ? F.cache.get(`rig:${n.params.rig.v}`) : null;
+      if (n.params.rig?.v && !rk) F.twinOf(n.id).then(() => m.draw()).catch(() => {});
+      const pid = pm ? pm[1] : rk?.value;
+      n.pkg = pid && (app.available || []).find((t) => t.id === pid)?.hero ? pid : null;
       const x = n.pos[0] - NW / 2, y = n.pos[1] - NH / 2, type = n.plugin ? n.plugin.split(".").pop() : n.kind || "?";
       const twin = /twin/.test(n.plugin || "") || n.params.twin, unknown = known && n.plugin && !known.has(n.plugin);
       h += `<g class="node${F.sel === n.id ? " on" : ""}${n.disabled ? " off" : ""}${n.isGroup ? " grp" : ""}${n.unresolved ? " bad" : ""}${twin ? " twin" : ""}${unknown ? " unknown" : ""}" data-node="${n.id}" transform="translate(${x},${y})">
-        <rect width="${NW}" height="${NH}" rx="7"/><text x="10" y="17" class="nm">${esc(n.name.slice(0, 22))}</text><text x="10" y="33" class="ty">${esc(type)}${n.isGroup ? " · double-click to enter" : ""}</text>${unknown ? `<title>This Archetype build does not load ${esc(n.plugin)}: the node is shown and kept as it is, with its saved parameters.</title>` : ""}
+        <rect width="${NW}" height="${NH}" rx="7"/>${n.pkg ? `<image href="/thumb/${n.pkg}.jpg" x="${NW - 44}" y="4" width="40" height="34" preserveAspectRatio="xMidYMid slice" clip-path="inset(0 round 5px)"/>` : ""}<text x="10" y="17" class="nm">${esc(n.name.slice(0, n.pkg ? 15 : 22))}</text><text x="10" y="33" class="ty">${esc(type)}${n.isGroup ? " · double-click to enter" : ""}</text>${unknown ? `<title>This Archetype build does not load ${esc(n.plugin)}: the node is shown and kept as it is, with its saved parameters.</title>` : ""}
         ${Array.from({ length: n.inputs }, (_, i) => { const [cx, cy] = pinIn(n, i); return `<circle class="pin in" data-in="${n.id}:${i}" cx="${cx}" cy="${cy}" r="5"><title>input ${i}</title></circle>`; }).join("")}
         ${n.kind === "viewer" ? "" : `<circle class="pin out" data-out="${n.id}" cx="${pinOut[0]}" cy="${pinOut[1]}" r="5"><title>output: drag to an input</title></circle>`}</g>`;
     }
@@ -312,21 +390,81 @@ export default (app) => {
       if (/script|text|note|command/i.test(k) || String(v).includes("\n")) return `<label class="f col">${lab}<textarea rows="4" data-p="${esc(k)}" data-ty="str">${esc(v)}</textarea></label>`;
       return `<label class="f">${lab}<input type="text" data-p="${esc(k)}" data-ty="str" value="${esc(v)}"></label>`;
     };
-    const twin = n.params.twin?.v && /\/package\/([^/]+)\//.test(n.params.twin.v);
+    const special = SPECIAL[n.plugin], own = special ? names.filter((k) => special.fields.includes(k)) : [], rest = names.filter((k) => !own.includes(k));
+    const twin = !special && n.params.twin?.v && /\/package\/([^/]+)\//.test(n.params.twin.v);
     box.innerHTML = `<h3><input type="text" data-rename value="${esc(n.name)}"></h3>
       <p class="dim">${esc(n.plugin || n.kind || "")} · ${n.id}${n.unresolved ? " · no payload (unresolved)" : ""}</p>
+      ${special ? `<div class="twin-sec" data-sec-of="${n.id}"><p class="dim">Loading…</p></div>` : ""}
       ${n.plugin && F.plugins.length && !F.plugins.some((p) => p.id === n.plugin) ? `<p class="note unknown-note">This Archetype build does not load this type, so kami knows only the parameters saved in the file. They can still be edited, and the node is kept as it is.</p>` : ""}
       ${desc?.description ? `<details class="sec"><summary>What it does</summary><p class="note">${esc(desc.description)}</p></details>` : ""}
       ${twin ? `<button class="btn primary" data-run-twin title="Open its object in the scene and run its script live">▶ Run the twin in the scene</button>` : ""}
       <label class="f"><span>Bypassed</span><input type="checkbox" data-disabled ${n.disabled ? "checked" : ""}></label>
-      ${names.map(field).join("")}
+      ${special ? `<details class="sec"><summary>More settings (${rest.length})</summary>${rest.map(field).join("")}</details>` : rest.map(field).join("")}
       <button class="btn" data-delete>Delete the node</button>`;
+    if (special) special.render(n, box.querySelector(".twin-sec"), field).catch((e) => { box.querySelector(".twin-sec").innerHTML = `<p class="err">${esc(e.message || e)}</p>`; });
   };
+
+  // ---------------------------------------------------------------- the twin nodes, worked in full
+  const pkgSelect = (cur) => `<select data-pkg>${cur ? "" : `<option value="">Choose a flexo object…</option>`}${(app.available || []).map((t) => `<option value="${esc(t.id)}" ${t.id === cur ? "selected" : ""}>${esc(t.id)}</option>`).join("")}</select>`;
+  const thumb = (pkg) => (pkg && (app.available || []).find((t) => t.id === pkg)?.hero ? `<img class="twin-thumb" src="/thumb/${pkg}.jpg" alt="">` : "");
+  const sig = (acts) => acts.map((a) => `${(+a.t).toFixed(2)} ${a.action === "type" ? "press" : a.action} ${a.control}`).join("|");
+  const num = (v, d = 3) => (Number.isFinite(+v) ? String(+(+v).toFixed(d)) : "–");
+  const SPECIAL = {
+    "archetype.aofx.twinfunction": {
+      fields: ["twin", "script"],
+      async render(n, el, field) {
+        const pkg = await F.twinOf(n.id), controls = pkg ? await F.controlsOf(pkg) : [], chk = pkg ? await F.checkScript(n.id) : null;
+        const cmp = F.compared?.[n.id], st = await F.result(n.params.output?.v, "state.json"), sha = pkg ? await F.twinSha(pkg) : null;
+        const stale = st && st.sha256 && sha && st.sha256 !== sha;
+        if (!el.isConnected || F.sel !== n.id) return;
+        el.innerHTML = `<div class="twin-obj">${thumb(pkg)}<div><span class="dim">Object</span>${pkgSelect(pkg)}</div></div>
+          ${pkg ? `<div class="f col"><span>Script <span class="dim">· one action per line: <code>+0.3 press 7</code>, <code>set vol 0.8 over 1</code>, <code>type 12+3=</code></span></span>
+            <textarea rows="6" data-p="script" data-ty="str">${esc(n.params.script?.v || "")}</textarea></div>
+            <p class="${chk.ok ? "ok" : "err"} small">${chk.ok ? `✓ ${chk.actions} actions, the last at ${chk.ends} s` : `✗ ${esc(chk.error)}`}</p>
+            <details class="sec"><summary>Its controls (${controls.length}): click one to add it</summary><div class="chips small">${controls.map((c) =>
+              `<button class="chip" data-addline="${esc(c.kind === "button" ? `press ${c.label || c.id}` : c.kind === "toggle" ? `toggle ${c.id}` : `set ${c.id} ${num((c.range[0] + c.range[1]) / 2)} over 0.5`)}" title="${esc(`${c.id} · ${c.kind} · ${c.range.join("…")}`)}">${esc(c.label || c.id)}</button>`).join("")}</div></details>
+            <button class="btn primary" data-run-twin title="Open the object in the scene and run this script live">▶ Run live in the scene</button>
+            ${stale ? `<p class="warn small">Archetype's last result is from an older version of this object (its function has changed since): differences may come from that. Run the node in Archetype again for a fair comparison.</p>` : ""}
+            ${st ? `<button class="btn" data-compare title="Replay Archetype's last run (its state.json: the same actions and duration) in kami and compare every state at the end">Compare with Archetype's last run</button>
+              ${chk.ok && sig(chk.log) !== sig(st.actions) ? `<p class="warn small">Archetype's last run used another script than the one above: run the node in Archetype again to compare this one.</p>` : ""}
+              <p class="dim small">Archetype ran it: ${st.actions.length} actions, ${st.frames} frames, ${esc(st.runtime)}${st.actions.length ? ` (${esc(st.actions.slice(0, 6).map((a) => `${a.action} ${a.control}`).join(", "))}${st.actions.length > 6 ? "…" : ""})` : ""}</p>`
+              : `<p class="dim small">No result from Archetype in its output directory yet.</p>`}
+            ${cmp?.stale ? `<p class="warn small">${esc(cmp.why)}</p>` : ""}
+            ${cmp && !cmp.stale ? `<div class="cmp ${cmp.differ.length ? "err" : "ok"}">${cmp.differ.length ? `✗ ${cmp.differ.length} of ${cmp.same + cmp.differ.length} states differ` : `✓ all ${cmp.same} states match`} after ${cmp.seconds} s (kami: ${esc(cmp.physics)} physics; Archetype: ${esc(cmp.runtime)})
+              ${cmp.differ.slice(0, 12).map((d) => `<div class="kv"><span>${esc(d.state)}</span><code>${num(d.archetype, 6)} vs ${num(d.kami, 6)}</code></div>`).join("")}
+              <p class="dim small">${esc(cmp.readout)}</p></div>` : ""}` : `<p class="note">Pick the object this node runs.</p>`}`;
+      },
+    },
+    "archetype.aofx.rigphysics": {
+      fields: ["rig", "scenarios"],
+      async render(n, el, field) {
+        const pkg = await F.twinOf(n.id), met = await F.result(n.params.output?.v, "metrics.json");
+        const on = new Set(String(n.params.scenarios?.v ?? "hold,nudge,drag,nosprings,balance").split(",").map((x) => x.trim()).filter(Boolean));
+        if (!el.isConnected || F.sel !== n.id) return;
+        const row = (k, v) => `<div class="kv"><span>${k}</span><code>${v}</code></div>`;
+        el.innerHTML = `<div class="twin-obj">${thumb(pkg)}<div><span class="dim">Rig</span><code class="small">${esc(String(n.params.rig?.v || "none").split("/").slice(-2).join("/"))}</code>
+            <span class="dim small">${pkg ? `the rig of ${esc(pkg)}` : "no flexo object carries this rig"}</span></div></div>
+          <div class="f col"><span>Scenarios</span><div class="chips small">${RIG_SCENARIOS.map(([k, t]) => `<label class="chip ${on.has(k) ? "on" : ""}" title="${esc(t)}"><input type="checkbox" data-scn="${k}" ${on.has(k) ? "checked" : ""} hidden>${k}</label>`).join("")}</div></div>
+          ${pkg ? `<button class="btn primary" data-open-rig title="Open the object in the scene with its MuJoCo physics, live: drag its controls and watch it hold">▶ Open it live with physics</button>` : ""}
+          ${met ? `<p class="dim small">Archetype's last run (metrics.json):</p>` + Object.entries(met).map(([k, v]) => `<details class="sec"><summary>${esc(k)} · ${num(v.sim_s, 2)} s simulated, ×${num(v.realtime_factor, 2)} real time</summary>
+              ${v.end_deg ? row("End pose", `${v.end_deg.map((x) => num(x, 2)).join(", ")}°`) : ""}${v.drift_deg ? row("Drift", `${v.drift_deg.map((x) => num(x, 3)).join(", ")}°`) : ""}
+              ${v.motion_last_second_deg ? row("Still moving", `${v.motion_last_second_deg.map((x) => num(x, 3)).join(", ")}° in the last second`) : ""}
+              ${v.shade_z_start !== undefined ? row("Shade height", `${num(v.shade_z_start)} → ${num(v.shade_z_end)} m`) : ""}${v.base_tilt_max_deg !== undefined ? row("Base tilt", `max ${num(v.base_tilt_max_deg, 3)}°`) : ""}
+              ${v.eq_err_max_m !== undefined ? row("Joint error", `${num(v.eq_err_max_m * 1000, 3)} mm`) : ""}</details>`).join("") : `<p class="dim small">No metrics from Archetype in its output directory yet.</p>`}`;
+      },
+    },
+  };
+  const RIG_SCENARIOS = [["hold", "holds its pose"], ["nudge", "a nudge"], ["drag", "a drag to a new pose"], ["nosprings", "without its springs"], ["balance", "the balance sweep"]];
 
   m.onProp = (e) => {
     const f = e.target, d = F.doc, id = F.sel;
     if (!d || !id) return;
     if (f.matches("[data-rename]")) { F.rename(id, f.value); return; }
+    if (f.matches("[data-pkg]")) { if (f.value) F.setParam(id, "twin", `${app.flexo || "/Volumes/extern/luc/flexo"}/package/${f.value}/${f.value}.usda`); return; }
+    if (f.matches("[data-scn]")) {
+      const on = [...f.closest(".chips").querySelectorAll("[data-scn]")].filter((x) => x.checked).map((x) => x.dataset.scn);
+      F.setParam(id, "scenarios", on.join(",")); return;
+    }
     if (f.matches("[data-disabled]")) { d.setDisabled(id, f.checked); changed(); return; }
     const k = f.dataset.p; if (!k) return;
     let v = f.value;
@@ -353,7 +491,13 @@ export default (app) => {
     if ("saveArch" in b.dataset) { if (await m.ask(`Write this flow into Archetype's checkout (${F.path.slice(10)})? It replaces the file there.`)) await F.save(F.path, true); return; }
     if ("delete" in b.dataset && F.sel) { F.remove(F.sel); return; }
     if ("unwire" in b.dataset && F.selEdge) { F.disconnect(F.selEdge.to, F.selEdge.input); F.selEdge = null; m.renderProps(); return; }
-    if ("runTwin" in b.dataset && F.sel) { await F.runTwin(F.sel); }
+    if ("runTwin" in b.dataset && F.sel) { await F.runTwin(F.sel); return; }
+    if ("compare" in b.dataset && F.sel) { const id = F.sel; b.disabled = true; b.textContent = "Comparing…"; try { await F.compareTwin(id); } finally { app.shell?.setCenter("flow"); F.sel = id; m.renderProps(); } return; }
+    if ("openRig" in b.dataset && F.sel) { const pkg = await F.twinOf(F.sel); if (pkg) { app.shell?.setCenter("scene"); await app.open(pkg, true); if (!app.live) app.setLive(true); } return; }
+    if (b.dataset.addline && F.sel) {
+      const cur = String(F.doc.info(F.sel).params.script?.v || "").replace(/\s+$/, "");
+      F.setParam(F.sel, "script", `${cur}${cur ? "\n" : ""}+0.3 ${b.dataset.addline}`); return;
+    }
   };
   /** A yes/no question inside the page (no browser dialogs). */
   m.ask = (q) => new Promise((ok) => {

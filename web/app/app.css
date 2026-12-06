@@ -216,3 +216,12 @@ body.focus .dock, body.focus .split { display: none; }
 .unknown-note { color: #a995e0; }
 .legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; border: 1px solid; }
 .legend .sw.twin { background: #262217; border-color: #3a4357; } .legend .sw.unknown { background: #221d2e; border-color: #8a73c9; } .legend .sw.bad { background: #1d222b; border-color: var(--err); }
+
+/* ---- twin nodes in the Flow tab */
+.twin-sec { margin: 8px 0; padding: 8px; border: 1px solid #3a3424; border-radius: 8px; background: #1c1a14; }
+.twin-obj { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; } .twin-obj > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.twin-thumb { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; flex: none; }
+.small { font-size: 11px; } .chips.small .chip { padding: 2px 8px; font-size: 11px; }
+.cmp { margin-top: 6px; padding: 6px 8px; border-radius: 6px; border: 1px solid currentColor; font-size: 12px; }
+.cmp.ok { color: #8fd18f; } .cmp.err { color: var(--err); } .cmp .kv code { color: var(--ink); }
+.warn { color: #e0b25a; }

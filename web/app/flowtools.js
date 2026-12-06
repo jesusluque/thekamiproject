@@ -26,6 +26,8 @@ export const FLOW_TOOLS = [
   { name: "flow_save", description: "Save the open flow into kami's flows/ (optionally under a new name). Never writes into Archetype.", input: S({ name: str("file name without .arch (default: the current one)") }) },
   { name: "flow_text", description: "The open flow as .arch text (Mermaid + %%@ payload lines).", input: S() },
   { name: "flow_run_twin", description: "Run a Twin Function node's object live in kami's scene: open the flexo package named by its `twin` and run its `script`.", input: S({ node: str("node id") }, ["node"]) },
+  { name: "flow_check_script", description: "Check a Twin Function node's script against its object's controls (kami's port of the twin runtime's grammar): ok with the actions, or the first error.", input: S({ node: str("node id") }, ["node"]) },
+  { name: "flow_compare_twin", description: "Replay Archetype's last run of a Twin Function node (its output's state.json: the same actions and duration) in kami, and compare every state at the end. Says when Archetype's result is from an older version of the object.", input: S({ node: str("node id") }, ["node"]) },
   { name: "twin_list", description: "flexo's twin packages kami can open (ids). A Twin Function node's `twin` is /Volumes/extern/luc/flexo/package/<id>/<id>.usda.", input: S({ query: str("filter by id") }) },
   { name: "twin_controls", description: "A twin's controls (id, label, kind, range) — what a Twin Function script can press, set or type. Opens the object in the scene.", input: S({ id: str("package id, e.g. braun_et66") }, ["id"]) },
 ];
@@ -76,6 +78,8 @@ export async function runFlowTool(app, name, a = {}) {
     case "flow_save": r = await F.save(a.name ? `kami:${String(a.name).replace(/\.arch$/, "")}.arch` : F.path?.startsWith("kami:") ? F.path : null); break;
     case "flow_text": r = F.text(); break;
     case "flow_run_twin": r = await F.runTwin(a.node); break;
+    case "flow_check_script": { const c = await F.checkScript(a.node); delete c.log; r = c; break; }
+    case "flow_compare_twin": r = await F.compareTwin(a.node); break;
     case "twin_list": {
       const t = app.available?.length ? app.available : await (await fetch("/api/twins")).json(), q = String(a.query || "").toLowerCase();
       r = t.filter((x) => !q || x.id.includes(q)).map((x) => x.id);

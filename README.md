@@ -32,6 +32,7 @@ npm start                       # http://127.0.0.1:8791/
   - Edits are line by line: an unedited file is written back byte for byte, and an edit changes only its own lines (all 67 of Archetype's examples round-trip).
   - A **Twin Function** node (any node whose `twin` is a flexo package) gets **▶ Run the twin in the scene**, which opens the object and runs the node's script live.
   - **Focus** (top bar) hides the docks so the centre takes the page.
+  - Object nodes are worked in full. A **Twin Function** node shows its object (picked from flexo's packages) and its script, checked as you type against the object's controls, which can be clicked to add lines. "Run live in the scene" plays it in kami; "Compare with Archetype's last run" replays the actions Archetype recorded (state.json) and compares every state at the end, warning when that result is from an older version of the object. A **Rig Physics** node shows the object its rig belongs to, its scenarios as toggles, Archetype's last metrics, and opens the object live with physics. Other settings are folded under "More settings". Node types this Archetype build does not load are drawn in violet and kept as they are.
   - The Flow tab follows its file on disk: when an agent changes it (kami-mcp's `flow_*` tools), the graph updates unless you have unsaved edits.
 - **Chat** (a module, left dock): ask for a flow in words.
   - A language model behind kami's server (`lib/llm.mjs`), any OpenAI-compatible API with tool calling, DeepSeek by default, uses the same tools as an agent over MCP. They run on the page's own model, so the Flow tab shows the flow being built, and every change is saved into `flows/`.
@@ -76,7 +77,7 @@ The MCP server drives the same app headless. It offers `list_objects`, `select_o
 port tools `twin_ports`, `twin_connect`, `twin_disconnect` and `twin_links`, and `twin_view` (a picture) and
 `twin_video` (a film, optionally sent to Telegram). For Archetype flows it offers `flow_list`, `flow_open`, `flow_new`, `flow_show`,
 `flow_node_types`, `flow_describe_node_type`, `flow_add_node`, `flow_connect`, `flow_disconnect`, `flow_set_param`,
-`flow_move`, `flow_rename`, `flow_delete`, `flow_check`, `flow_save`, `flow_text`, `flow_run_twin`, `twin_list` and
+`flow_move`, `flow_rename`, `flow_delete`, `flow_check`, `flow_save`, `flow_text`, `flow_run_twin`, `flow_check_script`, `flow_compare_twin`, `twin_list` and
 `twin_controls` (one list, `web/app/flowtools.js`, shared with the chat). Every change is saved into `flows/` at once;
 nothing is ever written into Archetype from MCP. Each object's documentation and manifest are MCP resources
 (`twin://<id>/…`).
