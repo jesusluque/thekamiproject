@@ -29,7 +29,7 @@ npm start                       # http://127.0.0.1:8791/
   - Open one of Archetype's examples (read from `KAMI_ARCHETYPE`, by default `/Volumes/extern/luc/flexo/archetype-src`) or one of kami's own flows (`flows/`).
   - Move nodes, wire them (drag from an output dot to an input dot), remove wires and nodes (Delete), add nodes (every type Archetype's CLI lists, plus viewer, dot, backdrop), edit parameters (their labels, hints and defaults come from `archetype-cli describe`), go into groups.
   - **Check** runs `archetype-cli script --check`. **Save** writes into `flows/`; a flow from Archetype is saved there as a copy. **Save to Archetype…** writes it back into Archetype's checkout, after a yes.
-  - Edits are line by line: an unedited file is written back byte for byte, and an edit changes only its own lines (all 67 of Archetype's examples round-trip).
+  - Edits are line by line: an unedited file is written back byte for byte, and an edit changes only its own lines (all 87 of Archetype's examples round-trip).
   - A **Twin Function** node (any node whose `twin` is a flexo package) gets **▶ Run the twin in the scene**, which opens the object and runs the node's script live.
   - **Focus** (top bar) hides the docks so the centre takes the page.
   - Object nodes are worked in full. A **Twin Function** node shows its object (picked from flexo's packages) and its script, checked as you type against the object's controls, which can be clicked to add lines. "Run live in the scene" plays it in kami; "Compare with Archetype's last run" replays the actions Archetype recorded (state.json) and compares every state at the end, warning when that result is from an older version of the object. A **Rig Physics** node shows the object its rig belongs to, its scenarios as toggles, Archetype's last metrics, and opens the object live with physics. Other settings are folded under "More settings". Node types this Archetype build does not load are drawn in violet and kept as they are.
@@ -82,6 +82,20 @@ port tools `twin_ports`, `twin_connect`, `twin_disconnect` and `twin_links`, and
 nothing is ever written into Archetype from MCP. Each object's documentation and manifest are MCP resources
 (`twin://<id>/…`).
 
+### Scenes
+
+A scene is the format kami and Archetype exchange: `{objects: [{package, position, yaw}], links: ["a.port -> b.port"],
+script: ["<id>.<tool> {json}", "<id>: <script line>", "wait <seconds>"]}`.
+
+```sh
+node bin/kami-scene.mjs flows/scenes/zx_on_jvc.json [more.json…]     # writes <name>.kami.json beside each
+node bin/kami-scene.mjs flows/scenes/zx_on_jvc.json --film out/zx.mp4  # one scene, filmed with the app
+```
+
+The result has every step (frames, time, readout), the links, each object's final states and readout, and the page's
+console errors. `flows/scenes/` holds kami's own; `flows/kami-night-twins.arch` is the same objects as Twin Function
+nodes for Archetype (`archetype-cli batch`), whose results the Flow tab compares with kami.
+
 ### Films
 
 ```sh
@@ -99,6 +113,7 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | `lib/` | configuration (`KAMI_FLEXO`, `KAMI_PORT`, `KAMI_CHROME`, `KAMI_TG`, `KAMI_SKIP`) and headless-Chrome / mp4 helpers |
 | `bin/kami-mcp.mjs` | the MCP server (stdio) |
 | `bin/kami-film.mjs` | films of the app playing an object's demo |
+| `bin/kami-scene.mjs` | runs (and films) a scene shared with Archetype |
 | `web/core/usda.js` | USDA / USDC layers, composed, to twin block; works around three's parser (`'''` and brackets inside strings) and reads the big mesh arrays itself, about twice as fast |
 | `web/core/twin.js` | the twin in three.js: scene, effects, forward kinematics |
 | `web/core/script.js` | twin_runtime's input-script grammar |
