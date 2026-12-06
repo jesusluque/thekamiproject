@@ -1,7 +1,9 @@
-// kami: flexo's twins in one three.js world. A person gets the stage and the MCP panel; automation (bin/kami-mcp.mjs,
-// bin/kami-film.mjs) drives the same page headless through window.kami.
+// kami gives USD objects a soul: flexo's twins in one three.js world, their own logic running live. A person gets the
+// scene framed by modules (web/app/shell.js, web/app/modules/*); automation (bin/kami-mcp.mjs, bin/kami-film.mjs)
+// drives the same page headless through window.kami.
 //
 // URL: ?ids=a,b  objects to open · headless  no panel (MCP / films) · w, h  stage size when headless · orbit  film swing
+//      modules=a,b  only these panels · layout=reset  forget the saved layout
 //      live=0  no real-time clock (UI) · physics=auto|kinematic|dynamic · hdri=interior|studio|room · bg=1 blur bgi  HDRI background · ao=1 aoi aor  ambient occlusion · env  light intensity
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Twin } from "/core/twin.js";
@@ -9,21 +11,21 @@ import { World } from "/core/world.js";
 import { InputError } from "/core/script.js";
 import { Stage } from "./stage.js";
 import { renderHud } from "./hud.js";
-import { Panel } from "./panel.js";
+import { Shell } from "./shell.js";
+import { MODULES } from "./modules/index.js";
 import { objectTitle, controlName, callText } from "./names.js";
 
 const Q = new URLSearchParams(location.search);
 const UI = !Q.has("headless");
 const $ = (s) => document.querySelector(s);
-const PANEL_W = 380;
 const fmt = (v) => { if (Math.abs(v) < 1e-9) v = 0; const a = Math.abs(v); return a >= 1e6 || (a > 0 && a < 0.001) ? v.toExponential(2) : String(Math.round(v * 1000) / 1000); };
 const num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
 
 document.body.classList.toggle("ui", UI);
 const host = $("#stage");
-const size = () => (UI ? [Math.max(320, innerWidth - PANEL_W), innerHeight] : [num("w", 1280), num("h", 720)]);
+const size = () => (UI ? [Math.max(200, host.clientWidth), Math.max(150, host.clientHeight)] : [num("w", 1280), num("h", 720)]);
+if (!UI) { host.style.width = num("w", 1280) + "px"; host.style.height = num("h", 720) + "px"; }
 let [W, H] = size();
-host.style.width = W + "px"; host.style.height = H + "px";
 
 const stage = new Stage(host, W, H, {
   hdri: Q.get("hdri") || "interior", env: num("env", 1), bg: Q.get("bg") === "1", blur: num("blur", 0.25), bgi: num("bgi", 0.6),
@@ -42,8 +44,13 @@ const app = {
   world, stage, selected: null, busy: false, last: null, act: "", available: [],
   live: UI && Q.get("live") !== "0",      // real time: the world runs on the wall clock and the controls act as touched
   rate: 1,                                // simulated seconds per wall second, measured (1 = real time)
+  speed: 1, paused: false,                // the live clock: how fast it runs, and whether it stands still
+  past: null,                             // looking at a past frame: {i, R, t1} (the timeline); null = now
+  log: [],                                // what happened: {t, id, title, kind: call|live|read|err, text, detail}
   render() { renderHud($("#hud"), world, app.act, app.live ? app.rate : null); stage.draw(); },
-  refresh() { app.render(); panel?.render(); },
+  /** Tell the modules what changed (world, select, busy, call, tick, frame, view, log, live, paused). */
+  emit(what, data) { shell?.emit(what, data); },
+  refresh(what = "world") { app.render(); app.emit(what); },
 
   /** Load an object into the world (once); select = make it the panel's object. */
   async open(id, select = false) {
@@ -60,34 +67,82 @@ const app = {
       stage.layout([...world.sessions.values()].map((x) => x.tw.group));
       if (orbit) { orbit.target.copy(stage.ctr); orbit.update(); }
       status.hide();
-      app.refresh();
+      app.readouts();
+      app.refresh("world");
       return s;
     } catch (e) {
       if (UI) status.error(`Could not open ${id}: ${e.message}`); else status.hide();
       throw e;
     }
   },
-  select(id) { app.selected = id; panel?.render(); },
+  select(id) { app.selected = id; app.emit("select"); },
+  /** A line in the log (and a mark on the timeline). */
+  note(e) {
+    const s = world.sessions.get(e.id);
+    app.log.push({ t: +world.t.toFixed(4), title: s?.title || e.id, ...e });
+    if (app.log.length > 2000) app.log.splice(0, app.log.length - 1500);
+    app.emit("log");
+  },
+  /** Log every object whose own sentence (twin:doc:readout) changed since the last look. */
+  readouts() {
+    for (const s of world.sessions.values()) {
+      const r = s.readoutBoth().en.join(" ");
+      if (s._readout !== undefined && r !== s._readout && r) app.note({ id: s.id, kind: "read", text: r });
+      s._readout = r;
+    }
+  },
+  /** Look at frame i of the kept history (the scene, controls and plots follow); the live state is kept aside. */
+  scrub(i) {
+    if (!world.history.length) return;
+    if (!app.past) app.past = { R: world.timeline(0), t1: world.t };
+    const ids = [...world.sessions.keys()], R = app.past.R, n = R[ids[0]].T.length;
+    i = Math.min(Math.max(i | 0, 0), n - 1);
+    app.past.i = i;
+    for (const id of ids) world.get(id).tw.showFrame(R[id], i);
+    world.t = R[ids[0]].T[i];
+    world.paintScreens();
+    app.render();
+    app.emit("frame", { C: R[app.selected]?.C, i, past: true });
+  },
+  /** Back from the past to the present. */
+  toNow() {
+    if (!app.past) return;
+    for (const s of world.sessions.values()) s.tw.apply();
+    world.t = app.past.t1; app.past = null;
+    world.paintScreens();
+    clock.reset();
+    app.render();
+    app.emit("frame", { now: true });
+    app.emit("tick");
+  },
+  setPaused(on) { app.paused = !!on; clock.reset(); app.emit("paused"); },
   /** Live: a control takes the value now (a hand on it); the clock carries it on. */
   setControl(id, cid, v) {
     const s = world.get(id), c = s.ctl[cid];
     if (!c || world.driven(s).has(cid)) return;
+    app.toNow();
     delete s.keys[cid]; s.hold[cid] = v;
+    const text = `${controlName(s, c)}${c.kind === "button" ? "" : " → " + fmt(v)}`;
     app.act = `${id}: ${controlName(s, c)}${c.kind === "button" ? (v > 0.5 ? " ↓" : " ↑") : " → " + fmt(v)}`;
+    if (c.kind === "button") { if (v > 0.5) app.note({ id, kind: "live", text: `press ${controlName(s, c)}` }); return; }
+    const last = app.log.at(-1);        // a slider being dragged: one line, updated
+    if (last && last.kind === "live" && last.cid === cid && last.id === id && world.t - last.t < 2) { last.text = text; app.emit("log"); }
+    else app.note({ id, kind: "live", cid, text });
   },
-  setLive(on) { app.live = !!on; clock.reset(); panel?.render(); },
-  setView(o, rerenderPanel = true) {
+  setLive(on) { app.live = !!on; app.toNow(); clock.reset(); app.emit("live"); },
+  setView(o) {
     const hdri = o.hdri; delete o.hdri;
     Object.assign(stage.V, o);
     const done = hdri && hdri !== stage.V.hdri ? stage.setHdri(hdri) : Promise.resolve(stage.applyView());
-    return done.then(() => { app.render(); if (rerenderPanel) panel?.render(); return { ...stage.V }; });
+    return done.then(() => { app.render(); app.emit("view"); return { ...stage.V }; });
   },
 
   /** One tool call: the object's own tools, or the world's port tools. Animated unless `still`. */
   async call(id, name, args = {}, still = false) {
     if (app.busy) return null;
-    app.busy = true; panel?.render();
-    const f0 = world.history.length;
+    app.toNow();
+    app.busy = true; app.emit("busy");
+    const f0 = world.history.length, t0 = +world.t.toFixed(4);
     const label = `${id}.${name}(${JSON.stringify(args)})`, text = callText(world.sessions.get(id), name, args);
     try {
       let r;
@@ -98,13 +153,16 @@ const app = {
       else r = world.get(id).call(name, args);
       app.act = `${id}: ${text}`;
       app.last = { call: label, text, ok: true, r };
+      const ch = Object.entries(r?.changed || {}).slice(0, 3).map(([k, v]) => `${k} ${fmt(+v.from)} → ${fmt(+v.to)}`).join(" · ");
+      app.note({ id, kind: "call", t: t0, text, detail: ch });
       if (!still) await play(Math.max(0, f0 - 1));
       return r;
     } catch (e) {
       app.last = { call: label, text, ok: false, r: String(e.message || e) };
+      app.note({ id, kind: "err", t: t0, text: `${text}: ${e.message || e}` });
       throw e;
     } finally {
-      app.busy = false; app.refresh();
+      app.busy = false; app.readouts(); app.render(); app.emit("busy"); app.emit("call");
     }
   },
 };
@@ -136,8 +194,8 @@ const clock = {
   tick(now) {
     const wall = Math.min((now - this.last) / 1000, 0.25);
     this.last = now;
-    if (!app.live || app.busy || !world.sessions.size) return false;
-    this.acc += wall * world.fps;
+    if (!app.live || app.busy || app.paused || app.past || !world.sessions.size) return false;
+    this.acc += wall * world.fps * app.speed;
     let n = Math.floor(this.acc);
     this.acc -= n;
     if (n > MAX_CATCHUP) { n = MAX_CATCHUP; this.acc = 0; }
@@ -147,15 +205,15 @@ const clock = {
     world.run(n);
     if (world.history.length > 2 * KEEP) world.history.splice(0, world.history.length - KEEP);
     const sim = this.win.reduce((a, w) => a + w[1], 0), wl = this.win.reduce((a, w) => a + w[2], 0);
-    app.rate = wl > 0.3 ? sim / wl : 1;
+    app.rate = wl > 0.3 ? sim / wl / app.speed : 1;
     return true;
   },
 };
 
-// ------------------------------------------------------------------ interactive: panel, orbit, resize
-let panel = null, orbit = null;
+// ------------------------------------------------------------------ interactive: shell and modules, orbit, resize
+let shell = null, orbit = null;
 if (UI) {
-  panel = new Panel(app, $("#panel"), $("#picker"));
+  shell = new Shell(app, MODULES, Q);
   orbit = new OrbitControls(stage.camera, stage.renderer.domElement);
   orbit.enableDamping = true;
   clock.reset();
@@ -164,17 +222,19 @@ if (UI) {
     if (stepped && now - clock.uiAt > 100) {
       clock.uiAt = now;
       renderHud($("#hud"), world, app.act, app.live ? app.rate : null);
-      panel.liveValues();
+      app.readouts();
+      app.emit("tick");
     }
     if (moved || stepped) stage.draw();
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  addEventListener("resize", () => {
-    [W, H] = size(); host.style.width = W + "px"; host.style.height = H + "px";
-    stage.resize(W, H); app.render();
-  });
-  fetch("/api/twins").then((r) => r.json()).then((t) => { app.available = t; if (!$("#picker").hidden) panel.renderPicker(); });
+  new ResizeObserver(() => {
+    if (host.hidden) return;
+    const [w, h] = size(); if (w === W && h === H) return;
+    [W, H] = [w, h]; stage.resize(W, H); app.render();
+  }).observe(host);
+  fetch("/api/twins").then((r) => r.json()).then((t) => { app.available = t; if (!$("#picker").hidden) app.picker?.renderPicker(); });
 }
 
 // ------------------------------------------------------------------ automation API (MCP server, films)
@@ -241,15 +301,19 @@ window.kami = {
 
   /** Filming the panel: point at a tool's widget, press it, run the call still, then show its frames one by one. */
   ui: {
-    point: (tool, args) => panel?.point(tool, args) ?? false,
-    hit: (tool) => panel?.hit(tool) ?? false,
+    point: (tool, args) => point(tool, args),
+    hit(tool) {
+      const b = document.querySelector(`.hl[data-t="${tool}"], .hl [data-t="${tool}"], .hl [data-form="${tool}"]`);
+      if (b) b.classList.add("hit");
+      return !!b;
+    },
     async call(id, tool, args) {
       const f0 = world.history.length;
       let error = null;
       try { await app.call(id, tool, args, true); } catch (e) { error = String(e.message || e); }
       const n = world.history.length - f0;
       seg = n > 0 ? { R: world.timeline(f0), n, t1: world.t } : null;
-      panel?.point(tool, args);
+      point(tool, args);
       return { frames: n, ok: !error, error };
     },
     frame(i) {
@@ -257,17 +321,28 @@ window.kami = {
       for (const id of world.sessions.keys()) world.get(id).tw.showFrame(seg.R[id], i);
       world.t = i === seg.n - 1 ? seg.t1 : seg.R[[...world.sessions.keys()][0]].T[i];
       const C = seg.R[app.selected]?.C;
-      if (C) panel?.showValues(C, i);
+      if (C) app.emit("frame", { C, i });
       app.render();
       return true;
     },
   },
 };
 
+/** Films: highlight the widget of a tool in whichever module shows it, scrolled into view. */
+function point(tool, args = {}) {
+  for (const x of document.querySelectorAll(".hl, .hit")) x.classList.remove("hl", "hit");
+  const box = shell?.ask("point", tool, args);
+  if (!box) return false;
+  box.classList.add("hl");
+  const sc = box.closest(".body"), r = box.getBoundingClientRect(), pr = sc?.getBoundingClientRect();
+  if (sc && (r.top < pr.top + 30 || r.bottom > pr.bottom - 30)) sc.scrollTop += r.top - pr.top - pr.height * 0.35;
+  return true;
+}
+
 // ------------------------------------------------------------------ start
 const ids = (Q.get("ids") || "").split(",").filter(Boolean);
 for (const id of ids) { try { await app.open(id); } catch { /* shown in the status card */ } }
-if (UI && !world.sessions.size) panel.openPicker();
-panel?.render();
+if (UI && !world.sessions.size) app.picker?.openPicker();
+app.emit("world");
 app.render();
 window.kami.ready = true;

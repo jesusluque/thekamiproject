@@ -11,6 +11,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%23f2b33d%22/%3E%3C/svg%3E">
 </head>
 <body>
+<header id="top"></header>
+<aside id="dock-left" class="dock"></aside>
+<div id="center">
 <main id="stage">
   <div id="hud">
     <div class="hud-act"></div>
@@ -18,7 +21,9 @@
   </div>
   <div id="status" class="status loading" hidden><span class="spin"></span><span class="msg"></span><button class="dismiss" type="button">Close</button></div>
 </main>
-<aside id="panel"></aside>
+</div>
+<aside id="dock-right" class="dock"></aside>
+<section id="dock-bottom" class="dock"></section>
 <div id="picker" hidden>
   <div class="sheet">
     <header><h1>flexo objects</h1><input type="search" placeholder="Search…" aria-label="Search objects"><button class="close" type="button" aria-label="Close">✕</button></header>

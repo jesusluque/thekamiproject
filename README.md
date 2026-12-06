@@ -1,6 +1,7 @@
 # kami
 
-flexo's executable USD twins in three.js, each object an MCP server.
+kami gives USD objects a soul: flexo's executable USD twins come alive in three.js, each one running its own logic in
+real time and serving as an MCP server.
 
 kami reads a twin's package (`flexo/package/<id>/<id>.usda`) directly with three.js. There is no export and no
 conversion. It runs the JavaScript the twin carries (`/<obj>/Function` `twin:script:js`, through flexo's
@@ -17,9 +18,12 @@ npm install
 npm start                       # http://127.0.0.1:8791/
 ```
 
-- `/`: the app. Pick objects from the gallery. The panel shows the selected object's MCP server: one widget per control
-  tool, a form for every other tool, its ports and links, and the last result. Every widget makes a real tool call, and
-  the scene replays what happened.
+- `/`: the app, a viewer of processes. The scene sits in the middle, framed by modules (panels) in three docks:
+  - left: **Objects** (the gallery), **Inspector** (click a part to see its prim, body, joints and effects), **Look**;
+  - right: **Controls** (the selected object as a keypad, switches and sliders), **Connections**, **MCP tools** (a form per tool, and the last call);
+  - bottom: **Timeline** (pause, speed, drag to look at any past frame, every action marked), **Plots** (pinned states over time), **Log** (every action and every change of an object's own sentence, in words; click a line to go to that moment).
+
+  Every widget makes a real tool call. Each module can be folded, hidden (the Panels menu brings it back), moved to another dock, and the docks resized. The layout is kept in the browser. `?modules=controls,timeline` shows only those, and `?layout=reset` forgets the saved layout.
 - `/?ids=zx_spectrum,jvc_c1455`: opens objects directly.
 - **Live** (default in the app; `live=0` turns it off): the world runs on the wall clock. A button is down while you hold
   it, a slider acts as you drag it, and what happens next (a pendulum swinging, a key springing back) plays out
@@ -86,7 +90,10 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | `web/core/encodings.js` | pictures over ports without three.js: encodings (text for MCP views) and layer sets (2D canvas) |
 | `web/core/screens.js` | a receiver's screen texture (three.js) |
 | `web/core/readout.js` | the twin's readout sentences (`twin:doc:readout`) |
-| `web/app/` | the page: stage (render, HDRI, AO, camera), HUD, panel (Look, the object's Controls, and its MCP tools under Advanced), and `window.kami` (automation API) |
+| `web/app/main.js` | the app: loading, calls, the live clock, the history (scrub / now), the log, and `window.kami` (automation API) |
+| `web/app/shell.js` | the frame: top bar, centre, docks of modules, layout kept in the browser |
+| `web/app/modules/` | one file per module (objects, inspector, look, controls, connections, mcp, timeline, plots, log); each is `create(app) -> {id, title, dock, mount, update}` and hears the app's events (world, select, busy, call, tick, frame, view, log) |
+| `web/app/stage.js`, `hud.js`, `names.js` | the three.js stage (render, HDRI, AO, camera), the overlay on it, the plain names |
 | `out/` | films (not versioned) |
 
 flexo's folder is only ever read.
