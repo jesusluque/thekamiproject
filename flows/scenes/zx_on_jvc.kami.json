@@ -1,7 +1,7 @@
 {
  "scene": "zx_on_jvc.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 66.26,
+ "seconds": 55.505,
  "ok": true,
  "steps": [
   {
@@ -9,25 +9,33 @@
    "ok": true
   },
   {
+   "step": "open util_rca_to_f",
+   "ok": true
+  },
+  {
    "step": "open jvc_c1455",
    "ok": true
   },
   {
-   "step": "link zx_spectrum.rf -> jvc_c1455.antenna",
+   "step": "link zx_spectrum.rf_out_rca -> util_rca_to_f.rf_in_rca",
+   "ok": true
+  },
+  {
+   "step": "link util_rca_to_f.rf_out_f -> jvc_c1455.rf_in_f",
    "ok": true
   },
   {
    "step": "zx_spectrum.toggle_power {\"on\": true}",
    "ok": true,
-   "ms": 85,
+   "ms": 34,
    "frames": 15,
    "readout": {
     "en": [
-     "The JVC does not show the Spectrum (TV on 0, tuned to 195.00 MHz; the Spectrum sends 591.25 MHz).",
+     "The TV socket sends UHF channel 36 (591.25 MHz) to any TV tuned to it.",
      "The screen is dark (no power)."
     ],
     "es": [
-     "The JVC does not show the Spectrum (TV on 0, tuned to 195.00 MHz; the Spectrum sends 591.25 MHz).",
+     "The TV socket sends UHF channel 36 (591.25 MHz) to any TV tuned to it.",
      "The screen is dark (no power)."
     ]
    },
@@ -36,7 +44,7 @@
   {
    "step": "jvc_c1455.press_main_power {}",
    "ok": true,
-   "ms": 56,
+   "ms": 31,
    "frames": 20,
    "readout": {
     "en": [
@@ -55,7 +63,7 @@
   {
    "step": "jvc_c1455.set_band {\"value\": 1, \"over\": 0.3}",
    "ok": true,
-   "ms": 77,
+   "ms": 36,
    "frames": 24,
    "readout": {
     "en": [
@@ -74,7 +82,7 @@
   {
    "step": "jvc_c1455.set_tuning {\"value\": 0.28869, \"over\": 0.8}",
    "ok": true,
-   "ms": 115,
+   "ms": 59,
    "frames": 39,
    "readout": {
     "en": [
@@ -93,17 +101,17 @@
   {
    "step": "wait 6",
    "ok": true,
-   "ms": 412,
+   "ms": 203,
    "frames": 180,
    "readout": {
     "en": [
-     "The JVC does not show the Spectrum (TV on 0, tuned to 195.00 MHz; the Spectrum sends 591.25 MHz).",
+     "The TV socket sends UHF channel 36 (591.25 MHz) to any TV tuned to it.",
      "The bottom line shows '© 1982 Sinclair Research Ltd'.",
      "Border colour 7 (0 black, 1 blue, 2 red, 3 magenta, 4 green, 5 cyan, 6 yellow, 7 white).",
      "Case temperature 22.0 °C, regulator heat sink 22.7 °C."
     ],
     "es": [
-     "The JVC does not show the Spectrum (TV on 0, tuned to 195.00 MHz; the Spectrum sends 591.25 MHz).",
+     "The TV socket sends UHF channel 36 (591.25 MHz) to any TV tuned to it.",
      "The bottom line shows '© 1982 Sinclair Research Ltd'.",
      "Border colour 7 (0 black, 1 blue, 2 red, 3 magenta, 4 green, 5 cyan, 6 yellow, 7 white).",
      "Case temperature 22.0 °C, regulator heat sink 22.7 °C."
@@ -115,48 +123,48 @@
  "links": {
   "links": [
    {
-    "from": "zx_spectrum.rf",
-    "to": "jvc_c1455.antenna",
+    "from": "zx_spectrum.rf_out_rca",
+    "to": "util_rca_to_f.rf_in_rca",
     "kind": "rf_video",
     "channel": [
-     "antenna.video",
-     "antenna.border",
-     "antenna.flash",
-     "antenna.power"
+     "rf_in_rca.video",
+     "rf_in_rca.border",
+     "rf_in_rca.flash",
+     "rf_in_rca.powered",
+     "rf_in_rca.audio",
+     "rf_in_rca.vision_carrier_frequency",
+     "rf_in_rca.ink_lower"
     ],
     "drive": [],
     "peer": null,
     "receiver": {
-     "port": "antenna",
+     "port": "rf_in_rca",
      "kind": "rf_video",
      "direction": "in",
      "linked": [
-      "zx_spectrum.rf"
+      "zx_spectrum.rf_out_rca"
      ],
-     "tuned": {
-      "state": "tuned_mhz",
-      "value": 591.2498,
-      "carrier": 591.25,
-      "tolerance": 3
-     },
      "receiving": true,
      "payload": {
-      "from": "zx_spectrum.rf",
+      "from": "zx_spectrum.rf_out_rca",
       "kind": "rf_video",
       "carrier": {
        "band": "UHF",
        "channel": 36,
        "system": "PAL-I",
-       "mhz": 591.25
+       "mhz": {
+        "state": "rf_mhz"
+       }
       },
       "active": true,
       "fields": {
        "video": 1,
        "border": 7,
        "flash": 0,
-       "power": 1,
+       "powered": 1,
        "audio": 0,
-       "mhz": 591.25
+       "vision_carrier_frequency": 591250000,
+       "ink_lower": 0
       },
       "layer_set": "zx_spectrum_text",
       "arrays": {
@@ -210,6 +218,109 @@
       "© 1982 Sinclair Research Ltd"
      ]
     }
+   },
+   {
+    "from": "util_rca_to_f.rf_out_f",
+    "to": "jvc_c1455.rf_in_f",
+    "kind": "rf_video",
+    "channel": [
+     "rf_in_f.video",
+     "rf_in_f.border",
+     "rf_in_f.flash",
+     "rf_in_f.powered"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "rf_in_f",
+     "kind": "rf_video",
+     "direction": "in",
+     "linked": [
+      "util_rca_to_f.rf_out_f"
+     ],
+     "tuned": {
+      "state": "tuned_mhz",
+      "value": 591.2498,
+      "carrier": {
+       "state": "rf_mhz"
+      },
+      "tolerance": 3
+     },
+     "receiving": true,
+     "payload": {
+      "from": "zx_spectrum.rf_out_rca",
+      "kind": "rf_video",
+      "carrier": {
+       "band": "UHF",
+       "channel": 36,
+       "system": "PAL-I",
+       "mhz": {
+        "state": "rf_mhz"
+       }
+      },
+      "active": true,
+      "fields": {
+       "video": 1,
+       "border": 7,
+       "flash": 0,
+       "powered": 1,
+       "audio": 0,
+       "vision_carrier_frequency": 591250000,
+       "ink_lower": 0
+      },
+      "layer_set": "zx_spectrum_text",
+      "arrays": {
+       "cells": {
+        "shape": [
+         24,
+         32
+        ],
+        "encoding": "zx_spectrum_char",
+        "count": 160,
+        "nonzero": {
+         "23_0": 127,
+         "23_1": 32,
+         "23_2": 49,
+         "23_3": 57,
+         "23_4": 56,
+         "23_5": 50,
+         "23_6": 32,
+         "23_7": 83,
+         "23_8": 105,
+         "23_9": 110,
+         "23_10": 99,
+         "23_11": 108,
+         "23_12": 97,
+         "23_13": 105,
+         "23_14": 114,
+         "23_15": 32,
+         "23_16": 82,
+         "23_17": 101,
+         "23_18": 115,
+         "23_19": 101,
+         "23_20": 97,
+         "23_21": 114,
+         "23_22": 99,
+         "23_23": 104,
+         "23_24": 32,
+         "23_25": 76,
+         "23_26": 116,
+         "23_27": 100
+        },
+        "text": [
+         {
+          "row": 23,
+          "text": "© 1982 Sinclair Research Ltd"
+         }
+        ]
+       }
+      },
+      "via": "util_rca_to_f.rf_out_f"
+     },
+     "shows": [
+      "© 1982 Sinclair Research Ltd"
+     ]
+    }
    }
   ]
  },
@@ -218,13 +329,13 @@
    "t": 9.266666667,
    "readout": {
     "en": [
-     "The JVC does not show the Spectrum (TV on 0, tuned to 195.00 MHz; the Spectrum sends 591.25 MHz).",
+     "The TV socket sends UHF channel 36 (591.25 MHz) to any TV tuned to it.",
      "The bottom line shows '© 1982 Sinclair Research Ltd'.",
      "Border colour 7 (0 black, 1 blue, 2 red, 3 magenta, 4 green, 5 cyan, 6 yellow, 7 white).",
      "Case temperature 22.0 °C, regulator heat sink 22.7 °C."
     ],
     "es": [
-     "The JVC does not show the Spectrum (TV on 0, tuned to 195.00 MHz; the Spectrum sends 591.25 MHz).",
+     "The TV socket sends UHF channel 36 (591.25 MHz) to any TV tuned to it.",
      "The bottom line shows '© 1982 Sinclair Research Ltd'.",
      "Border colour 7 (0 black, 1 blue, 2 red, 3 magenta, 4 green, 5 cyan, 6 yellow, 7 white).",
      "Case temperature 22.0 °C, regulator heat sink 22.7 °C."
@@ -237,7 +348,7 @@
      "desc": "9 V present (plug in)"
     },
     "up": {
-     "value": 9.266666666667302,
+     "value": 9.268333333333969,
      "unit": "s",
      "desc": "time since power-on"
     },
@@ -357,12 +468,12 @@
      "desc": "7805 regulator dissipation (V - 5) x I"
     },
     "t_hs": {
-     "value": 22.74607359188741,
+     "value": 22.746206554788934,
      "unit": "degC",
      "desc": "regulator heat-sink temperature"
     },
     "t_case": {
-     "value": 22.03938923100834,
+     "value": 22.039396364689335,
      "unit": "degC",
      "desc": "case (top surface) temperature"
     },
@@ -1510,106 +1621,51 @@
      "value": 0,
      "unit": "",
      "desc": "sound on the RF output: always 0 (the 48K's beeper is internal, the modulator carries no sound)"
-    },
-    "rf_lock": {
-     "value": 0,
-     "unit": "",
-     "desc": "how well the JVC receives the computer: 1 = on, warmed and tuned within +-2 MHz, 0 = beyond +-3 MHz or off"
-    },
-    "pic_lum": {
-     "value": 0,
-     "unit": "cd/m2",
-     "desc": "peak luminance of the computer's picture on the JVC tube (TV BRIGHT x PICTURE x warm-up x lock)"
-    },
-    "tv_mains": {
-     "value": 0,
-     "unit": "bool",
-     "desc": "TV: MAIN POWER latched on"
-    },
-    "tv_standby_on": {
+    }
+   }
+  },
+  "util_rca_to_f": {
+   "t": 9.266666667,
+   "readout": {
+    "en": [
+     "Passing the signal: 1.",
+     "Insertion loss 0.3 dB."
+    ],
+    "es": [
+     "Passing the signal: 1.",
+     "Insertion loss 0.3 dB."
+    ]
+   },
+   "states": {
+    "input_linked": {
      "value": 1,
      "unit": "bool",
-     "desc": "TV: POWER (stand-by) state; the set remembers ON"
+     "desc": "1 while an RF source is linked into RF_IN_RCA"
     },
-    "tv_tv_on": {
-     "value": 0,
-     "unit": "bool",
-     "desc": "TV: picture and sound on"
-    },
-    "tv_channel": {
-     "value": 4,
-     "unit": "",
-     "desc": "TV: memorised channel number"
-    },
-    "tv_volume_level": {
-     "value": 0.35,
-     "unit": "",
-     "desc": "TV: volume 0..1 (on-screen bar)"
-    },
-    "tv_screen_luminance": {
-     "value": 0,
-     "unit": "cd/m2",
-     "desc": "TV: peak white luminance (quick-start tube: picture in ~5 s; gone ~0.1 s after switch-off)"
-    },
-    "tv_cathode_warm": {
-     "value": 0,
-     "unit": "-",
-     "desc": "TV: cathode emission 0..1 (warm-up after switch-on)"
-    },
-    "tv_color_saturation": {
+    "signal_present": {
      "value": 1,
-     "unit": "",
-     "desc": "TV: saturation multiplier 0..2"
-    },
-    "tv_hue_shift": {
-     "value": 0,
-     "unit": "",
-     "desc": "TV: hue shift (turns)"
-    },
-    "tv_tuned_mhz": {
-     "value": 195,
-     "unit": "MHz",
-     "desc": "TV: tuner frequency set by band + TUNING VR"
-    },
-    "tv_audio_w": {
-     "value": 0,
-     "unit": "W",
-     "desc": "TV: audio output (1.2 W max, manual p.1)"
-    },
-    "tv_power_draw_w": {
-     "value": 0,
-     "unit": "W",
-     "desc": "TV: mains power (87 W max, 60 W avg; rating plate)"
-    },
-    "tv_temp_c": {
-     "value": 22,
-     "unit": "degC",
-     "desc": "TV: air temperature inside the cabinet"
-    },
-    "tv_led_on": {
-     "value": 0,
      "unit": "bool",
-     "desc": "TV: LED channel display lit"
+     "desc": "1 while the source sends a picture"
     },
-    "tv_m_prev": {
-     "value": 0,
-     "unit": "",
-     "desc": "TV: previous MAIN POWER state (edge detection)"
+    "passing": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 while the signal reaches the F plug (present and SEATED)"
     },
-    "tv_p_prev": {
-     "value": 0,
-     "unit": "",
-     "desc": "TV: previous POWER state"
+    "insertion_loss": {
+     "value": 0.3,
+     "unit": "dB",
+     "desc": "insertion loss of the adapter (+ cord), est."
     },
-    "tv_cu_prev": {
-     "value": 0,
-     "unit": "",
-     "desc": "TV: previous CHANNEL + state"
+    "output_level": {
+     "value": -0.3,
+     "unit": "dB",
+     "desc": "level at the F plug relative to the source; -120 = nothing"
     },
-    "tv_cd_prev": {
-     "value": 0,
-     "unit": "",
-     "desc": "TV: previous CHANNEL - state"
+    "powered": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "the indicator: 1 while passing (a symbolic LED: the real adapter is passive)"
     }
    }
   },

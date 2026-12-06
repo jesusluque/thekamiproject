@@ -1,7 +1,7 @@
 {
  "scene": "gameboy_play.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 56.694,
+ "seconds": 31.5,
  "ok": true,
  "steps": [
   {
@@ -11,7 +11,7 @@
   {
    "step": "gameboy_dmg01: toggle power",
    "ok": true,
-   "ms": 14,
+   "ms": 13,
    "frames": 0,
    "readout": {
     "en": [],
@@ -22,7 +22,7 @@
   {
    "step": "wait 1.5",
    "ok": true,
-   "ms": 156,
+   "ms": 146,
    "frames": 45,
    "readout": {
     "en": [],
@@ -33,7 +33,7 @@
   {
    "step": "gameboy_dmg01: press start 0.3",
    "ok": true,
-   "ms": 42,
+   "ms": 60,
    "frames": 9,
    "readout": {
     "en": [],
@@ -44,7 +44,7 @@
   {
    "step": "wait 0.7",
    "ok": true,
-   "ms": 67,
+   "ms": 68,
    "frames": 21,
    "readout": {
     "en": [],
@@ -55,7 +55,7 @@
   {
    "step": "gameboy_dmg01: press dpad_right 1.5",
    "ok": true,
-   "ms": 177,
+   "ms": 128,
    "frames": 45,
    "readout": {
     "en": [],
@@ -66,7 +66,7 @@
   {
    "step": "gameboy_dmg01: press A 0.3",
    "ok": true,
-   "ms": 61,
+   "ms": 36,
    "frames": 9,
    "readout": {
     "en": [],
@@ -77,7 +77,7 @@
   {
    "step": "gameboy_dmg01: set contrast 0.9 over 1.0",
    "ok": true,
-   "ms": 95,
+   "ms": 83,
    "frames": 30,
    "readout": {
     "en": [],
@@ -88,7 +88,7 @@
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 110,
+   "ms": 100,
    "frames": 30,
    "readout": {
     "en": [],
@@ -144,17 +144,17 @@
      "desc": "charge of the cells put in (BATTERIES control)"
     },
     "bat_q": {
-     "value": 0.00004213938802233697,
+     "value": 0.000042150416088090104,
      "unit": "0..1",
      "desc": "fraction of the cells' capacity used"
     },
     "bat_V": {
-     "value": 6.297064797606997,
+     "value": 6.297064779897781,
      "unit": "V",
      "desc": "pack voltage, 4 x LR6 in series under load"
     },
     "I_mA": {
-     "value": 47.641243919548934,
+     "value": 47.641244053530265,
      "unit": "mA",
      "desc": "supply current drawn from the cells"
     },
@@ -164,7 +164,7 @@
      "desc": "consumption (rating 700 mW)"
     },
     "led": {
-     "value": 0.9949258401785391,
+     "value": 0.994925836260571,
      "unit": "0..1",
      "desc": "BATTERY LED brightness (fed from the cells: dims as they run down)"
     },
@@ -174,7 +174,7 @@
      "desc": "0 off, 1 boot ROM with LCD off, 2 logo scrolling, 3 pause after the ding, 4 locked (logo check failed: no Game Pak), 5 Game Pak program running"
     },
     "boot_t": {
-     "value": 6.2733333333335,
+     "value": 6.275000000000167,
      "unit": "s",
      "desc": "time since power-on"
     },
@@ -234,7 +234,7 @@
      "desc": "greying of the undriven background at high contrast"
     },
     "prog_t": {
-     "value": 0.6850000000000023,
+     "value": 0.686666666666669,
      "unit": "s",
      "desc": "time the Game Pak program has been running"
     },

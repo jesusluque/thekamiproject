@@ -8,6 +8,9 @@ import { ENCODINGS, LAYER_SETS } from "./encodings.js";
 import { findScreen } from "./screens.js";
 import { Session } from "./session.js";
 
+
+/** A port field's value: the source state x scale + offset (port_api 1.2, SPEC 8.2), as flexo's twin_mcp.field_value. */
+const fieldValue = (S, d, missing = 0) => { const v = S[d.state]; return v === undefined ? missing : Number(v) * (d.scale ?? 1) + (d.offset ?? 0); };
 export class World {
   constructor() { this.sessions = new Map(); this.links = []; this.t = 0; this.frame = 0; this.fps = 30; this.substeps = 20; this.history = []; }
 
@@ -50,8 +53,35 @@ export class World {
     this.finishFrame(all);
   }
 
+  /** The link whose source really sends the values: through utility twins' passthrough out-ports (SPEC 8.3), as
+   * flexo's twin_mcp Link.origin. `active` is false when any hop on the way is not passing. */
+  origin(l) {
+    let o = l, active = true;
+    const seen = new Set();
+    while (o.sport.passthrough && !seen.has(o)) {
+      seen.add(o);
+      if (o.sport.active && !(Number(o.src.tw.S[o.sport.active]) > 0.5)) active = false;
+      const up = this.links.find((x) => x.dst === o.src && x.dport.name === o.sport.passthrough);
+      if (!up) break;
+      o = up;
+    }
+    return { src: o.src, sport: o.sport, active };
+  }
+  /** [field, definition] carried by a link: the origin's out-port fields the receiver reads. */
+  fieldsOf(l) {
+    const want = l.dport.reads, o = this.origin(l);
+    return Object.entries(o.sport.fields || {}).filter(([f]) => !want || want.includes(f));
+  }
+  /** A link's payload as the receiver sees it: the origin's, gated by every passthrough hop. */
+  linkPayload(l) {
+    const o = this.origin(l), pl = this.payload(o.src, o.sport);
+    if (!o.active) pl.active = false;
+    if (o.src !== l.src) pl.via = `${l.src.id}.${l.sport.name}`;
+    return pl;
+  }
+
   copyLinks() {
-    const vals = this.links.map((l) => [l.dst, l.fieldMap.map(([f, st]) => [`${l.dport.name}.${f}`, Number(l.src.tw.S[st] ?? 0)])]);
+    const vals = this.links.map((l) => { const o = this.origin(l); return [l.dst, this.fieldsOf(l).map(([f, d]) => [`${l.dport.name}.${f}`, fieldValue(o.src.tw.S, d)])]; });
     for (const [dst, kv] of vals) for (const [k, v] of kv) dst.channel[k] = v;
   }
 
@@ -96,8 +126,9 @@ export class World {
   drives() {
     for (const l of this.links) {
       if (!l.dport.drive) continue;
-      const names = Object.fromEntries(Object.entries(l.sport.fields || {}).map(([f, d]) => [f, Number(l.src.tw.S[d.state] ?? 0)]));
-      names.active = this.payload(l.src, l.sport).active ? 1 : 0;
+      const o = this.origin(l);
+      const names = Object.fromEntries(Object.entries(o.sport.fields || {}).map(([f, d]) => [f, fieldValue(o.src.tw.S, d)]));
+      names.active = this.linkPayload(l).active ? 1 : 0;
       for (const [cid, ex] of Object.entries(l.dport.drive)) {
         const c = l.dst.ctl[cid], lo = Math.min(...c.range), hi = Math.max(...c.range);
         const v = Math.min(Math.max(compileExpr(ex)(names), lo), hi);
@@ -183,13 +214,16 @@ export class World {
     if (this.links.some((l) => l.dst === dst && l.dport.name === dport.name)) throw new InputError(`${to} is already connected (twin_disconnect first)`);
     if (src.tw.B.fps !== dst.tw.B.fps || src.tw.B.substeps !== dst.tw.B.substeps) throw new InputError("linked twins must step at the same rate");
     const want = dport.reads;
-    const fieldMap = Object.entries(sport.fields || {}).filter(([f]) => !want || want.includes(f)).map(([f, d]) => [f, d.state]);
+    // a utility's passthrough out-port carries what reaches its in-port: check the receiver against that origin
+    const upl = sport.passthrough ? this.links.find((x) => x.dst === src && x.dport.name === sport.passthrough) : null;
+    const osport = upl ? this.origin(upl).sport : sport;
+    const fieldMap = Object.entries(osport.fields || {}).filter(([f]) => !want || want.includes(f)).map(([f, d]) => [f, d]);
     // refuse a link the receiver cannot read (rather than fail at every step after it): no common field, or a drive
     // expression naming a field the sender does not send
-    const sends = Object.keys(sport.fields || {}), fits = (p) => !p.reads || p.reads.some((f) => sends.includes(f));
+    const sends = Object.keys(osport.fields || {}), fits = (p) => !p.reads || p.reads.some((f) => sends.includes(f));
     const other = () => Object.values(dst.ports).filter((p) => p !== dport && p.direction === "in" && p.kind === sport.kind && fits(p)).map((p) => `${dst.id}.${p.name}`);
     const why = (m) => { const o = other(); return new InputError(`${from} -> ${to}: ${m} (${from} sends ${sends.join(", ") || "nothing"})${o.length ? `; try ${o.join(" or ")}` : ""}`); };
-    if (want && sends.length && !fieldMap.length) throw why(`${to} reads ${want.join(", ")}`);
+    if (want && sends.length && !fieldMap.length && !(sport.passthrough && !upl)) throw why(`${to} reads ${want.join(", ")}`);
     const probe = Object.fromEntries([...sends.map((f) => [f, 0]), ["active", 0]]);
     for (const [cid, ex] of Object.entries(dport.drive || {})) {
       try { compileExpr(ex)(probe); } catch (e) { throw why(`its drive of ${cid} (${ex}) cannot be computed: ${e.message || e}`); }
@@ -212,7 +246,7 @@ export class World {
 
   describeLink(l) {
     return { from: `${l.src.id}.${l.sport.name}`, to: `${l.dst.id}.${l.dport.name}`, kind: l.sport.kind,
-      channel: l.fieldMap.map(([f]) => `${l.dport.name}.${f}`), drive: Object.keys(l.dport.drive || {}), peer: null };
+      channel: this.fieldsOf(l).map(([f]) => `${l.dport.name}.${f}`), drive: Object.keys(l.dport.drive || {}), peer: null };
   }
 
   driven(sess) {
@@ -235,7 +269,7 @@ export class World {
     const S = src.tw.S;
     const pl = { from: `${src.id}.${port.name}`, kind: port.kind, carrier: port.carrier || {},
       active: port.active ? Number(S[port.active]) > 0.5 : true,
-      fields: Object.fromEntries(Object.entries(port.fields || {}).map(([f, d]) => [f, Number(S[d.state])])) };
+      fields: Object.fromEntries(Object.entries(port.fields || {}).map(([f, d]) => [f, fieldValue(S, d, NaN)])) };
     if (port.layer_set) pl.layer_set = port.layer_set;
     const arrs = {};
     for (const [k, d] of Object.entries(port.arrays || {})) {
@@ -253,7 +287,7 @@ export class World {
     const links = this.links.filter((l) => l.dst === dst && l.dport.name === port.name);
     const v = { port: port.name, kind: port.kind, direction: "in", linked: links.map((l) => `${l.src.id}.${l.sport.name}`) };
     if (!links.length) { v.receiving = false; v.why = "not connected"; return v; }
-    const l = links[0], pl = this.payload(l.src, l.sport), S = dst.tw.S, why = [];
+    const l = links[0], pl = this.linkPayload(l), S = dst.tw.S, why = [];
     if (!pl.active) why.push(`${pl.from} is not transmitting`);
     const tu = port.tuning;
     if (tu) {
@@ -305,7 +339,8 @@ export class World {
         if (!scr) continue;
         const v = this.inView(s, p);
         const l = this.links.find((x) => x.dst === s && x.dport.name === p.name);
-        const draw = v.receiving && l && LAYER_SETS[l.sport.layer_set];
+        const o = l && this.origin(l);
+        const draw = v.receiving && l && LAYER_SETS[o.sport.layer_set];
         for (const m of scr.mats) {
           if (draw) {
             if (m.emissiveMap !== scr.tex) { m.emissiveMap = scr.tex; m.emissive.setRGB(1, 1, 1); m.needsUpdate = true; }   // emission only: the base stays the dark glass
@@ -315,9 +350,9 @@ export class World {
           }
         }
         if (draw) {
-          const pl = this.payload(l.src, l.sport);
-          const arr = Object.values(l.sport.arrays || {})[0];
-          LAYER_SETS[l.sport.layer_set](scr.canvas, pl, arr ? this.cells(l.src, arr) : []);
+          const pl = this.linkPayload(l);
+          const arr = Object.values(o.sport.arrays || {})[0];
+          LAYER_SETS[o.sport.layer_set](scr.canvas, pl, arr ? this.cells(o.src, arr) : []);
           scr.tex.needsUpdate = true;
         }
       }

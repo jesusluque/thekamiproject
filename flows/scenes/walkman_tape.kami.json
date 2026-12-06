@@ -1,7 +1,7 @@
 {
  "scene": "walkman_tape.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 21.009,
+ "seconds": 9.069,
  "ok": true,
  "steps": [
   {
@@ -11,14 +11,14 @@
   {
    "step": "walkman_tpsl2: press play",
    "ok": true,
-   "ms": 8,
+   "ms": 7,
    "frames": 5,
    "readout": {
     "en": [
-     "It is playing: tape at 2.32 cm/s, headphones L 3.75 mW and R 3.75 mW."
+     "It is playing: tape at 2.33 cm/s, headphones L 3.75 mW and R 3.75 mW."
     ],
     "es": [
-     "It is playing: tape at 2.32 cm/s, headphones L 3.75 mW and R 3.75 mW."
+     "It is playing: tape at 2.33 cm/s, headphones L 3.75 mW and R 3.75 mW."
     ]
    },
    "t": 0.166666667
@@ -26,7 +26,7 @@
   {
    "step": "walkman_tpsl2: set vol_l 0.8 over 1.0",
    "ok": true,
-   "ms": 14,
+   "ms": 15,
    "frames": 30,
    "readout": {
     "en": [
@@ -41,7 +41,7 @@
   {
    "step": "wait 1.5",
    "ok": true,
-   "ms": 12,
+   "ms": 9,
    "frames": 45,
    "readout": {
     "en": [
@@ -56,7 +56,7 @@
   {
    "step": "walkman_tpsl2: hold ff 1.0",
    "ok": true,
-   "ms": 8,
+   "ms": 7,
    "frames": 30,
    "readout": {
     "en": [
@@ -71,7 +71,7 @@
   {
    "step": "walkman_tpsl2: set stop_eject 0.5 over 0.2\n+0.3 set stop_eject 0 over 0.2",
    "ok": true,
-   "ms": 9,
+   "ms": 6,
    "frames": 21,
    "readout": {
     "en": [
@@ -125,37 +125,37 @@
      "desc": "transport: 0 stop, 1 play, 2 FF, 3 REW, 4 cue, 5 review"
     },
     "tape_m": {
-     "value": 20.704461127574078,
+     "value": 20.70454046090732,
      "unit": "m",
      "desc": "tape wound on the take-up reel (C60 side: 0..85.7 m = 30 min at 4.76 cm/s)"
     },
     "tape_speed": {
-     "value": 0.06723951973926216,
+     "value": 0.06723951975430105,
      "unit": "cm/s",
      "desc": "linear tape speed (4.76 cm/s play; ~57 cm/s winding)"
     },
     "r_takeup_mm": {
-     "value": 14.307282219995418,
+     "value": 14.307293427817413,
      "unit": "mm",
      "desc": "take-up pack radius"
     },
     "r_supply_mm": {
-     "value": 19.58944007272965,
+     "value": 19.589431887014896,
      "unit": "mm",
      "desc": "supply pack radius"
     },
     "takeup_deg": {
-     "value": 2831.2069844072694,
+     "value": 2831.5247104870505,
      "unit": "deg",
      "desc": "take-up reel angle"
     },
     "supply_deg": {
-     "value": 2056.775250534412,
+     "value": 2057.007304230271,
      "unit": "deg",
      "desc": "supply reel angle"
     },
     "battery_V": {
-     "value": 3.0997969576666375,
+     "value": 3.099796893999971,
      "unit": "V",
      "desc": "battery voltage (2 x AA alkaline)"
     },
@@ -175,7 +175,7 @@
      "desc": "door released by EJECT"
     },
     "led": {
-     "value": 0,
+     "value": 4.347168159311143e-14,
      "unit": "",
      "desc": "OPERATION LED brightness"
     }

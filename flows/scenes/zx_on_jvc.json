@@ -10,6 +10,15 @@
    "yaw": 0
   },
   {
+   "package": "util_rca_to_f",
+   "position": [
+    -0.05,
+    0,
+    0
+   ],
+   "yaw": 0
+  },
+  {
    "package": "jvc_c1455",
    "position": [
     0.25,
@@ -20,7 +29,8 @@
   }
  ],
  "links": [
-  "zx_spectrum.rf -> jvc_c1455.antenna"
+  "zx_spectrum.rf_out_rca -> util_rca_to_f.rf_in_rca",
+  "util_rca_to_f.rf_out_f -> jvc_c1455.rf_in_f"
  ],
  "script": [
   "zx_spectrum.toggle_power {\"on\": true}",
