@@ -212,3 +212,7 @@ body.focus .dock, body.focus .split { display: none; }
 .chat-log li.err { color: var(--err); }
 .chat-in textarea { width: 100%; font-family: var(--sans); font-size: 13px; }
 .chat-in .row { margin: 4px 0 0; }
+.node.unknown rect { fill: #221d2e; stroke: #8a73c9; stroke-dasharray: 3 3; } .node.unknown .ty { fill: #a995e0; }
+.unknown-note { color: #a995e0; }
+.legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; border: 1px solid; }
+.legend .sw.twin { background: #262217; border-color: #3a4357; } .legend .sw.unknown { background: #221d2e; border-color: #8a73c9; } .legend .sw.bad { background: #1d222b; border-color: var(--err); }

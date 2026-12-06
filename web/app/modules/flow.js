@@ -157,7 +157,7 @@ export default (app) => {
     });
     F.list().catch(() => {});
     setInterval(() => { if (!m.el.hidden && m.el.isConnected) F.follow(); }, 1500);
-    fetch("/api/arch/plugins").then((r) => r.json()).then((j) => { F.plugins = j.plugins || []; F.kinds = j.kinds || F.kinds; m.renderAdd(); }).catch(() => {});
+    fetch("/api/arch/plugins").then((r) => r.json()).then((j) => { F.plugins = j.plugins || []; F.kinds = j.kinds || F.kinds; m.renderAdd(); m.draw(); m.renderProps(); }).catch(() => {});
     new ResizeObserver(() => { if (F.doc && !m.fitted) { F.fit(); m.fitted = true; } m.draw(); }).observe(m.svg);
     m.render();
   };
@@ -205,6 +205,7 @@ export default (app) => {
     const pinIn = (n, i) => (lr ? [0, (NH * (i + 1)) / (Math.max(n.inputs, 1) + 1)] : [(NW * (i + 1)) / (Math.max(n.inputs, 1) + 1), 0]);
     const pinOut = lr ? [NW, NH / 2] : [NW / 2, NH];
     const at = (n, [px, py]) => [n.pos[0] - NW / 2 + px, n.pos[1] - NH / 2 + py];
+    const known = F.plugins.length ? new Set(F.plugins.map((p) => p.id)) : null;    // the types this Archetype build loads
     let h = "";
     for (const e of d.edgesOf(F.level)) {
       const a = by.get(e.from), b = by.get(e.to); if (!a || !b) continue;
@@ -216,9 +217,9 @@ export default (app) => {
     }
     for (const n of nodes) {
       const x = n.pos[0] - NW / 2, y = n.pos[1] - NH / 2, type = n.plugin ? n.plugin.split(".").pop() : n.kind || "?";
-      const twin = /twin/.test(n.plugin || "") || n.params.twin;
-      h += `<g class="node${F.sel === n.id ? " on" : ""}${n.disabled ? " off" : ""}${n.isGroup ? " grp" : ""}${n.unresolved ? " bad" : ""}${twin ? " twin" : ""}" data-node="${n.id}" transform="translate(${x},${y})">
-        <rect width="${NW}" height="${NH}" rx="7"/><text x="10" y="17" class="nm">${esc(n.name.slice(0, 22))}</text><text x="10" y="33" class="ty">${esc(type)}${n.isGroup ? " · double-click to enter" : ""}</text>
+      const twin = /twin/.test(n.plugin || "") || n.params.twin, unknown = known && n.plugin && !known.has(n.plugin);
+      h += `<g class="node${F.sel === n.id ? " on" : ""}${n.disabled ? " off" : ""}${n.isGroup ? " grp" : ""}${n.unresolved ? " bad" : ""}${twin ? " twin" : ""}${unknown ? " unknown" : ""}" data-node="${n.id}" transform="translate(${x},${y})">
+        <rect width="${NW}" height="${NH}" rx="7"/><text x="10" y="17" class="nm">${esc(n.name.slice(0, 22))}</text><text x="10" y="33" class="ty">${esc(type)}${n.isGroup ? " · double-click to enter" : ""}</text>${unknown ? `<title>This Archetype build does not load ${esc(n.plugin)}: the node is shown and kept as it is, with its saved parameters.</title>` : ""}
         ${Array.from({ length: n.inputs }, (_, i) => { const [cx, cy] = pinIn(n, i); return `<circle class="pin in" data-in="${n.id}:${i}" cx="${cx}" cy="${cy}" r="5"><title>input ${i}</title></circle>`; }).join("")}
         ${n.kind === "viewer" ? "" : `<circle class="pin out" data-out="${n.id}" cx="${pinOut[0]}" cy="${pinOut[1]}" r="5"><title>output: drag to an input</title></circle>`}</g>`;
     }
@@ -291,7 +292,7 @@ export default (app) => {
     if (!F.sel || !d.nodes.has(F.sel)) {
       const p = d.project || {};
       box.innerHTML = `<h3>Project</h3>${p.fps ? `<div class="kv"><span>Frame rate</span><code>${p.fps[0] / (p.fps[1] || 1)} fps</code></div>` : ""}${p.range ? `<div class="kv"><span>Frames</span><code>${p.range.join(" … ")}</code></div>` : ""}${p.format ? `<div class="kv"><span>Format</span><code>${esc(p.format.name || "")} ${p.format.w}×${p.format.h}</code></div>` : ""}
-        <div class="kv"><span>Nodes</span><code>${d.nodes.size}</code></div><p class="note">Click a node to edit it. Drag from a node's output dot to another's input dot to wire them. Delete removes the selection. Double-click a group to go inside.</p>`;
+        <div class="kv"><span>Nodes</span><code>${d.nodes.size}</code></div><p class="note legend"><span class="sw twin"></span> runs a twin · <span class="sw unknown"></span> a type this Archetype build does not load (shown and kept as it is) · <span class="sw bad"></span> no payload</p><p class="note">Click a node to edit it. Drag from a node's output dot to another's input dot to wire them. Delete removes the selection. Double-click a group to go inside.</p>`;
       return;
     }
     const n = d.info(F.sel), desc = F.describeNow(n.plugin);
@@ -314,6 +315,7 @@ export default (app) => {
     const twin = n.params.twin?.v && /\/package\/([^/]+)\//.test(n.params.twin.v);
     box.innerHTML = `<h3><input type="text" data-rename value="${esc(n.name)}"></h3>
       <p class="dim">${esc(n.plugin || n.kind || "")} · ${n.id}${n.unresolved ? " · no payload (unresolved)" : ""}</p>
+      ${n.plugin && F.plugins.length && !F.plugins.some((p) => p.id === n.plugin) ? `<p class="note unknown-note">This Archetype build does not load this type, so kami knows only the parameters saved in the file. They can still be edited, and the node is kept as it is.</p>` : ""}
       ${desc?.description ? `<details class="sec"><summary>What it does</summary><p class="note">${esc(desc.description)}</p></details>` : ""}
       ${twin ? `<button class="btn primary" data-run-twin title="Open its object in the scene and run its script live">▶ Run the twin in the scene</button>` : ""}
       <label class="f"><span>Bypassed</span><input type="checkbox" data-disabled ${n.disabled ? "checked" : ""}></label>
