@@ -83,7 +83,8 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | `web/core/session.js` | one object's MCP session: its manifest, tools and docs |
 | `web/core/world.js` | the shared clock, links and port views |
 | `web/core/physics.js` | the physics layer: flexo's `twin_physics.py` model built as MJCF for MuJoCo WASM, servos, contacts, cache |
-| `web/core/screens.js` | pictures over ports (encodings, layer sets, screen textures) |
+| `web/core/encodings.js` | pictures over ports without three.js: encodings (text for MCP views) and layer sets (2D canvas) |
+| `web/core/screens.js` | a receiver's screen texture (three.js) |
 | `web/core/readout.js` | the twin's readout sentences (`twin:doc:readout`) |
 | `web/app/` | the page: stage (render, HDRI, AO, camera), HUD, panel (Look, the object's Controls, and its MCP tools under Advanced), and `window.kami` (automation API) |
 | `out/` | films (not versioned) |

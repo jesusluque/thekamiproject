@@ -4,7 +4,8 @@
 // connections». A receiving video in-port gets the source's picture painted on its screen material.
 import { InputError } from "./script.js";
 import { compileExpr } from "./expr.js";
-import { ENCODINGS, LAYER_SETS, findScreen } from "./screens.js";
+import { ENCODINGS, LAYER_SETS } from "./encodings.js";
+import { findScreen } from "./screens.js";
 import { Session } from "./session.js";
 
 export class World {
