@@ -10,6 +10,8 @@ import { esc } from "../hud.js";
 const NW = 156, NH = 42;                         // a node's box
 const SVGNS = "http://www.w3.org/2000/svg";
 
+const sig = (acts) => acts.map((a) => `${(+a.t).toFixed(2)} ${a.action === "type" ? "press" : a.action} ${a.control}`).join("|");
+
 export default (app) => {
   const F = {
     doc: null, path: null, dirty: false, level: null, sel: null, selEdge: null, msg: "", check: null,
@@ -149,34 +151,45 @@ export default (app) => {
     },
     /** Replay Archetype's last run of a Twin Function node (its state.json: the exact actions and duration) in kami,
      *  from the twin's start, and compare every state at the end. */
-    async compareTwin(id) {
+    async compareTwin(id, scriptText = null) {
       const n = need().info(id), pkg = await F.twinOf(id);
       if (!pkg) throw new Error(`${n.name}: its twin is not a flexo package`);
       const st = await F.result(n.params.output?.v, "state.json");
       if (!st) throw new Error(`${n.name}: no state.json in its output directory yet (Archetype has not run it)`);
       const now = await F.twinSha(pkg);
       const older = !!(st.sha256 && now && st.sha256 !== now);
-      const script = st.actions.map((a) => a.action === "press" ? `${a.t} press ${a.control} ${a.duration ?? 0.15}`
+      // the node's own script when it is what Archetype ran (state.json does not record ramps: "over <s>"), else a
+      // rebuild from state.json's actions (ramps then default to 0.1 s, and the comparison says so)
+      const own = scriptText ?? String(n.params.script?.v || "");
+      let mine = null;
+      try { mine = parseActions({ controls: await F.controlsOf(pkg) }, own).log; } catch { /* not this object's script */ }
+      const exact = !!mine && sig(mine) === sig(st.actions);
+      const script = exact ? own : st.actions.map((a) => a.action === "press" ? `${a.t} press ${a.control} ${a.duration ?? 0.15}`
         : a.action === "hold" ? `${a.t} hold ${a.control} ${a.duration}` : a.action === "release" ? `${a.t} release ${a.control}`
         : `${a.t} set ${a.control} ${a.value}${a.over ? ` over ${a.over}` : ""}`).join("\n");
       const tEnd = st.T.at(-1);
       app.shell?.setCenter("scene");
       const s = await app.open(pkg, true);
+      const wasPaused = app.paused;
+      app.setPaused?.(true);                    // the live clock must not add frames between the run and the reading
       await app.call(pkg, "reset", {}, true);
       try { await app.call(pkg, "run_script", { script, settle: 0, duration: tEnd }, true); }
       catch (e) {
+        app.setPaused?.(wasPaused);
         if (!older) throw e;
         const r = { object: pkg, stale: true, why: `Archetype ran an older version of ${pkg}, whose controls differ (${e.message || e}). Run the node in Archetype again, then compare.` };
         F.compared ||= {}; F.compared[id] = r; m.renderProps(); return r;
       }
+      const S = { ...s.tw.S }, t = s.world?.t ?? null;
+      app.setPaused?.(wasPaused);
       const differ = [];
       let same = 0;
       for (const [k, a] of Object.entries(st.final || {})) {
-        const b = Number(s.tw.S[k]);
+        const b = Number(S[k]);
         if (!Number.isFinite(b)) continue;
         if (Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a))) same++; else differ.push({ state: k, archetype: a, kami: b });
       }
-      const r = { object: pkg, older, actions: st.actions.length, seconds: +tEnd.toFixed(3), runtime: st.runtime, same, differ,
+      const r = { object: pkg, older, exact, actions: st.actions.length, seconds: +tEnd.toFixed(3), runtime: st.runtime, same, differ,
         physics: s.tw.physicsMode, readout: s.readoutBoth().en.join(" ") };
       F.compared ||= {}; F.compared[id] = r; m.renderProps();
       return r;
@@ -407,7 +420,6 @@ export default (app) => {
   // ---------------------------------------------------------------- the twin nodes, worked in full
   const pkgSelect = (cur) => `<select data-pkg>${cur ? "" : `<option value="">Choose a flexo object…</option>`}${(app.available || []).map((t) => `<option value="${esc(t.id)}" ${t.id === cur ? "selected" : ""}>${esc(t.id)}</option>`).join("")}</select>`;
   const thumb = (pkg) => (pkg && (app.available || []).find((t) => t.id === pkg)?.hero ? `<img class="twin-thumb" src="/thumb/${pkg}.jpg" alt="">` : "");
-  const sig = (acts) => acts.map((a) => `${(+a.t).toFixed(2)} ${a.action === "type" ? "press" : a.action} ${a.control}`).join("|");
   const num = (v, d = 3) => (Number.isFinite(+v) ? String(+(+v).toFixed(d)) : "–");
   const SPECIAL = {
     "archetype.aofx.twinfunction": {
@@ -430,7 +442,7 @@ export default (app) => {
               <p class="dim small">Archetype ran it: ${st.actions.length} actions, ${st.frames} frames, ${esc(st.runtime)}${st.actions.length ? ` (${esc(st.actions.slice(0, 6).map((a) => `${a.action} ${a.control}`).join(", "))}${st.actions.length > 6 ? "…" : ""})` : ""}</p>`
               : `<p class="dim small">No result from Archetype in its output directory yet.</p>`}
             ${cmp?.stale ? `<p class="warn small">${esc(cmp.why)}</p>` : ""}
-            ${cmp && !cmp.stale ? `<div class="cmp ${cmp.differ.length ? "err" : "ok"}">${cmp.differ.length ? `✗ ${cmp.differ.length} of ${cmp.same + cmp.differ.length} states differ` : `✓ all ${cmp.same} states match`} after ${cmp.seconds} s (kami: ${esc(cmp.physics)} physics; Archetype: ${esc(cmp.runtime)})
+            ${cmp && !cmp.stale ? `<div class="cmp ${cmp.differ.length ? "err" : "ok"}">${cmp.differ.length ? `✗ ${cmp.differ.length} of ${cmp.same + cmp.differ.length} states differ` : `✓ all ${cmp.same} states match`} after ${cmp.seconds} s (kami: ${esc(cmp.physics)} physics; Archetype: ${esc(cmp.runtime)})${cmp.exact ? "" : `<p class="warn small">Rebuilt from Archetype's record, which keeps no ramps ("over"): set actions ran over 0.1 s, so small differences are expected.</p>`}
               ${cmp.differ.slice(0, 12).map((d) => `<div class="kv"><span>${esc(d.state)}</span><code>${num(d.archetype, 6)} vs ${num(d.kami, 6)}</code></div>`).join("")}
               <p class="dim small">${esc(cmp.readout)}</p></div>` : ""}` : `<p class="note">Pick the object this node runs.</p>`}`;
       },
