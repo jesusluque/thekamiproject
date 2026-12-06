@@ -48,9 +48,11 @@ export class Shell {
     const top = this.el.top;
     top.innerHTML = `<span class="logo">kami</span><span class="sub">gives USD objects a soul</span>
       <nav class="tabs"></nav><span class="grow"></span>
+      <button class="btn" data-focus title="Hide the docks to give the centre the whole page (again to bring them back)">Focus</button>
       <div class="menu"><button class="btn" data-menu>Panels ▾</button><div class="drop" hidden></div></div>`;
     const drop = top.querySelector(".drop");
     top.addEventListener("click", (e) => {
+      if (e.target.closest("[data-focus]")) { this.setFocus(!document.body.classList.contains("focus")); return; }
       if (e.target.closest("[data-menu]")) { drop.hidden = !drop.hidden; this.renderMenu(); return; }
       const t = e.target.closest("[data-tab]");
       if (t) { this.setCenter(t.dataset.tab); return; }
@@ -66,6 +68,12 @@ export class Shell {
     drop.innerHTML = [...this.mods.values()].filter((m) => m.dock !== "center").map((m) =>
       `<label><input type="checkbox" data-mod="${m.id}" ${this.L.hidden.includes(m.id) ? "" : "checked"}> ${m.title}</label>`).join("")
       + `<button class="btn" data-reset>Reset the layout</button>`;
+  }
+  /** Focus: the docks out of the way, the centre takes the page. */
+  setFocus(on) {
+    document.body.classList.toggle("focus", on);
+    this.el.top.querySelector("[data-focus]").classList.toggle("on", on);
+    this.app.emit("layout");
   }
   /** The centre: the scene, or a module made for it (dock "center"). */
   renderTabs() {
@@ -88,6 +96,7 @@ export class Shell {
       if (box) box.hidden = m.id !== id;
     }
     this.renderTabs();
+    if (id !== "scene") document.getElementById("picker").hidden = true;
     this.app.emit("center", { id, prev });
   }
 

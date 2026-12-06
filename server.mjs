@@ -12,11 +12,17 @@
 //   /vendor/mujoco/…          node_modules/@mujoco/mujoco (MuJoCo's official WASM build: the physics layer)
 //   /flexo/physics/<id>.json  flexo/fab/objects/<id>/twin_physics.json (a twin's physics declaration, when not in its USD)
 //   /out/…                    films
+//   /api/arch/list            Archetype flows: the checkout's examples (read) and kami's flows/ (read and write)
+//   /api/arch/file?path=      a flow's text ("archetype:examples/x.arch" or "kami:x.arch"); PUT writes kami:… only,
+//                             or archetype:… with the header X-Kami-Confirm: archetype (the person said yes)
+//   /api/arch/plugins         the node types (archetype-cli plugins --json), /api/arch/describe?id= one type's params
+//   /api/arch/check           POST a flow's text: archetype-cli script --check
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { execFile } from "node:child_process";
-import { ROOT, FLEXO, PORT, OUT, SKIP } from "./lib/config.mjs";
+import os from "node:os";
+import { ROOT, FLEXO, PORT, OUT, SKIP, ARCHETYPE, ARCHETYPE_CLI, FLOWS } from "./lib/config.mjs";
 
 const PKG = path.join(FLEXO, "package");
 const WEB = path.join(ROOT, "web");
@@ -72,12 +78,79 @@ function twins() {
     hero: fs.existsSync(path.join(PKG, id, "renders", "hero.png")) }));
 }
 
+// ------------------------------------------------------------------ Archetype flows
+const ARCH_EX = path.join(ARCHETYPE, "examples");
+const cli = (args, opt = {}) => new Promise((ok) => execFile(ARCHETYPE_CLI, args, { maxBuffer: 64e6, timeout: 120000, ...opt },
+  (e, out, err) => ok({ ok: !e, out: String(out || ""), err: String(err || "").split("\n").filter((l) => l && !/^AOFX: .* was not loaded|^\[info \]/.test(l)).join("\n") })));
+const cliCache = new Map();
+async function cliJson(key, args) {
+  if (!cliCache.has(key)) cliCache.set(key, cli(args).then((r) => { try { return JSON.parse(r.out); } catch { cliCache.delete(key); return null; } }));
+  return cliCache.get(key);
+}
+/** "archetype:examples/x.arch" | "kami:x.arch" -> an absolute path inside the allowed roots, or null. */
+function flowPath(p, write = false) {
+  const m = /^(archetype|kami):(.+)$/.exec(p || "");
+  if (!m || !m[2].endsWith(".arch")) return null;
+  if (m[1] === "kami") return /^[\w. -]+\.arch$/.test(m[2]) ? path.join(FLOWS, m[2]) : null;
+  return inside(write ? ARCH_EX : ARCHETYPE, m[2]);
+}
+function listFlows() {
+  const out = [];
+  const walk = (dir, rel, where, depth) => {
+    let es = []; try { es = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of es) {
+      if (e.isDirectory() && depth > 0 && !e.name.startsWith(".")) walk(path.join(dir, e.name), `${rel}${e.name}/`, where, depth - 1);
+      else if (e.name.endsWith(".arch")) { const st = fs.statSync(path.join(dir, e.name)); out.push({ path: `${where}:${rel}${e.name}`, name: `${rel}${e.name}`, where, bytes: st.size, mtime: st.mtimeMs }); }
+    }
+  };
+  walk(FLOWS, "", "kami", 1);
+  walk(ARCH_EX, "examples/", "archetype", 1);
+  return out;
+}
+const body = (req) => new Promise((ok, ko) => { const b = []; req.on("data", (c) => b.push(c)); req.on("end", () => ok(Buffer.concat(b).toString("utf8"))); req.on("error", ko); });
+const json = (res, o, code = 200) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-cache" }); res.end(JSON.stringify(o)); };
+
+async function archApi(req, res, p, u) {
+  if (p === "/api/arch/list") return json(res, { archetype: ARCHETYPE, flows: listFlows() });
+  if (p === "/api/arch/plugins") {
+    const list = await cliJson("plugins", ["plugins", "--json"]);
+    return json(res, { plugins: list || [], kinds: ["viewer", "dot", "backdrop"], cli: !!list });
+  }
+  if (p === "/api/arch/describe") {
+    const id = u.searchParams.get("id") || "";
+    if (!/^[\w.]+$/.test(id)) return json(res, { error: "bad id" }, 400);
+    return json(res, (await cliJson(`d:${id}`, ["describe", id, "--json"])) || { error: "not described" });
+  }
+  if (p === "/api/arch/file") {
+    const f = flowPath(u.searchParams.get("path"), req.method === "PUT");
+    if (!f) return json(res, { error: "not a flow path" }, 403);
+    if (req.method === "PUT") {
+      if (!f.startsWith(FLOWS + path.sep) && req.headers["x-kami-confirm"] !== "archetype") return json(res, { error: "writing into Archetype needs the person's confirmation" }, 403);
+      const text = await body(req);
+      await fs.promises.mkdir(path.dirname(f), { recursive: true });
+      await fs.promises.writeFile(f + ".tmp", text); await fs.promises.rename(f + ".tmp", f);
+      return json(res, { ok: true, path: u.searchParams.get("path"), bytes: Buffer.byteLength(text) });
+    }
+    try { const t = await fs.promises.readFile(f, "utf8"); res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(t); }
+    catch { return json(res, { error: "not found" }, 404); }
+  }
+  if (p === "/api/arch/check" && req.method === "POST") {
+    const text = await body(req), dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "kami-arch-")), f = path.join(dir, "check.arch");
+    await fs.promises.writeFile(f, text);
+    const r = await cli(["script", f, "--check"], { cwd: dir });
+    fs.promises.rm(dir, { recursive: true, force: true });
+    return json(res, { ok: r.ok, out: (r.out + "\n" + r.err).replaceAll(f, "flow").trim() });
+  }
+  return json(res, { error: "unknown" }, 404);
+}
+
 export function start(port = PORT) {
   const srv = http.createServer(async (req, res) => {
     const u = new URL(req.url, "http://x");
     const p = decodeURIComponent(u.pathname);
     if (p === "/world.html") { res.writeHead(301, { Location: "/" + u.search }); return res.end(); }
     if (p === "/twin.html") { const id = u.searchParams.get("id"); res.writeHead(301, { Location: id ? `/?ids=${encodeURIComponent(id)}` : "/" }); return res.end(); }
+    if (p.startsWith("/api/arch/")) { try { return await archApi(req, res, p, u); } catch (e) { return json(res, { error: String(e.message || e) }, 500); } }
     if (p === "/api/twins") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(twins())); }
     if (p === "/flexo/twin_runtime.mjs") return send(res, path.join(FLEXO, "tools", "twin_runtime.mjs"));
     if (p === "/flexo/twin_compat.mjs") return send(res, path.join(FLEXO, "tools", "twin_compat.mjs"));

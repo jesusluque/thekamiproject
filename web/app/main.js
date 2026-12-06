@@ -13,6 +13,7 @@ import { Stage } from "./stage.js";
 import { renderHud } from "./hud.js";
 import { Shell } from "./shell.js";
 import { MODULES } from "./modules/index.js";
+import flowModule from "./modules/flow.js";
 import { objectTitle, controlName, callText } from "./names.js";
 
 const Q = new URLSearchParams(location.search);
@@ -214,6 +215,8 @@ const clock = {
 let shell = null, orbit = null;
 if (UI) {
   shell = new Shell(app, MODULES, Q);
+  app.shell = shell;
+  if (Q.get("center")) shell.setCenter(Q.get("center"));
   orbit = new OrbitControls(stage.camera, stage.renderer.domElement);
   orbit.enableDamping = true;
   clock.reset();
@@ -235,7 +238,7 @@ if (UI) {
     [W, H] = [w, h]; stage.resize(W, H); app.render();
   }).observe(host);
   fetch("/api/twins").then((r) => r.json()).then((t) => { app.available = t; if (!$("#picker").hidden) app.picker?.renderPicker(); });
-}
+} else flowModule(app);           // headless: the flow model without its view (kami-mcp's flow_* tools)
 
 // ------------------------------------------------------------------ automation API (MCP server, films)
 const wrap = (f) => async (...a) => {
@@ -299,6 +302,10 @@ window.kami = {
     return true;
   },
 
+  /** Archetype flows: the same model the Flow tab edits (web/app/modules/flow.js); the page shows every change. */
+  flow: Object.fromEntries(["list", "open", "create", "summary", "addNode", "connect", "disconnect", "setParam", "setPos", "rename", "remove", "text", "save", "validate", "describe", "runTwin"]
+    .map((k) => [k, wrap(async (...a) => { if (UI && shell.center !== "flow" && k !== "runTwin") shell.setCenter("flow"); return app.flow[k](...a); })])),
+
   /** Filming the panel: point at a tool's widget, press it, run the call still, then show its frames one by one. */
   ui: {
     point: (tool, args) => point(tool, args),
@@ -342,7 +349,7 @@ function point(tool, args = {}) {
 // ------------------------------------------------------------------ start
 const ids = (Q.get("ids") || "").split(",").filter(Boolean);
 for (const id of ids) { try { await app.open(id); } catch { /* shown in the status card */ } }
-if (UI && !world.sessions.size) app.picker?.openPicker();
+if (UI && !world.sessions.size && shell.center === "scene") app.picker?.openPicker();
 app.emit("world");
 app.render();
 window.kami.ready = true;

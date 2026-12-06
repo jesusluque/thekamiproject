@@ -24,6 +24,14 @@ npm start                       # http://127.0.0.1:8791/
   - bottom: **Timeline** (pause, speed, drag to look at any past frame, every action marked), **Plots** (pinned states over time), **Log** (every action and every change of an object's own sentence, in words; click a line to go to that moment).
 
   Every widget makes a real tool call. Each module can be folded, hidden (the Panels menu brings it back), moved to another dock, and the docks resized. The layout is kept in the browser. `?modules=controls,timeline` shows only those, and `?layout=reset` forgets the saved layout.
+- **Flow** (the tab next to Scene; `?center=flow` opens on it): Archetype's node graphs, the `.arch` scripts
+  (Archetype's `docs/script-format.md`: a Mermaid flowchart whose `%%@` lines carry the payload).
+  - Open one of Archetype's examples (read from `KAMI_ARCHETYPE`, by default `/Volumes/extern/luc/flexo/archetype-src`) or one of kami's own flows (`flows/`).
+  - Move nodes, wire them (drag from an output dot to an input dot), remove wires and nodes (Delete), add nodes (every type Archetype's CLI lists, plus viewer, dot, backdrop), edit parameters (their labels, hints and defaults come from `archetype-cli describe`), go into groups.
+  - **Check** runs `archetype-cli script --check`. **Save** writes into `flows/`; a flow from Archetype is saved there as a copy. **Save to Archetype…** writes it back into Archetype's checkout, after a yes.
+  - Edits are line by line: an unedited file is written back byte for byte, and an edit changes only its own lines (all 67 of Archetype's examples round-trip).
+  - A **Twin Function** node (any node whose `twin` is a flexo package) gets **▶ Run the twin in the scene**, which opens the object and runs the node's script live.
+  - **Focus** (top bar) hides the docks so the centre takes the page.
 - `/?ids=zx_spectrum,jvc_c1455`: opens objects directly.
 - **Live** (default in the app; `live=0` turns it off): the world runs on the wall clock. A button is down while you hold
   it, a slider acts as you drag it, and what happens next (a pendulum swinging, a key springing back) plays out
@@ -92,7 +100,9 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | `web/core/readout.js` | the twin's readout sentences (`twin:doc:readout`) |
 | `web/app/main.js` | the app: loading, calls, the live clock, the history (scrub / now), the log, and `window.kami` (automation API) |
 | `web/app/shell.js` | the frame: top bar, centre, docks of modules, layout kept in the browser |
-| `web/app/modules/` | one file per module (objects, inspector, look, controls, connections, mcp, timeline, plots, log); each is `create(app) -> {id, title, dock, mount, update}` and hears the app's events (world, select, busy, call, tick, frame, view, log) |
+| `web/core/arch.js` | Archetype's `.arch` format, read and edited line by line (no DOM, no three.js) |
+| `flows/` | kami's own Archetype flows |
+| `web/app/modules/` | one file per module (objects, inspector, look, controls, connections, mcp, timeline, plots, log, and flow, which takes the centre); each is `create(app) -> {id, title, dock, mount, update}` and hears the app's events (world, select, busy, call, tick, frame, view, log) |
 | `web/app/stage.js`, `hud.js`, `names.js` | the three.js stage (render, HDRI, AO, camera), the overlay on it, the plain names |
 | `out/` | films (not versioned) |
 
