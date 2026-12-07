@@ -1,7 +1,7 @@
 {
  "scene": "multimeter_headless.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 0.85,
+ "seconds": 0.76,
  "ok": true,
  "steps": [
   {
@@ -11,30 +11,30 @@
   {
    "step": "fluke_87v: set rotary 2; set v_dc 12.62",
    "ok": true,
-   "ms": 12,
-   "frames": 11,
+   "ms": 10,
+   "frames": 10,
    "readout": {
     "en": [
      "Display 0 (SI units; counts 0, range 0, OL 0, message 4), accuracy ±0.",
      "Switch position 2 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
      "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 0, autorange 1, HiRes 0.",
-     "Through the meter: 0.000001262 A dc, 0 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Through the meter: 0.000001031 A dc, 0 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
      "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
     ],
     "es": [
      "Display 0 (SI units; counts 0, range 0, OL 0, message 4), accuracy ±0.",
      "Switch position 2 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
      "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 0, autorange 1, HiRes 0.",
-     "Through the meter: 0.000001262 A dc, 0 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Through the meter: 0.000001031 A dc, 0 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
      "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
     ]
    },
-   "t": 0.366666667
+   "t": 0.333333333
   },
   {
    "step": "wait 2",
    "ok": true,
-   "ms": 21,
+   "ms": 22,
    "frames": 60,
    "readout": {
     "en": [
@@ -52,12 +52,12 @@
      "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
     ]
    },
-   "t": 2.366666667
+   "t": 2.333333333
   },
   {
    "step": "fluke_87v: set rotary 1; set v_ac 230; set f_hz 50",
    "ok": true,
-   "ms": 8,
+   "ms": 6,
    "frames": 18,
    "readout": {
     "en": [
@@ -75,12 +75,12 @@
      "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
     ]
    },
-   "t": 2.966666667
+   "t": 2.933333333
   },
   {
    "step": "wait 2",
    "ok": true,
-   "ms": 15,
+   "ms": 13,
    "frames": 60,
    "readout": {
     "en": [
@@ -98,13 +98,13 @@
      "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
     ]
    },
-   "t": 4.966666667
+   "t": 4.933333333
   },
   {
    "step": "fluke_87v: press k_hz",
    "ok": true,
-   "ms": 5,
-   "frames": 5,
+   "ms": 3,
+   "frames": 4,
    "readout": {
     "en": [
      "Display 50 (SI units; counts 5000, range 3, OL 0, message 0), accuracy ±0.0125.",
@@ -121,12 +121,12 @@
      "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
     ]
    },
-   "t": 5.133333333
+   "t": 5.066666667
   },
   {
    "step": "wait 1.5",
    "ok": true,
-   "ms": 12,
+   "ms": 10,
    "frames": 45,
    "readout": {
     "en": [
@@ -144,7 +144,7 @@
      "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
     ]
    },
-   "t": 6.633333333
+   "t": 6.566666667
   }
  ],
  "links": {
@@ -152,7 +152,7 @@
  },
  "objects": {
   "fluke_87v": {
-   "t": 6.633333333,
+   "t": 6.566666667,
    "readout": {
     "en": [
      "Display 50 (SI units; counts 5000, range 3, OL 0, message 0), accuracy ±0.0125.",
@@ -316,7 +316,7 @@
      "desc": "LCD backlight luminance"
     },
     "idle_s": {
-     "value": 1.665000000000025,
+     "value": 1.6316666666666908,
      "unit": "s",
      "desc": "time since the last key / switch action"
     },
@@ -386,12 +386,12 @@
      "desc": "F2 thermal load (blows at 1)"
     },
     "batt_V": {
-     "value": 9.39999256010101,
+     "value": 9.399992634175085,
      "unit": "V",
      "desc": "9 V alkaline battery voltage"
     },
     "batt_mAh": {
-     "value": 0.002558101851851804,
+     "value": 0.0025326388888888478,
      "unit": "mAh",
      "desc": "charge drawn from the battery"
     },
@@ -466,7 +466,7 @@
      "desc": "travel of [REL]"
     },
     "tr_k_hz": {
-     "value": 1.0841601302317698e-66,
+     "value": 3.039077009625762e-65,
      "unit": "mm",
      "desc": "travel of [Hz %]"
     }

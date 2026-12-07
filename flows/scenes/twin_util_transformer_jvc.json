@@ -1,5 +1,5 @@
 {"objects":[{"package":"util_mains_230v_50hz","position":[-0.323,0,0],"yaw":0},{"package":"util_transformer_230_120","position":[-0.108,0,0],"yaw":0},{"package":"jvc_c1455","position":[0.215,0,0],"yaw":0}],
  "links":["util_mains_230v_50hz.power_out_cee7_3 -> util_transformer_230_120.power_in_cee7_7","util_transformer_230_120.power_out_nema5_15 -> jvc_c1455.power_in_nema1_15"],
  "settle":0,
- "script":["jvc_c1455: press main_power","wait 0.033","jvc_c1455: set band 0","jvc_c1455: set tuning 0.21324 over 0.2","wait 5.5","util_mains_230v_50hz: set switch 0","wait 1.9"],
+ "script":["jvc_c1455: press main_power","wait 0.07","jvc_c1455: set band 0","jvc_c1455: set tuning 0.21324 over 0.2","wait 5.6","util_mains_230v_50hz: set switch 0","wait 2"],
  "from":"archetype examples/twin-util-transformer-jvc.arch"}

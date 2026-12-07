@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_zx_pal_ntsc.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 1.82,
+ "seconds": 3.025,
  "ok": true,
  "steps": [
   {
@@ -27,27 +27,27 @@
   {
    "step": "jvc_c1455: press main_power",
    "ok": true,
-   "ms": 18,
-   "frames": 5,
+   "ms": 15,
+   "frames": 4,
    "readout": {
     "en": [
      "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
-     "Screen peak white: 3 cd/m²; mains power 55 W.",
+     "Screen peak white: 2 cd/m²; mains power 54 W.",
      "The tuner is at 195 MHz."
     ],
     "es": [
      "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
-     "Screen peak white: 3 cd/m²; mains power 55 W.",
+     "Screen peak white: 2 cd/m²; mains power 54 W.",
      "The tuner is at 195 MHz."
     ]
    },
-   "t": 0.166666667
+   "t": 0.133333333
   },
   {
-   "step": "wait 0.033",
+   "step": "wait 0.07",
    "ok": true,
-   "ms": 7,
-   "frames": 1,
+   "ms": 9,
+   "frames": 2,
    "readout": {
     "en": [
      "The screen is dark (no power)."
@@ -61,7 +61,7 @@
   {
    "step": "jvc_c1455: set band 0",
    "ok": true,
-   "ms": 10,
+   "ms": 8,
    "frames": 3,
    "readout": {
     "en": [
@@ -80,7 +80,7 @@
   {
    "step": "jvc_c1455: set tuning 0.21324 over 0.2",
    "ok": true,
-   "ms": 13,
+   "ms": 12,
    "frames": 6,
    "readout": {
     "en": [
@@ -97,9 +97,24 @@
    "t": 0.5
   },
   {
+   "step": "wait 0.1",
+   "ok": true,
+   "ms": 9,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "The screen is dark (no power)."
+    ],
+    "es": [
+     "The screen is dark (no power)."
+    ]
+   },
+   "t": 0.6
+  },
+  {
    "step": "zx_spectrum: set power 1",
    "ok": true,
-   "ms": 5,
+   "ms": 4,
    "frames": 0,
    "readout": {
     "en": [
@@ -109,13 +124,13 @@
      "The screen is dark (no power)."
     ]
    },
-   "t": 0.5
+   "t": 0.6
   },
   {
-   "step": "wait 6.4",
+   "step": "wait 6.5",
    "ok": true,
-   "ms": 230,
-   "frames": 192,
+   "ms": 214,
+   "frames": 195,
    "readout": {
     "en": [
      "The TV socket sends UHF channel 36 (591.25 MHz) to any TV tuned to it.",
@@ -130,7 +145,7 @@
      "Case temperature 22.0 °C, regulator heat sink 22.5 °C."
     ]
    },
-   "t": 6.9
+   "t": 7.1
   },
   {
    "step": "util_pal_i_to_ntsc_m: set power 0",
@@ -145,28 +160,28 @@
      "Portadora de salida 61.25 MHz."
     ]
    },
-   "t": 6.9
+   "t": 7.1
   },
   {
-   "step": "wait 2.9",
+   "step": "wait 3",
    "ok": true,
-   "ms": 108,
-   "frames": 87,
+   "ms": 96,
+   "frames": 90,
    "readout": {
     "en": [
      "The TV socket sends UHF channel 36 (591.25 MHz) to any TV tuned to it.",
      "The bottom line shows '© 1982 Sinclair Research Ltd'.",
      "Border colour 7 (0 black, 1 blue, 2 red, 3 magenta, 4 green, 5 cyan, 6 yellow, 7 white).",
-     "Case temperature 22.0 °C, regulator heat sink 22.7 °C."
+     "Case temperature 22.0 °C, regulator heat sink 22.8 °C."
     ],
     "es": [
      "The TV socket sends UHF channel 36 (591.25 MHz) to any TV tuned to it.",
      "The bottom line shows '© 1982 Sinclair Research Ltd'.",
      "Border colour 7 (0 black, 1 blue, 2 red, 3 magenta, 4 green, 5 cyan, 6 yellow, 7 white).",
-     "Case temperature 22.0 °C, regulator heat sink 22.7 °C."
+     "Case temperature 22.0 °C, regulator heat sink 22.8 °C."
     ]
    },
-   "t": 9.8
+   "t": 10.1
   }
  ],
  "links": {
@@ -209,7 +224,7 @@
       "fields": {
        "video": 1,
        "border": 7,
-       "flash": 0,
+       "flash": 1,
        "powered": 1,
        "audio": 0,
        "vision_carrier_frequency": 591250000,
@@ -303,19 +318,19 @@
  },
  "objects": {
   "zx_spectrum": {
-   "t": 9.8,
+   "t": 10.1,
    "readout": {
     "en": [
      "The TV socket sends UHF channel 36 (591.25 MHz) to any TV tuned to it.",
      "The bottom line shows '© 1982 Sinclair Research Ltd'.",
      "Border colour 7 (0 black, 1 blue, 2 red, 3 magenta, 4 green, 5 cyan, 6 yellow, 7 white).",
-     "Case temperature 22.0 °C, regulator heat sink 22.7 °C."
+     "Case temperature 22.0 °C, regulator heat sink 22.8 °C."
     ],
     "es": [
      "The TV socket sends UHF channel 36 (591.25 MHz) to any TV tuned to it.",
      "The bottom line shows '© 1982 Sinclair Research Ltd'.",
      "Border colour 7 (0 black, 1 blue, 2 red, 3 magenta, 4 green, 5 cyan, 6 yellow, 7 white).",
-     "Case temperature 22.0 °C, regulator heat sink 22.7 °C."
+     "Case temperature 22.0 °C, regulator heat sink 22.8 °C."
     ]
    },
    "states": {
@@ -325,7 +340,7 @@
      "desc": "9 V present (plug in)"
     },
     "up": {
-     "value": 9.30000000000064,
+     "value": 9.500000000000671,
      "unit": "s",
      "desc": "time since power-on"
     },
@@ -445,17 +460,17 @@
      "desc": "7805 regulator dissipation (V - 5) x I"
     },
     "t_hs": {
-     "value": 22.748732766907377,
+     "value": 22.764684147701793,
      "unit": "degC",
      "desc": "regulator heat-sink temperature"
     },
     "t_case": {
-     "value": 22.03953190796254,
+     "value": 22.04038811706206,
      "unit": "degC",
      "desc": "case (top surface) temperature"
     },
     "flash": {
-     "value": 0,
+     "value": 1,
      "unit": "bool",
      "desc": "FLASH phase (0.32 s)"
     },
@@ -1602,7 +1617,7 @@
    }
   },
   "util_pal_i_to_ntsc_m": {
-   "t": 9.8,
+   "t": 10.1,
    "readout": {
     "en": [
      "Output carrier 61.25 MHz."
@@ -1660,7 +1675,7 @@
    }
   },
   "jvc_c1455": {
-   "t": 9.8,
+   "t": 10.1,
    "readout": {
     "en": [
      "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
@@ -1700,12 +1715,12 @@
      "desc": "volume 0..1 (on-screen bar)"
     },
     "screen_luminance": {
-     "value": 74.8192487304822,
+     "value": 74.85015193442172,
      "unit": "cd/m2",
      "desc": "peak white luminance (quick-start tube: picture in ~5 s; gone ~0.1 s after switch-off)"
     },
     "cathode_warm": {
-     "value": 0.9978147863320195,
+     "value": 0.9981883942397985,
      "unit": "-",
      "desc": "cathode emission 0..1 (warm-up after switch-on)"
     },
@@ -1730,12 +1745,12 @@
      "desc": "audio output (1.2 W max, manual p.1)"
     },
     "power_draw_w": {
-     "value": 63.15430984765786,
+     "value": 63.15801823213061,
      "unit": "W",
      "desc": "mains power (87 W max, 60 W avg; rating plate)"
     },
     "temp_c": {
-     "value": 22.20010438183176,
+     "value": 22.206352268019167,
      "unit": "degC",
      "desc": "air temperature inside the cabinet"
     },

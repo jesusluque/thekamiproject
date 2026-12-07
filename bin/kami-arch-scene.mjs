@@ -3,8 +3,8 @@
 // same chain runs in kami web (bin/kami-scene.mjs) and in Archetype.
 //   - objects: one per node, in a row along x by their spec overall_mm, 8 cm apart;
 //   - links: from the nodes' "# port <in> <- <upstream output> <out>" lines;
-//   - script: every node's timed lines ("<t> <action>") on one clock. kami runs an action to its end before the next
-//     line (`over d` takes d, a press about 5 frames, a set about 3), so the waits between them are what is left.
+//   - script: every node's timed lines ("<t> <action>") on one clock, counted in frames: an action runs to its end
+//     before the next line, so the waits between them are what is left; settle 0, stated in the scene.
 //   node bin/kami-arch-scene.mjs out_dir flow.arch [more.arch…]      writes out_dir/<flow name>.json
 import fs from "node:fs";
 import path from "node:path";
@@ -33,16 +33,25 @@ for (const src of files) {
     if (m) acts.push([+m[1], n.pkg, m[2]]);
   }
   acts.sort((a, b) => a[0] - b[0]);
+  // the clock in frames, as both engines count them (kami engine's frames_for: floor(seconds * fps)): an action runs
+  // frames_for(its end) frames (`over d` = d, a press = PRESS 0.15 s, a set = 0), and each wait is written a little
+  // over its frame count so that floor gives exactly the frames it means (10 frames = 0.3334, not 0.333 = 9)
+  const FPS = 30, PRESS = 0.15, ff = (s) => Math.floor(s * FPS + 1e-6);
+  const waitFor = (n) => {        // the shortest decimal whose floor(x * fps) is n frames
+    for (const k of [10, 100, 1000, 1e4]) for (const x of [Math.round((n / FPS) * k) / k, Math.ceil((n / FPS) * k) / k]) if (ff(x) === n) return `wait ${x}`;
+    return `wait ${(n + 0.5) / FPS}`;
+  };
   const script = [];
-  let t = 0;
+  let f = 0;
   for (const [at, pkg, a] of acts) {
-    if (at > t + 0.02) { script.push(`wait ${r3(at - t)}`); t = at; }
+    const target = Math.round(at * FPS);
+    if (target > f) { script.push(waitFor(target - f)); f = target; }
     script.push(`${pkg}: ${a}`);
     const over = /\bover\s+([\d.]+)/.exec(a);
-    t += over ? +over[1] : a.startsWith("press") ? 1 / 6 : 0.1;
+    f += ff(over ? +over[1] : a.startsWith("press") ? PRESS : 0);
   }
-  const end = Math.max(...nodes.map((n) => n.dur));
-  if (end > t + 0.02) script.push(`wait ${r3(end - t)}`);
+  const end = Math.round(Math.max(...nodes.map((n) => n.dur)) * FPS);
+  if (end > f) script.push(waitFor(end - f));
   const widths = nodes.map((n) => JSON.parse(fs.readFileSync(path.join(FLEXO, "package", n.pkg, "spec.json"), "utf8")).overall_mm[0] / 1000);
   const gap = 0.08;
   let x = -(widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1)) / 2;

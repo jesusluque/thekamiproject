@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_dx7_tivoli.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 3.239,
+ "seconds": 4.388,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "yamaha_dx7: set power 1",
    "ok": true,
-   "ms": 23,
+   "ms": 18,
    "frames": 0,
    "readout": {
     "en": [
@@ -59,7 +59,7 @@
   {
    "step": "tivoli_model_one: set volume 0.5 over 0.2",
    "ok": true,
-   "ms": 44,
+   "ms": 45,
    "frames": 6,
    "readout": {
     "en": [
@@ -72,10 +72,10 @@
    "t": 0.4
   },
   {
-   "step": "wait 0.5",
+   "step": "wait 0.6",
    "ok": true,
-   "ms": 104,
-   "frames": 15,
+   "ms": 112,
+   "frames": 18,
    "readout": {
     "en": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
@@ -86,83 +86,81 @@
      "0 voices held, 0 sounding, 0 stolen so far."
     ]
    },
-   "t": 0.9
+   "t": 1
   },
   {
    "step": "yamaha_dx7: set key_60 1 over 0.05",
    "ok": true,
-   "ms": 24,
-   "frames": 2,
+   "ms": 16,
+   "frames": 1,
    "readout": {
     "en": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 60, velocity 53: pitch 261.15 Hz, operator 1 (carrier) 131.21 Hz at -2.3 dB.",
-     "1 voices held, 1 sounding, 0 stolen so far."
+     "0 voices held, 0 sounding, 0 stolen so far."
     ],
     "es": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 60, velocity 53: pitch 261.15 Hz, operator 1 (carrier) 131.21 Hz at -2.3 dB.",
-     "1 voices held, 1 sounding, 0 stolen so far."
+     "0 voices held, 0 sounding, 0 stolen so far."
     ]
    },
-   "t": 0.966666667
+   "t": 1.033333333
   },
   {
-   "step": "wait 0.95",
+   "step": "wait 0.97",
    "ok": true,
-   "ms": 181,
+   "ms": 172,
    "frames": 29,
    "readout": {
     "en": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 60, velocity 53: pitch 260.71 Hz, operator 1 (carrier) 130.99 Hz at -2.3 dB.",
+     "Last note MIDI 60, velocity 53: pitch 262.81 Hz, operator 1 (carrier) 132.04 Hz at -2.3 dB.",
      "1 voices held, 1 sounding, 0 stolen so far."
     ],
     "es": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 60, velocity 53: pitch 260.71 Hz, operator 1 (carrier) 130.99 Hz at -2.3 dB.",
+     "Last note MIDI 60, velocity 53: pitch 262.81 Hz, operator 1 (carrier) 132.04 Hz at -2.3 dB.",
      "1 voices held, 1 sounding, 0 stolen so far."
-    ]
-   },
-   "t": 1.933333333
-  },
-  {
-   "step": "yamaha_dx7: set key_60 0 over 0.05",
-   "ok": true,
-   "ms": 23,
-   "frames": 2,
-   "readout": {
-    "en": [
-     "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 60, velocity 53: pitch 262.81 Hz, operator 1 (carrier) 132.04 Hz at -16.3 dB.",
-     "0 voices held, 1 sounding, 0 stolen so far."
-    ],
-    "es": [
-     "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 60, velocity 53: pitch 262.81 Hz, operator 1 (carrier) 132.04 Hz at -16.3 dB.",
-     "0 voices held, 1 sounding, 0 stolen so far."
     ]
    },
    "t": 2
   },
   {
-   "step": "wait 3.95",
+   "step": "yamaha_dx7: set key_60 0 over 0.05",
    "ok": true,
-   "ms": 692,
+   "ms": 16,
+   "frames": 1,
+   "readout": {
+    "en": [
+     "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
+     "Last note MIDI 60, velocity 53: pitch 261.83 Hz, operator 1 (carrier) 131.55 Hz at -2.3 dB.",
+     "1 voices held, 1 sounding, 0 stolen so far."
+    ],
+    "es": [
+     "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
+     "Last note MIDI 60, velocity 53: pitch 261.83 Hz, operator 1 (carrier) 131.55 Hz at -2.3 dB.",
+     "1 voices held, 1 sounding, 0 stolen so far."
+    ]
+   },
+   "t": 2.033333333
+  },
+  {
+   "step": "wait 3.97",
+   "ok": true,
+   "ms": 672,
    "frames": 119,
    "readout": {
     "en": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 60, velocity 53: pitch 261.05 Hz, operator 1 (carrier) 131.16 Hz at -96.0 dB.",
+     "Last note MIDI 60, velocity 53: pitch 260.47 Hz, operator 1 (carrier) 130.87 Hz at -96.0 dB.",
      "0 voices held, 0 sounding, 0 stolen so far."
     ],
     "es": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 60, velocity 53: pitch 261.05 Hz, operator 1 (carrier) 131.16 Hz at -96.0 dB.",
+     "Last note MIDI 60, velocity 53: pitch 260.47 Hz, operator 1 (carrier) 130.87 Hz at -96.0 dB.",
      "0 voices held, 0 sounding, 0 stolen so far."
     ]
    },
-   "t": 5.966666667
+   "t": 6
   }
  ],
  "links": {
@@ -196,7 +194,7 @@
        "signal": 0,
        "level": 0,
        "note": 60,
-       "frequency": 261.05448399509277
+       "frequency": 260.4704533391801
       }
      }
     }
@@ -227,16 +225,16 @@
  },
  "objects": {
   "yamaha_dx7": {
-   "t": 5.966666667,
+   "t": 6,
    "readout": {
     "en": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 60, velocity 53: pitch 261.05 Hz, operator 1 (carrier) 131.16 Hz at -96.0 dB.",
+     "Last note MIDI 60, velocity 53: pitch 260.47 Hz, operator 1 (carrier) 130.87 Hz at -96.0 dB.",
      "0 voices held, 0 sounding, 0 stolen so far."
     ],
     "es": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 60, velocity 53: pitch 261.05 Hz, operator 1 (carrier) 131.16 Hz at -96.0 dB.",
+     "Last note MIDI 60, velocity 53: pitch 260.47 Hz, operator 1 (carrier) 130.87 Hz at -96.0 dB.",
      "0 voices held, 0 sounding, 0 stolen so far."
     ]
    },
@@ -377,7 +375,7 @@
      "desc": "LFO frequency (S4 law from the speed)"
     },
     "lfo_val": {
-     "value": -0.4823454193164386,
+     "value": -0.9767206589475217,
      "unit": "",
      "desc": "LFO output -1..1"
     },
@@ -437,7 +435,7 @@
      "desc": "velocity 1-127 of the last key-on (from the break -> make contact time)"
     },
     "last_touch_ms": {
-     "value": 35.00000000000003,
+     "value": 35.00000000000014,
      "unit": "ms",
      "desc": "break -> make contact time of the last key-on (sub-CPU timer, S2)"
     },
@@ -447,42 +445,42 @@
      "desc": "voice slot 0-15 given to the last key-on"
     },
     "note_hz": {
-     "value": 261.05448399509277,
+     "value": 260.4704533391801,
      "unit": "Hz",
      "desc": "pitch of the last note: 440 x 2^((note + transpose - 69)/12), with master tune, bend and LFO"
     },
     "carrier_hz": {
-     "value": 131.16005361025626,
+     "value": 130.8666225572161,
      "unit": "Hz",
      "desc": "frequency of operator 1 (always a carrier) for the last note: ratio x note frequency, detuned"
     },
     "f_op1": {
-     "value": 131.16005361025626,
+     "value": 130.8666225572161,
      "unit": "Hz",
      "desc": "operator 1 frequency for the last note"
     },
     "f_op2": {
-     "value": 131.16005361025626,
+     "value": 130.8666225572161,
      "unit": "Hz",
      "desc": "operator 2 frequency"
     },
     "f_op3": {
-     "value": 260.69400021343955,
+     "value": 260.1107760312416,
      "unit": "Hz",
      "desc": "operator 3 frequency"
     },
     "f_op4": {
-     "value": 261.05448399509277,
+     "value": 260.4704533391801,
      "unit": "Hz",
      "desc": "operator 4 frequency"
     },
     "f_op5": {
-     "value": 261.23491276971384,
+     "value": 260.6504784588477,
      "unit": "Hz",
      "desc": "operator 5 frequency"
     },
     "f_op6": {
-     "value": 261.05448399509277,
+     "value": 260.4704533391801,
      "unit": "Hz",
      "desc": "operator 6 frequency"
     },
@@ -809,7 +807,7 @@
    }
   },
   "util_trs635_to_trs35": {
-   "t": 5.966666667,
+   "t": 6,
    "readout": {
     "en": [
      "Passing: 0."
@@ -857,7 +855,7 @@
    }
   },
   "tivoli_model_one": {
-   "t": 5.966666667,
+   "t": 6,
    "readout": {
     "en": [
      "AUX input selected: 0.00 W into the speaker, 0 dB SPL at 1 m."
@@ -1038,7 +1036,7 @@
      "desc": "tuned frequency minus the received station's (kHz)"
     },
     "led_tuning": {
-     "value": 2.2297503132695e-34,
+     "value": 1.4699420017094202e-34,
      "unit": "",
      "desc": "amber TUNING INDICATOR brightness 0..1 (brightest at the centre of a station)"
     },

@@ -1,7 +1,7 @@
 {
  "scene": "atari_game.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 1.304,
+ "seconds": 0.988,
  "ok": true,
  "steps": [
   {
@@ -11,7 +11,7 @@
   {
    "step": "atari_2600: set cartridge 1 over 1.2",
    "ok": true,
-   "ms": 50,
+   "ms": 33,
    "frames": 36,
    "readout": {
     "en": [
@@ -30,7 +30,7 @@
   {
    "step": "atari_2600: toggle power",
    "ok": true,
-   "ms": 5,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -49,7 +49,7 @@
   {
    "step": "wait 1.5",
    "ok": true,
-   "ms": 35,
+   "ms": 30,
    "frames": 45,
    "readout": {
     "en": [
@@ -70,44 +70,44 @@
   {
    "step": "atari_2600: press game_select",
    "ok": true,
-   "ms": 9,
-   "frames": 5,
+   "ms": 5,
+   "frames": 4,
    "readout": {
     "en": [
      "The cartridge runs game 2; the RF output carries screen 3 (2-9 colour, 10-17 black and white).",
      "The console's switch register SWCHB reads 9.",
-     "94 frames (1.57 s at 59.92 Hz) since power-on or the last RESET.",
+     "92 frames (1.54 s at 59.92 Hz) since power-on or the last RESET.",
      "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
     ],
     "es": [
      "The cartridge runs game 2; the RF output carries screen 3 (2-9 colour, 10-17 black and white).",
      "The console's switch register SWCHB reads 9.",
-     "94 frames (1.57 s at 59.92 Hz) since power-on or the last RESET.",
+     "92 frames (1.54 s at 59.92 Hz) since power-on or the last RESET.",
      "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
     ]
    },
-   "t": 2.866666667
+   "t": 2.833333333
   },
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 24,
+   "ms": 20,
    "frames": 30,
    "readout": {
     "en": [
      "The cartridge runs game 2; the RF output carries screen 3 (2-9 colour, 10-17 black and white).",
      "The console's switch register SWCHB reads 11.",
-     "154 frames (2.57 s at 59.92 Hz) since power-on or the last RESET.",
+     "152 frames (2.54 s at 59.92 Hz) since power-on or the last RESET.",
      "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
     ],
     "es": [
      "The cartridge runs game 2; the RF output carries screen 3 (2-9 colour, 10-17 black and white).",
      "The console's switch register SWCHB reads 11.",
-     "154 frames (2.57 s at 59.92 Hz) since power-on or the last RESET.",
+     "152 frames (2.54 s at 59.92 Hz) since power-on or the last RESET.",
      "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
     ]
    },
-   "t": 3.866666667
+   "t": 3.833333333
   }
  ],
  "links": {
@@ -115,18 +115,18 @@
  },
  "objects": {
   "atari_2600": {
-   "t": 3.866666667,
+   "t": 3.833333333,
    "readout": {
     "en": [
      "The cartridge runs game 2; the RF output carries screen 3 (2-9 colour, 10-17 black and white).",
      "The console's switch register SWCHB reads 11.",
-     "154 frames (2.57 s at 59.92 Hz) since power-on or the last RESET.",
+     "152 frames (2.54 s at 59.92 Hz) since power-on or the last RESET.",
      "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
     ],
     "es": [
      "The cartridge runs game 2; the RF output carries screen 3 (2-9 colour, 10-17 black and white).",
      "The console's switch register SWCHB reads 11.",
-     "154 frames (2.57 s at 59.92 Hz) since power-on or the last RESET.",
+     "152 frames (2.54 s at 59.92 Hz) since power-on or the last RESET.",
      "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
     ]
    },
@@ -152,7 +152,7 @@
      "desc": "RIGHT DIFFICULTY lever 0 (B) .. 1 (A)"
     },
     "lev_select": {
-     "value": 2.011838211576867e-15,
+     "value": 6.111424866530994e-15,
      "unit": "",
      "desc": "GAME SELECT lever travel 0 (rest) .. 1 (pushed)"
     },
@@ -237,12 +237,12 @@
      "desc": "CPU executing the cartridge (power, +5 V and a seated cartridge)"
     },
     "beam_line": {
-     "value": 183.54448500000652,
+     "value": 184.21918500000643,
      "unit": "line",
      "desc": "scan line being drawn, 0..261 (3 VSYNC, 37 VBLANK, 192 picture, 30 overscan)"
     },
     "frame": {
-     "value": 154,
+     "value": 152,
      "unit": "frames",
      "desc": "frames since power-on or the last RESET (NTSC 59.92 Hz)"
     },
@@ -287,17 +287,17 @@
      "desc": "programme sound level on the RF sound carrier, 0..1 (TIA audio)"
     },
     "p0_x": {
-     "value": 114.05243809614606,
+     "value": 116.83915256548465,
      "unit": "clk",
      "desc": "player 0 horizontal position (colour clocks from the start column)"
     },
     "p1_x": {
-     "value": 113.09628877604115,
+     "value": 109.1434881895133,
      "unit": "clk",
      "desc": "player 1 horizontal position"
     },
     "game_time": {
-     "value": 2.569975755678797,
+     "value": 2.5365994471634883,
      "unit": "s",
      "desc": "game time since power-on / RESET = frame / 59.92"
     },

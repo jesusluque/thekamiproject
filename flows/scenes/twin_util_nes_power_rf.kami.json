@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_nes_power_rf.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 1.974,
+ "seconds": 4.113,
  "ok": true,
  "steps": [
   {
@@ -43,27 +43,27 @@
   {
    "step": "jvc_c1455: press main_power",
    "ok": true,
-   "ms": 16,
-   "frames": 5,
+   "ms": 14,
+   "frames": 4,
    "readout": {
     "en": [
      "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
-     "Screen peak white: 3 cd/m²; mains power 55 W.",
+     "Screen peak white: 2 cd/m²; mains power 54 W.",
      "The tuner is at 195 MHz."
     ],
     "es": [
      "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
-     "Screen peak white: 3 cd/m²; mains power 55 W.",
+     "Screen peak white: 2 cd/m²; mains power 54 W.",
      "The tuner is at 195 MHz."
     ]
    },
-   "t": 0.166666667
+   "t": 0.133333333
   },
   {
-   "step": "wait 0.033",
+   "step": "wait 0.07",
    "ok": true,
-   "ms": 6,
-   "frames": 1,
+   "ms": 8,
+   "frames": 2,
    "readout": {
     "en": [
      "Socket voltage 120 V.",
@@ -79,7 +79,7 @@
   {
    "step": "jvc_c1455: set band 0",
    "ok": true,
-   "ms": 7,
+   "ms": 9,
    "frames": 3,
    "readout": {
     "en": [
@@ -98,7 +98,7 @@
   {
    "step": "jvc_c1455: set tuning 0.21324 over 0.2",
    "ok": true,
-   "ms": 11,
+   "ms": 12,
    "frames": 6,
    "readout": {
     "en": [
@@ -115,9 +115,26 @@
    "t": 0.5
   },
   {
+   "step": "wait 0.1",
+   "ok": true,
+   "ms": 6,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "Socket voltage 120 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 120 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 0.6
+  },
+  {
    "step": "nes_001: set door 1 over 0.7",
    "ok": true,
-   "ms": 23,
+   "ms": 24,
    "frames": 21,
    "readout": {
     "en": [
@@ -129,41 +146,7 @@
      "RF output carrier 61.25 MHz."
     ]
    },
-   "t": 1.2
-  },
-  {
-   "step": "wait 0.3",
-   "ok": true,
-   "ms": 12,
-   "frames": 9,
-   "readout": {
-    "en": [
-     "Socket voltage 120 V.",
-     "Breaker tripped: 0."
-    ],
-    "es": [
-     "Tensión del enchufe 120 V.",
-     "Magnetotérmico disparado: 0."
-    ]
-   },
-   "t": 1.5
-  },
-  {
-   "step": "nes_001: set cart_in 1 over 1.5",
-   "ok": true,
-   "ms": 43,
-   "frames": 45,
-   "readout": {
-    "en": [
-     "Contact quality 0.000 (pin force 0.000 N, carrier at 0.00 deg).",
-     "RF output carrier 61.25 MHz."
-    ],
-    "es": [
-     "Contact quality 0.000 (pin force 0.000 N, carrier at 0.00 deg).",
-     "RF output carrier 61.25 MHz."
-    ]
-   },
-   "t": 3
+   "t": 1.3
   },
   {
    "step": "wait 0.3",
@@ -180,12 +163,46 @@
      "Magnetotérmico disparado: 0."
     ]
    },
-   "t": 3.3
+   "t": 1.6
+  },
+  {
+   "step": "nes_001: set cart_in 1 over 1.5",
+   "ok": true,
+   "ms": 40,
+   "frames": 45,
+   "readout": {
+    "en": [
+     "Contact quality 0.000 (pin force 0.000 N, carrier at 0.00 deg).",
+     "RF output carrier 61.25 MHz."
+    ],
+    "es": [
+     "Contact quality 0.000 (pin force 0.000 N, carrier at 0.00 deg).",
+     "RF output carrier 61.25 MHz."
+    ]
+   },
+   "t": 3.1
+  },
+  {
+   "step": "wait 0.3",
+   "ok": true,
+   "ms": 10,
+   "frames": 9,
+   "readout": {
+    "en": [
+     "Socket voltage 120 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 120 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 3.4
   },
   {
    "step": "nes_001: set press 1 over 0.3",
    "ok": true,
-   "ms": 5,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -197,7 +214,7 @@
      "RF output carrier 61.25 MHz."
     ]
    },
-   "t": 3.3
+   "t": 3.4
   },
   {
    "step": "wait 0.2",
@@ -214,12 +231,12 @@
      "Magnetotérmico disparado: 0."
     ]
    },
-   "t": 3.5
+   "t": 3.6
   },
   {
    "step": "nes_001: set press 0 over 0.3",
    "ok": true,
-   "ms": 4,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -231,12 +248,12 @@
      "RF output carrier 61.25 MHz."
     ]
    },
-   "t": 3.5
+   "t": 3.6
   },
   {
    "step": "wait 0.3",
    "ok": true,
-   "ms": 11,
+   "ms": 10,
    "frames": 9,
    "readout": {
     "en": [
@@ -248,12 +265,12 @@
      "Magnetotérmico disparado: 0."
     ]
    },
-   "t": 3.8
+   "t": 3.9
   },
   {
    "step": "nes_001: set door 0 over 0.6",
    "ok": true,
-   "ms": 20,
+   "ms": 16,
    "frames": 18,
    "readout": {
     "en": [
@@ -265,12 +282,12 @@
      "RF output carrier 61.25 MHz."
     ]
    },
-   "t": 4.4
+   "t": 4.5
   },
   {
    "step": "wait 0.8",
    "ok": true,
-   "ms": 23,
+   "ms": 21,
    "frames": 24,
    "readout": {
     "en": [
@@ -282,7 +299,7 @@
      "Magnetotérmico disparado: 0."
     ]
    },
-   "t": 5.2
+   "t": 5.3
   },
   {
    "step": "nes_001: set power 1",
@@ -299,13 +316,13 @@
      "RF output carrier 61.25 MHz."
     ]
    },
-   "t": 5.2
+   "t": 5.3
   },
   {
-   "step": "wait 2.1",
+   "step": "wait 2.2",
    "ok": true,
-   "ms": 55,
-   "frames": 63,
+   "ms": 52,
+   "frames": 66,
    "readout": {
     "en": [
      "Socket voltage 120 V.",
@@ -316,12 +333,12 @@
      "Magnetotérmico disparado: 0."
     ]
    },
-   "t": 7.3
+   "t": 7.5
   },
   {
    "step": "util_tv_game_switch: set select 0",
    "ok": true,
-   "ms": 4,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -331,13 +348,13 @@
      "Posición JUEGO: 1."
     ]
    },
-   "t": 7.3
+   "t": 7.5
   },
   {
-   "step": "wait 0.9",
+   "step": "wait 1",
    "ok": true,
    "ms": 25,
-   "frames": 27,
+   "frames": 30,
    "readout": {
     "en": [
      "Socket voltage 120 V.",
@@ -348,12 +365,12 @@
      "Magnetotérmico disparado: 0."
     ]
    },
-   "t": 8.2
+   "t": 8.5
   },
   {
    "step": "util_tv_game_switch: set select 1",
    "ok": true,
-   "ms": 4,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -363,13 +380,13 @@
      "Posición JUEGO: 0."
     ]
    },
-   "t": 8.2
+   "t": 8.5
   },
   {
-   "step": "wait 1.9",
+   "step": "wait 2",
    "ok": true,
-   "ms": 48,
-   "frames": 57,
+   "ms": 47,
+   "frames": 60,
    "readout": {
     "en": [
      "Socket voltage 120 V.",
@@ -380,12 +397,12 @@
      "Magnetotérmico disparado: 0."
     ]
    },
-   "t": 10.1
+   "t": 10.5
   },
   {
    "step": "util_mains_120v_60hz: set switch 0",
    "ok": true,
-   "ms": 4,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -397,13 +414,13 @@
      "Magnetotérmico disparado: 0."
     ]
    },
-   "t": 10.1
+   "t": 10.5
   },
   {
-   "step": "wait 1.9",
+   "step": "wait 2",
    "ok": true,
    "ms": 49,
-   "frames": 57,
+   "frames": 60,
    "readout": {
     "en": [
      "Socket voltage 0 V.",
@@ -414,7 +431,7 @@
      "Magnetotérmico disparado: 0."
     ]
    },
-   "t": 12
+   "t": 12.5
   }
  ],
  "links": {
@@ -519,7 +536,7 @@
  },
  "objects": {
   "util_mains_120v_60hz": {
-   "t": 12,
+   "t": 12.5,
    "readout": {
     "en": [
      "Socket voltage 0 V.",
@@ -584,7 +601,7 @@
    }
   },
   "util_psu_nes": {
-   "t": 12,
+   "t": 12.5,
    "readout": {
     "en": [
      "Output 0 V.",
@@ -684,7 +701,7 @@
    }
   },
   "nes_001": {
-   "t": 12,
+   "t": 12.5,
    "readout": {
     "en": [
      "Contact quality 1.000 (pin force 0.837 N, carrier at 4.95 deg).",
@@ -697,7 +714,7 @@
    },
    "states": {
     "door_deg": {
-     "value": 4.686518750058751e-27,
+     "value": 1.6718683871137107e-28,
      "unit": "deg",
      "desc": "lid opening angle"
     },
@@ -767,7 +784,7 @@
      "desc": "power switch closed (AC adapter assumed connected)"
     },
     "power_mm": {
-     "value": 1.0813198450699508e-20,
+     "value": 8.87601379945613e-22,
      "unit": "mm",
      "desc": "POWER cap travel (latched 2 mm when ON)"
     },
@@ -834,7 +851,7 @@
    }
   },
   "util_tv_game_switch": {
-   "t": 12,
+   "t": 12.5,
    "readout": {
     "en": [
      "GAME position: 1."
@@ -887,7 +904,7 @@
    }
   },
   "jvc_c1455": {
-   "t": 12,
+   "t": 12.5,
    "readout": {
     "en": [
      "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
@@ -927,12 +944,12 @@
      "desc": "volume 0..1 (on-screen bar)"
     },
     "screen_luminance": {
-     "value": 74.95429892207393,
+     "value": 74.96656437712956,
      "unit": "cd/m2",
      "desc": "peak white luminance (quick-start tube: picture in ~5 s; gone ~0.1 s after switch-off)"
     },
     "cathode_warm": {
-     "value": 0.999447491459441,
+     "value": 0.9995957761166,
      "unit": "-",
      "desc": "cathode emission 0..1 (warm-up after switch-on)"
     },
@@ -957,12 +974,12 @@
      "desc": "audio output (1.2 W max, manual p.1)"
     },
     "power_draw_w": {
-     "value": 63.17051587064887,
+     "value": 63.17198772525555,
      "unit": "W",
      "desc": "mains power (87 W max, 60 W avg; rating plate)"
     },
     "temp_c": {
-     "value": 22.245879740020257,
+     "value": 22.256268812427862,
      "unit": "degC",
      "desc": "air temperature inside the cabinet"
     },

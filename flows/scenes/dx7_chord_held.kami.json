@@ -1,7 +1,7 @@
 {
  "scene": "dx7_chord_held.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 1.772,
+ "seconds": 2.206,
  "ok": true,
  "steps": [
   {
@@ -11,40 +11,40 @@
   {
    "step": "yamaha_dx7: 0.3 press key_60 1.5\n0.3 press key_64 1.5\n0.32 press key_67 1.5",
    "ok": true,
-   "ms": 353,
-   "frames": 57,
+   "ms": 300,
+   "frames": 56,
    "readout": {
     "en": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 67, velocity 53: pitch 390.53 Hz, operator 1 (carrier) 196.07 Hz at -24.9 dB.",
+     "Last note MIDI 67, velocity 53: pitch 392.53 Hz, operator 1 (carrier) 197.08 Hz at -3.3 dB.",
      "0 voices held, 3 sounding, 0 stolen so far."
     ],
     "es": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 67, velocity 53: pitch 390.53 Hz, operator 1 (carrier) 196.07 Hz at -24.9 dB.",
+     "Last note MIDI 67, velocity 53: pitch 392.53 Hz, operator 1 (carrier) 197.08 Hz at -3.3 dB.",
      "0 voices held, 3 sounding, 0 stolen so far."
     ]
    },
-   "t": 1.9
+   "t": 1.866666667
   },
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 173,
+   "ms": 156,
    "frames": 30,
    "readout": {
     "en": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 67, velocity 53: pitch 390.26 Hz, operator 1 (carrier) 195.94 Hz at -96.0 dB.",
+     "Last note MIDI 67, velocity 53: pitch 391.14 Hz, operator 1 (carrier) 196.38 Hz at -96.0 dB.",
      "0 voices held, 0 sounding, 0 stolen so far."
     ],
     "es": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 67, velocity 53: pitch 390.26 Hz, operator 1 (carrier) 195.94 Hz at -96.0 dB.",
+     "Last note MIDI 67, velocity 53: pitch 391.14 Hz, operator 1 (carrier) 196.38 Hz at -96.0 dB.",
      "0 voices held, 0 sounding, 0 stolen so far."
     ]
    },
-   "t": 2.9
+   "t": 2.866666667
   }
  ],
  "links": {
@@ -52,16 +52,16 @@
  },
  "objects": {
   "yamaha_dx7": {
-   "t": 2.9,
+   "t": 2.866666667,
    "readout": {
     "en": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 67, velocity 53: pitch 390.26 Hz, operator 1 (carrier) 195.94 Hz at -96.0 dB.",
+     "Last note MIDI 67, velocity 53: pitch 391.14 Hz, operator 1 (carrier) 196.38 Hz at -96.0 dB.",
      "0 voices held, 0 sounding, 0 stolen so far."
     ],
     "es": [
      "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
-     "Last note MIDI 67, velocity 53: pitch 390.26 Hz, operator 1 (carrier) 195.94 Hz at -96.0 dB.",
+     "Last note MIDI 67, velocity 53: pitch 391.14 Hz, operator 1 (carrier) 196.38 Hz at -96.0 dB.",
      "0 voices held, 0 sounding, 0 stolen so far."
     ]
    },
@@ -202,7 +202,7 @@
      "desc": "LFO frequency (S4 law from the speed)"
     },
     "lfo_val": {
-     "value": -0.9767206350973828,
+     "value": -0.4823455167093915,
      "unit": "",
      "desc": "LFO output -1..1"
     },
@@ -272,42 +272,42 @@
      "desc": "voice slot 0-15 given to the last key-on"
     },
     "note_hz": {
-     "value": 390.2647235975391,
+     "value": 391.1397806476567,
      "unit": "Hz",
      "desc": "pitch of the last note: 440 x 2^((note + transpose - 69)/12), with master tune, bend and LFO"
     },
     "carrier_hz": {
-     "value": 195.93750864496374,
+     "value": 196.37684248160093,
      "unit": "Hz",
      "desc": "frequency of operator 1 (always a carrier) for the last note: ratio x note frequency, detuned"
     },
     "f_op1": {
-     "value": 195.93750864496374,
+     "value": 196.37684248160093,
      "unit": "Hz",
      "desc": "operator 1 frequency for the last note"
     },
     "f_op2": {
-     "value": 195.93750864496374,
+     "value": 196.37684248160093,
      "unit": "Hz",
      "desc": "operator 2 frequency"
     },
     "f_op3": {
-     "value": 389.805856248089,
+     "value": 390.6798844193843,
      "unit": "Hz",
      "desc": "operator 3 frequency"
     },
     "f_op4": {
-     "value": 390.2647235975391,
+     "value": 391.1397806476567,
      "unit": "Hz",
      "desc": "operator 4 frequency"
     },
     "f_op5": {
-     "value": 390.49435979418814,
+     "value": 391.3699317378144,
      "unit": "Hz",
      "desc": "operator 5 frequency"
     },
     "f_op6": {
-     "value": 390.2647235975391,
+     "value": 391.1397806476567,
      "unit": "Hz",
      "desc": "operator 6 frequency"
     },

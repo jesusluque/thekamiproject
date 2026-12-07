@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_casio_cr2016.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 0.535,
+ "seconds": 0.647,
  "ok": true,
  "steps": [
   {
@@ -19,7 +19,7 @@
   {
    "step": "util_battery_cr2016: set load_current 0.000003",
    "ok": true,
-   "ms": 4,
+   "ms": 5,
    "frames": 3,
    "readout": {
     "en": [
@@ -36,10 +36,10 @@
    "t": 0.1
   },
   {
-   "step": "wait 5.9",
+   "step": "wait 6",
    "ok": true,
-   "ms": 36,
-   "frames": 177,
+   "ms": 37,
+   "frames": 180,
    "readout": {
     "en": [
      "Terminal voltage 3.2 V.",
@@ -52,7 +52,7 @@
      "Alimentando: 1."
     ]
    },
-   "t": 6
+   "t": 6.1
   }
  ],
  "links": {
@@ -81,10 +81,10 @@
       "carrier": {},
       "active": true,
       "fields": {
-       "voltage": 3.199939889830238,
+       "voltage": 3.199939887978386,
        "electric_current": 0.000003,
        "powered": 1,
-       "state_of_charge": 0.9999999449151189
+       "state_of_charge": 0.9999999439891929
       }
      }
     }
@@ -93,7 +93,7 @@
  },
  "objects": {
   "util_battery_cr2016": {
-   "t": 6,
+   "t": 6.1,
    "readout": {
     "en": [
      "Terminal voltage 3.2 V.",
@@ -113,7 +113,7 @@
      "desc": "batteries in series"
     },
     "soc": {
-     "value": 0.9999999449151189,
+     "value": 0.9999999439891929,
      "unit": "1",
      "desc": "state of charge, 1 fresh .. 0 flat"
     },
@@ -123,17 +123,17 @@
      "desc": "the CHARGE value last applied"
     },
     "ocv_cell": {
-     "value": 3.199999889830238,
+     "value": 3.199999887978386,
      "unit": "V",
      "desc": "open-circuit voltage of one battery at this state of charge"
     },
     "cell_voltage": {
-     "value": 3.199939889830238,
+     "value": 3.199939887978386,
      "unit": "V",
      "desc": "terminal voltage of one battery under load"
     },
     "voltage": {
-     "value": 3.199939889830238,
+     "value": 3.199939887978386,
      "unit": "V",
      "desc": "terminal voltage of the series string under load"
     },
@@ -143,7 +143,7 @@
      "desc": "current drawn"
     },
     "used_charge": {
-     "value": 0.00000495763929908577,
+     "value": 0.000005040972639314134,
      "unit": "mA h",
      "desc": "charge taken out"
     },
@@ -158,12 +158,12 @@
      "desc": "1 while a device tap is linked into LOAD_IN_PROBE"
     },
     "time_left": {
-     "value": 107999994.05083285,
+     "value": 107999993.95083283,
      "unit": "s",
      "desc": "time to flat at this current (-1 with no load); real seconds, before TIME SCALE"
     },
     "power": {
-     "value": 0.000009599819669490714,
+     "value": 0.000009599819663935159,
      "unit": "W",
      "desc": "power delivered"
     },
@@ -175,24 +175,24 @@
    }
   },
   "casio_f91w": {
-   "t": 6,
+   "t": 6.1,
    "readout": {
     "en": [
      "The watch is in timekeeping mode (57194 s since midnight; 24-hour format = 1).",
      "Stopwatch: 0.00 s (running = 0).",
      "Daily alarm armed = 1.",
-     "Charge drawn from the cell: 0.000002501 mAh; battery at 3.000 V."
+     "Charge drawn from the cell: 0.000002542 mAh; battery at 3.000 V."
     ],
     "es": [
      "The watch is in timekeeping mode (57194 s since midnight; 24-hour format = 1).",
      "Stopwatch: 0.00 s (running = 0).",
      "Daily alarm armed = 1.",
-     "Charge drawn from the cell: 0.000002501 mAh; battery at 3.000 V."
+     "Charge drawn from the cell: 0.000002542 mAh; battery at 3.000 V."
     ]
    },
    "states": {
     "clock_s": {
-     "value": 57194.00166665479,
+     "value": 57194.10166665459,
      "unit": "s",
      "desc": "time of day (15:53:08 as on the reference photo)"
     },
@@ -232,7 +232,7 @@
      "desc": "buzzer (key-confirm beep / alarm)"
     },
     "battery_V": {
-     "value": 2.999999991664352,
+     "value": 2.999999991525463,
      "unit": "V",
      "desc": "CR2016 terminal voltage"
     },
@@ -242,7 +242,7 @@
      "desc": "supply current (1.5 uA running, ~10 mA with the LED)"
     },
     "used_mAh": {
-     "value": 0.0000025006944444444075,
+     "value": 0.000002542361111111081,
      "unit": "mAh",
      "desc": "charge drawn from the 90 mAh cell"
     },

@@ -1,5 +1,5 @@
 {"objects":[{"package":"technics_sl1200mk2","position":[-0.265,0,0],"yaw":0},{"package":"util_riaa_preamp","position":[0.12,0,0],"yaw":0},{"package":"tivoli_model_one","position":[0.385,0,0],"yaw":0}],
  "links":["technics_sl1200mk2.phono_out_rca -> util_riaa_preamp.phono_in_rca","util_riaa_preamp.line_out_trs35 -> tivoli_model_one.line_in_trs35"],
  "settle":0,
- "script":["technics_sl1200mk2: set power 1","tivoli_model_one: set source 1 over 0.2","tivoli_model_one: set volume 0.5 over 0.2","technics_sl1200mk2: press start_stop","wait 0.633","technics_sl1200mk2: set cue 1","wait 0.4","technics_sl1200mk2: set arm_to 1 over 1.5","wait 0.3","technics_sl1200mk2: set cue 0","wait 6.3"],
+ "script":["technics_sl1200mk2: set power 1","tivoli_model_one: set source 1 over 0.2","tivoli_model_one: set volume 0.5 over 0.2","technics_sl1200mk2: press start_stop","wait 0.77","technics_sl1200mk2: set cue 1","wait 0.5","technics_sl1200mk2: set arm_to 1 over 1.5","wait 0.3","technics_sl1200mk2: set cue 0","wait 6.4"],
  "from":"archetype examples/twin-util-technics-riaa-tivoli.arch"}

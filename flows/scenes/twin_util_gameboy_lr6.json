@@ -1,5 +1,5 @@
 {"objects":[{"package":"util_battery_lr6","position":[-0.085,0,0],"yaw":0},{"package":"gameboy_dmg01","position":[0.088,0,0],"yaw":0}],
  "links":["util_battery_lr6.power_out_lr6 -> gameboy_dmg01.power_in_lr6"],
  "settle":0,
- "script":["util_battery_lr6: set cells 4","util_battery_lr6: set load_current 0.07","wait 0.3","gameboy_dmg01: set power 1","wait 1.4","util_battery_lr6: set time_scale 200000","wait 9.9"],
+ "script":["util_battery_lr6: set cells 4","util_battery_lr6: set load_current 0.07","wait 0.5","gameboy_dmg01: set power 1","wait 1.5","util_battery_lr6: set time_scale 200000","wait 10"],
  "from":"archetype examples/twin-util-gameboy-lr6.arch"}

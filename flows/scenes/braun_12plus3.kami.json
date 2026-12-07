@@ -1,7 +1,7 @@
 {
  "scene": "braun_12plus3.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 1.083,
+ "seconds": 0.891,
  "ok": true,
  "steps": [
   {
@@ -11,7 +11,7 @@
   {
    "step": "braun_et66.set_case {\"value\": 1, \"over\": 0.8}",
    "ok": true,
-   "ms": 49,
+   "ms": 41,
    "frames": 39,
    "readout": {
     "en": [
@@ -26,8 +26,8 @@
   {
    "step": "braun_et66.press_k_on {}",
    "ok": true,
-   "ms": 14,
-   "frames": 20,
+   "ms": 12,
+   "frames": 19,
    "readout": {
     "en": [
      "The display shows 0."
@@ -36,12 +36,12 @@
      "The display shows 0."
     ]
    },
-   "t": 1.966666667
+   "t": 1.933333333
   },
   {
    "step": "braun_et66.type_keys {\"keys\": \"12+3=\"}",
    "ok": true,
-   "ms": 35,
+   "ms": 29,
    "frames": 60,
    "readout": {
     "en": [
@@ -51,12 +51,12 @@
      "The display shows 15."
     ]
    },
-   "t": 3.966666667
+   "t": 3.933333333
   },
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 19,
+   "ms": 17,
    "frames": 30,
    "readout": {
     "en": [
@@ -66,7 +66,7 @@
      "The display shows 15."
     ]
    },
-   "t": 4.966666667
+   "t": 4.933333333
   }
  ],
  "links": {
@@ -74,7 +74,7 @@
  },
  "objects": {
   "braun_et66": {
-   "t": 4.966666667,
+   "t": 4.933333333,
    "readout": {
     "en": [
      "The display shows 15."
@@ -260,12 +260,12 @@
      "desc": "M annunciator (memory not empty)"
     },
     "cell_mAh": {
-     "value": 109.99998575927371,
+     "value": 109.99998587038469,
      "unit": "mAh",
      "desc": "LR44 charge left (est. 110 mAh fresh)"
     },
     "cell_V": {
-     "value": 1.5499999922323306,
+     "value": 1.5499999922929368,
      "unit": "V",
      "desc": "button cell voltage"
     },
@@ -400,7 +400,7 @@
      "desc": "travel of key +"
     },
     "tr_k_on": {
-     "value": 7.405173596292357e-192,
+     "value": 4.776343861222689e-190,
      "unit": "mm",
      "desc": "travel of key ON"
     },

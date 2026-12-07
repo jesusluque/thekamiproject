@@ -2,6 +2,11 @@
 // its controls' keys on the world clock, and its documentation (twin:doc:*).
 import { readout } from "./readout.js";
 import { InputError, parseActions, PRESS } from "./script.js";
+
+/** kami engine's twin_runtime.frames_for, THE frame-count convention: running `seconds` takes floor(seconds * fps)
+ * frames (FRAME_EPS = 1e-6 of a frame absorbs float noise, 3.3 * 30 = 98.99999999999999), so a run ends on the last
+ * frame boundary at or before `seconds`. */
+export const framesFor = (seconds, fps) => { const x = +seconds * fps; return x > 0 ? Math.floor(x + 1e-6) : 0; };
 import * as RT from "/flexo/twin_runtime.mjs";
 import { evalExpr, compatNames, predicates } from "/flexo/twin_compat.mjs";
 
@@ -95,7 +100,7 @@ export class Session {
     }
     return { end, log };
   }
-  runFor(secs) { this.world.run(Math.ceil(secs * this.world.fps - 1e-9)); }
+  runFor(secs) { this.world.run(framesFor(secs, this.world.fps)); }
 
   /** A script from now, run to its end + settle (or `duration`). */
   apply(script, settle, duration, what) {
@@ -237,7 +242,7 @@ export class Session {
     if (t && t._meta?.["twin/compat"]) return this.compatAction(t._meta["twin/compat"], args);
     if (!t && name in COMPAT_ACTIONS) return this.compatAction(name, args);   // undeclared: the clear refusal
     switch (name) {
-      case "advance": return this.world.operating(this, "advance", () => this.world.run(Math.round(+args.seconds * this.world.fps)), {});
+      case "advance": return this.world.operating(this, "advance", () => this.runFor(+args.seconds), {});
       case "run_script": return this.apply(String(args.script), +(args.settle ?? 1), args.duration, "run_script");
       case "type_keys": return this.apply(`type ${args.keys}`, settle, null, "type_keys");
       case "get_state": return this.getState(args.names || null, args.effects !== false);

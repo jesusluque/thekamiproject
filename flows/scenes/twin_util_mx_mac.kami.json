@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_mx_mac.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 2.425,
+ "seconds": 7.935,
  "ok": true,
  "steps": [
   {
@@ -44,10 +44,10 @@
    "t": 0
   },
   {
-   "step": "wait 0.9",
+   "step": "wait 1",
    "ok": true,
-   "ms": 29,
-   "frames": 27,
+   "ms": 32,
+   "frames": 30,
    "readout": {
     "en": [
      "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
@@ -60,7 +60,7 @@
      "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
     ]
    },
-   "t": 0.9
+   "t": 1
   },
   {
    "step": "mx_master3: set move_x 0.75",
@@ -79,64 +79,64 @@
      "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
     ]
    },
-   "t": 1
+   "t": 1.1
   },
   {
-   "step": "wait 0.3",
+   "step": "wait 0.4",
    "ok": true,
-   "ms": 18,
-   "frames": 9,
+   "ms": 16,
+   "frames": 12,
    "readout": {
     "en": [
      "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
-     "The sensor has counted 1624 x 0 counts at 1000 dpi: the cursor is at (1624, 0) px.",
+     "The sensor has counted 2116 x 0 counts at 1000 dpi: the cursor is at (2116, 0) px.",
      "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
     ],
     "es": [
      "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
-     "The sensor has counted 1624 x 0 counts at 1000 dpi: the cursor is at (1624, 0) px.",
+     "The sensor has counted 2116 x 0 counts at 1000 dpi: the cursor is at (2116, 0) px.",
      "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
     ]
    },
-   "t": 1.3
+   "t": 1.5
   },
   {
    "step": "mx_master3: set move_x 0.5",
    "ok": true,
-   "ms": 6,
+   "ms": 21,
    "frames": 3,
    "readout": {
     "en": [
      "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
-     "The sensor has counted 1949 x 0 counts at 1000 dpi: the cursor is at (1949, 0) px.",
+     "The sensor has counted 2441 x 0 counts at 1000 dpi: the cursor is at (2441, 0) px.",
      "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
     ],
     "es": [
      "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
-     "The sensor has counted 1949 x 0 counts at 1000 dpi: the cursor is at (1949, 0) px.",
+     "The sensor has counted 2441 x 0 counts at 1000 dpi: the cursor is at (2441, 0) px.",
      "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
     ]
    },
-   "t": 1.4
+   "t": 1.6
   },
   {
-   "step": "wait 3.5",
+   "step": "wait 3.6",
    "ok": true,
-   "ms": 69,
-   "frames": 105,
+   "ms": 61,
+   "frames": 108,
    "readout": {
     "en": [
      "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
-     "The sensor has counted 1969 x 0 counts at 1000 dpi: the cursor is at (1969, 0) px.",
+     "The sensor has counted 2461 x 0 counts at 1000 dpi: the cursor is at (2461, 0) px.",
      "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
     ],
     "es": [
      "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
-     "The sensor has counted 1969 x 0 counts at 1000 dpi: the cursor is at (1969, 0) px.",
+     "The sensor has counted 2461 x 0 counts at 1000 dpi: the cursor is at (2461, 0) px.",
      "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
     ]
    },
-   "t": 4.9
+   "t": 5.2
   }
  ],
  "links": {
@@ -167,7 +167,7 @@
       "carrier": {},
       "active": true,
       "fields": {
-       "cursor_x": 1969,
+       "cursor_x": 2461,
        "cursor_y": 0,
        "buttons": 0,
        "lines": 0,
@@ -207,7 +207,7 @@
       "carrier": {},
       "active": true,
       "fields": {
-       "cursor_x": 1969,
+       "cursor_x": 2461,
        "cursor_y": 0,
        "buttons": 0,
        "lines": 0,
@@ -224,16 +224,16 @@
  },
  "objects": {
   "mx_master3": {
-   "t": 4.9,
+   "t": 5.2,
    "readout": {
     "en": [
      "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
-     "The sensor has counted 1969 x 0 counts at 1000 dpi: the cursor is at (1969, 0) px.",
+     "The sensor has counted 2461 x 0 counts at 1000 dpi: the cursor is at (2461, 0) px.",
      "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
     ],
     "es": [
      "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
-     "The sensor has counted 1969 x 0 counts at 1000 dpi: the cursor is at (1969, 0) px.",
+     "The sensor has counted 2461 x 0 counts at 1000 dpi: the cursor is at (2461, 0) px.",
      "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
     ]
    },
@@ -244,17 +244,17 @@
      "desc": "powered (switch ON and battery > 0)"
     },
     "soc": {
-     "value": 84.99978387711123,
+     "value": 84.99977064959678,
      "unit": "%",
      "desc": "battery state of charge (500 mAh Li-Po)"
     },
     "hours_left": {
-     "value": 535.4986384258007,
+     "value": 535.4985550924597,
      "unit": "h",
      "desc": "hours of use left (70 days x 9 h per full charge)"
     },
     "days_left": {
-     "value": 59.499848713977855,
+     "value": 59.49983945471775,
      "unit": "days",
      "desc": "days of use left (70 per full charge, S1)"
     },
@@ -404,7 +404,7 @@
      "desc": "sensor resolution (200..4000 in 50 dpi steps, S1)"
     },
     "vx": {
-     "value": 2.578929471941072e-75,
+     "value": 1.7376690131892987e-77,
      "unit": "mm/s",
      "desc": "mouse velocity x (smoothed)"
     },
@@ -414,7 +414,7 @@
      "desc": "mouse velocity y"
     },
     "counts_x": {
-     "value": 1968.5039370078737,
+     "value": 2460.62992125984,
      "unit": "counts",
      "desc": "sensor counts x = distance (in) x dpi"
     },
@@ -424,7 +424,7 @@
      "desc": "sensor counts y"
     },
     "cursor_x": {
-     "value": 1969,
+     "value": 2461,
      "unit": "px",
      "desc": "cursor displacement x (1 count = 1 pixel, no OS acceleration)"
     },
@@ -521,7 +521,7 @@
    }
   },
   "util_usb_hid_to_mac_mouse": {
-   "t": 4.9,
+   "t": 5.2,
    "readout": {
     "en": [
      "Passing: 1."
@@ -569,7 +569,7 @@
    }
   },
   "mac128k": {
-   "t": 4.9,
+   "t": 5.2,
    "readout": {
     "en": [
      "The screen shows the disk icon with a blinking '?' (waiting for a system disk).",
@@ -594,7 +594,7 @@
      "desc": "CRT EHT / sweep (rises and collapses in ~0.1 s)"
     },
     "cathode": {
-     "value": 0.9978170614111154,
+     "value": 0.9984996897116009,
      "unit": "",
      "desc": "CRT cathode emission (heater warm-up)"
     },
@@ -604,17 +604,17 @@
      "desc": "white-pixel luminance of the P4 raster"
     },
     "uptime": {
-     "value": 4.901666666666619,
+     "value": 5.201666666666666,
      "unit": "s",
      "desc": "time since power-on (0 when off)"
     },
     "chime": {
-     "value": 3.730712261604549e-9,
+     "value": 1.1236689395049605e-9,
      "unit": "",
      "desc": "boot beep amplitude from the speaker (0..1)"
     },
     "blink": {
-     "value": 0,
+     "value": 1,
      "unit": "bool",
      "desc": "blink phase of the '?' on the disk icon (1 Hz)"
     },
@@ -649,7 +649,7 @@
      "desc": "boot progress from the system disk (0..1, Finder at 1)"
     },
     "cursor_x": {
-     "value": 433.04495808991607,
+     "value": 477.28371856743695,
      "unit": "px",
      "desc": "cursor hot spot x on the 512 x 342 screen"
     },
@@ -659,7 +659,7 @@
      "desc": "cursor hot spot y (0 = top)"
     },
     "mx_prev": {
-     "value": 0.7500635001270002,
+     "value": 0.8125476250952501,
      "unit": "",
      "desc": "mouse x, previous step"
     },
@@ -704,12 +704,12 @@
      "desc": "mouse button, previous step"
     },
     "screen": {
-     "value": 3,
+     "value": 2,
      "unit": "",
      "desc": "frame shown: 0 dark, 1 grey, 2/3 disk '?' blink, 4 Happy Mac, 5 Welcome, 6 Finder, 7 disk selected, 8 disk ejected, 9-13 menus Apple/File/Edit/View/Special, 14 File (disk selected), 15 File with Eject highlighted"
     },
     "cur_dx": {
-     "value": 61.49651394462785,
+     "value": 76.86063545847085,
      "unit": "mm",
      "desc": "cursor point on the raster sphere, x from its centre"
     },
@@ -719,17 +719,17 @@
      "desc": "cursor point on the raster sphere, z from its centre"
     },
     "cur_dy": {
-     "value": -692.5144672624668,
+     "value": -690.9779673130541,
      "unit": "mm",
      "desc": "cursor point on the raster sphere, y from its centre (front = negative)"
     },
     "cur_yaw": {
-     "value": 5.03998012797207,
+     "value": 6.303744178519425,
      "unit": "deg",
      "desc": "cursor gimbal angle about screen-up"
     },
     "cur_pitch": {
-     "value": 0.029935677329767776,
+     "value": 0.015170955321105397,
      "unit": "deg",
      "desc": "cursor gimbal angle about screen-right"
     },
@@ -739,12 +739,12 @@
      "desc": "spindle speed (variable 394-590 rpm by track zone)"
     },
     "power_draw_w": {
-     "value": 40.874828701700636,
+     "value": 40.87491904753565,
      "unit": "W",
      "desc": "mains power (60 W max)"
     },
     "temp_c": {
-     "value": 22.05636730965276,
+     "value": 22.060034410680245,
      "unit": "degC",
      "desc": "air inside the case (convection chimney, no fan)"
     }

@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_technics_riaa_tivoli.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 2.631,
+ "seconds": 6.681,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "technics_sl1200mk2: set power 1",
    "ok": true,
-   "ms": 12,
+   "ms": 18,
    "frames": 3,
    "readout": {
     "en": [
@@ -44,7 +44,7 @@
   {
    "step": "tivoli_model_one: set source 1 over 0.2",
    "ok": true,
-   "ms": 21,
+   "ms": 14,
    "frames": 6,
    "readout": {
     "en": [
@@ -59,7 +59,7 @@
   {
    "step": "tivoli_model_one: set volume 0.5 over 0.2",
    "ok": true,
-   "ms": 17,
+   "ms": 12,
    "frames": 6,
    "readout": {
     "en": [
@@ -74,59 +74,59 @@
   {
    "step": "technics_sl1200mk2: press start_stop",
    "ok": true,
-   "ms": 11,
-   "frames": 5,
+   "ms": 8,
+   "frames": 4,
    "readout": {
     "en": [
-     "The platter turns at 7.89 rpm (selected 33.33, pitch 0 %).",
+     "The platter turns at 6.31 rpm (selected 33.33, pitch 0 %).",
      "The quartz-lock LED is on."
     ],
     "es": [
-     "The platter turns at 7.89 rpm (selected 33.33, pitch 0 %).",
+     "The platter turns at 6.31 rpm (selected 33.33, pitch 0 %).",
      "The quartz-lock LED is on."
     ]
    },
-   "t": 0.666666667
+   "t": 0.633333333
   },
   {
-   "step": "wait 0.633",
+   "step": "wait 0.77",
    "ok": true,
-   "ms": 35,
-   "frames": 19,
+   "ms": 40,
+   "frames": 23,
    "readout": {
     "en": [
-     "The platter turns at 33.32 rpm (selected 33.33, pitch 0 %).",
+     "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
      "The quartz-lock LED is on."
     ],
     "es": [
-     "The platter turns at 33.32 rpm (selected 33.33, pitch 0 %).",
+     "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
      "The quartz-lock LED is on."
     ]
    },
-   "t": 1.3
+   "t": 1.4
   },
   {
    "step": "technics_sl1200mk2: set cue 1",
    "ok": true,
-   "ms": 3,
+   "ms": 2,
    "frames": 0,
    "readout": {
     "en": [
-     "The platter turns at 33.32 rpm (selected 33.33, pitch 0 %).",
+     "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
      "The quartz-lock LED is on."
     ],
     "es": [
-     "The platter turns at 33.32 rpm (selected 33.33, pitch 0 %).",
+     "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
      "The quartz-lock LED is on."
     ]
    },
-   "t": 1.3
+   "t": 1.4
   },
   {
-   "step": "wait 0.4",
+   "step": "wait 0.5",
    "ok": true,
-   "ms": 23,
-   "frames": 12,
+   "ms": 26,
+   "frames": 15,
    "readout": {
     "en": [
      "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
@@ -137,12 +137,12 @@
      "The quartz-lock LED is on."
     ]
    },
-   "t": 1.7
+   "t": 1.9
   },
   {
    "step": "technics_sl1200mk2: set arm_to 1 over 1.5",
    "ok": true,
-   "ms": 79,
+   "ms": 73,
    "frames": 45,
    "readout": {
     "en": [
@@ -156,12 +156,12 @@
      "The stylus is at 151.1 mm from the spindle, tracking error 2.86°."
     ]
    },
-   "t": 3.2
+   "t": 3.4
   },
   {
    "step": "wait 0.3",
    "ok": true,
-   "ms": 19,
+   "ms": 16,
    "frames": 9,
    "readout": {
     "en": [
@@ -175,12 +175,12 @@
      "The stylus is at 147.6 mm from the spindle, tracking error 2.55°."
     ]
    },
-   "t": 3.5
+   "t": 3.7
   },
   {
    "step": "technics_sl1200mk2: set cue 0",
    "ok": true,
-   "ms": 4,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -194,13 +194,13 @@
      "The stylus is at 147.6 mm from the spindle, tracking error 2.55°."
     ]
    },
-   "t": 3.5
+   "t": 3.7
   },
   {
-   "step": "wait 6.3",
+   "step": "wait 6.4",
    "ok": true,
-   "ms": 324,
-   "frames": 189,
+   "ms": 300,
+   "frames": 192,
    "readout": {
     "en": [
      "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
@@ -213,7 +213,7 @@
      "The stylus is at 146.6 mm from the spindle, tracking error 2.47°."
     ]
    },
-   "t": 9.8
+   "t": 10.1
   }
  ],
  "links": {
@@ -265,7 +265,7 @@
  },
  "objects": {
   "technics_sl1200mk2": {
-   "t": 9.8,
+   "t": 10.1,
    "readout": {
     "en": [
      "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
@@ -325,7 +325,7 @@
      "desc": "platter speed"
     },
     "platter_deg": {
-     "value": 1789.6926218268854,
+     "value": 1849.6925618268924,
      "unit": "deg",
      "desc": "platter angle"
     },
@@ -350,12 +350,12 @@
      "desc": "apparent drift of the -3.3 % row (186 dots)"
     },
     "lift_mm": {
-     "value": 7.600805232913615e-8,
+     "value": 5.7144816531263975e-8,
      "unit": "mm",
      "desc": "arm lift platform height (oil damped)"
     },
     "tilt_deg": {
-     "value": 3.8004026164568075e-8,
+     "value": 2.8572408265631988e-8,
      "unit": "deg",
      "desc": "vertical arm angle: 0 = stylus at record level, 2.5 = cued up"
     },
@@ -422,7 +422,7 @@
    }
   },
   "util_riaa_preamp": {
-   "t": 9.8,
+   "t": 10.1,
    "readout": {
     "en": [
      "Line out 0 V."
@@ -475,7 +475,7 @@
    }
   },
   "tivoli_model_one": {
-   "t": 9.8,
+   "t": 10.1,
    "readout": {
     "en": [
      "AUX input selected: 0.00 W into the speaker, 0 dB SPL at 1 m."

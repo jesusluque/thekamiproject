@@ -1,7 +1,7 @@
 {
  "scene": "gameboy_play.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 3.153,
+ "seconds": 2.738,
  "ok": true,
  "steps": [
   {
@@ -11,7 +11,7 @@
   {
    "step": "gameboy_dmg01: toggle power",
    "ok": true,
-   "ms": 16,
+   "ms": 15,
    "frames": 0,
    "readout": {
     "en": [],
@@ -22,7 +22,7 @@
   {
    "step": "wait 1.5",
    "ok": true,
-   "ms": 166,
+   "ms": 146,
    "frames": 45,
    "readout": {
     "en": [],
@@ -33,7 +33,7 @@
   {
    "step": "gameboy_dmg01: press start 0.3",
    "ok": true,
-   "ms": 49,
+   "ms": 40,
    "frames": 9,
    "readout": {
     "en": [],
@@ -44,7 +44,7 @@
   {
    "step": "wait 0.7",
    "ok": true,
-   "ms": 85,
+   "ms": 74,
    "frames": 21,
    "readout": {
     "en": [],
@@ -55,7 +55,7 @@
   {
    "step": "gameboy_dmg01: press dpad_right 1.5",
    "ok": true,
-   "ms": 144,
+   "ms": 128,
    "frames": 45,
    "readout": {
     "en": [],
@@ -66,7 +66,7 @@
   {
    "step": "gameboy_dmg01: press A 0.3",
    "ok": true,
-   "ms": 46,
+   "ms": 38,
    "frames": 9,
    "readout": {
     "en": [],
@@ -77,7 +77,7 @@
   {
    "step": "gameboy_dmg01: set contrast 0.9 over 1.0",
    "ok": true,
-   "ms": 92,
+   "ms": 82,
    "frames": 30,
    "readout": {
     "en": [],
@@ -88,7 +88,7 @@
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 91,
+   "ms": 81,
    "frames": 30,
    "readout": {
     "en": [],

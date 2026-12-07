@@ -122,6 +122,7 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | `bin/kami-film.mjs` | films of the app playing an object's demo |
 | `bin/kami-scene.mjs` | runs (and films) a scene shared with Archetype |
 | `bin/kami-arch-scene.mjs` | an Archetype flow of twinfunction nodes as a kami scene |
+| `bin/kami-examples.mjs` | every twin's own `twin:examples` run in kami web, as kami engine's `twin_doc` runs them (1507/1507) |
 | `web/core/usda.js` | USDA / USDC layers, composed, to twin block; works around three's parser (`'''` and brackets inside strings) and reads the big mesh arrays itself, about twice as fast |
 | `web/core/twin.js` | the twin in three.js: scene, effects, forward kinematics |
 | `web/core/script.js` | twin_runtime's input-script grammar |

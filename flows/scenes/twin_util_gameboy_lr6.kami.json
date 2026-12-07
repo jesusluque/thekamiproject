@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_gameboy_lr6.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 3.57,
+ "seconds": 3.75,
  "ok": true,
  "steps": [
   {
@@ -19,7 +19,7 @@
   {
    "step": "util_battery_lr6: set cells 4",
    "ok": true,
-   "ms": 29,
+   "ms": 30,
    "frames": 3,
    "readout": {
     "en": [
@@ -38,7 +38,7 @@
   {
    "step": "util_battery_lr6: set load_current 0.07",
    "ok": true,
-   "ms": 21,
+   "ms": 22,
    "frames": 3,
    "readout": {
     "en": [
@@ -55,10 +55,10 @@
    "t": 0.2
   },
   {
-   "step": "wait 0.3",
+   "step": "wait 0.5",
    "ok": true,
-   "ms": 36,
-   "frames": 9,
+   "ms": 55,
+   "frames": 15,
    "readout": {
     "en": [
      "Terminal voltage 6.278 V.",
@@ -71,24 +71,24 @@
      "Alimentando: 1."
     ]
    },
-   "t": 0.5
+   "t": 0.7
   },
   {
    "step": "gameboy_dmg01: set power 1",
    "ok": true,
-   "ms": 9,
+   "ms": 16,
    "frames": 0,
    "readout": {
     "en": [],
     "es": []
    },
-   "t": 0.5
+   "t": 0.7
   },
   {
-   "step": "wait 1.4",
+   "step": "wait 1.5",
    "ok": true,
-   "ms": 132,
-   "frames": 42,
+   "ms": 147,
+   "frames": 45,
    "readout": {
     "en": [
      "Terminal voltage 6.278 V.",
@@ -101,12 +101,12 @@
      "Alimentando: 1."
     ]
    },
-   "t": 1.9
+   "t": 2.2
   },
   {
    "step": "util_battery_lr6: set time_scale 200000",
    "ok": true,
-   "ms": 29,
+   "ms": 26,
    "frames": 3,
    "readout": {
     "en": [
@@ -120,26 +120,26 @@
      "Alimentando: 1."
     ]
    },
-   "t": 2
+   "t": 2.3
   },
   {
-   "step": "wait 9.9",
+   "step": "wait 10",
    "ok": true,
-   "ms": 777,
-   "frames": 297,
+   "ms": 769,
+   "frames": 300,
    "readout": {
     "en": [
      "Terminal voltage 3.634 V.",
-     "State of charge 0.00573.",
+     "State of charge 0.00572.",
      "Supplying: 0."
     ],
     "es": [
      "Tensión en bornes 3.634 V.",
-     "Estado de carga 0.00573.",
+     "Estado de carga 0.00572.",
      "Alimentando: 0."
     ]
    },
-   "t": 11.9
+   "t": 12.3
   }
  ],
  "links": {
@@ -169,16 +169,16 @@
  },
  "objects": {
   "util_battery_lr6": {
-   "t": 11.9,
+   "t": 12.3,
    "readout": {
     "en": [
      "Terminal voltage 3.634 V.",
-     "State of charge 0.00573.",
+     "State of charge 0.00572.",
      "Supplying: 0."
     ],
     "es": [
      "Tensión en bornes 3.634 V.",
-     "Estado de carga 0.00573.",
+     "Estado de carga 0.00572.",
      "Alimentando: 0."
     ]
    },
@@ -189,7 +189,7 @@
      "desc": "batteries in series"
     },
     "soc": {
-     "value": 0.00572674074077914,
+     "value": 0.005724407407456028,
      "unit": "1",
      "desc": "state of charge, 1 fresh .. 0 flat"
     },
@@ -199,17 +199,17 @@
      "desc": "the CHARGE value last applied"
     },
     "ocv_cell": {
-     "value": 0.9085901111111687,
+     "value": 0.9085866111111841,
      "unit": "V",
      "desc": "open-circuit voltage of one battery at this state of charge"
     },
     "cell_voltage": {
-     "value": 0.9085901111111687,
+     "value": 0.9085866111111841,
      "unit": "V",
      "desc": "terminal voltage of one battery under load"
     },
     "voltage": {
-     "value": 3.634360444444675,
+     "value": 3.6343464444447364,
      "unit": "V",
      "desc": "terminal voltage of the series string under load"
     },
@@ -219,7 +219,7 @@
      "desc": "current drawn"
     },
     "used_charge": {
-     "value": 2485.683148148052,
+     "value": 2485.68898148136,
      "unit": "mA h",
      "desc": "charge taken out"
     },
@@ -251,7 +251,7 @@
    }
   },
   "gameboy_dmg01": {
-   "t": 11.9,
+   "t": 12.3,
    "readout": {
     "en": [],
     "es": []
@@ -263,7 +263,7 @@
      "desc": "powered: slide ON and the cells above ~3.6 V (3.7 V to start)"
     },
     "slide": {
-     "value": 3.111201313748395e-104,
+     "value": 0.9999999999999987,
      "unit": "0..1",
      "desc": "OFF/ON slide position (its tab locks the Game Pak; a Game Pak part-way in blocks it)"
     },
@@ -288,12 +288,12 @@
      "desc": "charge of the cells put in (BATTERIES control)"
     },
     "bat_q": {
-     "value": 0.00001367463836095319,
+     "value": 0,
      "unit": "0..1",
      "desc": "fraction of the cells' capacity used"
     },
     "bat_V": {
-     "value": 6.3199781205786225,
+     "value": 3.6343464444447364,
      "unit": "V",
      "desc": "pack voltage, 4 x LR6 in series under load"
     },
@@ -368,7 +368,7 @@
      "desc": "speaker level at 10 cm (0 = silent)"
     },
     "lcd_dark": {
-     "value": 1.480709260280634e-41,
+     "value": 3.839173924306231e-42,
      "unit": "0..1",
      "desc": "darkness of the driven LCD pixels (CONTRAST wheel, supply)"
     },

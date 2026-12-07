@@ -1,7 +1,7 @@
 {
  "scene": "scale_weighs_tape.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 2.108,
+ "seconds": 4.78,
  "ok": true,
  "steps": [
   {
@@ -19,7 +19,7 @@
   {
    "step": "wait 3",
    "ok": true,
-   "ms": 60,
+   "ms": 69,
    "frames": 90,
    "readout": {
     "en": [

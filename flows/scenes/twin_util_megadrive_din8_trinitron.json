@@ -1,5 +1,5 @@
 {"objects":[{"package":"megadrive_1601","position":[-0.359,0,0],"yaw":0},{"package":"util_din8_to_rca","position":[-0.052,0,0],"yaw":0},{"package":"sony_trinitron","position":[0.307,0,0],"yaw":0}],
  "links":["megadrive_1601.av_out_din8 -> util_din8_to_rca.av_in_din8","util_din8_to_rca.video_out_rca -> sony_trinitron.video_in_rca"],
  "settle":0,
- "script":["sony_trinitron: press power","wait 0.333","megadrive_1601: set power 1","wait 3.4","sony_trinitron: press input_video","wait 1.833","util_din8_to_rca: set seated 0","wait 1.9"],
+ "script":["sony_trinitron: press power","wait 0.37","megadrive_1601: set power 1","wait 3.5","sony_trinitron: press input_video","wait 1.87","util_din8_to_rca: set seated 0","wait 2"],
  "from":"archetype examples/twin-util-megadrive-din8-trinitron.arch"}

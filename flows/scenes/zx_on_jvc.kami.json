@@ -1,7 +1,7 @@
 {
  "scene": "zx_on_jvc.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 1.793,
+ "seconds": 1.714,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "zx_spectrum.toggle_power {\"on\": true}",
    "ok": true,
-   "ms": 36,
+   "ms": 30,
    "frames": 15,
    "readout": {
     "en": [
@@ -44,45 +44,45 @@
   {
    "step": "jvc_c1455.press_main_power {}",
    "ok": true,
-   "ms": 30,
-   "frames": 20,
+   "ms": 27,
+   "frames": 19,
    "readout": {
     "en": [
      "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
-     "Screen peak white: 21 cd/m²; mains power 57 W.",
+     "Screen peak white: 19 cd/m²; mains power 57 W.",
      "The tuner is at 195 MHz."
     ],
     "es": [
      "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
-     "Screen peak white: 21 cd/m²; mains power 57 W.",
+     "Screen peak white: 19 cd/m²; mains power 57 W.",
      "The tuner is at 195 MHz."
     ]
    },
-   "t": 1.166666667
+   "t": 1.133333333
   },
   {
    "step": "jvc_c1455.set_band {\"value\": 1, \"over\": 0.3}",
    "ok": true,
-   "ms": 36,
+   "ms": 45,
    "frames": 24,
    "readout": {
     "en": [
      "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
-     "Screen peak white: 42 cd/m²; mains power 59 W.",
+     "Screen peak white: 41 cd/m²; mains power 59 W.",
      "The tuner is at 680 MHz."
     ],
     "es": [
      "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
-     "Screen peak white: 42 cd/m²; mains power 59 W.",
+     "Screen peak white: 41 cd/m²; mains power 59 W.",
      "The tuner is at 680 MHz."
     ]
    },
-   "t": 1.966666667
+   "t": 1.933333333
   },
   {
    "step": "jvc_c1455.set_tuning {\"value\": 0.28869, \"over\": 0.8}",
    "ok": true,
-   "ms": 62,
+   "ms": 48,
    "frames": 39,
    "readout": {
     "en": [
@@ -96,12 +96,12 @@
      "The tuner is at 591 MHz."
     ]
    },
-   "t": 3.266666667
+   "t": 3.233333333
   },
   {
    "step": "wait 6",
    "ok": true,
-   "ms": 219,
+   "ms": 190,
    "frames": 180,
    "readout": {
     "en": [
@@ -117,7 +117,7 @@
      "Case temperature 22.0 °C, regulator heat sink 22.7 °C."
     ]
    },
-   "t": 9.266666667
+   "t": 9.233333333
   }
  ],
  "links": {
@@ -327,7 +327,7 @@
  },
  "objects": {
   "zx_spectrum": {
-   "t": 9.266666667,
+   "t": 9.233333333,
    "readout": {
     "en": [
      "The TV socket sends UHF channel 36 (591.25 MHz) to any TV tuned to it.",
@@ -349,7 +349,7 @@
      "desc": "9 V present (plug in)"
     },
     "up": {
-     "value": 9.268333333333969,
+     "value": 9.23500000000063,
      "unit": "s",
      "desc": "time since power-on"
     },
@@ -469,12 +469,12 @@
      "desc": "7805 regulator dissipation (V - 5) x I"
     },
     "t_hs": {
-     "value": 22.746206554788934,
+     "value": 22.743547213744005,
      "unit": "degC",
      "desc": "regulator heat-sink temperature"
     },
     "t_case": {
-     "value": 22.039396364689335,
+     "value": 22.03925369440396,
      "unit": "degC",
      "desc": "case (top surface) temperature"
     },
@@ -1626,7 +1626,7 @@
    }
   },
   "util_rca_to_f": {
-   "t": 9.266666667,
+   "t": 9.233333333,
    "readout": {
     "en": [
      "Passing the signal: 1.",
@@ -1671,7 +1671,7 @@
    }
   },
   "jvc_c1455": {
-   "t": 9.266666667,
+   "t": 9.233333333,
    "readout": {
     "en": [
      "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
@@ -1711,12 +1711,12 @@
      "desc": "volume 0..1 (on-screen bar)"
     },
     "screen_luminance": {
-     "value": 74.65484386335936,
+     "value": 74.64757768395228,
      "unit": "cd/m2",
      "desc": "peak white luminance (quick-start tube: picture in ~5 s; gone ~0.1 s after switch-off)"
     },
     "cathode_warm": {
-     "value": 0.9958271944125929,
+     "value": 0.9957393490846085,
      "unit": "-",
      "desc": "cathode emission 0..1 (warm-up after switch-on)"
     },
@@ -1741,12 +1741,12 @@
      "desc": "audio output (1.2 W max, manual p.1)"
     },
     "power_draw_w": {
-     "value": 63.134581263603124,
+     "value": 63.133709322074274,
      "unit": "W",
      "desc": "mains power (87 W max, 60 W avg; rating plate)"
     },
     "temp_c": {
-     "value": 22.178536878748435,
+     "value": 22.177841986951453,
      "unit": "degC",
      "desc": "air temperature inside the cabinet"
     },

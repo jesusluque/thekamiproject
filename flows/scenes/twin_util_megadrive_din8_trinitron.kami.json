@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_megadrive_din8_trinitron.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 1.739,
+ "seconds": 3.544,
  "ok": true,
  "steps": [
   {
@@ -27,25 +27,25 @@
   {
    "step": "sony_trinitron: press power",
    "ok": true,
-   "ms": 17,
-   "frames": 5,
+   "ms": 10,
+   "frames": 4,
    "readout": {
     "en": [
-     "The TV is on: peak white 2 cd/m², contrast 0.60, drawing 64 W.",
+     "The TV is on: peak white 1 cd/m², contrast 0.60, drawing 64 W.",
      "Channel 3, volume 0.30, colour saturation 1.00."
     ],
     "es": [
-     "The TV is on: peak white 2 cd/m², contrast 0.60, drawing 64 W.",
+     "The TV is on: peak white 1 cd/m², contrast 0.60, drawing 64 W.",
      "Channel 3, volume 0.30, colour saturation 1.00."
     ]
    },
-   "t": 0.166666667
+   "t": 0.133333333
   },
   {
-   "step": "wait 0.333",
+   "step": "wait 0.37",
    "ok": true,
-   "ms": 14,
-   "frames": 10,
+   "ms": 17,
+   "frames": 11,
    "readout": {
     "en": [
      "The console is off (power slide at 0.00)."
@@ -59,7 +59,7 @@
   {
    "step": "megadrive_1601: set power 1",
    "ok": true,
-   "ms": 4,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -72,10 +72,10 @@
    "t": 0.5
   },
   {
-   "step": "wait 3.4",
+   "step": "wait 3.5",
    "ok": true,
    "ms": 41,
-   "frames": 102,
+   "frames": 105,
    "readout": {
     "en": [
      "Screen 3 (1 black, 2 TMSS licence, 3 PAL pattern, 4 NTSC pattern) at 49.70 Hz; 68000 at 7.600 MHz.",
@@ -88,30 +88,30 @@
      "Headphones: 0.297 V rms per channel, 2.75 mW, about 104 dB SPL."
     ]
    },
-   "t": 3.9
+   "t": 4
   },
   {
    "step": "sony_trinitron: press input_video",
    "ok": true,
    "ms": 5,
-   "frames": 5,
+   "frames": 4,
    "readout": {
     "en": [
-     "The TV is on: peak white 56 cd/m², contrast 0.60, drawing 71 W.",
+     "The TV is on: peak white 57 cd/m², contrast 0.60, drawing 71 W.",
      "Channel 3, volume 0.30, colour saturation 1.00."
     ],
     "es": [
-     "The TV is on: peak white 56 cd/m², contrast 0.60, drawing 71 W.",
+     "The TV is on: peak white 57 cd/m², contrast 0.60, drawing 71 W.",
      "Channel 3, volume 0.30, colour saturation 1.00."
     ]
    },
-   "t": 4.066666667
+   "t": 4.133333333
   },
   {
-   "step": "wait 1.833",
+   "step": "wait 1.87",
    "ok": true,
-   "ms": 21,
-   "frames": 55,
+   "ms": 22,
+   "frames": 56,
    "readout": {
     "en": [
      "Screen 3 (1 black, 2 TMSS licence, 3 PAL pattern, 4 NTSC pattern) at 49.70 Hz; 68000 at 7.600 MHz.",
@@ -124,7 +124,7 @@
      "Headphones: 0.297 V rms per channel, 2.75 mW, about 104 dB SPL."
     ]
    },
-   "t": 5.9
+   "t": 6
   },
   {
    "step": "util_din8_to_rca: set seated 0",
@@ -139,13 +139,13 @@
      "Deja pasar la señal: 1."
     ]
    },
-   "t": 5.9
+   "t": 6
   },
   {
-   "step": "wait 1.9",
+   "step": "wait 2",
    "ok": true,
-   "ms": 22,
-   "frames": 57,
+   "ms": 21,
+   "frames": 60,
    "readout": {
     "en": [
      "Screen 3 (1 black, 2 TMSS licence, 3 PAL pattern, 4 NTSC pattern) at 49.70 Hz; 68000 at 7.600 MHz.",
@@ -158,7 +158,7 @@
      "Headphones: 0.297 V rms per channel, 2.75 mW, about 104 dB SPL."
     ]
    },
-   "t": 7.8
+   "t": 8
   }
  ],
  "links": {
@@ -227,7 +227,7 @@
  },
  "objects": {
   "megadrive_1601": {
-   "t": 7.8,
+   "t": 8,
    "readout": {
     "en": [
      "Screen 3 (1 black, 2 TMSS licence, 3 PAL pattern, 4 NTSC pattern) at 49.70 Hz; 68000 at 7.600 MHz.",
@@ -282,7 +282,7 @@
      "desc": "red POWER LED"
     },
     "boot_t": {
-     "value": 7.1633333333336395,
+     "value": 7.363333333333671,
      "unit": "s",
      "desc": "time since power-on / RESET release"
     },
@@ -322,7 +322,7 @@
      "desc": "video: 0 no signal, 1 black raster, 2 TMSS licence text, 3 test pattern PAL 50 Hz, 4 test pattern NTSC 60 Hz"
     },
     "frames": {
-     "value": 341.20051731030975,
+     "value": 351.1408091474613,
      "unit": "",
      "desc": "frames drawn since the pattern started"
     },
@@ -364,7 +364,7 @@
    }
   },
   "util_din8_to_rca": {
-   "t": 7.8,
+   "t": 8,
    "readout": {
     "en": [
      "Passing: 0."
@@ -385,7 +385,7 @@
      "desc": "1 while the source sends"
     },
     "seated": {
-     "value": 4.773839731657805e-9,
+     "value": 1.7414600268775777e-9,
      "unit": "1",
      "desc": "how far the adapter is plugged in: follows SEATED with a 0.1 s lag (1 in, 0 out)"
     },
@@ -412,7 +412,7 @@
    }
   },
   "sony_trinitron": {
-   "t": 7.8,
+   "t": 8,
    "readout": {
     "en": [
      "The TV is on: peak white 71 cd/m², contrast 0.60, drawing 72 W.",
@@ -445,12 +445,12 @@
      "desc": "PICTURE (contrast) level 0..1"
     },
     "screen_luminance": {
-     "value": 70.93884852795894,
+     "value": 71.32652580982251,
      "unit": "cd/m2",
      "desc": "peak white luminance (CRT warm-up ~3 s; gone ~0.1 s after switch-off)"
     },
     "cathode_warm": {
-     "value": 0.9257676734248291,
+     "value": 0.9305551399737798,
      "unit": "-",
      "desc": "cathode emission 0..1 (warm-up after switch-on)"
     },
@@ -490,12 +490,12 @@
      "desc": "channel number 2..125"
     },
     "power_draw_w": {
-     "value": 72.31266182335507,
+     "value": 72.3591830971787,
      "unit": "W",
      "desc": "mains power (rear plate: 100 W max)"
     },
     "temp_c": {
-     "value": 22.168179873209247,
+     "value": 22.17264293815782,
      "unit": "degC",
      "desc": "air temperature inside the cabinet"
     }

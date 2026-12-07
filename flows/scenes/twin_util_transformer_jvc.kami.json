@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_transformer_jvc.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 1.356,
+ "seconds": 2.373,
  "ok": true,
  "steps": [
   {
@@ -27,27 +27,27 @@
   {
    "step": "jvc_c1455: press main_power",
    "ok": true,
-   "ms": 19,
-   "frames": 5,
+   "ms": 16,
+   "frames": 4,
    "readout": {
     "en": [
      "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
-     "Screen peak white: 3 cd/m²; mains power 55 W.",
+     "Screen peak white: 2 cd/m²; mains power 54 W.",
      "The tuner is at 195 MHz."
     ],
     "es": [
      "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
-     "Screen peak white: 3 cd/m²; mains power 55 W.",
+     "Screen peak white: 2 cd/m²; mains power 54 W.",
      "The tuner is at 195 MHz."
     ]
    },
-   "t": 0.166666667
+   "t": 0.133333333
   },
   {
-   "step": "wait 0.033",
+   "step": "wait 0.07",
    "ok": true,
-   "ms": 8,
-   "frames": 1,
+   "ms": 5,
+   "frames": 2,
    "readout": {
     "en": [
      "Socket voltage 230 V.",
@@ -63,7 +63,7 @@
   {
    "step": "jvc_c1455: set band 0",
    "ok": true,
-   "ms": 6,
+   "ms": 5,
    "frames": 3,
    "readout": {
     "en": [
@@ -82,7 +82,7 @@
   {
    "step": "jvc_c1455: set tuning 0.21324 over 0.2",
    "ok": true,
-   "ms": 7,
+   "ms": 6,
    "frames": 6,
    "readout": {
     "en": [
@@ -99,10 +99,10 @@
    "t": 0.5
   },
   {
-   "step": "wait 5.5",
+   "step": "wait 5.6",
    "ok": true,
-   "ms": 85,
-   "frames": 165,
+   "ms": 82,
+   "frames": 168,
    "readout": {
     "en": [
      "Socket voltage 230 V.",
@@ -113,7 +113,7 @@
      "Magnetotérmico disparado: 0."
     ]
    },
-   "t": 6
+   "t": 6.1
   },
   {
    "step": "util_mains_230v_50hz: set switch 0",
@@ -130,13 +130,13 @@
      "Magnetotérmico disparado: 0."
     ]
    },
-   "t": 6
+   "t": 6.1
   },
   {
-   "step": "wait 1.9",
+   "step": "wait 2",
    "ok": true,
-   "ms": 32,
-   "frames": 57,
+   "ms": 29,
+   "frames": 60,
    "readout": {
     "en": [
      "Socket voltage 0 V.",
@@ -147,7 +147,7 @@
      "Magnetotérmico disparado: 0."
     ]
    },
-   "t": 7.9
+   "t": 8.1
   }
  ],
  "links": {
@@ -200,7 +200,7 @@
  },
  "objects": {
   "util_mains_230v_50hz": {
-   "t": 7.9,
+   "t": 8.1,
    "readout": {
     "en": [
      "Socket voltage 0 V.",
@@ -265,7 +265,7 @@
    }
   },
   "util_transformer_230_120": {
-   "t": 7.9,
+   "t": 8.1,
    "readout": {
     "en": [
      "Output 0 V.",
@@ -365,7 +365,7 @@
    }
   },
   "jvc_c1455": {
-   "t": 7.9,
+   "t": 8.1,
    "readout": {
     "en": [
      "The TV is off (mains switch = 0, stand-by power = 1); it draws 0 W."
@@ -401,12 +401,12 @@
      "desc": "volume 0..1 (on-screen bar)"
     },
     "screen_luminance": {
-     "value": 6.936344277025241e-26,
+     "value": 2.478374421578763e-27,
      "unit": "cd/m2",
      "desc": "peak white luminance (quick-start tube: picture in ~5 s; gone ~0.1 s after switch-off)"
     },
     "cathode_warm": {
-     "value": 0.7736690734096047,
+     "value": 0.7651486125260516,
      "unit": "-",
      "desc": "cathode emission 0..1 (warm-up after switch-on)"
     },
@@ -436,7 +436,7 @@
      "desc": "mains power (87 W max, 60 W avg; rating plate)"
     },
     "temp_c": {
-     "value": 22.12131479105286,
+     "value": 22.12338163096589,
      "unit": "degC",
      "desc": "air temperature inside the cabinet"
     },
