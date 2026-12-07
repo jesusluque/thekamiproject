@@ -2,7 +2,7 @@
 // out-port fields (states after the previous substep) into the receiver's port channel, which step() reads as
 // controls["<in port>.<field>"]; then every twin steps (one-substep latency, order-free). fab/SCHEMA.md «Ports and
 // connections». A receiving video in-port gets the source's picture painted on its screen material.
-import { InputError } from "./script.js";
+import { InputError, PRESS } from "./script.js";
 import { mates, utilityHint } from "./ports.js";
 import { compileExpr } from "./expr.js";
 import { ENCODINGS, LAYER_SETS } from "./encodings.js";
@@ -132,12 +132,46 @@ export class World {
     this.record();
   }
 
+  /** The names a drive or gate expression sees, as kami engine's source_names: the origin source's fields (scaled)
+   * and `active`, the origin's own out-port. */
+  sourceNames(l) {
+    const o = this.origin(l), S = o.src.tw.S;
+    const names = Object.fromEntries(Object.entries(o.sport.fields || {}).map(([f, d]) => [f, fieldValue(S, d, 0) || 0]));
+    names.active = o.sport.active ? (Number(S[o.sport.active]) > 0.5 ? 1 : 0) : 1;
+    return names;
+  }
+
+  /** No power means off (SPEC 8.4), as kami engine's apply_gate: while the linked supply does not satisfy `on_when`,
+   * the gated control is held at `off`; when power returns it goes back to the user's position. A `latch` (a push
+   * button that toggles) is pressed once to switch off. */
+  gate(l) {
+    const g = l.dport.gate, d = l.dst, cid = g.control;
+    if (!d.ctl[cid]) return;
+    let on;
+    try { on = compileExpr(g.on_when)(this.sourceNames(l)) > 0.5; } catch { on = false; }
+    const t = this.t;
+    if (g.latch) {
+      if (!on) {
+        let isOn;
+        try { isOn = compileExpr(g.latch)(d.tw.S) > 0.5; } catch { isOn = false; }
+        if (isOn && t - (l.gateUser ?? -1e9) > 0.5) { d.keys[cid] = [[t, 1], [t + PRESS, 0]]; l.gateUser = t; }
+      }
+      return;
+    }
+    if (!on) {
+      if (l.gateUser == null) l.gateUser = d.hold[cid] ?? d.ctl[cid].default;
+      d.keys[cid] = [[t, +g.off]]; d.hold[cid] = +g.off;
+    } else if (l.gateUser != null) {
+      d.keys[cid] = [[t, +l.gateUser]]; d.hold[cid] = +l.gateUser; l.gateUser = null;
+    }
+  }
+
   drives() {
     for (const l of this.links) {
+      const g = l.dport.gate;
+      if (g && !g.script && g.control) this.gate(l);
       if (!l.dport.drive) continue;
-      const o = this.origin(l);
-      const names = Object.fromEntries(Object.entries(o.sport.fields || {}).map(([f, d]) => [f, fieldValue(o.src.tw.S, d)]));
-      names.active = this.linkPayload(l).active ? 1 : 0;
+      const names = this.sourceNames(l);
       for (const [cid, ex] of Object.entries(l.dport.drive)) {
         const c = l.dst.ctl[cid], lo = Math.min(...c.range), hi = Math.max(...c.range);
         const v = Math.min(Math.max(compileExpr(ex)(names), lo), hi);

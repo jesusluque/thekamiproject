@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_gameboy_lr6.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 5.331,
+ "seconds": 3.235,
  "ok": true,
  "steps": [
   {
@@ -19,7 +19,7 @@
   {
    "step": "util_battery_lr6: set cells 4",
    "ok": true,
-   "ms": 56,
+   "ms": 34,
    "frames": 3,
    "readout": {
     "en": [
@@ -38,7 +38,7 @@
   {
    "step": "util_battery_lr6: set load_current 0.07",
    "ok": true,
-   "ms": 37,
+   "ms": 23,
    "frames": 3,
    "readout": {
     "en": [
@@ -57,7 +57,7 @@
   {
    "step": "wait 0.3",
    "ok": true,
-   "ms": 59,
+   "ms": 52,
    "frames": 9,
    "readout": {
     "en": [
@@ -76,7 +76,7 @@
   {
    "step": "gameboy_dmg01: set power 1",
    "ok": true,
-   "ms": 24,
+   "ms": 12,
    "frames": 0,
    "readout": {
     "en": [],
@@ -87,7 +87,7 @@
   {
    "step": "wait 1.4",
    "ok": true,
-   "ms": 191,
+   "ms": 126,
    "frames": 42,
    "readout": {
     "en": [
@@ -106,7 +106,7 @@
   {
    "step": "util_battery_lr6: set time_scale 200000",
    "ok": true,
-   "ms": 39,
+   "ms": 25,
    "frames": 3,
    "readout": {
     "en": [
@@ -125,7 +125,7 @@
   {
    "step": "wait 9.9",
    "ok": true,
-   "ms": 1095,
+   "ms": 712,
    "frames": 297,
    "readout": {
     "en": [
@@ -258,12 +258,12 @@
    },
    "states": {
     "on": {
-     "value": 1,
+     "value": 0,
      "unit": "bool",
      "desc": "powered: slide ON and the cells above ~3.6 V (3.7 V to start)"
     },
     "slide": {
-     "value": 0.9999999999999987,
+     "value": 3.111201313748395e-104,
      "unit": "0..1",
      "desc": "OFF/ON slide position (its tab locks the Game Pak; a Game Pak part-way in blocks it)"
     },
@@ -288,62 +288,62 @@
      "desc": "charge of the cells put in (BATTERIES control)"
     },
     "bat_q": {
-     "value": 0.00007588541438298432,
+     "value": 0.00001367463836095319,
      "unit": "0..1",
      "desc": "fraction of the cells' capacity used"
     },
     "bat_V": {
-     "value": 6.297010607170657,
+     "value": 6.3199781205786225,
      "unit": "V",
      "desc": "pack voltage, 4 x LR6 in series under load"
     },
     "I_mA": {
-     "value": 47.64165390770948,
+     "value": 0,
      "unit": "mA",
      "desc": "supply current drawn from the cells"
     },
     "P_mW": {
-     "value": 300,
+     "value": 0,
      "unit": "mW",
      "desc": "consumption (rating 700 mW)"
     },
     "led": {
-     "value": 0.9949138511439506,
+     "value": 0,
      "unit": "0..1",
      "desc": "BATTERY LED brightness (fed from the cells: dims as they run down)"
     },
     "phase": {
-     "value": 4,
+     "value": 0,
      "unit": "",
      "desc": "0 off, 1 boot ROM with LCD off, 2 logo scrolling, 3 pause after the ding, 4 locked (logo check failed: no Game Pak), 5 Game Pak program running, 6 crashed (the Game Pak was pulled while running)"
     },
     "boot_t": {
-     "value": 11.373333333334298,
+     "value": 0,
      "unit": "s",
      "desc": "time since power-on"
     },
     "boot_k": {
-     "value": 132,
+     "value": 0,
      "unit": "",
      "desc": "boot ROM scroll-loop passes (100 scroll + 32 pause)"
     },
     "scy": {
-     "value": 0,
+     "value": 100,
      "unit": "px",
      "desc": "SCY scroll register during the boot (100 -> 0)"
     },
     "snd_hz": {
-     "value": 2080.5079365079364,
+     "value": 0,
      "unit": "Hz",
      "desc": "sound channel 1 frequency"
     },
     "snd_t": {
-     "value": 0.703333333333336,
+     "value": 0,
      "unit": "s",
      "desc": "time since the last note started"
     },
     "snd_step": {
-     "value": 0.046875,
+     "value": 0.05,
      "unit": "s",
      "desc": "envelope step of the note"
     },
@@ -368,7 +368,7 @@
      "desc": "speaker level at 10 cm (0 = silent)"
     },
     "lcd_dark": {
-     "value": 0.8499999999999968,
+     "value": 1.480709260280634e-41,
      "unit": "0..1",
      "desc": "darkness of the driven LCD pixels (CONTRAST wheel, supply)"
     },
@@ -428,7 +428,7 @@
      "desc": "level of the emulated APU's output (runtime feedback emu.audio_level; 0 without an emulator)"
     },
     "vol_gain": {
-     "value": 0.25,
+     "value": 0,
      "unit": "0..1",
      "desc": "speaker gain of the VOL wheel (audio taper, 0 when off)"
     },

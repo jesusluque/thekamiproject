@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_transformer_jvc.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 1.447,
+ "seconds": 1.232,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "jvc_c1455: press main_power",
    "ok": true,
-   "ms": 14,
+   "ms": 19,
    "frames": 5,
    "readout": {
     "en": [
@@ -63,7 +63,7 @@
   {
    "step": "jvc_c1455: set band 0",
    "ok": true,
-   "ms": 7,
+   "ms": 6,
    "frames": 3,
    "readout": {
     "en": [
@@ -101,7 +101,7 @@
   {
    "step": "wait 5.5",
    "ok": true,
-   "ms": 98,
+   "ms": 82,
    "frames": 165,
    "readout": {
     "en": [
@@ -118,7 +118,7 @@
   {
    "step": "util_mains_230v_50hz: set switch 0",
    "ok": true,
-   "ms": 4,
+   "ms": 2,
    "frames": 0,
    "readout": {
     "en": [
@@ -135,7 +135,7 @@
   {
    "step": "wait 1.9",
    "ok": true,
-   "ms": 34,
+   "ms": 29,
    "frames": 57,
    "readout": {
     "en": [
@@ -368,19 +368,15 @@
    "t": 7.9,
    "readout": {
     "en": [
-     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
-     "Screen peak white: 74 cd/m²; mains power 63 W.",
-     "The tuner is at 61 MHz."
+     "The TV is off (mains switch = 0, stand-by power = 1); it draws 0 W."
     ],
     "es": [
-     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
-     "Screen peak white: 74 cd/m²; mains power 63 W.",
-     "The tuner is at 61 MHz."
+     "The TV is off (mains switch = 0, stand-by power = 1); it draws 0 W."
     ]
    },
    "states": {
     "mains": {
-     "value": 1,
+     "value": 0,
      "unit": "bool",
      "desc": "MAIN POWER latched on"
     },
@@ -390,7 +386,7 @@
      "desc": "POWER (stand-by) state; the set remembers ON"
     },
     "tv_on": {
-     "value": 1,
+     "value": 0,
      "unit": "bool",
      "desc": "picture and sound on"
     },
@@ -405,12 +401,12 @@
      "desc": "volume 0..1 (on-screen bar)"
     },
     "screen_luminance": {
-     "value": 74.40733940385701,
+     "value": 6.936344277025241e-26,
      "unit": "cd/m2",
      "desc": "peak white luminance (quick-start tube: picture in ~5 s; gone ~0.1 s after switch-off)"
     },
     "cathode_warm": {
-     "value": 0.992834960226721,
+     "value": 0.7736690734096047,
      "unit": "-",
      "desc": "cathode emission 0..1 (warm-up after switch-on)"
     },
@@ -430,22 +426,22 @@
      "desc": "tuner frequency set by band + TUNING VR"
     },
     "audio_w": {
-     "value": 0.147,
+     "value": 0,
      "unit": "W",
      "desc": "audio output (1.2 W max, manual p.1)"
     },
     "power_draw_w": {
-     "value": 63.104880728462845,
+     "value": 0,
      "unit": "W",
      "desc": "mains power (87 W max, 60 W avg; rating plate)"
     },
     "temp_c": {
-     "value": 22.16049987411886,
+     "value": 22.12131479105286,
      "unit": "degC",
      "desc": "air temperature inside the cabinet"
     },
     "led_on": {
-     "value": 1,
+     "value": 0,
      "unit": "bool",
      "desc": "LED channel display lit"
     },

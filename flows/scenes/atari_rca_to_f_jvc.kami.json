@@ -1,7 +1,7 @@
 {
  "scene": "atari_rca_to_f_jvc.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 2.529,
+ "seconds": 1.902,
  "ok": true,
  "steps": [
   {
@@ -65,7 +65,7 @@
   {
    "step": "jvc_c1455.press_main_power {}",
    "ok": true,
-   "ms": 30,
+   "ms": 24,
    "frames": 20,
    "readout": {
     "en": [
@@ -84,7 +84,7 @@
   {
    "step": "jvc_c1455.set_band {\"value\": 0, \"over\": 0.3}",
    "ok": true,
-   "ms": 32,
+   "ms": 29,
    "frames": 24,
    "readout": {
     "en": [
@@ -103,7 +103,7 @@
   {
    "step": "jvc_c1455.set_tuning {\"value\": 0.21324, \"over\": 0.8}",
    "ok": true,
-   "ms": 68,
+   "ms": 58,
    "frames": 39,
    "readout": {
     "en": [
@@ -122,7 +122,7 @@
   {
    "step": "wait 3",
    "ok": true,
-   "ms": 102,
+   "ms": 96,
    "frames": 90,
    "readout": {
     "en": [

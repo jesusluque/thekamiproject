@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_nes_power_rf.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 4.514,
+ "seconds": 1.801,
  "ok": true,
  "steps": [
   {
@@ -43,7 +43,7 @@
   {
    "step": "jvc_c1455: press main_power",
    "ok": true,
-   "ms": 29,
+   "ms": 19,
    "frames": 5,
    "readout": {
     "en": [
@@ -62,7 +62,7 @@
   {
    "step": "wait 0.033",
    "ok": true,
-   "ms": 11,
+   "ms": 5,
    "frames": 1,
    "readout": {
     "en": [
@@ -79,7 +79,7 @@
   {
    "step": "jvc_c1455: set band 0",
    "ok": true,
-   "ms": 13,
+   "ms": 7,
    "frames": 3,
    "readout": {
     "en": [
@@ -98,7 +98,7 @@
   {
    "step": "jvc_c1455: set tuning 0.21324 over 0.2",
    "ok": true,
-   "ms": 17,
+   "ms": 8,
    "frames": 6,
    "readout": {
     "en": [
@@ -117,7 +117,7 @@
   {
    "step": "nes_001: set door 1 over 0.7",
    "ok": true,
-   "ms": 38,
+   "ms": 22,
    "frames": 21,
    "readout": {
     "en": [
@@ -134,7 +134,7 @@
   {
    "step": "wait 0.3",
    "ok": true,
-   "ms": 19,
+   "ms": 10,
    "frames": 9,
    "readout": {
     "en": [
@@ -151,7 +151,7 @@
   {
    "step": "nes_001: set cart_in 1 over 1.5",
    "ok": true,
-   "ms": 65,
+   "ms": 40,
    "frames": 45,
    "readout": {
     "en": [
@@ -168,7 +168,7 @@
   {
    "step": "wait 0.3",
    "ok": true,
-   "ms": 18,
+   "ms": 10,
    "frames": 9,
    "readout": {
     "en": [
@@ -185,7 +185,7 @@
   {
    "step": "nes_001: set press 1 over 0.3",
    "ok": true,
-   "ms": 7,
+   "ms": 4,
    "frames": 0,
    "readout": {
     "en": [
@@ -202,7 +202,7 @@
   {
    "step": "wait 0.2",
    "ok": true,
-   "ms": 15,
+   "ms": 8,
    "frames": 6,
    "readout": {
     "en": [
@@ -219,7 +219,7 @@
   {
    "step": "nes_001: set press 0 over 0.3",
    "ok": true,
-   "ms": 6,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -236,7 +236,7 @@
   {
    "step": "wait 0.3",
    "ok": true,
-   "ms": 17,
+   "ms": 10,
    "frames": 9,
    "readout": {
     "en": [
@@ -253,7 +253,7 @@
   {
    "step": "nes_001: set door 0 over 0.6",
    "ok": true,
-   "ms": 27,
+   "ms": 17,
    "frames": 18,
    "readout": {
     "en": [
@@ -270,7 +270,7 @@
   {
    "step": "wait 0.8",
    "ok": true,
-   "ms": 922,
+   "ms": 21,
    "frames": 24,
    "readout": {
     "en": [
@@ -287,7 +287,7 @@
   {
    "step": "nes_001: set power 1",
    "ok": true,
-   "ms": 6,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -304,7 +304,7 @@
   {
    "step": "wait 2.1",
    "ok": true,
-   "ms": 83,
+   "ms": 49,
    "frames": 63,
    "readout": {
     "en": [
@@ -321,7 +321,7 @@
   {
    "step": "util_tv_game_switch: set select 0",
    "ok": true,
-   "ms": 15,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -336,7 +336,7 @@
   {
    "step": "wait 0.9",
    "ok": true,
-   "ms": 39,
+   "ms": 22,
    "frames": 27,
    "readout": {
     "en": [
@@ -353,7 +353,7 @@
   {
    "step": "util_tv_game_switch: set select 1",
    "ok": true,
-   "ms": 5,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -368,7 +368,7 @@
   {
    "step": "wait 1.9",
    "ok": true,
-   "ms": 69,
+   "ms": 42,
    "frames": 57,
    "readout": {
     "en": [
@@ -385,7 +385,7 @@
   {
    "step": "util_mains_120v_60hz: set switch 0",
    "ok": true,
-   "ms": 5,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -402,7 +402,7 @@
   {
    "step": "wait 1.9",
    "ok": true,
-   "ms": 68,
+   "ms": 42,
    "frames": 57,
    "readout": {
     "en": [
@@ -482,33 +482,8 @@
      "linked": [
       "nes_001.rf_out_rca"
      ],
-     "receiving": true,
-     "payload": {
-      "from": "nes_001.rf_out_rca",
-      "kind": "rf_video",
-      "carrier": {
-       "band": "VHF",
-       "system": "NTSC-M",
-       "channel": {
-        "state": "rf_MHz",
-        "map": {
-         "61": 3,
-         "67": 4
-        }
-       },
-       "mhz": {
-        "state": "rf_MHz"
-       }
-      },
-      "active": true,
-      "fields": {
-       "video": 2,
-       "powered": 1,
-       "vision_carrier_frequency": 61250000,
-       "lock": 1,
-       "resets": 0
-      }
-     }
+     "receiving": false,
+     "why": "nes_001.rf_out_rca is not transmitting"
     }
    },
    {
@@ -536,35 +511,8 @@
       },
       "tolerance": 3
      },
-     "receiving": true,
-     "payload": {
-      "from": "nes_001.rf_out_rca",
-      "kind": "rf_video",
-      "carrier": {
-       "band": "VHF",
-       "system": "NTSC-M",
-       "channel": {
-        "state": "rf_MHz",
-        "map": {
-         "61": 3,
-         "67": 4
-        }
-       },
-       "mhz": {
-        "state": "rf_MHz"
-       }
-      },
-      "active": true,
-      "fields": {
-       "video": 2,
-       "powered": 1,
-       "vision_carrier_frequency": 61250000,
-       "lock": 1,
-       "resets": 0
-      },
-      "origin_active": true,
-      "via": "util_tv_game_switch.rf_out_f"
-     }
+     "receiving": false,
+     "why": "util_tv_game_switch.rf_out_f is not passing (passing = 0); nes_001.rf_out_rca is not transmitting"
     }
    }
   ]
@@ -739,12 +687,10 @@
    "t": 12,
    "readout": {
     "en": [
-     "The lock accepted the cartridge: the game runs (picture 2: 2 clean, 1 glitchy, 0 none).",
      "Contact quality 1.000 (pin force 0.837 N, carrier at 4.95 deg).",
      "RF output carrier 61.25 MHz."
     ],
     "es": [
-     "The lock accepted the cartridge: the game runs (picture 2: 2 clean, 1 glitchy, 0 none).",
      "Contact quality 1.000 (pin force 0.837 N, carrier at 4.95 deg).",
      "RF output carrier 61.25 MHz."
     ]
@@ -816,12 +762,12 @@
      "desc": "the lock can talk to the key in the Game Pak (or the lock is defeated)"
     },
     "on": {
-     "value": 1,
+     "value": 0,
      "unit": "bool",
      "desc": "power switch closed (AC adapter assumed connected)"
     },
     "power_mm": {
-     "value": 1.9999999999999973,
+     "value": 1.0813198450699508e-20,
      "unit": "mm",
      "desc": "POWER cap travel (latched 2 mm when ON)"
     },
@@ -831,7 +777,7 @@
      "desc": "RESET cap travel"
     },
     "lock_st": {
-     "value": 1,
+     "value": 0,
      "unit": "1",
      "desc": "10NES lock: 0 idle / held in reset, 1 key OK (game runs), 2 lockout loop"
     },
@@ -861,17 +807,17 @@
      "desc": "/RESET line held low (RESET button or the lock)"
     },
     "cpu_t": {
-     "value": 6.800000000000249,
+     "value": 0,
      "unit": "s",
      "desc": "time since the CPU last left reset"
     },
     "led": {
-     "value": 1,
+     "value": 0,
      "unit": "1",
      "desc": "power LED brightness"
     },
     "video": {
-     "value": 2,
+     "value": 0,
      "unit": "1",
      "desc": "picture: 0 none (grey screen), 1 glitchy graphics, 2 clean game"
     },
@@ -904,7 +850,7 @@
      "desc": "1 while a console is linked into RF_IN_RCA"
     },
     "signal_present": {
-     "value": 1,
+     "value": 0,
      "unit": "bool",
      "desc": "1 while the console sends a picture"
     },
@@ -914,7 +860,7 @@
      "desc": "1 = GAME position"
     },
     "passing": {
-     "value": 1,
+     "value": 0,
      "unit": "bool",
      "desc": "1 while the console's signal reaches the TV (present and GAME)"
     },
@@ -924,7 +870,7 @@
      "desc": "insertion loss in GAME, est."
     },
     "output_level": {
-     "value": -1,
+     "value": -120,
      "unit": "dB",
      "desc": "console level at the TV lead; -120 nothing, -60 leakage (TV position)"
     },
@@ -934,7 +880,7 @@
      "desc": "1 while an aerial source is linked"
     },
     "powered": {
-     "value": 1,
+     "value": 0,
      "unit": "bool",
      "desc": "the indicator: 1 while passing (symbolic)"
     }

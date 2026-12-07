@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_mx_mac.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 3.03,
+ "seconds": 2.162,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "mac128k: set power 1",
    "ok": true,
-   "ms": 87,
+   "ms": 20,
    "frames": 0,
    "readout": {
     "en": [
@@ -46,7 +46,7 @@
   {
    "step": "wait 0.9",
    "ok": true,
-   "ms": 38,
+   "ms": 27,
    "frames": 27,
    "readout": {
     "en": [
@@ -65,7 +65,7 @@
   {
    "step": "mx_master3: set move_x 0.75",
    "ok": true,
-   "ms": 11,
+   "ms": 5,
    "frames": 3,
    "readout": {
     "en": [
@@ -84,7 +84,7 @@
   {
    "step": "wait 0.3",
    "ok": true,
-   "ms": 25,
+   "ms": 15,
    "frames": 9,
    "readout": {
     "en": [
@@ -103,7 +103,7 @@
   {
    "step": "mx_master3: set move_x 0.5",
    "ok": true,
-   "ms": 8,
+   "ms": 6,
    "frames": 3,
    "readout": {
     "en": [
@@ -122,7 +122,7 @@
   {
    "step": "wait 3.5",
    "ok": true,
-   "ms": 90,
+   "ms": 64,
    "frames": 105,
    "readout": {
     "en": [

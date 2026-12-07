@@ -85,7 +85,9 @@ nothing is ever written into Archetype from MCP. Each object's documentation and
 ### Scenes
 
 A scene is the format kami and Archetype exchange: `{objects: [{package, position, yaw}], links: ["a.port -> b.port"],
-script: ["<id>.<tool> {json}", "<id>: <script line>", "wait <seconds>"]}`.
+script: ["<id>.<tool> {json}", "<id>: <script line>", "wait <seconds>"], settle?}`. `settle` is the seconds every action
+runs on after its own end before the next line: kami's default is 0; Archetype's run_script defaults to 1, so a scene
+meant for both should say `"settle": 0`.
 
 ```sh
 node bin/kami-scene.mjs flows/scenes/zx_on_jvc.json [more.json…]     # writes <name>.kami.json beside each

@@ -1,4 +1,5 @@
 {"objects":[{"package":"zx_spectrum","position":[-0.36,0,0],"yaw":0},{"package":"util_pal_i_to_ntsc_m","position":[-0.068,0,0],"yaw":0},{"package":"jvc_c1455","position":[0.292,0,0],"yaw":0}],
  "links":["zx_spectrum.rf_out_rca -> util_pal_i_to_ntsc_m.rf_in_rca","util_pal_i_to_ntsc_m.rf_out_f -> jvc_c1455.rf_in_f"],
+ "settle":0,
  "script":["jvc_c1455: press main_power","wait 0.033","jvc_c1455: set band 0","jvc_c1455: set tuning 0.21324 over 0.2","zx_spectrum: set power 1","wait 6.4","util_pal_i_to_ntsc_m: set power 0","wait 2.9"],
  "from":"archetype examples/twin-util-zx-pal-ntsc.arch"}

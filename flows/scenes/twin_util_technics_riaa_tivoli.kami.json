@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_technics_riaa_tivoli.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 3.959,
+ "seconds": 2.406,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "technics_sl1200mk2: set power 1",
    "ok": true,
-   "ms": 22,
+   "ms": 18,
    "frames": 3,
    "readout": {
     "en": [
@@ -44,7 +44,7 @@
   {
    "step": "tivoli_model_one: set source 1 over 0.2",
    "ok": true,
-   "ms": 17,
+   "ms": 15,
    "frames": 6,
    "readout": {
     "en": [
@@ -59,7 +59,7 @@
   {
    "step": "tivoli_model_one: set volume 0.5 over 0.2",
    "ok": true,
-   "ms": 15,
+   "ms": 11,
    "frames": 6,
    "readout": {
     "en": [
@@ -74,7 +74,7 @@
   {
    "step": "technics_sl1200mk2: press start_stop",
    "ok": true,
-   "ms": 13,
+   "ms": 11,
    "frames": 5,
    "readout": {
     "en": [
@@ -91,7 +91,7 @@
   {
    "step": "wait 0.633",
    "ok": true,
-   "ms": 42,
+   "ms": 35,
    "frames": 19,
    "readout": {
     "en": [
@@ -108,7 +108,7 @@
   {
    "step": "technics_sl1200mk2: set cue 1",
    "ok": true,
-   "ms": 4,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -125,7 +125,7 @@
   {
    "step": "wait 0.4",
    "ok": true,
-   "ms": 27,
+   "ms": 22,
    "frames": 12,
    "readout": {
     "en": [
@@ -142,7 +142,7 @@
   {
    "step": "technics_sl1200mk2: set arm_to 1 over 1.5",
    "ok": true,
-   "ms": 91,
+   "ms": 73,
    "frames": 45,
    "readout": {
     "en": [
@@ -161,7 +161,7 @@
   {
    "step": "wait 0.3",
    "ok": true,
-   "ms": 21,
+   "ms": 18,
    "frames": 9,
    "readout": {
     "en": [
@@ -180,7 +180,7 @@
   {
    "step": "technics_sl1200mk2: set cue 0",
    "ok": true,
-   "ms": 4,
+   "ms": 2,
    "frames": 0,
    "readout": {
     "en": [
@@ -199,7 +199,7 @@
   {
    "step": "wait 6.3",
    "ok": true,
-   "ms": 356,
+   "ms": 288,
    "frames": 189,
    "readout": {
     "en": [

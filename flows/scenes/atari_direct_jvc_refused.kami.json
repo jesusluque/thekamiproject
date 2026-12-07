@@ -1,7 +1,7 @@
 {
  "scene": "atari_direct_jvc_refused.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 11.095,
+ "seconds": 1.529,
  "ok": false,
  "steps": [
   {
@@ -20,7 +20,7 @@
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 30,
+   "ms": 31,
    "frames": 30,
    "readout": {
     "en": [

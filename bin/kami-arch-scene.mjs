@@ -48,7 +48,7 @@ for (const src of files) {
   let x = -(widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1)) / 2;
   const objects = nodes.map((n, i) => { const o = { package: n.pkg, position: [r3(x + widths[i] / 2), 0, 0], yaw: 0 }; x += widths[i] + gap; return o; });
   const name = path.basename(src, ".arch").replaceAll("-", "_");
-  const scene = { objects, links, script, from: `archetype examples/${path.basename(src)}` };
+  const scene = { objects, links, settle: 0, script, from: `archetype examples/${path.basename(src)}` };
   fs.writeFileSync(path.join(outDir, name + ".json"),
     "{" + Object.entries(scene).map(([k, v]) => `"${k}":${JSON.stringify(v)}`).join(",\n ") + "}\n");
   console.log(`${name}: ${objects.length} objects, ${links.length} links, ${script.length} steps`);
