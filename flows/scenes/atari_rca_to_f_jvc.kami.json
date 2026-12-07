@@ -1,7 +1,7 @@
 {
  "scene": "atari_rca_to_f_jvc.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 33.605,
+ "seconds": 1.832,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "atari_2600: set cartridge 1 over 1.2",
    "ok": true,
-   "ms": 61,
+   "ms": 48,
    "frames": 36,
    "readout": {
     "en": [
@@ -46,7 +46,7 @@
   {
    "step": "atari_2600: toggle power",
    "ok": true,
-   "ms": 6,
+   "ms": 5,
    "frames": 0,
    "readout": {
     "en": [
@@ -65,7 +65,7 @@
   {
    "step": "jvc_c1455.press_main_power {}",
    "ok": true,
-   "ms": 29,
+   "ms": 33,
    "frames": 20,
    "readout": {
     "en": [
@@ -84,7 +84,7 @@
   {
    "step": "jvc_c1455.set_band {\"value\": 0, \"over\": 0.3}",
    "ok": true,
-   "ms": 34,
+   "ms": 28,
    "frames": 24,
    "readout": {
     "en": [
@@ -103,7 +103,7 @@
   {
    "step": "jvc_c1455.set_tuning {\"value\": 0.21324, \"over\": 0.8}",
    "ok": true,
-   "ms": 49,
+   "ms": 57,
    "frames": 39,
    "readout": {
     "en": [
@@ -122,7 +122,7 @@
   {
    "step": "wait 3",
    "ok": true,
-   "ms": 100,
+   "ms": 93,
    "frames": 90,
    "readout": {
     "en": [

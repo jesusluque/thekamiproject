@@ -3,6 +3,7 @@
 // controls["<in port>.<field>"]; then every twin steps (one-substep latency, order-free). fab/SCHEMA.md «Ports and
 // connections». A receiving video in-port gets the source's picture painted on its screen material.
 import { InputError } from "./script.js";
+import { mates, utilityHint } from "./ports.js";
 import { compileExpr } from "./expr.js";
 import { ENCODINGS, LAYER_SETS } from "./encodings.js";
 import { findScreen } from "./screens.js";
@@ -211,6 +212,11 @@ export class World {
     if (sport.direction !== "out") throw new InputError(`${from} is an ${sport.direction}-port: the source must be an out-port`);
     if (dport.direction !== "in") throw new InputError(`${to} is an ${dport.direction}-port: the receiver must be an in-port`);
     if (sport.kind !== dport.kind) throw new InputError(`kinds differ: ${from} is ${sport.kind}, ${to} is ${dport.kind}`);
+    // SPEC 0.6.0 mating (connector, signal standard, fields), as kami engine's twin_connect: a passthrough source is
+    // checked with the fields of what reaches its in-port
+    const up0 = sport.passthrough ? this.links.find((x) => x.dst === src && x.dport.name === sport.passthrough) : null;
+    const [mok, mwhy] = mates(sport, dport, up0 ? Object.keys(this.origin(up0).sport.fields || {}) : null);
+    if (!mok) throw new InputError(`${from} cannot feed ${to}: ${mwhy.join("; ")}. Put a utility twin between them (e.g. ${utilityHint(sport, dport)}: docs/SPEC.md 8.3)`);
     if (this.links.some((l) => l.dst === dst && l.dport.name === dport.name)) throw new InputError(`${to} is already connected (twin_disconnect first)`);
     if (src.tw.B.fps !== dst.tw.B.fps || src.tw.B.substeps !== dst.tw.B.substeps) throw new InputError("linked twins must step at the same rate");
     const want = dport.reads;

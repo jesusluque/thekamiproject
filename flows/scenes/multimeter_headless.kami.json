@@ -1,7 +1,7 @@
 {
  "scene": "multimeter_headless.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 0.668,
+ "seconds": 1.19,
  "ok": true,
  "steps": [
   {
@@ -11,7 +11,7 @@
   {
    "step": "fluke_87v: set rotary 2; set v_dc 12.62",
    "ok": true,
-   "ms": 7,
+   "ms": 6,
    "frames": 11,
    "readout": {
     "en": [
@@ -34,7 +34,7 @@
   {
    "step": "wait 2",
    "ok": true,
-   "ms": 14,
+   "ms": 15,
    "frames": 60,
    "readout": {
     "en": [
@@ -57,7 +57,7 @@
   {
    "step": "fluke_87v: set rotary 1; set v_ac 230; set f_hz 50",
    "ok": true,
-   "ms": 7,
+   "ms": 6,
    "frames": 18,
    "readout": {
     "en": [
@@ -126,7 +126,7 @@
   {
    "step": "wait 1.5",
    "ok": true,
-   "ms": 9,
+   "ms": 10,
    "frames": 45,
    "readout": {
     "en": [

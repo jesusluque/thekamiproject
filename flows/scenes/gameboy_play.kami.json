@@ -1,7 +1,7 @@
 {
  "scene": "gameboy_play.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 31.5,
+ "seconds": 4.377,
  "ok": true,
  "steps": [
   {
@@ -11,7 +11,7 @@
   {
    "step": "gameboy_dmg01: toggle power",
    "ok": true,
-   "ms": 13,
+   "ms": 12,
    "frames": 0,
    "readout": {
     "en": [],
@@ -22,7 +22,7 @@
   {
    "step": "wait 1.5",
    "ok": true,
-   "ms": 146,
+   "ms": 145,
    "frames": 45,
    "readout": {
     "en": [],
@@ -33,7 +33,7 @@
   {
    "step": "gameboy_dmg01: press start 0.3",
    "ok": true,
-   "ms": 60,
+   "ms": 41,
    "frames": 9,
    "readout": {
     "en": [],
@@ -44,7 +44,7 @@
   {
    "step": "wait 0.7",
    "ok": true,
-   "ms": 68,
+   "ms": 73,
    "frames": 21,
    "readout": {
     "en": [],
@@ -55,7 +55,7 @@
   {
    "step": "gameboy_dmg01: press dpad_right 1.5",
    "ok": true,
-   "ms": 128,
+   "ms": 129,
    "frames": 45,
    "readout": {
     "en": [],
@@ -66,7 +66,7 @@
   {
    "step": "gameboy_dmg01: press A 0.3",
    "ok": true,
-   "ms": 36,
+   "ms": 41,
    "frames": 9,
    "readout": {
     "en": [],
@@ -88,7 +88,7 @@
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 100,
+   "ms": 80,
    "frames": 30,
    "readout": {
     "en": [],
@@ -118,23 +118,18 @@
      "unit": "0..1",
      "desc": "OFF/ON slide position (its tab locks the Game Pak; a Game Pak part-way in blocks it)"
     },
-    "cart_pos": {
-     "value": 0,
-     "unit": "0..1",
-     "desc": "Game Pak pulled out (fraction of 60 mm); held while ON"
-    },
-    "cart_mm": {
+    "cart_depth": {
      "value": 0,
      "unit": "mm",
-     "desc": "Game Pak travel out of the slot"
+     "desc": "how far a Game Pak is pushed into the slot (from the rom_in_gb_cart_slot_32 port; 0 = none)"
     },
     "cart_in": {
-     "value": 1,
+     "value": 0,
      "unit": "bool",
-     "desc": "Game Pak seated on the connector"
+     "desc": "a Game Pak seated on the DMG-09 connector (port field `seated`)"
     },
     "cart_boot": {
-     "value": 1,
+     "value": 0,
      "unit": "bool",
      "desc": "a Game Pak was on the bus at power-on (its header logo is read by the boot ROM)"
     },
@@ -169,9 +164,9 @@
      "desc": "BATTERY LED brightness (fed from the cells: dims as they run down)"
     },
     "phase": {
-     "value": 5,
+     "value": 4,
      "unit": "",
-     "desc": "0 off, 1 boot ROM with LCD off, 2 logo scrolling, 3 pause after the ding, 4 locked (logo check failed: no Game Pak), 5 Game Pak program running"
+     "desc": "0 off, 1 boot ROM with LCD off, 2 logo scrolling, 3 pause after the ding, 4 locked (logo check failed: no Game Pak), 5 Game Pak program running, 6 crashed (the Game Pak was pulled while running)"
     },
     "boot_t": {
      "value": 6.275000000000167,
@@ -234,7 +229,7 @@
      "desc": "greying of the undriven background at high contrast"
     },
     "prog_t": {
-     "value": 0.686666666666669,
+     "value": 0,
      "unit": "s",
      "desc": "time the Game Pak program has been running"
     },
@@ -257,6 +252,41 @@
      "value": 0,
      "unit": "",
      "desc": "joypad bits as the program reads them: R 1, L 2, U 4, D 8, A 16, B 32, SELECT 64, START 128"
+    },
+    "emu_epoch": {
+     "value": 1,
+     "unit": "",
+     "desc": "power-on count: a change resets the emulated SoC (twin:emulator)"
+    },
+    "emu_t0": {
+     "value": 0,
+     "unit": "s",
+     "desc": "boot_t when the boot ROM hands over to the cartridge at $0100"
+    },
+    "emu_run": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "the emulated SoC runs the cartridge's ROM (on, Game Pak seated since power-on, boot done)"
+    },
+    "emu_frames": {
+     "value": 0,
+     "unit": "",
+     "desc": "emulated frames due since the hand-over: floor((boot_t - emu_t0) x 59.7275 Hz)"
+    },
+    "emu_audio": {
+     "value": 0,
+     "unit": "0..1",
+     "desc": "level of the emulated APU's output (runtime feedback emu.audio_level; 0 without an emulator)"
+    },
+    "vol_gain": {
+     "value": 0.25,
+     "unit": "0..1",
+     "desc": "speaker gain of the VOL wheel (audio taper, 0 when off)"
+    },
+    "hp_mw": {
+     "value": 0,
+     "unit": "mW",
+     "desc": "PHONES output power per channel into 32 ohm (est.)"
     },
     "a_prev": {
      "value": 0,
