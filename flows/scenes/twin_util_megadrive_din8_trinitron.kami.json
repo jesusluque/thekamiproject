@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_megadrive_din8_trinitron.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 1.59,
+ "seconds": 1.739,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "sony_trinitron: press power",
    "ok": true,
-   "ms": 15,
+   "ms": 17,
    "frames": 5,
    "readout": {
     "en": [
@@ -44,7 +44,7 @@
   {
    "step": "wait 0.333",
    "ok": true,
-   "ms": 11,
+   "ms": 14,
    "frames": 10,
    "readout": {
     "en": [
@@ -59,7 +59,7 @@
   {
    "step": "megadrive_1601: set power 1",
    "ok": true,
-   "ms": 6,
+   "ms": 4,
    "frames": 0,
    "readout": {
     "en": [
@@ -74,7 +74,7 @@
   {
    "step": "wait 3.4",
    "ok": true,
-   "ms": 38,
+   "ms": 41,
    "frames": 102,
    "readout": {
     "en": [
@@ -93,7 +93,7 @@
   {
    "step": "sony_trinitron: press input_video",
    "ok": true,
-   "ms": 4,
+   "ms": 5,
    "frames": 5,
    "readout": {
     "en": [
@@ -129,7 +129,7 @@
   {
    "step": "util_din8_to_rca: set seated 0",
    "ok": true,
-   "ms": 2,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -144,7 +144,7 @@
   {
    "step": "wait 1.9",
    "ok": true,
-   "ms": 20,
+   "ms": 22,
    "frames": 57,
    "readout": {
     "en": [

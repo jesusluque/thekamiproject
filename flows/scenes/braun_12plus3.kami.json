@@ -1,7 +1,7 @@
 {
  "scene": "braun_12plus3.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 0.87,
+ "seconds": 1.083,
  "ok": true,
  "steps": [
   {
@@ -11,7 +11,7 @@
   {
    "step": "braun_et66.set_case {\"value\": 1, \"over\": 0.8}",
    "ok": true,
-   "ms": 40,
+   "ms": 49,
    "frames": 39,
    "readout": {
     "en": [
@@ -26,7 +26,7 @@
   {
    "step": "braun_et66.press_k_on {}",
    "ok": true,
-   "ms": 12,
+   "ms": 14,
    "frames": 20,
    "readout": {
     "en": [
@@ -41,7 +41,7 @@
   {
    "step": "braun_et66.type_keys {\"keys\": \"12+3=\"}",
    "ok": true,
-   "ms": 28,
+   "ms": 35,
    "frames": 60,
    "readout": {
     "en": [
@@ -56,7 +56,7 @@
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 16,
+   "ms": 19,
    "frames": 30,
    "readout": {
     "en": [

@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_casio_cr2016.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 0.518,
+ "seconds": 0.535,
  "ok": true,
  "steps": [
   {
@@ -19,7 +19,7 @@
   {
    "step": "util_battery_cr2016: set load_current 0.000003",
    "ok": true,
-   "ms": 5,
+   "ms": 4,
    "frames": 3,
    "readout": {
     "en": [
@@ -38,7 +38,7 @@
   {
    "step": "wait 5.9",
    "ok": true,
-   "ms": 33,
+   "ms": 36,
    "frames": 177,
    "readout": {
     "en": [

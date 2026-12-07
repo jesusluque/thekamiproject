@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_dx7_tivoli.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 2.995,
+ "seconds": 3.239,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "yamaha_dx7: set power 1",
    "ok": true,
-   "ms": 27,
+   "ms": 23,
    "frames": 0,
    "readout": {
     "en": [
@@ -44,7 +44,7 @@
   {
    "step": "tivoli_model_one: set source 1 over 0.2",
    "ok": true,
-   "ms": 51,
+   "ms": 52,
    "frames": 6,
    "readout": {
     "en": [
@@ -59,7 +59,7 @@
   {
    "step": "tivoli_model_one: set volume 0.5 over 0.2",
    "ok": true,
-   "ms": 41,
+   "ms": 44,
    "frames": 6,
    "readout": {
     "en": [
@@ -74,7 +74,7 @@
   {
    "step": "wait 0.5",
    "ok": true,
-   "ms": 89,
+   "ms": 104,
    "frames": 15,
    "readout": {
     "en": [
@@ -91,7 +91,7 @@
   {
    "step": "yamaha_dx7: set key_60 1 over 0.05",
    "ok": true,
-   "ms": 20,
+   "ms": 24,
    "frames": 2,
    "readout": {
     "en": [
@@ -110,7 +110,7 @@
   {
    "step": "wait 0.95",
    "ok": true,
-   "ms": 161,
+   "ms": 181,
    "frames": 29,
    "readout": {
     "en": [
@@ -129,7 +129,7 @@
   {
    "step": "yamaha_dx7: set key_60 0 over 0.05",
    "ok": true,
-   "ms": 22,
+   "ms": 23,
    "frames": 2,
    "readout": {
     "en": [
@@ -148,7 +148,7 @@
   {
    "step": "wait 3.95",
    "ok": true,
-   "ms": 643,
+   "ms": 692,
    "frames": 119,
    "readout": {
     "en": [

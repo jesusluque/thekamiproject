@@ -1,7 +1,7 @@
 {
  "scene": "zx_on_jvc.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 1.671,
+ "seconds": 1.793,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "zx_spectrum.toggle_power {\"on\": true}",
    "ok": true,
-   "ms": 35,
+   "ms": 36,
    "frames": 15,
    "readout": {
     "en": [
@@ -44,7 +44,7 @@
   {
    "step": "jvc_c1455.press_main_power {}",
    "ok": true,
-   "ms": 28,
+   "ms": 30,
    "frames": 20,
    "readout": {
     "en": [
@@ -63,7 +63,7 @@
   {
    "step": "jvc_c1455.set_band {\"value\": 1, \"over\": 0.3}",
    "ok": true,
-   "ms": 49,
+   "ms": 36,
    "frames": 24,
    "readout": {
     "en": [
@@ -82,7 +82,7 @@
   {
    "step": "jvc_c1455.set_tuning {\"value\": 0.28869, \"over\": 0.8}",
    "ok": true,
-   "ms": 49,
+   "ms": 62,
    "frames": 39,
    "readout": {
     "en": [
@@ -101,7 +101,7 @@
   {
    "step": "wait 6",
    "ok": true,
-   "ms": 193,
+   "ms": 219,
    "frames": 180,
    "readout": {
     "en": [

@@ -133,11 +133,12 @@ export class World {
   }
 
   /** The names a drive or gate expression sees, as kami engine's source_names: the origin source's fields (scaled)
-   * and `active`, the origin's own out-port. */
+   * and `active` as the link delivers it, cut by any passthrough hop that is not passing (so no power means off
+   * also when a box in between cuts it). */
   sourceNames(l) {
     const o = this.origin(l), S = o.src.tw.S;
     const names = Object.fromEntries(Object.entries(o.sport.fields || {}).map(([f, d]) => [f, fieldValue(S, d, 0) || 0]));
-    names.active = o.sport.active ? (Number(S[o.sport.active]) > 0.5 ? 1 : 0) : 1;
+    names.active = this.linkPayload(l).active ? 1 : 0;
     return names;
   }
 

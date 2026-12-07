@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_transformer_jvc.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 1.232,
+ "seconds": 1.356,
  "ok": true,
  "steps": [
   {
@@ -46,7 +46,7 @@
   {
    "step": "wait 0.033",
    "ok": true,
-   "ms": 7,
+   "ms": 8,
    "frames": 1,
    "readout": {
     "en": [
@@ -101,7 +101,7 @@
   {
    "step": "wait 5.5",
    "ok": true,
-   "ms": 82,
+   "ms": 85,
    "frames": 165,
    "readout": {
     "en": [
@@ -118,7 +118,7 @@
   {
    "step": "util_mains_230v_50hz: set switch 0",
    "ok": true,
-   "ms": 2,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -135,7 +135,7 @@
   {
    "step": "wait 1.9",
    "ok": true,
-   "ms": 29,
+   "ms": 32,
    "frames": 57,
    "readout": {
     "en": [
