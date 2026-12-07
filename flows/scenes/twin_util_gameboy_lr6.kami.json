@@ -1,0 +1,464 @@
+{
+ "scene": "twin_util_gameboy_lr6.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 5.45,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open util_battery_lr6",
+   "ok": true
+  },
+  {
+   "step": "open gameboy_dmg01",
+   "ok": true
+  },
+  {
+   "step": "link util_battery_lr6.power_out_lr6 -> gameboy_dmg01.power_in_lr6",
+   "ok": true
+  },
+  {
+   "step": "util_battery_lr6: set cells 4",
+   "ok": true,
+   "ms": 29,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "Terminal voltage 6.32 V.",
+     "State of charge 1.",
+     "Supplying: 1."
+    ],
+    "es": [
+     "Tensión en bornes 6.32 V.",
+     "Estado de carga 1.",
+     "Alimentando: 1."
+    ]
+   },
+   "t": 0.1
+  },
+  {
+   "step": "util_battery_lr6: set load_current 0.07",
+   "ok": true,
+   "ms": 21,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "Terminal voltage 6.279 V.",
+     "State of charge 1.",
+     "Supplying: 1."
+    ],
+    "es": [
+     "Tensión en bornes 6.279 V.",
+     "Estado de carga 1.",
+     "Alimentando: 1."
+    ]
+   },
+   "t": 0.2
+  },
+  {
+   "step": "wait 0.3",
+   "ok": true,
+   "ms": 35,
+   "frames": 9,
+   "readout": {
+    "en": [
+     "Terminal voltage 6.278 V.",
+     "State of charge 1.",
+     "Supplying: 1."
+    ],
+    "es": [
+     "Tensión en bornes 6.278 V.",
+     "Estado de carga 1.",
+     "Alimentando: 1."
+    ]
+   },
+   "t": 0.5
+  },
+  {
+   "step": "gameboy_dmg01: set power 1",
+   "ok": true,
+   "ms": 10,
+   "frames": 0,
+   "readout": {
+    "en": [],
+    "es": []
+   },
+   "t": 0.5
+  },
+  {
+   "step": "wait 1.4",
+   "ok": true,
+   "ms": 134,
+   "frames": 42,
+   "readout": {
+    "en": [
+     "Terminal voltage 6.278 V.",
+     "State of charge 1.",
+     "Supplying: 1."
+    ],
+    "es": [
+     "Tensión en bornes 6.278 V.",
+     "Estado de carga 1.",
+     "Alimentando: 1."
+    ]
+   },
+   "t": 1.9
+  },
+  {
+   "step": "util_battery_lr6: set time_scale 200000",
+   "ok": true,
+   "ms": 26,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "Terminal voltage 5.88 V.",
+     "State of charge 0.924.",
+     "Supplying: 1."
+    ],
+    "es": [
+     "Tensión en bornes 5.88 V.",
+     "Estado de carga 0.924.",
+     "Alimentando: 1."
+    ]
+   },
+   "t": 2
+  },
+  {
+   "step": "wait 9.9",
+   "ok": true,
+   "ms": 766,
+   "frames": 297,
+   "readout": {
+    "en": [
+     "Terminal voltage 3.634 V.",
+     "State of charge 0.00573.",
+     "Supplying: 0."
+    ],
+    "es": [
+     "Tensión en bornes 3.634 V.",
+     "Estado de carga 0.00573.",
+     "Alimentando: 0."
+    ]
+   },
+   "t": 11.9
+  }
+ ],
+ "links": {
+  "links": [
+   {
+    "from": "util_battery_lr6.power_out_lr6",
+    "to": "gameboy_dmg01.power_in_lr6",
+    "kind": "power",
+    "channel": [
+     "power_in_lr6.voltage",
+     "power_in_lr6.powered"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "power_in_lr6",
+     "kind": "power",
+     "direction": "in",
+     "linked": [
+      "util_battery_lr6.power_out_lr6"
+     ],
+     "receiving": false,
+     "why": "util_battery_lr6.power_out_lr6 is not transmitting"
+    }
+   }
+  ]
+ },
+ "objects": {
+  "util_battery_lr6": {
+   "t": 11.9,
+   "readout": {
+    "en": [
+     "Terminal voltage 3.634 V.",
+     "State of charge 0.00573.",
+     "Supplying: 0."
+    ],
+    "es": [
+     "Tensión en bornes 3.634 V.",
+     "Estado de carga 0.00573.",
+     "Alimentando: 0."
+    ]
+   },
+   "states": {
+    "cells_n": {
+     "value": 4,
+     "unit": "count",
+     "desc": "batteries in series"
+    },
+    "soc": {
+     "value": 0.00572674074077914,
+     "unit": "1",
+     "desc": "state of charge, 1 fresh .. 0 flat"
+    },
+    "charge_set": {
+     "value": 1,
+     "unit": "1",
+     "desc": "the CHARGE value last applied"
+    },
+    "ocv_cell": {
+     "value": 0.9085901111111687,
+     "unit": "V",
+     "desc": "open-circuit voltage of one battery at this state of charge"
+    },
+    "cell_voltage": {
+     "value": 0.9085901111111687,
+     "unit": "V",
+     "desc": "terminal voltage of one battery under load"
+    },
+    "voltage": {
+     "value": 3.634360444444675,
+     "unit": "V",
+     "desc": "terminal voltage of the series string under load"
+    },
+    "electric_current": {
+     "value": 0,
+     "unit": "A",
+     "desc": "current drawn"
+    },
+    "used_charge": {
+     "value": 2485.683148148052,
+     "unit": "mA h",
+     "desc": "charge taken out"
+    },
+    "powered": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while the batteries supply"
+    },
+    "load_linked": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while a device tap is linked into LOAD_IN_PROBE"
+    },
+    "time_left": {
+     "value": -1,
+     "unit": "s",
+     "desc": "time to flat at this current (-1 with no load); real seconds, before TIME SCALE"
+    },
+    "power": {
+     "value": 0,
+     "unit": "W",
+     "desc": "power delivered"
+    },
+    "flat": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 once the end-point voltage is reached (latched until other batteries go in)"
+    }
+   }
+  },
+  "gameboy_dmg01": {
+   "t": 11.9,
+   "readout": {
+    "en": [],
+    "es": []
+   },
+   "states": {
+    "on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "powered: slide ON and the cells above ~3.6 V (3.7 V to start)"
+    },
+    "slide": {
+     "value": 0.9999999999999987,
+     "unit": "0..1",
+     "desc": "OFF/ON slide position (its tab locks the Game Pak; a Game Pak part-way in blocks it)"
+    },
+    "cart_depth": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "how far a Game Pak is pushed into the slot (from the rom_in_gb_cart_slot_32 port; 0 = none)"
+    },
+    "cart_in": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "a Game Pak seated on the DMG-09 connector (port field `seated`)"
+    },
+    "cart_boot": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "a Game Pak was on the bus at power-on (its header logo is read by the boot ROM)"
+    },
+    "bat_set": {
+     "value": 1,
+     "unit": "0..1",
+     "desc": "charge of the cells put in (BATTERIES control)"
+    },
+    "bat_q": {
+     "value": 0.00007588541438298432,
+     "unit": "0..1",
+     "desc": "fraction of the cells' capacity used"
+    },
+    "bat_V": {
+     "value": 6.297010607170657,
+     "unit": "V",
+     "desc": "pack voltage, 4 x LR6 in series under load"
+    },
+    "I_mA": {
+     "value": 47.64165390770948,
+     "unit": "mA",
+     "desc": "supply current drawn from the cells"
+    },
+    "P_mW": {
+     "value": 300,
+     "unit": "mW",
+     "desc": "consumption (rating 700 mW)"
+    },
+    "led": {
+     "value": 0.9949138511439506,
+     "unit": "0..1",
+     "desc": "BATTERY LED brightness (fed from the cells: dims as they run down)"
+    },
+    "phase": {
+     "value": 4,
+     "unit": "",
+     "desc": "0 off, 1 boot ROM with LCD off, 2 logo scrolling, 3 pause after the ding, 4 locked (logo check failed: no Game Pak), 5 Game Pak program running, 6 crashed (the Game Pak was pulled while running)"
+    },
+    "boot_t": {
+     "value": 11.373333333334298,
+     "unit": "s",
+     "desc": "time since power-on"
+    },
+    "boot_k": {
+     "value": 132,
+     "unit": "",
+     "desc": "boot ROM scroll-loop passes (100 scroll + 32 pause)"
+    },
+    "scy": {
+     "value": 0,
+     "unit": "px",
+     "desc": "SCY scroll register during the boot (100 -> 0)"
+    },
+    "snd_hz": {
+     "value": 2080.5079365079364,
+     "unit": "Hz",
+     "desc": "sound channel 1 frequency"
+    },
+    "snd_t": {
+     "value": 0.703333333333336,
+     "unit": "s",
+     "desc": "time since the last note started"
+    },
+    "snd_step": {
+     "value": 0.046875,
+     "unit": "s",
+     "desc": "envelope step of the note"
+    },
+    "snd_on": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "channel 1 sounding"
+    },
+    "env": {
+     "value": 0,
+     "unit": "0..15",
+     "desc": "channel 1 volume envelope"
+    },
+    "spk_level": {
+     "value": 0,
+     "unit": "0..1",
+     "desc": "speaker drive (envelope x VOL wheel, audio taper)"
+    },
+    "spk_dB": {
+     "value": 0,
+     "unit": "dB SPL",
+     "desc": "speaker level at 10 cm (0 = silent)"
+    },
+    "lcd_dark": {
+     "value": 0.8499999999999968,
+     "unit": "0..1",
+     "desc": "darkness of the driven LCD pixels (CONTRAST wheel, supply)"
+    },
+    "lcd_bg": {
+     "value": 0,
+     "unit": "0..1",
+     "desc": "greying of the undriven background at high contrast"
+    },
+    "prog_t": {
+     "value": 0,
+     "unit": "s",
+     "desc": "time the Game Pak program has been running"
+    },
+    "spr_x": {
+     "value": 74,
+     "unit": "px",
+     "desc": "test sprite x (LCD px, left edge)"
+    },
+    "spr_y": {
+     "value": 62,
+     "unit": "px",
+     "desc": "test sprite y (LCD px, top edge)"
+    },
+    "spr_inv": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "SELECT: inner shades of the sprite swapped"
+    },
+    "joy": {
+     "value": 0,
+     "unit": "",
+     "desc": "joypad bits as the program reads them: R 1, L 2, U 4, D 8, A 16, B 32, SELECT 64, START 128"
+    },
+    "emu_epoch": {
+     "value": 1,
+     "unit": "",
+     "desc": "power-on count: a change resets the emulated SoC (twin:emulator)"
+    },
+    "emu_t0": {
+     "value": 0,
+     "unit": "s",
+     "desc": "boot_t when the boot ROM hands over to the cartridge at $0100"
+    },
+    "emu_run": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "the emulated SoC runs the cartridge's ROM (on, Game Pak seated since power-on, boot done)"
+    },
+    "emu_frames": {
+     "value": 0,
+     "unit": "",
+     "desc": "emulated frames due since the hand-over: floor((boot_t - emu_t0) x 59.7275 Hz)"
+    },
+    "emu_audio": {
+     "value": 0,
+     "unit": "0..1",
+     "desc": "level of the emulated APU's output (runtime feedback emu.audio_level; 0 without an emulator)"
+    },
+    "vol_gain": {
+     "value": 0.25,
+     "unit": "0..1",
+     "desc": "speaker gain of the VOL wheel (audio taper, 0 when off)"
+    },
+    "hp_mw": {
+     "value": 0,
+     "unit": "mW",
+     "desc": "PHONES output power per channel into 32 ohm (est.)"
+    },
+    "a_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "edge memory"
+    },
+    "b_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "edge memory"
+    },
+    "sel_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "edge memory"
+    },
+    "st_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "edge memory"
+    }
+   }
+  }
+ },
+ "console_errors": []
+}

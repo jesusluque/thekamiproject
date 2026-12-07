@@ -1,0 +1,263 @@
+{
+ "scene": "twin_util_casio_cr2016.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 0.869,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open util_battery_cr2016",
+   "ok": true
+  },
+  {
+   "step": "open casio_f91w",
+   "ok": true
+  },
+  {
+   "step": "link util_battery_cr2016.power_out_cr2016 -> casio_f91w.power_in_cr2016",
+   "ok": true
+  },
+  {
+   "step": "util_battery_cr2016: set load_current 0.000003",
+   "ok": true,
+   "ms": 10,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "Terminal voltage 3.2 V.",
+     "State of charge 1.",
+     "Supplying: 1."
+    ],
+    "es": [
+     "Tensión en bornes 3.2 V.",
+     "Estado de carga 1.",
+     "Alimentando: 1."
+    ]
+   },
+   "t": 0.1
+  },
+  {
+   "step": "wait 5.9",
+   "ok": true,
+   "ms": 31,
+   "frames": 177,
+   "readout": {
+    "en": [
+     "Terminal voltage 3.2 V.",
+     "State of charge 1.",
+     "Supplying: 1."
+    ],
+    "es": [
+     "Tensión en bornes 3.2 V.",
+     "Estado de carga 1.",
+     "Alimentando: 1."
+    ]
+   },
+   "t": 6
+  }
+ ],
+ "links": {
+  "links": [
+   {
+    "from": "util_battery_cr2016.power_out_cr2016",
+    "to": "casio_f91w.power_in_cr2016",
+    "kind": "power",
+    "channel": [
+     "power_in_cr2016.voltage",
+     "power_in_cr2016.powered"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "power_in_cr2016",
+     "kind": "power",
+     "direction": "in",
+     "linked": [
+      "util_battery_cr2016.power_out_cr2016"
+     ],
+     "receiving": true,
+     "payload": {
+      "from": "util_battery_cr2016.power_out_cr2016",
+      "kind": "power",
+      "carrier": {},
+      "active": true,
+      "fields": {
+       "voltage": 3.199939889830238,
+       "electric_current": 0.000003,
+       "powered": 1,
+       "state_of_charge": 0.9999999449151189
+      }
+     }
+    }
+   }
+  ]
+ },
+ "objects": {
+  "util_battery_cr2016": {
+   "t": 6,
+   "readout": {
+    "en": [
+     "Terminal voltage 3.2 V.",
+     "State of charge 1.",
+     "Supplying: 1."
+    ],
+    "es": [
+     "Tensión en bornes 3.2 V.",
+     "Estado de carga 1.",
+     "Alimentando: 1."
+    ]
+   },
+   "states": {
+    "cells_n": {
+     "value": 1,
+     "unit": "count",
+     "desc": "batteries in series"
+    },
+    "soc": {
+     "value": 0.9999999449151189,
+     "unit": "1",
+     "desc": "state of charge, 1 fresh .. 0 flat"
+    },
+    "charge_set": {
+     "value": 1,
+     "unit": "1",
+     "desc": "the CHARGE value last applied"
+    },
+    "ocv_cell": {
+     "value": 3.199999889830238,
+     "unit": "V",
+     "desc": "open-circuit voltage of one battery at this state of charge"
+    },
+    "cell_voltage": {
+     "value": 3.199939889830238,
+     "unit": "V",
+     "desc": "terminal voltage of one battery under load"
+    },
+    "voltage": {
+     "value": 3.199939889830238,
+     "unit": "V",
+     "desc": "terminal voltage of the series string under load"
+    },
+    "electric_current": {
+     "value": 0.000003,
+     "unit": "A",
+     "desc": "current drawn"
+    },
+    "used_charge": {
+     "value": 0.00000495763929908577,
+     "unit": "mA h",
+     "desc": "charge taken out"
+    },
+    "powered": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 while the batteries supply"
+    },
+    "load_linked": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while a device tap is linked into LOAD_IN_PROBE"
+    },
+    "time_left": {
+     "value": 107999994.05083285,
+     "unit": "s",
+     "desc": "time to flat at this current (-1 with no load); real seconds, before TIME SCALE"
+    },
+    "power": {
+     "value": 0.000009599819669490714,
+     "unit": "W",
+     "desc": "power delivered"
+    },
+    "flat": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 once the end-point voltage is reached (latched until other batteries go in)"
+    }
+   }
+  },
+  "casio_f91w": {
+   "t": 6,
+   "readout": {
+    "en": [
+     "The watch is in timekeeping mode (57194 s since midnight; 24-hour format = 1).",
+     "Stopwatch: 0.00 s (running = 0).",
+     "Daily alarm armed = 1.",
+     "Charge drawn from the cell: 0.000002501 mAh; battery at 3.000 V."
+    ],
+    "es": [
+     "The watch is in timekeeping mode (57194 s since midnight; 24-hour format = 1).",
+     "Stopwatch: 0.00 s (running = 0).",
+     "Daily alarm armed = 1.",
+     "Charge drawn from the cell: 0.000002501 mAh; battery at 3.000 V."
+    ]
+   },
+   "states": {
+    "clock_s": {
+     "value": 57194.00166665479,
+     "unit": "s",
+     "desc": "time of day (15:53:08 as on the reference photo)"
+    },
+    "mode_idx": {
+     "value": 0,
+     "unit": "",
+     "desc": "0 timekeeping, 1 daily alarm, 2 stopwatch, 3 time setting"
+    },
+    "fmt24": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "24-hour format (24H mark)"
+    },
+    "alarm_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "daily alarm armed (alarm-on mark)"
+    },
+    "sw_run": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "stopwatch running"
+    },
+    "sw_s": {
+     "value": 0,
+     "unit": "s",
+     "desc": "stopwatch time (1/100 s, max 59'59.99\")"
+    },
+    "lit": {
+     "value": 0,
+     "unit": "",
+     "desc": "LCD illumination (LED) 0..1"
+    },
+    "beep": {
+     "value": 0,
+     "unit": "",
+     "desc": "buzzer (key-confirm beep / alarm)"
+    },
+    "battery_V": {
+     "value": 2.999999991664352,
+     "unit": "V",
+     "desc": "CR2016 terminal voltage"
+    },
+    "current_uA": {
+     "value": 1.5,
+     "unit": "uA",
+     "desc": "supply current (1.5 uA running, ~10 mA with the LED)"
+    },
+    "used_mAh": {
+     "value": 0.0000025006944444444075,
+     "unit": "mAh",
+     "desc": "charge drawn from the 90 mAh cell"
+    },
+    "m_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "edge memory MODE"
+    },
+    "a_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "edge memory A"
+    }
+   }
+  }
+ },
+ "console_errors": []
+}

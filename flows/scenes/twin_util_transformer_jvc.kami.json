@@ -1,0 +1,476 @@
+{
+ "scene": "twin_util_transformer_jvc.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 1.349,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open util_mains_230v_50hz",
+   "ok": true
+  },
+  {
+   "step": "open util_transformer_230_120",
+   "ok": true
+  },
+  {
+   "step": "open jvc_c1455",
+   "ok": true
+  },
+  {
+   "step": "link util_mains_230v_50hz.power_out_cee7_3 -> util_transformer_230_120.power_in_cee7_7",
+   "ok": true
+  },
+  {
+   "step": "link util_transformer_230_120.power_out_nema5_15 -> jvc_c1455.power_in_nema1_15",
+   "ok": true
+  },
+  {
+   "step": "jvc_c1455: press main_power",
+   "ok": true,
+   "ms": 22,
+   "frames": 5,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 3 cd/m²; mains power 55 W.",
+     "The tuner is at 195 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 3 cd/m²; mains power 55 W.",
+     "The tuner is at 195 MHz."
+    ]
+   },
+   "t": 0.166666667
+  },
+  {
+   "step": "wait 0.033",
+   "ok": true,
+   "ms": 7,
+   "frames": 1,
+   "readout": {
+    "en": [
+     "Socket voltage 230 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 230 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 0.2
+  },
+  {
+   "step": "jvc_c1455: set band 0",
+   "ok": true,
+   "ms": 7,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 8 cd/m²; mains power 55 W.",
+     "The tuner is at 71 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 8 cd/m²; mains power 55 W.",
+     "The tuner is at 71 MHz."
+    ]
+   },
+   "t": 0.3
+  },
+  {
+   "step": "jvc_c1455: set tuning 0.21324 over 0.2",
+   "ok": true,
+   "ms": 7,
+   "frames": 6,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 15 cd/m²; mains power 56 W.",
+     "The tuner is at 61 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 15 cd/m²; mains power 56 W.",
+     "The tuner is at 61 MHz."
+    ]
+   },
+   "t": 0.5
+  },
+  {
+   "step": "wait 5.5",
+   "ok": true,
+   "ms": 86,
+   "frames": 165,
+   "readout": {
+    "en": [
+     "Socket voltage 230 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 230 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 6
+  },
+  {
+   "step": "util_mains_230v_50hz: set switch 0",
+   "ok": true,
+   "ms": 3,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "Socket voltage 230 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 230 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 6
+  },
+  {
+   "step": "wait 1.9",
+   "ok": true,
+   "ms": 30,
+   "frames": 57,
+   "readout": {
+    "en": [
+     "Socket voltage 0 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 0 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 7.9
+  }
+ ],
+ "links": {
+  "links": [
+   {
+    "from": "util_mains_230v_50hz.power_out_cee7_3",
+    "to": "util_transformer_230_120.power_in_cee7_7",
+    "kind": "power",
+    "channel": [
+     "power_in_cee7_7.voltage",
+     "power_in_cee7_7.frequency",
+     "power_in_cee7_7.powered"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "power_in_cee7_7",
+     "kind": "power",
+     "direction": "in",
+     "linked": [
+      "util_mains_230v_50hz.power_out_cee7_3"
+     ],
+     "receiving": false,
+     "why": "util_mains_230v_50hz.power_out_cee7_3 is not transmitting"
+    }
+   },
+   {
+    "from": "util_transformer_230_120.power_out_nema5_15",
+    "to": "jvc_c1455.power_in_nema1_15",
+    "kind": "power",
+    "channel": [
+     "power_in_nema1_15.voltage",
+     "power_in_nema1_15.frequency",
+     "power_in_nema1_15.powered"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "power_in_nema1_15",
+     "kind": "power",
+     "direction": "in",
+     "linked": [
+      "util_transformer_230_120.power_out_nema5_15"
+     ],
+     "receiving": false,
+     "why": "util_transformer_230_120.power_out_nema5_15 is not transmitting"
+    }
+   }
+  ]
+ },
+ "objects": {
+  "util_mains_230v_50hz": {
+   "t": 7.9,
+   "readout": {
+    "en": [
+     "Socket voltage 0 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 0 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "states": {
+    "voltage": {
+     "value": 0,
+     "unit": "V",
+     "desc": "rms voltage at the socket (0 when off or tripped)"
+    },
+    "frequency": {
+     "value": 0,
+     "unit": "Hz",
+     "desc": "mains frequency (0 when off)"
+    },
+    "electric_current": {
+     "value": 0,
+     "unit": "A",
+     "desc": "rms current drawn"
+    },
+    "power": {
+     "value": 0,
+     "unit": "W",
+     "desc": "power delivered (voltage x current, resistive load)"
+    },
+    "powered": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while the socket is live"
+    },
+    "tripped": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 after the breaker tripped (until RESET)"
+    },
+    "overload": {
+     "value": 0,
+     "unit": "s",
+     "desc": "overload integral of (I/I_rated)^2 - 1 (trips above the limit)"
+    },
+    "reset_prev": {
+     "value": 0,
+     "unit": "1",
+     "desc": "RESET last frame (edge detection)"
+    },
+    "load_linked": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while a device tap is linked into LOAD_IN_PROBE"
+    },
+    "load_ratio": {
+     "value": 0,
+     "unit": "1",
+     "desc": "current / rated current"
+    }
+   }
+  },
+  "util_transformer_230_120": {
+   "t": 7.9,
+   "readout": {
+    "en": [
+     "Output 0 V.",
+     "Blown: 0."
+    ],
+    "es": [
+     "Salida 0 V.",
+     "Fundido: 0."
+    ]
+   },
+   "states": {
+    "input_voltage": {
+     "value": 0,
+     "unit": "V",
+     "desc": "mains voltage on the plug (0 unplugged)"
+    },
+    "input_frequency": {
+     "value": 0,
+     "unit": "Hz",
+     "desc": "mains frequency on the plug"
+    },
+    "input_linked": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 while a mains utility is linked (else the assumed supply)"
+    },
+    "input_ok": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while the input is in range and nothing blew or cut out"
+    },
+    "voltage": {
+     "value": 0,
+     "unit": "V",
+     "desc": "output voltage (rms for AC)"
+    },
+    "frequency": {
+     "value": 0,
+     "unit": "Hz",
+     "desc": "output frequency (AC output only; 0 for DC)"
+    },
+    "electric_current": {
+     "value": 0,
+     "unit": "A",
+     "desc": "output current"
+    },
+    "power": {
+     "value": 0,
+     "unit": "W",
+     "desc": "output power"
+    },
+    "input_power": {
+     "value": 0,
+     "unit": "W",
+     "desc": "power drawn from the mains"
+    },
+    "input_current": {
+     "value": 0,
+     "unit": "A",
+     "desc": "rms current drawn from the mains"
+    },
+    "efficiency": {
+     "value": 0,
+     "unit": "1",
+     "desc": "output / input power"
+    },
+    "powered": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while the output is live"
+    },
+    "blown": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 after an over-voltage blew the primary fuse (until RESET)"
+    },
+    "overload": {
+     "value": 0,
+     "unit": "s",
+     "desc": "overload integral of (I/I_rated)^2 - 1"
+    },
+    "cutout": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 after the overload cut-out opened (until unplugged or RESET)"
+    },
+    "reset_prev": {
+     "value": 0,
+     "unit": "1",
+     "desc": "RESET last frame (edge detection)"
+    },
+    "load_linked": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while a device tap is linked into LOAD_IN_PROBE"
+    }
+   }
+  },
+  "jvc_c1455": {
+   "t": 7.9,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 74 cd/m²; mains power 63 W.",
+     "The tuner is at 61 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 74 cd/m²; mains power 63 W.",
+     "The tuner is at 61 MHz."
+    ]
+   },
+   "states": {
+    "mains": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "MAIN POWER latched on"
+    },
+    "standby_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "POWER (stand-by) state; the set remembers ON"
+    },
+    "tv_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "picture and sound on"
+    },
+    "channel": {
+     "value": 4,
+     "unit": "",
+     "desc": "memorised channel number"
+    },
+    "volume_level": {
+     "value": 0.35,
+     "unit": "",
+     "desc": "volume 0..1 (on-screen bar)"
+    },
+    "screen_luminance": {
+     "value": 74.40733940385701,
+     "unit": "cd/m2",
+     "desc": "peak white luminance (quick-start tube: picture in ~5 s; gone ~0.1 s after switch-off)"
+    },
+    "cathode_warm": {
+     "value": 0.992834960226721,
+     "unit": "-",
+     "desc": "cathode emission 0..1 (warm-up after switch-on)"
+    },
+    "color_saturation": {
+     "value": 1,
+     "unit": "",
+     "desc": "saturation multiplier 0..2"
+    },
+    "hue_shift": {
+     "value": 0,
+     "unit": "",
+     "desc": "hue shift (turns)"
+    },
+    "tuned_mhz": {
+     "value": 61.25016,
+     "unit": "MHz",
+     "desc": "tuner frequency set by band + TUNING VR"
+    },
+    "audio_w": {
+     "value": 0.147,
+     "unit": "W",
+     "desc": "audio output (1.2 W max, manual p.1)"
+    },
+    "power_draw_w": {
+     "value": 63.104880728462845,
+     "unit": "W",
+     "desc": "mains power (87 W max, 60 W avg; rating plate)"
+    },
+    "temp_c": {
+     "value": 22.16049987411886,
+     "unit": "degC",
+     "desc": "air temperature inside the cabinet"
+    },
+    "led_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "LED channel display lit"
+    },
+    "m_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous MAIN POWER state (edge detection)"
+    },
+    "p_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous POWER state"
+    },
+    "cu_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous CHANNEL + state"
+    },
+    "cd_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous CHANNEL - state"
+    }
+   }
+  }
+ },
+ "console_errors": []
+}

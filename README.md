@@ -90,7 +90,12 @@ script: ["<id>.<tool> {json}", "<id>: <script line>", "wait <seconds>"]}`.
 ```sh
 node bin/kami-scene.mjs flows/scenes/zx_on_jvc.json [more.json…]     # writes <name>.kami.json beside each
 node bin/kami-scene.mjs flows/scenes/zx_on_jvc.json --film out/zx.mp4  # one scene, filmed with the app
+node bin/kami-arch-scene.mjs flows/scenes <archetype>/examples/twin-util-*.arch   # Archetype twinfunction chains as scenes
 ```
+
+`flows/scenes/twin_util_*.json` are Archetype's ten utility-twin examples (supplies, batteries, adapters, RF switch,
+PAL→NTSC, the telephone exchange) converted this way: objects in a row by their size, links from the nodes'
+`# port` lines, the nodes' timed scripts on one clock.
 
 The result has every step (frames, time, readout), the links, each object's final states and readout, and the page's
 console errors. `flows/scenes/` holds kami's own; `flows/kami-night-twins.arch` is the same objects as Twin Function
@@ -114,6 +119,7 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | `bin/kami-mcp.mjs` | the MCP server (stdio) |
 | `bin/kami-film.mjs` | films of the app playing an object's demo |
 | `bin/kami-scene.mjs` | runs (and films) a scene shared with Archetype |
+| `bin/kami-arch-scene.mjs` | an Archetype flow of twinfunction nodes as a kami scene |
 | `web/core/usda.js` | USDA / USDC layers, composed, to twin block; works around three's parser (`'''` and brackets inside strings) and reads the big mesh arrays itself, about twice as fast |
 | `web/core/twin.js` | the twin in three.js: scene, effects, forward kinematics |
 | `web/core/script.js` | twin_runtime's input-script grammar |
