@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_megadrive_din8_trinitron.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 3.482,
+ "seconds": 2.773,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "sony_trinitron: press power",
    "ok": true,
-   "ms": 17,
+   "ms": 18,
    "frames": 5,
    "readout": {
     "en": [
@@ -74,7 +74,7 @@
   {
    "step": "wait 3.4",
    "ok": true,
-   "ms": 41,
+   "ms": 50,
    "frames": 102,
    "readout": {
     "en": [
@@ -93,7 +93,7 @@
   {
    "step": "sony_trinitron: press input_video",
    "ok": true,
-   "ms": 5,
+   "ms": 6,
    "frames": 5,
    "readout": {
     "en": [
@@ -110,7 +110,7 @@
   {
    "step": "wait 1.833",
    "ok": true,
-   "ms": 22,
+   "ms": 26,
    "frames": 55,
    "readout": {
     "en": [
@@ -129,7 +129,7 @@
   {
    "step": "util_din8_to_rca: set seated 0",
    "ok": true,
-   "ms": 3,
+   "ms": 4,
    "frames": 0,
    "readout": {
     "en": [
@@ -144,7 +144,7 @@
   {
    "step": "wait 1.9",
    "ok": true,
-   "ms": 23,
+   "ms": 28,
    "frames": 57,
    "readout": {
     "en": [
@@ -220,7 +220,7 @@
       "util_din8_to_rca.video_out_rca"
      ],
      "receiving": false,
-     "why": "megadrive_1601.av_out_din8 is not transmitting"
+     "why": "util_din8_to_rca.video_out_rca is not passing (passing = 0)"
     }
    }
   ]

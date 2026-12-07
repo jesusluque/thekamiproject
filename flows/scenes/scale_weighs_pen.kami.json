@@ -1,7 +1,7 @@
 {
  "scene": "scale_weighs_pen.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 6.585,
+ "seconds": 9.563,
  "ok": true,
  "steps": [
   {
@@ -19,7 +19,7 @@
   {
    "step": "wait 3",
    "ok": true,
-   "ms": 75,
+   "ms": 183,
    "frames": 90,
    "readout": {
     "en": [

@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_mx_mac.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 2.354,
+ "seconds": 3.03,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "mac128k: set power 1",
    "ok": true,
-   "ms": 24,
+   "ms": 87,
    "frames": 0,
    "readout": {
     "en": [
@@ -46,7 +46,7 @@
   {
    "step": "wait 0.9",
    "ok": true,
-   "ms": 27,
+   "ms": 38,
    "frames": 27,
    "readout": {
     "en": [
@@ -65,7 +65,7 @@
   {
    "step": "mx_master3: set move_x 0.75",
    "ok": true,
-   "ms": 6,
+   "ms": 11,
    "frames": 3,
    "readout": {
     "en": [
@@ -84,7 +84,7 @@
   {
    "step": "wait 0.3",
    "ok": true,
-   "ms": 14,
+   "ms": 25,
    "frames": 9,
    "readout": {
     "en": [
@@ -103,7 +103,7 @@
   {
    "step": "mx_master3: set move_x 0.5",
    "ok": true,
-   "ms": 5,
+   "ms": 8,
    "frames": 3,
    "readout": {
     "en": [
@@ -122,7 +122,7 @@
   {
    "step": "wait 3.5",
    "ok": true,
-   "ms": 67,
+   "ms": 90,
    "frames": 105,
    "readout": {
     "en": [
@@ -215,6 +215,7 @@
        "channel": 1,
        "on": 1
       },
+      "origin_active": true,
       "via": "util_usb_hid_to_mac_mouse.mouse_out_de9"
      }
     }

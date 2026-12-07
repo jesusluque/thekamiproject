@@ -58,15 +58,18 @@ export class World {
    * flexo's twin_mcp Link.origin. `active` is false when any hop on the way is not passing. */
   origin(l) {
     let o = l, active = true;
-    const seen = new Set();
+    const seen = new Set(), blocked = [];
     while (o.sport.passthrough && !seen.has(o)) {
       seen.add(o);
-      if (o.sport.active && !(Number(o.src.tw.S[o.sport.active]) > 0.5)) active = false;
+      if (o.sport.active && !(Number(o.src.tw.S[o.sport.active]) > 0.5)) {
+        active = false;
+        blocked.unshift({ hop: `${o.src.id}.${o.sport.name}`, state: o.sport.active });   // in order from the origin
+      }
       const up = this.links.find((x) => x.dst === o.src && x.dport.name === o.sport.passthrough);
       if (!up) break;
       o = up;
     }
-    return { src: o.src, sport: o.sport, active };
+    return { src: o.src, sport: o.sport, active, blocked };
   }
   /** [field, definition] carried by a link: the origin's out-port fields the receiver reads. */
   fieldsOf(l) {
@@ -76,8 +79,13 @@ export class World {
   /** A link's payload as the receiver sees it: the origin's, gated by every passthrough hop. */
   linkPayload(l) {
     const o = this.origin(l), pl = this.payload(o.src, o.sport);
+    if (o.src !== l.src) {
+      // as kami engine's link_payload: whether the origin itself sends, and every passthrough hop that cuts it
+      pl.origin_active = pl.active;
+      if (o.blocked.length) pl.blocked_by = o.blocked;
+      pl.via = `${l.src.id}.${l.sport.name}`;
+    }
     if (!o.active) pl.active = false;
-    if (o.src !== l.src) pl.via = `${l.src.id}.${l.sport.name}`;
     return pl;
   }
 
@@ -294,7 +302,11 @@ export class World {
     const v = { port: port.name, kind: port.kind, direction: "in", linked: links.map((l) => `${l.src.id}.${l.sport.name}`) };
     if (!links.length) { v.receiving = false; v.why = "not connected"; return v; }
     const l = links[0], pl = this.linkPayload(l), S = dst.tw.S, why = [];
-    if (!pl.active) why.push(`${pl.from} is not transmitting`);
+    if (!pl.active) {
+      const blk = pl.blocked_by || [];
+      for (const b of blk) why.push(`${b.hop} is not passing (${b.state} = 0)`);
+      if (!(blk.length && pl.origin_active !== false)) why.push(`${pl.from} is not transmitting`);
+    }
     const tu = port.tuning;
     if (tu) {
       const want = (pl.carrier || {})[tu.carrier_key || "mhz"], have = Number(S[tu.state]);

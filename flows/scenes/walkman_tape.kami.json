@@ -1,7 +1,7 @@
 {
  "scene": "walkman_tape.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 0.676,
+ "seconds": 0.713,
  "ok": true,
  "steps": [
   {
@@ -11,7 +11,7 @@
   {
    "step": "walkman_tpsl2: press play",
    "ok": true,
-   "ms": 3,
+   "ms": 9,
    "frames": 5,
    "readout": {
     "en": [
@@ -26,7 +26,7 @@
   {
    "step": "walkman_tpsl2: set vol_l 0.8 over 1.0",
    "ok": true,
-   "ms": 6,
+   "ms": 15,
    "frames": 30,
    "readout": {
     "en": [
@@ -41,7 +41,7 @@
   {
    "step": "wait 1.5",
    "ok": true,
-   "ms": 7,
+   "ms": 12,
    "frames": 45,
    "readout": {
     "en": [
@@ -56,7 +56,7 @@
   {
    "step": "walkman_tpsl2: hold ff 1.0",
    "ok": true,
-   "ms": 6,
+   "ms": 8,
    "frames": 30,
    "readout": {
     "en": [
@@ -71,7 +71,7 @@
   {
    "step": "walkman_tpsl2: set stop_eject 0.5 over 0.2\n+0.3 set stop_eject 0 over 0.2",
    "ok": true,
-   "ms": 4,
+   "ms": 8,
    "frames": 21,
    "readout": {
     "en": [
@@ -86,7 +86,7 @@
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 6,
+   "ms": 8,
    "frames": 30,
    "readout": {
     "en": [

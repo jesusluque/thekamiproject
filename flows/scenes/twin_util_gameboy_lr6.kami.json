@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_gameboy_lr6.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 5.45,
+ "seconds": 5.331,
  "ok": true,
  "steps": [
   {
@@ -19,7 +19,7 @@
   {
    "step": "util_battery_lr6: set cells 4",
    "ok": true,
-   "ms": 29,
+   "ms": 56,
    "frames": 3,
    "readout": {
     "en": [
@@ -38,7 +38,7 @@
   {
    "step": "util_battery_lr6: set load_current 0.07",
    "ok": true,
-   "ms": 21,
+   "ms": 37,
    "frames": 3,
    "readout": {
     "en": [
@@ -57,7 +57,7 @@
   {
    "step": "wait 0.3",
    "ok": true,
-   "ms": 35,
+   "ms": 59,
    "frames": 9,
    "readout": {
     "en": [
@@ -76,7 +76,7 @@
   {
    "step": "gameboy_dmg01: set power 1",
    "ok": true,
-   "ms": 10,
+   "ms": 24,
    "frames": 0,
    "readout": {
     "en": [],
@@ -87,7 +87,7 @@
   {
    "step": "wait 1.4",
    "ok": true,
-   "ms": 134,
+   "ms": 191,
    "frames": 42,
    "readout": {
     "en": [
@@ -106,7 +106,7 @@
   {
    "step": "util_battery_lr6: set time_scale 200000",
    "ok": true,
-   "ms": 26,
+   "ms": 39,
    "frames": 3,
    "readout": {
     "en": [
@@ -125,7 +125,7 @@
   {
    "step": "wait 9.9",
    "ok": true,
-   "ms": 766,
+   "ms": 1095,
    "frames": 297,
    "readout": {
     "en": [
