@@ -10,11 +10,13 @@ await ensureServer();
 let ids = process.argv.slice(2);
 if (!ids.length) ids = (await (await fetch(`http://127.0.0.1:${PORT}/api/twins`)).json()).map((t) => t.id);
 
-const BATCH = 8;             // a fresh page every few twins keeps the browser's memory bounded
+const BATCH = +(process.env.KAMI_BATCH || 8);   // a fresh page every few twins (each is closed after its examples)
 let pass = 0, total = 0, twinsOk = 0;
 const bad = [];
 for (let i = 0; i < ids.length; i += BATCH) {
-  const { page, browser } = await openPage("headless=1&live=0&modules=log", { width: 640, height: 480 });
+  let pb = null;            // a busy machine can be slow to start Chrome: try again before giving up
+  for (let k = 0; k < 3 && !pb; k++) pb = await openPage("headless=1&live=0&modules=log", { width: 640, height: 480 }).catch((e) => (k === 2 ? Promise.reject(e) : null));
+  const { page, browser } = pb;
   for (const id of ids.slice(i, i + BATCH)) {
     const r = await page.evaluate(async (id) => {
       const o = await kami.select(id);
@@ -36,18 +38,18 @@ for (let i = 0; i < ids.length; i += BATCH) {
         }
         out.push({ k, fail });
       }
+      await kami.close(id);            // its MuJoCo model and GPU memory back before the next one
       return { out };
     }, id).catch((e) => ({ error: String(e.message || e) }));
-    if (r.error) { bad.push(`${id}: ${r.error}`); continue; }
+    if (r.error) { bad.push(`${id}: ${r.error}`); console.log("✗", bad.at(-1)); continue; }
     const f = r.out.filter((x) => x.fail.length);
     total += r.out.length; pass += r.out.length - f.length;
-    if (f.length) bad.push(`${id}: ${f.map((x) => `#${x.k} ${x.fail.join("; ")}`).join(" | ")}`);
+    if (f.length) { bad.push(`${id}: ${f.map((x) => `#${x.k} ${x.fail.join("; ")}`).join(" | ")}`); console.log("✗", bad.at(-1)); }
     else twinsOk += 1;
   }
   await browser.close();
   process.stderr.write(`\r${Math.min(i + BATCH, ids.length)}/${ids.length} twins, ${pass}/${total} examples`);
 }
 process.stderr.write("\n");
-for (const b of bad) console.log("✗", b);
 console.log(`twin:examples in kami web: ${pass}/${total} pass; ${twinsOk}/${ids.length} twins all pass`);
 process.exit(pass === total && !bad.length ? 0 : 1);

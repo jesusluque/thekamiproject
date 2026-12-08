@@ -33,6 +33,21 @@ export class World {
     return s;
   }
 
+  /** Take an object out of the world: its links both ways go (each receiver's channel for them cleared, as
+   * disconnect), and its session and history entries with it. The caller frees its scene and physics. */
+  remove(id) {
+    const s = this.get(id);
+    for (const l of this.links.filter((x) => x.src === s && x.dst !== s)) {
+      for (const k of Object.keys(l.dst.channel)) if (k.startsWith(l.dport.name + ".")) delete l.dst.channel[k];
+    }
+    this.links = this.links.filter((l) => l.src !== s && l.dst !== s);
+    this.sessions.delete(id);
+    for (const h of this.history) if (h.tw) delete h.tw[id];
+    if (!this.sessions.size) { this.t = 0; this.frame = 0; this.history = []; }
+    this.paintScreens();
+    return s;
+  }
+
   get(id) {
     const s = this.sessions.get(id);
     if (!s) throw new InputError(`object ${id} is not loaded (select_object / twin_open first)`);

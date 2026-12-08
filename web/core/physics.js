@@ -66,6 +66,12 @@ export class Physics {
     return ph;
   }
 
+  /** Free the model and data in MuJoCo's wasm heap (they are not garbage collected): an object taken out of the
+   *  world gives its memory back, so many objects can be opened one after another in one page. */
+  dispose() {
+    for (const k of ["f6", "d", "m"]) { try { this[k]?.delete?.(); } catch { /* already freed */ } this[k] = null; }
+  }
+
   serialize() {
     const mj = this.mj, n = Number(mj.mj_sizeModel(this.m)), buf = new mj.Uint8Buffer(n);
     try { mj.mj_saveModel(this.m, null, buf); return { bin: buf.GetView().slice(), meta: this.meta }; }

@@ -145,6 +145,22 @@ export class Twin {
     return tw;
   }
 
+  /** Free what the twin holds outside JS's garbage collector: its MuJoCo model, and the GPU's geometries,
+   *  materials and textures (the caller has taken its group out of the scene). */
+  dispose() {
+    this.phys?.dispose?.(); this.phys = null;
+    const seen = new Set();
+    this.group.traverse((o) => {
+      o.geometry?.dispose?.();
+      for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+        if (seen.has(m)) continue;
+        seen.add(m);
+        for (const v of Object.values(m)) if (v?.isTexture && !seen.has(v)) { seen.add(v); v.dispose(); }
+        m.dispose();
+      }
+    });
+  }
+
   /** Show another factory finish (docs/SPEC.md §4.1, the colorway variantSet): the materials under <root>/Looks are
    *  rebuilt with that variant over the layer and their values copied into the scene's materials (which effects
    *  hold). Visual only: no state, control or logic changes. Returns the variant's record. */

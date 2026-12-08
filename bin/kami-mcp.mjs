@@ -73,6 +73,7 @@ const OBJ = { object: { type: "string", description: "object id (default: the se
 const SETTLE = { type: "number", minimum: 0, maximum: 60, default: 0.5, description: "seconds the session runs on after the action" };
 const TOOLS = [
   { name: "list_objects", description: "flexo's twin packages (id, USD size) and which are loaded in kami's three.js world.", inputSchema: { type: "object", properties: {} } },
+  { name: "remove_object", description: "Take an object out of the world: its links go, and its physics and GPU memory are freed.", inputSchema: { type: "object", required: ["id"], properties: { id: { type: "string" } } } },
   { name: "select_object", description: "Load an object into the world (three.js reads package/<id>/<id>.usda) and make it the default for the other tools.", inputSchema: { type: "object", required: ["id"], properties: { id: { type: "string" } } } },
   { name: "operate", description: "Operate one control: press (button), set (slider/rotary/…: value, over), toggle (on omitted = flip), release.", inputSchema: { type: "object", required: ["control"], properties: { ...OBJ, control: { type: "string" }, action: { type: "string", enum: ["press", "set", "toggle", "release"] }, value: { type: "number" }, over: { type: "number", minimum: 0 }, on: { type: "boolean" }, hold_seconds: { type: "number", minimum: 0.01, maximum: 600, default: 0.15 }, settle: SETTLE } } },
   { name: "advance", description: "Let time run (all objects in the world), controls held.", inputSchema: { type: "object", required: ["seconds"], properties: { ...OBJ, seconds: { type: "number", minimum: 0, maximum: 3600 } } } },
@@ -130,6 +131,7 @@ async function callTool(name, a = {}) {
       const sel = page ? await k("selected") : null;
       return result({ objects: all.map((x) => ({ ...x, loaded: loaded.includes(x.id) })), loaded, selected: sel });
     }
+    case "remove_object": { const objs = await k("objects"); if (!objs.includes(a.id)) throw new InputError(`${a.id} is not in the world`); await k("close", a.id); return result({ removed: a.id, objects: await k("objects") }); }
     case "select_object": { await k("select", a.id); const m = await k("manifest", a.id); return result({ selected: a.id, server: m.server, from_usd: !m.derived, tools: m.tools.length, title: m.title }); }
     case "operate": {
       const id = await ensureObject(a.object);

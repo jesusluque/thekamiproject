@@ -77,6 +77,20 @@ const app = {
       throw e;
     }
   },
+  /** Take an object out of the world and free it (its links go; its MuJoCo model and GPU memory are given back). */
+  close(id) {
+    if (!world.sessions.has(id)) return false;
+    if (app.past) app.toNow?.();
+    const s = world.remove(id);
+    stage.remove(s.tw.group);
+    s.tw.dispose();
+    if (app.selected === id) app.selected = world.sessions.keys().next().value ?? null;
+    if (world.sessions.size) stage.layout([...world.sessions.values()].map((x) => x.tw.group));
+    app.note({ id, kind: "live", text: `${s.title || id} taken out of the world` });
+    app.refresh("world");
+    app.emit("select");
+    return true;
+  },
   select(id) { app.selected = id; app.emit("select"); },
   /** A line in the log (and a mark on the timeline). */
   note(e) {
@@ -267,6 +281,7 @@ window.kami = {
   ready: false,
   open: wrap(async (id) => { const s = await app.open(id); return { object: id, manifest: s.manifest, ports: Object.values(s.ports) }; }),
   select: wrap(async (id) => { await app.open(id, true); return { selected: id }; }),
+  close: wrap((id) => ({ closed: app.close(id) })),
   objects: () => [...world.sessions.keys()],
   selected: () => app.selected,
   twin: (id) => sess(id || app.selected).tw,     // for checks from a headless page (materials, variants)

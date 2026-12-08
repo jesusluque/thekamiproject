@@ -81,6 +81,8 @@ export class Stage {
     this.scene.add(group);
   }
 
+  remove(group) { this.scene.remove(group); }
+
   /** The twins side by side along X in load order (gap: 25 % of the larger neighbour); camera, floor and light fit them. */
   layout(groups) {
     let x = 0, prev = 0;

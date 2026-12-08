@@ -8,6 +8,8 @@ export default (app) => {
     mount(el) {
       m.el = el;
       el.addEventListener("click", (e) => {
+        const x = e.target.closest("[data-close]");
+        if (x) { if (!app.busy) app.close(x.dataset.close); return; }
         const b = e.target.closest("button"); if (!b) return;
         if (b.dataset.sel) app.select(b.dataset.sel);
         else if ("openPicker" in b.dataset) m.openPicker();
@@ -18,7 +20,7 @@ export default (app) => {
     render() {
       if (!m.el) return;
       m.el.innerHTML = `<div class="chips">${[...app.world.sessions.values()].map((x) =>
-        `<button class="chip ${x.id === app.selected ? "on" : ""}" data-sel="${x.id}" title="${esc(x.id)}">${esc(x.title || x.id)}</button>`).join("")}
+        `<span class="chipx"><button class="chip ${x.id === app.selected ? "on" : ""}" data-sel="${x.id}" title="${esc(x.id)}">${esc(x.title || x.id)}</button><button class="x" data-close="${x.id}" title="Take ${esc(x.title || x.id)} out of the scene (its links go)" aria-label="Remove ${esc(x.title || x.id)}">×</button></span>`).join("")}
         <button class="chip add" data-open-picker>+ Add</button></div>`;
     },
     openPicker() { picker.hidden = false; m.renderPicker(); picker.querySelector("input").focus(); },
