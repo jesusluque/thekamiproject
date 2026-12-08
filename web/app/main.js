@@ -90,8 +90,11 @@ const app = {
     app.note({ id, kind: "live", text: `${s.title || id} taken out of the world` });
     app.refresh("world");
     app.emit("select");
+    if (UI && !world.sessions.size) app.picker?.openPicker();     // an empty scene: choose what to add, as at the start
     return true;
   },
+  /** Every object out of the world (the clock back to 0). */
+  clear() { for (const id of [...world.sessions.keys()]) app.close(id); return true; },
   select(id) { app.selected = id; app.emit("select"); },
   /** A line in the log (and a mark on the timeline). */
   note(e) {
@@ -283,6 +286,7 @@ window.kami = {
   open: wrap(async (id) => { const s = await app.open(id); return { object: id, manifest: s.manifest, ports: Object.values(s.ports) }; }),
   select: wrap(async (id) => { await app.open(id, true); return { selected: id }; }),
   close: wrap((id) => ({ closed: app.close(id) })),
+  clear: wrap(() => ({ cleared: app.clear() })),
   objects: () => [...world.sessions.keys()],
   selected: () => app.selected,
   twin: (id) => sess(id || app.selected).tw,     // for checks from a headless page (materials, variants)
