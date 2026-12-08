@@ -192,7 +192,9 @@ export class Twin {
       };
       copy();
       const token = (this._variantToken = {});
-      Promise.allSettled(c.texturePromises).then(() => { if (this._variantToken === token) copy(); });
+      // a page that draws on demand (not live) must draw again once the new textures are in: until then the maps
+      // sample as black (roughness 0 = a mirror, an empty albedo)
+      Promise.allSettled(c.texturePromises).then(() => { if (this._variantToken === token) { copy(); this.onRedraw?.(); } });
     }
     this.variant = name;
     return rec;

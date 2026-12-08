@@ -62,6 +62,7 @@ const app = {
       const tw = await Twin.load(id, (m) => status.show(m), { physics: Q.get("physics") || "auto" });
       let title = id;
       try { const sp = await (await fetch(`/pkg/${id}/spec.json`)).json(); title = String(sp.name || id).split("(")[0].trim(); } catch { /* no spec.json */ }
+      tw.onRedraw = () => app.render();        // textures that arrive later (a finish changed) are drawn
       stage.add(tw.group);
       const s = world.add(tw);
       s.title = objectTitle(s, title);
