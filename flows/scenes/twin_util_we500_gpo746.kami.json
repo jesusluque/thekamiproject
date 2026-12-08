@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_we500_gpo746.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 4.68,
+ "seconds": 2.041,
  "ok": true,
  "steps": [
   {
@@ -38,7 +38,7 @@
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 41,
+   "ms": 43,
    "frames": 30,
    "readout": {
     "en": [],
@@ -49,7 +49,7 @@
   {
    "step": "we500_phone: set dial 0.727273 over 0.4",
    "ok": true,
-   "ms": 19,
+   "ms": 20,
    "frames": 12,
    "readout": {
     "en": [],
@@ -60,7 +60,7 @@
   {
    "step": "we500_phone: set dial 0 over 0.05",
    "ok": true,
-   "ms": 6,
+   "ms": 7,
    "frames": 1,
    "readout": {
     "en": [],
@@ -71,7 +71,7 @@
   {
    "step": "wait 1.34",
    "ok": true,
-   "ms": 52,
+   "ms": 53,
    "frames": 40,
    "readout": {
     "en": [],
@@ -82,7 +82,7 @@
   {
    "step": "we500_phone: set dial 0.454545 over 0.4",
    "ok": true,
-   "ms": 18,
+   "ms": 19,
    "frames": 12,
    "readout": {
     "en": [],
@@ -104,7 +104,7 @@
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 37,
+   "ms": 40,
    "frames": 30,
    "readout": {
     "en": [],
@@ -126,7 +126,7 @@
   {
    "step": "we500_phone: set dial 0 over 0.05",
    "ok": true,
-   "ms": 7,
+   "ms": 6,
    "frames": 1,
    "readout": {
     "en": [],
@@ -137,7 +137,7 @@
   {
    "step": "wait 3.74",
    "ok": true,
-   "ms": 129,
+   "ms": 134,
    "frames": 112,
    "readout": {
     "en": [],
@@ -148,7 +148,7 @@
   {
    "step": "we500_phone: set handset 0 over 1",
    "ok": true,
-   "ms": 37,
+   "ms": 40,
    "frames": 30,
    "readout": {
     "en": [],
@@ -703,7 +703,7 @@
      "desc": "commanded cord boss z"
     },
     "reach_cmd": {
-     "value": 84.68425178272523,
+     "value": 106.71094836051266,
      "unit": "mm",
      "desc": "commanded distance between the two cord ends"
     },
@@ -828,67 +828,67 @@
      "desc": "sound level of the bell at 1 m"
     },
     "base_slide_margin": {
-     "value": 9.554944829295309,
+     "value": 9.507370805860798,
      "unit": "N",
      "desc": "foot friction reserve against the cord's pull on the telephone (negative = it slides)"
     },
     "base_tip_margin": {
-     "value": 0.7036454294108416,
+     "value": 0.7012671713924725,
      "unit": "N m",
      "desc": "righting-moment reserve against the cord's pull (worst foot edge; negative = it tips)"
     },
     "handset_cord_T0": {
-     "value": -0.09724810428650343,
+     "value": 0.0001582744869271297,
      "unit": "N",
      "desc": "handset_cord: cable tension at end 0 (cord_grommet_handset)"
     },
     "handset_cord_T1": {
-     "value": -0.06573664987782692,
+     "value": 0.02435879925526448,
      "unit": "N",
      "desc": "handset_cord: cable tension at end 1 (handset_cord_boss)"
     },
     "handset_cord_F0x": {
-     "value": 0.004165368038205502,
+     "value": 0.00004228202758087922,
      "unit": "N",
      "desc": "handset_cord: force of the cable on chassis at end 0, world x"
     },
     "handset_cord_F0y": {
-     "value": -0.09496702295814327,
+     "value": 0.00014070956812582678,
      "unit": "N",
      "desc": "handset_cord: force on chassis, world y"
     },
     "handset_cord_F0z": {
-     "value": 0.02052091730143737,
+     "value": -0.00005885457325934178,
      "unit": "N",
      "desc": "handset_cord: force on chassis, world z"
     },
     "handset_cord_F1x": {
-     "value": -0.010518250124846432,
+     "value": 0.00598652543297764,
      "unit": "N",
      "desc": "handset_cord: force of the cable on handset at end 1, world x"
     },
     "handset_cord_F1y": {
-     "value": -0.021904787825736006,
+     "value": 0.00836178481694938,
      "unit": "N",
      "desc": "handset_cord: force on handset, world y"
     },
     "handset_cord_F1z": {
-     "value": 0.06108071562924469,
+     "value": -0.02208151192906908,
      "unit": "N",
      "desc": "handset_cord: force on handset, world z"
     },
     "handset_cord_len": {
-     "value": 212.73239689774093,
+     "value": 468.8519933889907,
      "unit": "mm",
-     "desc": "handset_cord: centreline length (rest 216 mm, full extension 1780 mm)"
+     "desc": "handset_cord: centreline length (rest 468 mm, full extension 1780 mm)"
     },
     "handset_cord_chord": {
-     "value": 84.68425178272523,
+     "value": 106.71094836051267,
      "unit": "mm",
      "desc": "handset_cord: straight distance between the two ends"
     },
     "handset_cord_ext": {
-     "value": 0,
+     "value": 0.0006493852050233753,
      "unit": "",
      "desc": "handset_cord: extension fraction (len - rest) / (full - rest), 0..1"
     },
@@ -917,7 +917,8 @@
      "unit": "mm",
      "desc": "handset_cord: lowest clearance of the cable surface over the floor (negative = penetration)"
     }
-   }
+   },
+   "variant": "two_tone_green"
   }
  },
  "console_errors": []

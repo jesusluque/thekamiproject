@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_transformer_jvc.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 2.373,
+ "seconds": 1.274,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "jvc_c1455: press main_power",
    "ok": true,
-   "ms": 16,
+   "ms": 15,
    "frames": 4,
    "readout": {
     "en": [
@@ -46,7 +46,7 @@
   {
    "step": "wait 0.07",
    "ok": true,
-   "ms": 5,
+   "ms": 8,
    "frames": 2,
    "readout": {
     "en": [
@@ -63,7 +63,7 @@
   {
    "step": "jvc_c1455: set band 0",
    "ok": true,
-   "ms": 5,
+   "ms": 6,
    "frames": 3,
    "readout": {
     "en": [
@@ -82,7 +82,7 @@
   {
    "step": "jvc_c1455: set tuning 0.21324 over 0.2",
    "ok": true,
-   "ms": 6,
+   "ms": 7,
    "frames": 6,
    "readout": {
     "en": [
@@ -101,7 +101,7 @@
   {
    "step": "wait 5.6",
    "ok": true,
-   "ms": 82,
+   "ms": 83,
    "frames": 168,
    "readout": {
     "en": [
@@ -118,7 +118,7 @@
   {
    "step": "util_mains_230v_50hz: set switch 0",
    "ok": true,
-   "ms": 3,
+   "ms": 2,
    "frames": 0,
    "readout": {
     "en": [
@@ -135,7 +135,7 @@
   {
    "step": "wait 2",
    "ok": true,
-   "ms": 29,
+   "ms": 31,
    "frames": 60,
    "readout": {
     "en": [
@@ -230,7 +230,17 @@
     "power": {
      "value": 0,
      "unit": "W",
-     "desc": "power delivered (voltage x current, resistive load)"
+     "desc": "real power delivered: the load tap's own power when it sends one, else voltage x current (resistive load)"
+    },
+    "apparent_power": {
+     "value": 0,
+     "unit": "VA",
+     "desc": "apparent power, voltage x current"
+    },
+    "power_factor": {
+     "value": 1,
+     "unit": "1",
+     "desc": "real / apparent power (1 with no load or a resistive load)"
     },
     "powered": {
      "value": 0,

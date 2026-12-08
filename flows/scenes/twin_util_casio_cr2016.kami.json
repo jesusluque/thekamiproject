@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_casio_cr2016.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 0.647,
+ "seconds": 0.562,
  "ok": true,
  "steps": [
   {
@@ -19,7 +19,7 @@
   {
    "step": "util_battery_cr2016: set load_current 0.000003",
    "ok": true,
-   "ms": 5,
+   "ms": 4,
    "frames": 3,
    "readout": {
     "en": [
@@ -38,7 +38,7 @@
   {
    "step": "wait 6",
    "ok": true,
-   "ms": 37,
+   "ms": 34,
    "frames": 180,
    "readout": {
     "en": [
@@ -256,7 +256,8 @@
      "unit": "",
      "desc": "edge memory A"
     }
-   }
+   },
+   "variant": "f91w_1_black"
   }
  },
  "console_errors": []

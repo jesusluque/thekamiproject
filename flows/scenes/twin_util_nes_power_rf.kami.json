@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_nes_power_rf.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 4.113,
+ "seconds": 1.947,
  "ok": true,
  "steps": [
   {
@@ -43,7 +43,7 @@
   {
    "step": "jvc_c1455: press main_power",
    "ok": true,
-   "ms": 14,
+   "ms": 16,
    "frames": 4,
    "readout": {
     "en": [
@@ -62,7 +62,7 @@
   {
    "step": "wait 0.07",
    "ok": true,
-   "ms": 8,
+   "ms": 7,
    "frames": 2,
    "readout": {
     "en": [
@@ -79,7 +79,7 @@
   {
    "step": "jvc_c1455: set band 0",
    "ok": true,
-   "ms": 9,
+   "ms": 6,
    "frames": 3,
    "readout": {
     "en": [
@@ -98,7 +98,7 @@
   {
    "step": "jvc_c1455: set tuning 0.21324 over 0.2",
    "ok": true,
-   "ms": 12,
+   "ms": 9,
    "frames": 6,
    "readout": {
     "en": [
@@ -134,7 +134,7 @@
   {
    "step": "nes_001: set door 1 over 0.7",
    "ok": true,
-   "ms": 24,
+   "ms": 21,
    "frames": 21,
    "readout": {
     "en": [
@@ -151,7 +151,7 @@
   {
    "step": "wait 0.3",
    "ok": true,
-   "ms": 11,
+   "ms": 10,
    "frames": 9,
    "readout": {
     "en": [
@@ -168,7 +168,7 @@
   {
    "step": "nes_001: set cart_in 1 over 1.5",
    "ok": true,
-   "ms": 40,
+   "ms": 38,
    "frames": 45,
    "readout": {
     "en": [
@@ -185,7 +185,7 @@
   {
    "step": "wait 0.3",
    "ok": true,
-   "ms": 10,
+   "ms": 9,
    "frames": 9,
    "readout": {
     "en": [
@@ -202,7 +202,7 @@
   {
    "step": "nes_001: set press 1 over 0.3",
    "ok": true,
-   "ms": 3,
+   "ms": 4,
    "frames": 0,
    "readout": {
     "en": [
@@ -219,7 +219,7 @@
   {
    "step": "wait 0.2",
    "ok": true,
-   "ms": 8,
+   "ms": 7,
    "frames": 6,
    "readout": {
     "en": [
@@ -236,7 +236,7 @@
   {
    "step": "nes_001: set press 0 over 0.3",
    "ok": true,
-   "ms": 3,
+   "ms": 2,
    "frames": 0,
    "readout": {
     "en": [
@@ -270,7 +270,7 @@
   {
    "step": "nes_001: set door 0 over 0.6",
    "ok": true,
-   "ms": 16,
+   "ms": 15,
    "frames": 18,
    "readout": {
     "en": [
@@ -287,7 +287,7 @@
   {
    "step": "wait 0.8",
    "ok": true,
-   "ms": 21,
+   "ms": 20,
    "frames": 24,
    "readout": {
     "en": [
@@ -304,7 +304,7 @@
   {
    "step": "nes_001: set power 1",
    "ok": true,
-   "ms": 4,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -321,7 +321,7 @@
   {
    "step": "wait 2.2",
    "ok": true,
-   "ms": 52,
+   "ms": 49,
    "frames": 66,
    "readout": {
     "en": [
@@ -385,7 +385,7 @@
   {
    "step": "wait 2",
    "ok": true,
-   "ms": 47,
+   "ms": 44,
    "frames": 60,
    "readout": {
     "en": [
@@ -402,7 +402,7 @@
   {
    "step": "util_mains_120v_60hz: set switch 0",
    "ok": true,
-   "ms": 3,
+   "ms": 4,
    "frames": 0,
    "readout": {
     "en": [
@@ -419,7 +419,7 @@
   {
    "step": "wait 2",
    "ok": true,
-   "ms": 49,
+   "ms": 47,
    "frames": 60,
    "readout": {
     "en": [
@@ -566,7 +566,17 @@
     "power": {
      "value": 0,
      "unit": "W",
-     "desc": "power delivered (voltage x current, resistive load)"
+     "desc": "real power delivered: the load tap's own power when it sends one, else voltage x current (resistive load)"
+    },
+    "apparent_power": {
+     "value": 0,
+     "unit": "VA",
+     "desc": "apparent power, voltage x current"
+    },
+    "power_factor": {
+     "value": 1,
+     "unit": "1",
+     "desc": "real / apparent power (1 with no load or a resistive load)"
     },
     "powered": {
      "value": 0,

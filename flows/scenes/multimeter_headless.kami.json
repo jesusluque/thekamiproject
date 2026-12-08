@@ -1,7 +1,7 @@
 {
  "scene": "multimeter_headless.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 0.76,
+ "seconds": 0.622,
  "ok": true,
  "steps": [
   {
@@ -57,7 +57,7 @@
   {
    "step": "fluke_87v: set rotary 1; set v_ac 230; set f_hz 50",
    "ok": true,
-   "ms": 6,
+   "ms": 7,
    "frames": 18,
    "readout": {
     "en": [
@@ -80,7 +80,7 @@
   {
    "step": "wait 2",
    "ok": true,
-   "ms": 13,
+   "ms": 12,
    "frames": 60,
    "readout": {
     "en": [
@@ -103,7 +103,7 @@
   {
    "step": "fluke_87v: press k_hz",
    "ok": true,
-   "ms": 3,
+   "ms": 4,
    "frames": 4,
    "readout": {
     "en": [
@@ -126,7 +126,7 @@
   {
    "step": "wait 1.5",
    "ok": true,
-   "ms": 10,
+   "ms": 11,
    "frames": 45,
    "readout": {
     "en": [
@@ -408,22 +408,22 @@
     "lead_0": {
      "value": 0,
      "unit": "bool",
-     "desc": "red plug in the A jack"
+     "desc": "red test lead in the A jack (logical; the leads are a separate object)"
     },
     "lead_1": {
      "value": 0,
      "unit": "bool",
-     "desc": "red plug in the mA uA jack"
+     "desc": "red test lead in the mA uA jack (logical)"
     },
     "lead_2": {
      "value": 1,
      "unit": "bool",
-     "desc": "black plug in COM"
+     "desc": "black test lead in COM (logical)"
     },
     "lead_3": {
      "value": 1,
      "unit": "bool",
-     "desc": "red plug in the V Ohm jack"
+     "desc": "red test lead in the V Ohm jack (logical)"
     },
     "msg": {
      "value": 0,
@@ -470,7 +470,8 @@
      "unit": "mm",
      "desc": "travel of [Hz %]"
     }
-   }
+   },
+   "variant": "yellow_holster"
   }
  },
  "console_errors": []

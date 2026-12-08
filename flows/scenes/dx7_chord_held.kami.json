@@ -1,7 +1,7 @@
 {
  "scene": "dx7_chord_held.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 2.206,
+ "seconds": 1.696,
  "ok": true,
  "steps": [
   {
@@ -11,7 +11,7 @@
   {
    "step": "yamaha_dx7: 0.3 press key_60 1.5\n0.3 press key_64 1.5\n0.32 press key_67 1.5",
    "ok": true,
-   "ms": 300,
+   "ms": 302,
    "frames": 56,
    "readout": {
     "en": [
@@ -30,7 +30,7 @@
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 156,
+   "ms": 158,
    "frames": 30,
    "readout": {
     "en": [

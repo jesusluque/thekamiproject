@@ -1,7 +1,7 @@
 {
  "scene": "twin_eames_finish_batch.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 8.222,
+ "seconds": 1.625,
  "ok": true,
  "steps": [
   {
@@ -15,7 +15,7 @@
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 13,
+   "ms": 48,
    "frames": 30,
    "readout": {
     "en": [

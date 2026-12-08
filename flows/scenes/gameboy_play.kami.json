@@ -1,7 +1,7 @@
 {
  "scene": "gameboy_play.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 2.738,
+ "seconds": 2.898,
  "ok": true,
  "steps": [
   {
@@ -22,7 +22,7 @@
   {
    "step": "wait 1.5",
    "ok": true,
-   "ms": 146,
+   "ms": 149,
    "frames": 45,
    "readout": {
     "en": [],
@@ -33,7 +33,7 @@
   {
    "step": "gameboy_dmg01: press start 0.3",
    "ok": true,
-   "ms": 40,
+   "ms": 43,
    "frames": 9,
    "readout": {
     "en": [],
@@ -44,7 +44,7 @@
   {
    "step": "wait 0.7",
    "ok": true,
-   "ms": 74,
+   "ms": 76,
    "frames": 21,
    "readout": {
     "en": [],
@@ -55,7 +55,7 @@
   {
    "step": "gameboy_dmg01: press dpad_right 1.5",
    "ok": true,
-   "ms": 128,
+   "ms": 135,
    "frames": 45,
    "readout": {
     "en": [],
@@ -77,7 +77,7 @@
   {
    "step": "gameboy_dmg01: set contrast 0.9 over 1.0",
    "ok": true,
-   "ms": 82,
+   "ms": 85,
    "frames": 30,
    "readout": {
     "en": [],
@@ -88,7 +88,7 @@
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 81,
+   "ms": 89,
    "frames": 30,
    "readout": {
     "en": [],
@@ -308,7 +308,8 @@
      "unit": "",
      "desc": "edge memory"
     }
-   }
+   },
+   "variant": "grey"
   }
  },
  "console_errors": []

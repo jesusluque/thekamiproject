@@ -1,7 +1,7 @@
 {
  "scene": "walkman_tape.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 1.16,
+ "seconds": 0.465,
  "ok": true,
  "steps": [
   {
@@ -41,7 +41,7 @@
   {
    "step": "wait 1.5",
    "ok": true,
-   "ms": 12,
+   "ms": 11,
    "frames": 45,
    "readout": {
     "en": [
@@ -56,7 +56,7 @@
   {
    "step": "walkman_tpsl2: hold ff 1.0",
    "ok": true,
-   "ms": 8,
+   "ms": 7,
    "frames": 30,
    "readout": {
     "en": [
@@ -86,7 +86,7 @@
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 9,
+   "ms": 7,
    "frames": 30,
    "readout": {
     "en": [

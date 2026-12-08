@@ -1,7 +1,7 @@
 {
  "scene": "scale_weighs_pen.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 7.216,
+ "seconds": 6.324,
  "ok": true,
  "steps": [
   {
@@ -239,7 +239,8 @@
      "unit": "bool",
      "desc": "ingredient visible"
     }
-   }
+   },
+   "variant": "white"
   },
   "montblanc_149": {
    "t": 3,

@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_mx_mac.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 7.935,
+ "seconds": 2.876,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "mac128k: set power 1",
    "ok": true,
-   "ms": 20,
+   "ms": 24,
    "frames": 0,
    "readout": {
     "en": [
@@ -46,7 +46,7 @@
   {
    "step": "wait 1",
    "ok": true,
-   "ms": 32,
+   "ms": 28,
    "frames": 30,
    "readout": {
     "en": [
@@ -84,7 +84,7 @@
   {
    "step": "wait 0.4",
    "ok": true,
-   "ms": 16,
+   "ms": 15,
    "frames": 12,
    "readout": {
     "en": [
@@ -103,7 +103,7 @@
   {
    "step": "mx_master3: set move_x 0.5",
    "ok": true,
-   "ms": 21,
+   "ms": 19,
    "frames": 3,
    "readout": {
     "en": [
@@ -122,7 +122,7 @@
   {
    "step": "wait 3.6",
    "ok": true,
-   "ms": 61,
+   "ms": 58,
    "frames": 108,
    "readout": {
     "en": [
@@ -261,7 +261,32 @@
     "charging": {
      "value": 0,
      "unit": "bool",
-     "desc": "USB-C plugged and not full"
+     "desc": "USB-C plugged, VBUS above 4 V and not full"
+    },
+    "usb_att": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "USB-C cable in: the mouse presents Rd on CC (sink)"
+    },
+    "usb_req_v": {
+     "value": 0,
+     "unit": "V",
+     "desc": "voltage the mouse asks of the source: default 5 V USB power, no PD contract"
+    },
+    "usb_pps": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "PPS asked of a USB PD source (never: the mouse takes default 5 V USB power)"
+    },
+    "usb_i": {
+     "value": 0,
+     "unit": "A",
+     "desc": "current drawn from VBUS while charging (est 0.13 A: 500 mAh in ~3.5 h at 3.85 V, 85 % charger IC)"
+    },
+    "usb_p": {
+     "value": 0,
+     "unit": "W",
+     "desc": "power drawn from VBUS"
     },
     "bat_green": {
      "value": 0,

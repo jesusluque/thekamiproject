@@ -1,7 +1,7 @@
 {
  "scene": "atari_direct_jvc_refused.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 1.628,
+ "seconds": 1.823,
  "ok": false,
  "steps": [
   {
@@ -231,7 +231,8 @@
      "unit": "W",
      "desc": "electrical power drawn from the adapter (est)"
     }
-   }
+   },
+   "variant": "woodgrain_heavy_sixer"
   },
   "jvc_c1455": {
    "t": 1,

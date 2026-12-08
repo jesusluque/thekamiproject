@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_zx_pal_ntsc.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 3.025,
+ "seconds": 1.704,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "jvc_c1455: press main_power",
    "ok": true,
-   "ms": 15,
+   "ms": 14,
    "frames": 4,
    "readout": {
     "en": [
@@ -61,7 +61,7 @@
   {
    "step": "jvc_c1455: set band 0",
    "ok": true,
-   "ms": 8,
+   "ms": 9,
    "frames": 3,
    "readout": {
     "en": [
@@ -80,7 +80,7 @@
   {
    "step": "jvc_c1455: set tuning 0.21324 over 0.2",
    "ok": true,
-   "ms": 12,
+   "ms": 11,
    "frames": 6,
    "readout": {
     "en": [
@@ -99,7 +99,7 @@
   {
    "step": "wait 0.1",
    "ok": true,
-   "ms": 9,
+   "ms": 7,
    "frames": 3,
    "readout": {
     "en": [
@@ -114,7 +114,7 @@
   {
    "step": "zx_spectrum: set power 1",
    "ok": true,
-   "ms": 4,
+   "ms": 5,
    "frames": 0,
    "readout": {
     "en": [
@@ -129,7 +129,7 @@
   {
    "step": "wait 6.5",
    "ok": true,
-   "ms": 214,
+   "ms": 212,
    "frames": 195,
    "readout": {
     "en": [
@@ -150,7 +150,7 @@
   {
    "step": "util_pal_i_to_ntsc_m: set power 0",
    "ok": true,
-   "ms": 6,
+   "ms": 5,
    "frames": 0,
    "readout": {
     "en": [
@@ -165,7 +165,7 @@
   {
    "step": "wait 3",
    "ok": true,
-   "ms": 96,
+   "ms": 97,
    "frames": 90,
    "readout": {
     "en": [

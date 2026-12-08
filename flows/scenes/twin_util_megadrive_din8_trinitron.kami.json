@@ -1,7 +1,7 @@
 {
  "scene": "twin_util_megadrive_din8_trinitron.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 3.544,
+ "seconds": 1.934,
  "ok": true,
  "steps": [
   {
@@ -27,7 +27,7 @@
   {
    "step": "sony_trinitron: press power",
    "ok": true,
-   "ms": 10,
+   "ms": 15,
    "frames": 4,
    "readout": {
     "en": [
@@ -44,7 +44,7 @@
   {
    "step": "wait 0.37",
    "ok": true,
-   "ms": 17,
+   "ms": 11,
    "frames": 11,
    "readout": {
     "en": [
@@ -59,7 +59,7 @@
   {
    "step": "megadrive_1601: set power 1",
    "ok": true,
-   "ms": 3,
+   "ms": 4,
    "frames": 0,
    "readout": {
     "en": [
@@ -93,7 +93,7 @@
   {
    "step": "sony_trinitron: press input_video",
    "ok": true,
-   "ms": 5,
+   "ms": 4,
    "frames": 4,
    "readout": {
     "en": [
@@ -110,7 +110,7 @@
   {
    "step": "wait 1.87",
    "ok": true,
-   "ms": 22,
+   "ms": 20,
    "frames": 56,
    "readout": {
     "en": [
@@ -144,7 +144,7 @@
   {
    "step": "wait 2",
    "ok": true,
-   "ms": 21,
+   "ms": 20,
    "frames": 60,
    "readout": {
     "en": [
@@ -361,7 +361,8 @@
      "unit": "W",
      "desc": "DC input power (9 V adaptor)"
     }
-   }
+   },
+   "variant": "black"
   },
   "util_din8_to_rca": {
    "t": 8,
