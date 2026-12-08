@@ -256,8 +256,11 @@ export class Physics {
     mj.mj_forward(m0, d0);
     const pairs = new Set(), bname = (m, g) => mj.mj_id2name(m, mj.mjtObj.mjOBJ_BODY.value, m.geom_bodyid[g]);
     const tol = +(decl.rest_overlap_mm ?? 0.05) / 1000;
+    // d.contact copies every contact into a new vector on each read: read it once (12 000 contacts read per index
+    // asked for 2 GB of wasm memory on copal_caravelle's 117 flaps)
+    const C0 = d0.contact;
     for (let i = 0; i < d0.ncon; i++) {
-      const c = d0.contact.get(i);
+      const c = C0.get(i);
       if (c.dist < -tol) pairs.add([bname(m0, c.geom1), bname(m0, c.geom2)].sort().join("\u0000"));
       c.delete?.();
     }
@@ -265,7 +268,7 @@ export class Physics {
       const pi = m0.body_parentid[bi];
       if (m0.body_jntnum[bi] === 0 && pi > 0) pairs.add([mj.mj_id2name(m0, mj.mjtObj.mjOBJ_BODY.value, bi), mj.mj_id2name(m0, mj.mjtObj.mjOBJ_BODY.value, pi)].sort().join("\u0000"));
     }
-    d0.delete(); m0.delete();
+    C0.delete?.(); d0.delete(); m0.delete();
     this.excluded = [...pairs].sort().map((p) => p.split("\u0000"));
     T.contacts = performance.now() - tA; tA = performance.now();
     this.m = compile(xml(this.excluded));
@@ -397,12 +400,15 @@ export class Physics {
 
   contacts() {
     const cf = {}, d = this.d, n = d.ncon;
+    if (!n) return cf;
+    const C = d.contact;            // one copy of the contacts, not one per contact
     for (let i = 0; i < n; i++) {
       this.mj.mj_contactForce(this.m, d, i, this.f6);
-      const c = d.contact.get(i), F = Math.abs(this.f6.GetView()[0]);
+      const c = C.get(i), F = Math.abs(this.f6.GetView()[0]);
       for (const g of [c.geom1, c.geom2]) { const b = this.geomBody[g]; cf[b] = (cf[b] || 0) + F; }
       c.delete?.();
     }
+    C.delete?.();
     return cf;
   }
 
