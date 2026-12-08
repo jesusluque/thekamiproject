@@ -1,9 +1,13 @@
 {
  "scene": "twin_util_technics_riaa_tivoli.json",
  "engine": "kami web (three.js + MuJoCo wasm)",
- "seconds": 6.681,
+ "seconds": 13.494,
  "ok": true,
  "steps": [
+  {
+   "step": "open lp_record_12in",
+   "ok": true
+  },
   {
    "step": "open technics_sl1200mk2",
    "ok": true
@@ -17,6 +21,10 @@
    "ok": true
   },
   {
+   "step": "link lp_record_12in.record_out_mech -> technics_sl1200mk2.record_in_mech",
+   "ok": true
+  },
+  {
    "step": "link technics_sl1200mk2.phono_out_rca -> util_riaa_preamp.phono_in_rca",
    "ok": true
   },
@@ -25,9 +33,26 @@
    "ok": true
   },
   {
+   "step": "lp_record_12in: set on_platter 1",
+   "ok": true,
+   "ms": 4,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "The record lies on the platter and presents 301.6 mm.",
+     "Dust cover 0.00; surface noise -62.0 dB."
+    ],
+    "es": [
+     "The record lies on the platter and presents 301.6 mm.",
+     "Dust cover 0.00; surface noise -62.0 dB."
+    ]
+   },
+   "t": 0
+  },
+  {
    "step": "technics_sl1200mk2: set power 1",
    "ok": true,
-   "ms": 18,
+   "ms": 12,
    "frames": 3,
    "readout": {
     "en": [
@@ -44,7 +69,7 @@
   {
    "step": "tivoli_model_one: set source 1 over 0.2",
    "ok": true,
-   "ms": 14,
+   "ms": 15,
    "frames": 6,
    "readout": {
     "en": [
@@ -74,7 +99,7 @@
   {
    "step": "technics_sl1200mk2: press start_stop",
    "ok": true,
-   "ms": 8,
+   "ms": 9,
    "frames": 4,
    "readout": {
     "en": [
@@ -91,16 +116,16 @@
   {
    "step": "wait 0.77",
    "ok": true,
-   "ms": 40,
+   "ms": 38,
    "frames": 23,
    "readout": {
     "en": [
-     "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
-     "The quartz-lock LED is on."
+     "The record lies on the platter and presents 301.6 mm.",
+     "Dust cover 0.00; surface noise -62.0 dB."
     ],
     "es": [
-     "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
-     "The quartz-lock LED is on."
+     "The record lies on the platter and presents 301.6 mm.",
+     "Dust cover 0.00; surface noise -62.0 dB."
     ]
    },
    "t": 1.4
@@ -108,7 +133,7 @@
   {
    "step": "technics_sl1200mk2: set cue 1",
    "ok": true,
-   "ms": 2,
+   "ms": 3,
    "frames": 0,
    "readout": {
     "en": [
@@ -125,16 +150,16 @@
   {
    "step": "wait 0.5",
    "ok": true,
-   "ms": 26,
+   "ms": 27,
    "frames": 15,
    "readout": {
     "en": [
-     "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
-     "The quartz-lock LED is on."
+     "The record lies on the platter and presents 301.6 mm.",
+     "Dust cover 0.00; surface noise -62.0 dB."
     ],
     "es": [
-     "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
-     "The quartz-lock LED is on."
+     "The record lies on the platter and presents 301.6 mm.",
+     "Dust cover 0.00; surface noise -62.0 dB."
     ]
    },
    "t": 1.9
@@ -161,18 +186,16 @@
   {
    "step": "wait 0.3",
    "ok": true,
-   "ms": 16,
+   "ms": 17,
    "frames": 9,
    "readout": {
     "en": [
-     "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
-     "The quartz-lock LED is on.",
-     "The stylus is at 147.6 mm from the spindle, tracking error 2.55°."
+     "The record lies on the platter and presents 301.6 mm.",
+     "Dust cover 0.00; surface noise -62.0 dB."
     ],
     "es": [
-     "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
-     "The quartz-lock LED is on.",
-     "The stylus is at 147.6 mm from the spindle, tracking error 2.55°."
+     "The record lies on the platter and presents 301.6 mm.",
+     "Dust cover 0.00; surface noise -62.0 dB."
     ]
    },
    "t": 3.7
@@ -180,7 +203,7 @@
   {
    "step": "technics_sl1200mk2: set cue 0",
    "ok": true,
-   "ms": 3,
+   "ms": 4,
    "frames": 0,
    "readout": {
     "en": [
@@ -199,18 +222,16 @@
   {
    "step": "wait 6.4",
    "ok": true,
-   "ms": 300,
+   "ms": 287,
    "frames": 192,
    "readout": {
     "en": [
-     "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
-     "The quartz-lock LED is on.",
-     "The stylus is at 146.6 mm from the spindle, tracking error 2.47°."
+     "The record lies on the platter and presents 301.6 mm.",
+     "Dust cover 0.00; surface noise -62.0 dB."
     ],
     "es": [
-     "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
-     "The quartz-lock LED is on.",
-     "The stylus is at 146.6 mm from the spindle, tracking error 2.47°."
+     "The record lies on the platter and presents 301.6 mm.",
+     "Dust cover 0.00; surface noise -62.0 dB."
     ]
    },
    "t": 10.1
@@ -218,6 +239,42 @@
  ],
  "links": {
   "links": [
+   {
+    "from": "lp_record_12in.record_out_mech",
+    "to": "technics_sl1200mk2.record_in_mech",
+    "kind": "mechanical",
+    "channel": [
+     "record_in_mech.present",
+     "record_in_mech.diameter"
+    ],
+    "drive": [
+     "record_diameter"
+    ],
+    "peer": null,
+    "receiver": {
+     "port": "record_in_mech",
+     "kind": "mechanical",
+     "direction": "in",
+     "linked": [
+      "lp_record_12in.record_out_mech"
+     ],
+     "receiving": true,
+     "payload": {
+      "from": "lp_record_12in.record_out_mech",
+      "kind": "mechanical",
+      "carrier": {},
+      "active": true,
+      "fields": {
+       "present": 1,
+       "diameter": 301.6,
+       "mass": 0.15,
+       "side": 0,
+       "groove_radius": 148.8,
+       "time_left": 1322.7499932274998
+      }
+     }
+    }
+   },
    {
     "from": "technics_sl1200mk2.phono_out_rca",
     "to": "util_riaa_preamp.phono_in_rca",
@@ -235,8 +292,19 @@
      "linked": [
       "technics_sl1200mk2.phono_out_rca"
      ],
-     "receiving": false,
-     "why": "technics_sl1200mk2.phono_out_rca is not transmitting"
+     "receiving": true,
+     "payload": {
+      "from": "technics_sl1200mk2.phono_out_rca",
+      "kind": "audio_line",
+      "carrier": {},
+      "active": true,
+      "fields": {
+       "rms_voltage": 0.003946592503232273,
+       "signal": 1,
+       "rotational_frequency": 33.33329999999995,
+       "pitch": 0
+      }
+     }
     }
    },
    {
@@ -257,25 +325,126 @@
      "linked": [
       "util_riaa_preamp.line_out_trs35"
      ],
-     "receiving": false,
-     "why": "util_riaa_preamp.line_out_trs35 is not transmitting"
+     "receiving": true,
+     "payload": {
+      "from": "util_riaa_preamp.line_out_trs35",
+      "kind": "audio_line",
+      "carrier": {},
+      "active": true,
+      "fields": {
+       "signal": 1,
+       "rms_voltage": 0.3946722503381313,
+       "output_level": 1.9309901864776435
+      }
+     }
     }
    }
   ]
  },
  "objects": {
+  "lp_record_12in": {
+   "t": 10.1,
+   "readout": {
+    "en": [
+     "The record lies on the platter and presents 301.6 mm.",
+     "Dust cover 0.00; surface noise -62.0 dB."
+    ],
+    "es": [
+     "The record lies on the platter and presents 301.6 mm.",
+     "Dust cover 0.00; surface noise -62.0 dB."
+    ]
+   },
+   "states": {
+    "present": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "the record lies on a platter"
+    },
+    "diameter_mm": {
+     "value": 301.6,
+     "unit": "mm",
+     "desc": "the diameter it presents to the platter (301.6 while it lies there, else 0)"
+    },
+    "mass_g": {
+     "value": 150,
+     "unit": "g",
+     "desc": "mass of the disc (est)"
+    },
+    "side_seen": {
+     "value": 0,
+     "unit": "code",
+     "desc": "the side up one step ago (detects a turn-over)"
+    },
+    "rpm": {
+     "value": 0,
+     "unit": "1/min",
+     "desc": "rotational speed of the record"
+    },
+    "tracking": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "the stylus is in the groove of a record that turns (> 5 rpm) on a platter"
+    },
+    "rev": {
+     "value": 0,
+     "unit": "1",
+     "desc": "groove revolutions traced from the set-down point (148.8 mm radius) on the side being played"
+    },
+    "groove_r": {
+     "value": 148.8,
+     "unit": "mm",
+     "desc": "radius of the groove under the stylus (lead-in 148.8 -> 146.3, programme -> 60.3, lead-out -> 53.2)"
+    },
+    "band": {
+     "value": 0,
+     "unit": "code",
+     "desc": "where the stylus is: 0 lead-in, 1..6 band, 0.5 + k = the gap after band k, 7 lead-out, 8 locked finishing groove"
+    },
+    "time_left_s": {
+     "value": 1322.7499932274998,
+     "unit": "s",
+     "desc": "programme time left on this side at 33 1/3 rpm"
+    },
+    "groove_speed": {
+     "value": 0,
+     "unit": "m/s",
+     "desc": "linear speed of the groove under the stylus (2 pi r n)"
+    },
+    "finished": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "the stylus rides the locked finishing groove (end of side)"
+    },
+    "sides_played": {
+     "value": 0,
+     "unit": "1",
+     "desc": "programme sides tracked so far (wear)"
+    },
+    "dust": {
+     "value": 0,
+     "unit": "1",
+     "desc": "dust cover of the playing surface (0 clean .. 1 heavy)"
+    },
+    "noise_db": {
+     "value": -62,
+     "unit": "dB",
+     "desc": "surface noise relative to the 0 dB reference band (5 cm/s): clean new pressing -62 dB, dust and wear raise it"
+    }
+   },
+   "variant": "black"
+  },
   "technics_sl1200mk2": {
    "t": 10.1,
    "readout": {
     "en": [
      "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
      "The quartz-lock LED is on.",
-     "The stylus is at 146.6 mm from the spindle, tracking error 2.47°."
+     "The stylus is at 131.6 mm from the spindle, tracking error 1.24°."
     ],
     "es": [
      "The platter turns at 33.33 rpm (selected 33.33, pitch 0 %).",
      "The quartz-lock LED is on.",
-     "The stylus is at 146.6 mm from the spindle, tracking error 2.47°."
+     "The stylus is at 131.6 mm from the spindle, tracking error 1.24°."
     ]
    },
    "states": {
@@ -360,27 +529,27 @@
      "desc": "vertical arm angle: 0 = stylus at record level, 2.5 = cued up"
     },
     "arm_deg": {
-     "value": 8.154925832625644,
+     "value": 12.264667395888393,
      "unit": "deg",
      "desc": "horizontal arm angle from the rest"
     },
     "groove_r": {
-     "value": 146.6233694508017,
+     "value": 131.55308344107596,
      "unit": "mm",
      "desc": "radius of the stylus from the spindle (146 lead-in .. 60 lead-out on a 12 in LP)"
     },
     "record_r": {
-     "value": 0,
+     "value": 150.8,
      "unit": "mm",
      "desc": "edge radius of the record on the platter (0 = no record), from the record_in_mech port"
     },
     "on_record": {
-     "value": 0,
+     "value": 1,
      "unit": "bool",
      "desc": "stylus in the groove"
     },
     "tracking_error_deg": {
-     "value": 2.470217788296174,
+     "value": 1.2427032025583749,
      "unit": "deg",
      "desc": "lateral tracking error of the 230 mm / 15 mm / 22 deg geometry (official: within 2 deg 32' outer, 0 deg 32' inner)"
     },
@@ -400,7 +569,7 @@
      "desc": "tonearm height 0-6 mm"
     },
     "out_mV": {
-     "value": 0,
+     "value": 3.946592503232273,
      "unit": "mV",
      "desc": "cartridge output (3 mV at 5 cm/s, scales with the groove velocity)"
     },
@@ -419,16 +588,17 @@
      "unit": "bool",
      "desc": "45 LED"
     }
-   }
+   },
+   "variant": "silver"
   },
   "util_riaa_preamp": {
    "t": 10.1,
    "readout": {
     "en": [
-     "Line out 0 V."
+     "Line out 0.395 V."
     ],
     "es": [
-     "Salida de línea 0 V."
+     "Salida de línea 0.395 V."
     ]
    },
    "states": {
@@ -443,22 +613,22 @@
      "desc": "0 none, 1 RCA input, 2 DIN input"
     },
     "playing": {
-     "value": 0,
+     "value": 1,
      "unit": "bool",
      "desc": "1 while a record plays through"
     },
     "input_voltage": {
-     "value": 0,
+     "value": 0.003946722503381313,
      "unit": "V",
      "desc": "phono input voltage (rms)"
     },
     "output_voltage": {
-     "value": 0,
+     "value": 0.3946722503381313,
      "unit": "V",
      "desc": "line output voltage (rms)"
     },
     "output_level": {
-     "value": -120,
+     "value": 1.9309901864776435,
      "unit": "dB",
      "desc": "line level re 0.316 V (-10 dBV); -120 silence"
     },
@@ -478,10 +648,10 @@
    "t": 10.1,
    "readout": {
     "en": [
-     "AUX input selected: 0.00 W into the speaker, 0 dB SPL at 1 m."
+     "AUX input selected: 0.08 W into the speaker, 74 dB SPL at 1 m."
     ],
     "es": [
-     "AUX input selected: 0.00 W into the speaker, 0 dB SPL at 1 m."
+     "AUX input selected: 0.08 W into the speaker, 74 dB SPL at 1 m."
     ]
    },
    "states": {
@@ -666,12 +836,12 @@
      "desc": "green POWER INDICATOR"
     },
     "snr_db": {
-     "value": 0,
+     "value": 80,
      "unit": "dB",
      "desc": "audio signal-to-noise ratio"
     },
     "quality": {
-     "value": 0,
+     "value": 1,
      "unit": "",
      "desc": "programme share of the audio 0..1 (rest is hiss)"
     },
@@ -681,12 +851,12 @@
      "desc": "volume-pot gain 0..1 (audio taper, 40 dB)"
     },
     "audio_w": {
-     "value": 0,
+     "value": 0.08264462810026707,
      "unit": "W",
      "desc": "electrical power into the speaker (peak programme), 10 W max (est)"
     },
     "spl_db": {
-     "value": 0,
+     "value": 74.17214629697403,
      "unit": "dB SPL",
      "desc": "sound level at 1 m on axis (85 dB/W/m est)"
     },
@@ -696,7 +866,7 @@
      "desc": "headphone power (32 ohm, est)"
     },
     "mains_w": {
-     "value": 4.1,
+     "value": 4.237741046833778,
      "unit": "W",
      "desc": "mains input power (rating 25 W)"
     }

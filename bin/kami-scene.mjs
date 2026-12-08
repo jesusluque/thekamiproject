@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // kami-scene: run a scene in kami's page and write what happened beside it (<name>.kami.json).
-// A scene (the format shared with Archetype): {objects:[{package, position, yaw}], links:["a.port -> b.port"], settle?,
+// A scene (the format shared with Archetype): {objects:[{package, position, yaw, variant?}], links:["a.port -> b.port"], settle?,
 //   script:["<id>.<tool> {json args}", "<id>: <a script line, e.g. press key_60 0.8>", "wait <seconds>"]}
 //   node bin/kami-scene.mjs scene.json [more.json…] [--film out.mp4]   (--film: one scene, filmed with the app)
 import fs from "node:fs";
@@ -31,6 +31,11 @@ for (const file of files) {
     steps.push({ step: `open ${o.package}`, ok: r.ok, ...(r.ok ? {} : { error: r.error }) });
   }
   await run(() => kami.call(null, "reset", {}));
+  for (const o of scene.objects || []) {           // variant: the colorway slug, set at t = 0 (absent: the factory default)
+    if (!o.variant) continue;
+    const r = await run((id, name) => kami.call(id, "set_variant", { name }), o.package, o.variant);
+    steps.push({ step: `${o.package}.set_variant ${o.variant}`, ok: r.ok, ...(r.ok ? {} : { error: r.error }) });
+  }
   for (const l of scene.links || []) {
     const [from, to] = l.split("->").map((x) => x.trim());
     const r = await run((from, to) => kami.call(from.split(".")[0], "twin_connect", { from, to }), from, to);
@@ -58,7 +63,7 @@ for (const file of files) {
   const objects = {};
   for (const o of scene.objects || []) {
     const g = await run((id) => kami.call(id, "get_state", {}), o.package);
-    if (g.ok) objects[o.package] = { t: g.result.t, readout: g.result.readout, states: g.result.states ?? g.result.state };
+    if (g.ok) objects[o.package] = { t: g.result.t, readout: g.result.readout, states: g.result.states ?? g.result.state, ...(g.result.variant ? { variant: g.result.variant } : {}) };
   }
   const links = await run(() => kami.links());
   await shoot(30);

@@ -49,6 +49,8 @@ export default (app) => {
         <label class="live"><span class="switch"><input type="checkbox" data-live ${app.live ? "checked" : ""}><span></span></span>
           <span>Live <span class="dim">${app.live ? "Hold a button or drag a control: the object responds at once." : "Each action is computed in full, then played back, as an agent's MCP call would be."}</span></span></label>
         <div class="dim phys" title="${nb ? "MuJoCo, the same physics model flexo uses" : ""}">${nb ? `Real physics: ${nb} parts with mass, springs and contacts` : "No physics: the parts follow the controls directly"}${s.tw.physicsNote ? ` · <span title="${esc(s.tw.physicsNote)}">${esc(physicsNote(s.tw.physicsNote))}</span>` : ""}</div>
+        ${(s.tw.B.variants?.variants.length || 0) > 1 ? `<label class="finish" title="Factory finishes of this model (the colorway variantSet): same geometry and logic, other colours or materials"><span class="dim">Finish</span>
+          <select data-variant>${s.tw.B.variants.variants.map((v) => `<option value="${esc(v.slug)}" ${v.slug === s.tw.variant ? "selected" : ""} title="${esc([v.years, v.confidence && `confidence ${v.confidence}`].filter(Boolean).join(" · "))}">${esc(v.name || v.slug)}</option>`).join("")}</select></label>` : ""}
         ${s.compat ? `<div class="dim compat" title="The standard view of this object (OmniGibson / AI2-THOR predicates, twin:compat)">${compatLine(s)}</div>` : ""}
         ${app.busy ? `<div class="busy">Running…</div>` : ""}</div>
         ${keys.length ? `<div class="keys">${keys.map((c) => m.keyButton(s, c, tool(s, c))).join("")}</div>` : ""}
@@ -95,6 +97,7 @@ export default (app) => {
     onChange(e) {
       const f = e.target;
       if (f.matches("[data-live]")) { app.setLive(f.checked); return; }
+      if (f.matches("[data-variant]")) { if (!app.busy) app.call(app.selected, "set_variant", { name: f.value }); return; }
       if (app.live && f.dataset.t && !app.busy) {
         const cid = f.closest(".ctl")?.dataset.c, c = cid && app.world.get(app.selected).ctl[cid];
         if (c && f.dataset.k === "toggle") { app.setControl(app.selected, cid, f.checked ? Math.max(...c.range) : Math.min(...c.range)); return; }

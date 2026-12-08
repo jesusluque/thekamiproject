@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { USDComposer } from "three/addons/loaders/usd/USDComposer.js";
 import * as RT from "/flexo/twin_runtime.mjs";
-import { parseUsda, parseUsdaLayer, parseUsdcLayer, isUsdc, subLayersOf } from "./usda.js";
+import { parseUsda, parseUsdaLayer, parseUsdcLayer, isUsdc, subLayersOf, variantLooks } from "./usda.js";
 import { Physics, readDecl } from "./physics.js";
 
 // --- every material the composer builds remembers its USD path (the composer makes one per mesh)
@@ -75,6 +75,12 @@ function bodyMatrices(B, jv) {
   return T;
 }
 
+// what a colorway variant may change on a material (UsdPreviewSurface / OpenPBR inputs as the composer maps them)
+const VARIANT_PROPS = ["color", "map", "metalness", "metalnessMap", "roughness", "roughnessMap", "normalMap", "emissive",
+  "emissiveMap", "emissiveIntensity", "opacity", "alphaMap", "transmission", "ior", "clearcoat", "clearcoatRoughness",
+  "specularIntensity", "specularColor", "sheen", "sheenColor", "sheenRoughness", "thickness", "attenuationColor",
+  "attenuationDistance", "aoMap", "iridescence"];
+
 // ------------------------------------------------------------------ the twin: USD -> three scene + function
 export class Twin {
   /** Read package/<id>/<id>.usda and build the twin; onStatus gets progress lines. */
@@ -118,7 +124,7 @@ export class Twin {
     await new Promise((r) => setTimeout(r, 0));
     for (const s of layers) await sub(s, `${id}.usda`);
     const stamp = stamps.join("|");
-    const { data, L, B } = parseUsda(text, more);
+    const { data, L, B } = parseUsda(text, more, opts.variant ? { variants: { colorway: opts.variant } } : {});
     lap("parse");
     onStatus("Composing the scene…");
     await new Promise((r) => setTimeout(r, 0));
@@ -129,12 +135,51 @@ export class Twin {
     lap("textures");
     const tw = new Twin(id, L, B, group);
     tw.stamp = stamp;
+    tw.composer = composer;
+    tw.variant = B.variants ? L.variantSets.find((s) => s.set === B.variants.set)?.current ?? B.variants.default : null;
     lap("twin");
     await tw.initPhysics(onStatus, opts.physics);
     lap("physics");
     delete T.t0;
     console.info(`${id}: loaded ${(size / 1e6).toFixed(1)} MB (${more.length + 1} layers) in ms ${JSON.stringify(T)}`);
     return tw;
+  }
+
+  /** Show another factory finish (docs/SPEC.md §4.1, the colorway variantSet): the materials under <root>/Looks are
+   *  rebuilt with that variant over the layer and their values copied into the scene's materials (which effects
+   *  hold). Visual only: no state, control or logic changes. Returns the variant's record. */
+  setVariant(name) {
+    const V = this.B.variants;
+    if (!V) throw new Error(`${this.id} carries no colorway variants`);
+    const rec = V.variants.find((v) => v.slug === name);
+    if (!rec) throw new Error(`unknown variant '${name}'; variants: ${V.variants.map((v) => v.slug).join(", ")}`);
+    if (name === this.variant) return rec;
+    const look = variantLooks(this.L, V.set, name);
+    if (look) {
+      const c = new USDComposer();
+      Object.assign(c, { specsByPath: look.specs, assets: {}, externalVariantSelections: {}, basePath: this.composer?.basePath || `/pkg/${this.id}/`, texturePromises: [] });
+      c._buildIndexes();
+      const built = [];
+      for (const [p, ms] of this.mats) if (p.startsWith(look.looks + "/")) built.push([c._buildMaterialForPath(p), ms]);
+      // the composer finishes some maps once their image is read (a roughness channel swizzled into a new texture):
+      // the values are copied now and again when every texture has loaded
+      const copy = () => {
+        for (const [nm, ms] of built) for (const m of ms) {
+          for (const k of VARIANT_PROPS) {
+            const v = nm[k];
+            if (v && typeof v.copy === "function" && m[k] && typeof m[k].copy === "function" && !v.isTexture) m[k].copy(v);
+            else if (v !== undefined) m[k] = v;
+          }
+          m.userData.base = { color: m.color.clone(), emissive: m.emissive.clone(), ei: m.emissiveIntensity };
+          m.needsUpdate = true;
+        }
+      };
+      copy();
+      const token = (this._variantToken = {});
+      Promise.allSettled(c.texturePromises).then(() => { if (this._variantToken === token) copy(); });
+    }
+    this.variant = name;
+    return rec;
   }
 
   /** The physics layer: MuJoCo where the package's physics builds (mode "auto"), else kinematic with the reason. */

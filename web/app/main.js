@@ -269,6 +269,7 @@ window.kami = {
   select: wrap(async (id) => { await app.open(id, true); return { selected: id }; }),
   objects: () => [...world.sessions.keys()],
   selected: () => app.selected,
+  twin: (id) => sess(id || app.selected).tw,     // for checks from a headless page (materials, variants)
   manifest: (id) => sess(id).manifest,
   /** control id -> {kind, default, tool, verb} (from the manifest) */
   controls: (id) => Object.fromEntries(sess(id).tw.B.controls.map((c) => {

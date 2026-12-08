@@ -31,6 +31,18 @@ export const COMPAT_ACTIONS = {
   fill: ["FillObjectWithLiquid(fillLiquid)", "Filled.set_value(system, True)"], empty: ["EmptyLiquidFromObject", "Filled.set_value(system, False)"],
 };
 
+const VARIANT_META = 'visual only: the USD variantSet "colorway" (factory finishes of identical geometry, fab/SCHEMA.md "Variants"); the logic, states and controls do not change';
+/** list_variants / set_variant as kami engine's twin_mcp variant_tools writes them. */
+export function variantTools(V) {
+  return [
+    { name: "list_variants", description: "The object's factory finishes (colourways / materials of the same model, identical geometry): slug, name, years, confidence and colour_basis (how the colour was obtained), the default and the current one. Visual only.",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false }, _meta: { "twin/action": `read only (${VARIANT_META})` } },
+    { name: "set_variant", description: "Show the object in another factory finish (a slug from list_variants). Visual only: states, controls and the logic are unchanged; get_state reports it as `variant`, render_state renders it.",
+      inputSchema: { type: "object", properties: { name: { type: "string", maxLength: 64, enum: V.variants.map((v) => v.slug) } }, required: ["name"], additionalProperties: false },
+      _meta: { "twin/action": `select the colorway variant (${VARIANT_META})` } },
+  ];
+}
+
 function sanitize(id) { return id.replace(/[^A-Za-z0-9_]/g, "_"); }
 function deriveManifest(tw) {
   const B = tw.B, tools = [];
@@ -61,6 +73,7 @@ export class Session {
     const txt = L.str(fn, "twin:mcp:manifest", "");
     if (txt) { try { m = JSON.parse(txt); m.derived = false; } catch (e) { console.warn("twin:mcp:manifest is not JSON:", e.message); } }
     this.manifest = m || deriveManifest(tw);
+    if (tw.B.variants && !this.manifest.tools.some((t) => t.name === "list_variants")) this.manifest.tools.push(...variantTools(tw.B.variants));
     this.compat = null;                     // twin:compat (compat_api 1), the standard view of the twin
     const ct = L.str(fn, "twin:compat", "");
     if (ct) { try { this.compat = JSON.parse(ct); } catch (e) { console.warn(`${tw.id}: twin:compat is not JSON:`, e.message); } }
@@ -210,6 +223,7 @@ export class Session {
       out.compat = values;
       if (Object.keys(errors).length) out.compat_errors = errors;
     }
+    if (this.tw.B.variants) out.variant = this.tw.variant;
     return out;
   }
 
@@ -235,6 +249,24 @@ export class Session {
     }) };
   }
 
+  // ---- colorway variants (docs/SPEC.md §4.1; kami engine twin_mcp list_variants / set_variant): visual only
+  listVariants() {
+    const V = this.tw.B.variants;
+    if (!V) throw new InputError(`${this.id} carries no colorway variants`);
+    return { object: this.id, set: V.set, default: V.default, current: this.tw.variant, variants: V.variants,
+      note: "visual only: identical geometry and logic; confidence / colour_basis say how sure each colour is" };
+  }
+
+  setVariant(name) {
+    const V = this.tw.B.variants;
+    if (!V) throw new InputError(`${this.id} carries no colorway variants`);
+    const rec = V.variants.find((v) => v.slug === name);
+    if (!rec) throw new InputError(`unknown variant '${name}'; variants: ${V.variants.map((v) => v.slug).join(", ")}`);
+    const prev = this.tw.variant;
+    if (this.tw.setVariant) this.tw.setVariant(name); else this.tw.variant = name;
+    return { object: this.id, variant: name, previous: prev, ...rec, t: +this.world.t.toFixed(6), changed: {}, note: "visual only: no state or control changed" };
+  }
+
   call(name, args = {}) {
     const t = this.tools[name];
     const settle = +(args.settle ?? 0.5);
@@ -249,6 +281,8 @@ export class Session {
       case "reset": return this.world.operating(this, "reset", () => this.world.reset(), {});
       case "describe": return this.describe(args.lang || "en");
       case "list_controls": return this.listControls();
+      case "list_variants": return this.listVariants();
+      case "set_variant": return this.setVariant(String(args.name ?? ""));
       default: throw new InputError(`unknown tool '${name}' for ${this.id}`);
     }
   }

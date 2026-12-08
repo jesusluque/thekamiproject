@@ -83,6 +83,8 @@ const TOOLS = [
   { name: "reset", description: "Back to init() for every object in the world (t = 0, links kept).", inputSchema: { type: "object", properties: {} } },
   { name: "describe", description: "What the object is and how to operate it (twin:doc:*), and its ports.", inputSchema: { type: "object", properties: { ...OBJ, lang: { type: "string", enum: ["en", "es", "both"], default: "en" } } } },
   { name: "list_controls", description: "The object's controls with their per-object tool and inputSchema (from its USD manifest).", inputSchema: { type: "object", properties: { ...OBJ } } },
+  { name: "list_variants", description: "The object's factory finishes (colorway variantSet: same geometry, other colours or materials): slug, name, years, confidence, colour_basis, the default and the current one. Visual only.", inputSchema: { type: "object", properties: { ...OBJ } } },
+  { name: "set_variant", description: "Show the object in another factory finish (a slug from list_variants). Visual only: states, controls and logic are unchanged; get_state reports it as `variant`.", inputSchema: { type: "object", required: ["name"], properties: { ...OBJ, name: { type: "string", maxLength: 64 } } } },
   ...[["toggle_on", "Switch the object on (generic action, AI2-THOR ToggleObjectOn / OmniGibson ToggledOn), mapped onto its real controls.", {}],
     ["toggle_off", "Switch the object off (generic action, ToggleObjectOff), mapped onto its real controls.", {}],
     ["open", "Open its lid / door / drawer to `openness` 0..1 (generic action, OpenObject).", { openness: { type: "number", minimum: 0, maximum: 1, description: "0 closed .. 1 fully open (default 1)" } }],
@@ -139,7 +141,7 @@ async function callTool(name, a = {}) {
       if (want === "release") return result(await k("call", id, "run_script", { script: `release ${a.control}`, settle: a.settle ?? 0.5 }));
       return result(await k("call", id, t.name, args));
     }
-    case "advance": case "run_script": case "type_keys": case "get_state": case "describe": case "list_controls": {
+    case "advance": case "run_script": case "type_keys": case "get_state": case "describe": case "list_controls": case "list_variants": case "set_variant": {
       const id = await ensureObject(a.object);
       const args = { ...a }; delete args.object;
       return result(await k("call", id, name, args));

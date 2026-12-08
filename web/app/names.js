@@ -34,6 +34,8 @@ export const TOOLS = {
   reset: { t: "Reset" },
   describe: { t: "Describe", p: { lang: "Language" } },
   list_controls: { t: "List the controls" },
+  list_variants: { t: "List the finishes" },
+  set_variant: { t: "Show a finish", p: { name: "Finish" } },
   ask: { t: "Ask" },
   toggle_on: { t: "Switch on" }, toggle_off: { t: "Switch off" }, open: { t: "Open", p: { openness: "Openness" } },
   close: { t: "Close" }, fill: { t: "Fill", p: { liquid: "Liquid" } }, empty: { t: "Empty" },

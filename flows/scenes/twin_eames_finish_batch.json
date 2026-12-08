@@ -1,0 +1,5 @@
+{"objects":[{"package":"eames_lounge_670","position":[0,0,0],"yaw":0,"variant":"vitra_cherry_cognac"}],
+ "links":[],
+ "settle":0,
+ "script":["wait 1"],
+ "from":"archetype examples/twin-eames-finish-batch.arch"}

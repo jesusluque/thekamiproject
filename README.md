@@ -26,7 +26,7 @@ npm start                       # http://127.0.0.1:8791/
   Every widget makes a real tool call. Each module can be folded, hidden (the Panels menu brings it back), moved to another dock, and the docks resized. The layout is kept in the browser. `?modules=controls,timeline` shows only those, and `?layout=reset` forgets the saved layout.
 - **Flow** (the tab next to Scene; `?center=flow` opens on it): Archetype's node graphs, the `.arch` scripts
   (Archetype's `docs/script-format.md`: a Mermaid flowchart whose `%%@` lines carry the payload).
-  - Open one of Archetype's examples (read from `KAMI_ARCHETYPE`, by default `/Volumes/extern/luc/flexo/archetype-src`) or one of kami's own flows (`flows/`).
+  - Open one of Archetype's examples (read from `KAMI_ARCHETYPE`, by default `/Volumes/extern/spe/archetype`) or one of kami's own flows (`flows/`).
   - Move nodes, wire them (drag from an output dot to an input dot), remove wires and nodes (Delete), add nodes (every type Archetype's CLI lists, plus viewer, dot, backdrop), edit parameters (their labels, hints and defaults come from `archetype-cli describe`), go into groups.
   - **Check** runs `archetype-cli script --check`. **Save** writes into `flows/`; a flow from Archetype is saved there as a copy. **Save to Archetype…** writes it back into Archetype's checkout, after a yes.
   - Edits are line by line: an unedited file is written back byte for byte, and an edit changes only its own lines (all 87 of Archetype's examples round-trip).

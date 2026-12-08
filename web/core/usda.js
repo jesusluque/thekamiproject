@@ -107,6 +107,9 @@ export function normalizeUsda(text) {
  *  keeps a weaker layer's type when the stronger one has none. */
 export function parseUsdaLayer(text) {
   text = text.replace(/^([ \t]*)over(?=[ \t]+(?:[A-Za-z_]\w*[ \t]+)?")/gm, "$1def");
+  // an attribute declared with metadata and no value ("asset inputs:file (" … ")", whose value a variant gives) is
+  // read by three's parser as a stray ")" that closes the prim: its metadata is dropped here
+  text = text.replace(/^([ \t]*(?:custom |uniform )*[A-Za-z]\w*(?:\[\])? [A-Za-z_][\w:]*) \(\n(?:[ \t]+[^\n()]*\n)*?[ \t]*\)[ \t]*$/gm, "$1");
   const data = new USDAParser().parseData(normalizeUsda(extractArrays(text)));
   BIG = [];
   return data.specsByPath;
@@ -144,11 +147,115 @@ export function composeLayers(layers) {
   return out;
 }
 
-/** USDA text -> {data (for USDComposer), L (Layer), B (twin block)}; `more` = the sublayers' specs, strongest first. */
-export function parseUsda(text, more = []) {
-  const specsByPath = composeLayers([parseUsdaLayer(text), ...more]);
+// ------------------------------------------------------------------ variantSets (docs/SPEC.md 0.8.1 §4.1: colorway)
+// three's parser mis-reads a variantSet block (and loses the prims after it), so each block is cut out of the text
+// here and every variant's body kept as its own small layer; the selected variant is composed over the layer as the
+// strongest opinion. A colorway variant only overrides material inputs under /<root>/Looks, so a later change of
+// finish rebuilds just those materials (Twin.setVariant).
+function skipStr(text, k) {                  // k at a quote or @: the index of its closing character
+  const q = text[k];
+  if (q !== "@" && text.startsWith(q + q + q, k)) { const e = text.indexOf(q + q + q, k + 3); return e < 0 ? text.length : e + 2; }
+  for (k++; k < text.length && text[k] !== q; k++) if (q !== "@" && text[k] === "\\") k++;
+  return k;
+}
+function closeBrace(text, i) {               // i at "{": the index of its "}"
+  let d = 0;
+  for (let k = i; k < text.length; k++) {
+    const c = text[k];
+    if (c === '"' || c === "'" || c === "@") k = skipStr(text, k);
+    else if (c === "#") { k = text.indexOf("\n", k); if (k < 0) return -1; }
+    else if (c === "{") d++;
+    else if (c === "}" && --d === 0) return k;
+  }
+  return -1;
+}
+function primPathAt(text, pos, indent, root) {
+  if (indent <= 4) return root;              // on the root prim, as SPEC wants the colorway set
+  const re = /^([ \t]*)(?:def|over|class)\b[^\n"]*"([^"]+)"/gm, st = [];
+  let m;
+  while ((m = re.exec(text)) && m.index < pos) { while (st.length && st[st.length - 1][0] >= m[1].length) st.pop(); st.push([m[1].length, m[2]]); }
+  return "/" + st.filter((x) => x[0] < indent).map((x) => x[1]).join("/");
+}
+/** A USDA root layer's text -> {text without its variantSet blocks, sets: [{prim, set, bodies: {name: text}}]}. */
+export function cutVariants(text) {
+  const sets = [], re = /^([ \t]*)variantSet "(\w+)" = \{[ \t]*$/gm;
+  if (!/^[ \t]*variantSet "/m.test(text)) return { text, sets };
+  const dp = /defaultPrim = "([^"]+)"/.exec(text.slice(0, 65536));
+  const out = [];
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    const open = text.indexOf("{", m.index), end = closeBrace(text, open);
+    if (end < 0) break;
+    const bodies = {}, inner = text.slice(open + 1, end), vr = /"([^"]+)"\s*(?:\([\s\S]*?\)\s*)?\{/g;
+    let v;
+    while ((v = vr.exec(inner))) {
+      const b = inner.indexOf("{", v.index + v[0].length - 1), e = closeBrace(inner, b);
+      if (e < 0) break;
+      bodies[v[1]] = inner.slice(b + 1, e);
+      vr.lastIndex = e + 1;
+    }
+    sets.push({ prim: primPathAt(text, m.index, m[1].replace(/\t/g, "    ").length, dp ? "/" + dp[1] : null), set: m[2], bodies });
+    out.push(text.slice(last, m.index));
+    last = end + 1; re.lastIndex = end + 1;
+  }
+  out.push(text.slice(last));
+  return { text: out.join(""), sets };
+}
+/** One variant's body, placed at its prim -> specsByPath. */
+function variantLayer(prim, body) {
+  const parts = prim.split("/").filter(Boolean);
+  return parseUsdaLayer(`#usda 1.0\n${parts.map((p) => `def "${p}"\n{\n`).join("")}${body}\n${"}\n".repeat(parts.length)}`);
+}
+
+/** USDA text -> {data (for USDComposer), L (Layer), B (twin block)}; `more` = the sublayers' specs, strongest first.
+ *  opts.variants: {set: name} to select (else each set's default: the prim's `variants` metadata, else the first). */
+export function parseUsda(text, more = [], opts = {}) {
+  const cut = cutVariants(text);
+  const own = parseUsdaLayer(cut.text);
+  const base = composeLayers([own, ...more]);
+  const sel = [], vs = [];
+  for (const s of cut.sets) {
+    const names = Object.keys(s.bodies);
+    if (!names.length || !s.prim) continue;
+    const meta = base[s.prim]?.fields.variantSelection?.[s.set];
+    const pick = [opts.variants?.[s.set], meta, names[0]].find((n) => n && n in s.bodies);
+    sel.push(variantLayer(s.prim, s.bodies[pick]));
+    vs.push({ ...s, names, default: meta && meta in s.bodies ? meta : names[0], current: pick });
+  }
+  const specsByPath = sel.length ? composeLayers([...sel, base]) : base;
   const L = new Layer(specsByPath);
-  return { data: { specsByPath }, L, B: readTwin(L) };
+  L.variantSets = vs;
+  L.baseSpecs = sel.length ? base : null;
+  const B = readTwin(L);
+  B.variants = readVariants(L, text);
+  return { data: { specsByPath }, L, B };
+}
+
+/** The colorway declaration as kami engine's load_variants gives it ({set, default, variants: [{slug, name, years,
+ *  official, confidence, colour_basis}]}), or null: the root's customData twin:variants, kept to the variants the
+ *  variantSet really has. */
+function readVariants(L, text) {
+  const m = /dictionary twin = \{\s*string variants = (?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')/.exec(text.slice(0, 1 << 20));
+  if (!m) return null;
+  try {
+    const raw = (m[1] ?? m[2]).replace(/\\(.)/g, (_, c) => (c === "n" ? "\n" : c === "t" ? "\t" : c));
+    const meta = JSON.parse(raw);
+    const set = meta.set || "colorway", vs = L.variantSets.find((s) => s.set === set);
+    if (!vs) return null;
+    const keep = ["slug", "name", "years", "official", "confidence", "colour_basis"];
+    const out = (meta.variants || []).filter((v) => vs.names.includes(v.slug)).map((v) => Object.fromEntries(keep.filter((k) => k in v).map((k) => [k, v[k]])));
+    return out.length ? { set, default: meta.default || out[0].slug, variants: out } : null;
+  } catch (e) { console.warn("twin:variants ignored:", e.message); return null; }
+}
+
+/** The specs of a set's materials with another variant selected: the base's specs under `<prim>/Looks` (and the
+ *  pseudo-root) with that variant over them, for a composer that rebuilds those materials. */
+export function variantLooks(L, set, name) {
+  const s = L.variantSets.find((x) => x.set === set);
+  if (!s || !(name in s.bodies) || !L.baseSpecs) return null;
+  const pre = s.prim + "/Looks", base = { "/": L.baseSpecs["/"] };
+  for (const k in L.baseSpecs) if (k === pre || k.startsWith(pre + "/") || k.startsWith(pre + ".")) base[k] = L.baseSpecs[k];
+  return { specs: composeLayers([variantLayer(s.prim, s.bodies[name]), base]), looks: pre };
 }
 
 // ------------------------------------------------------------------ reading the USD layer (specsByPath)

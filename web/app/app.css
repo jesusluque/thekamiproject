@@ -225,3 +225,4 @@ body.focus .dock, body.focus .split { display: none; }
 .cmp { margin-top: 6px; padding: 6px 8px; border-radius: 6px; border: 1px solid currentColor; font-size: 12px; }
 .cmp.ok { color: #8fd18f; } .cmp.err { color: var(--err); } .cmp .kv code { color: var(--ink); }
 .warn { color: #e0b25a; }
+.finish { display: flex; gap: 8px; align-items: center; margin: 6px 0; } .finish select { flex: 1; min-width: 0; }
