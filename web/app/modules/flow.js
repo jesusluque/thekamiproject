@@ -5,6 +5,7 @@
 // The same model is driven by automation (window.kami.flow, kami-mcp's flow_* tools, the chat).
 import { ArchDoc } from "/core/arch.js";
 import { parseActions } from "/core/script.js";
+import { flowScene, packageOf } from "/core/flowscene.js";
 import { esc } from "../hud.js";
 
 const NW = 156, NH = 42;                         // a node's box
@@ -24,9 +25,19 @@ export default (app) => {
   const changed = (what = "flow") => { F.dirty = true; F.check = null; m.render(); app.emit(what); };
   const need = () => { if (!F.doc) throw new Error("no flow open: flow_open or flow_new first"); return F.doc; };
   Object.assign(F, {
-    async list() { const r = await (await fetch("/api/arch/list")).json(); F.files = r.flows; m.renderFiles(); return r.flows; },
+    async list() {
+      const r = await (await fetch("/api/arch/list")).json();
+      const files = r.flows || [];
+      // Without an Archetype checkout (the public site), the examples shipped with kami web, opened read-only
+      F.readOnly = !r.archetype;
+      if (F.readOnly) {
+        const ex = await fetch("/flows/index.json").then((x) => x.json()).catch(() => ({ flows: [] }));
+        files.push(...ex.flows.map((f) => ({ name: f.title, path: `web:${f.file}`, where: "examples", description: f.description, twins: f.twins })));
+      }
+      F.files = files; m.renderFiles(); return files;
+    },
     async open(path) {
-      const r = await fetch(`/api/arch/file?path=${encodeURIComponent(path)}`);
+      const r = await fetch(path.startsWith("web:") ? `/flows/${encodeURIComponent(path.slice(4))}` : `/api/arch/file?path=${encodeURIComponent(path)}`);
       if (!r.ok) throw new Error(`cannot open ${path}`);
       F.mtime = await F.stat(path);
       F.doc = new ArchDoc(await r.text()); F.path = path; F.dirty = false; F.level = null; F.sel = null; F.selEdge = null; F.check = null;
@@ -110,8 +121,37 @@ export default (app) => {
       const script = String(n.params.script?.v || "");
       app.shell?.setCenter("scene");
       await app.open(pk[1], true);
+      const finish = String(n.params.finish?.v || "");
+      if (finish) await app.call(pk[1], "set_variant", { name: finish });
       if (script.trim()) await app.call(pk[1], "run_script", { script, settle: 1 });
       return { object: pk[1], script };
+    },
+    /** The flow's twin nodes as flowScene wants them (web/core/flowscene.js). */
+    twinNodes() {
+      const d = need();
+      return [...d.nodes.keys()].map((id) => d.info(id)).filter((n) => !n.isGroup && packageOf(n.params.twin?.v))
+        .map((n) => ({ pkg: packageOf(n.params.twin.v), out: n.params.output?.v, script: String(n.params.script?.v || ""),
+          dur: +(n.params.duration?.v ?? 6), finish: String(n.params.finish?.v || "") }));
+    },
+    /** Run the whole flow in the scene, as bin/kami-arch-scene.mjs + kami-scene do: every twin node's object, linked as
+     *  the scripts' "# port" lines say, in its finish, every script on one clock. The scene is emptied first. */
+    async runFlow() {
+      const nodes = F.twinNodes();
+      if (!nodes.length) throw new Error("this flow has no twin nodes to run");
+      const sc = flowScene(nodes);
+      app.shell?.setCenter("scene");
+      for (const id of [...app.world.sessions.keys()]) app.close(id);
+      if (app.live) app.setLive(false);              // the flow's own clock, not the wall's
+      for (const n of nodes) await app.open(n.pkg, true);
+      for (const [pkg, name] of Object.entries(sc.variants)) await app.call(pkg, "set_variant", { name }, true);
+      for (const l of sc.links) { const [from, to] = l.split("->").map((x) => x.trim()); await app.call(from.split(".")[0], "twin_connect", { from, to }, true); }
+      for (const line of sc.script) {
+        const w = /^wait\s+([\d.]+)/.exec(line);
+        if (w) { await app.call(nodes[0].pkg, "advance", { seconds: +w[1] }); continue; }
+        const [, pkg, a] = /^([\w-]+):\s*([\s\S]+)$/.exec(line);
+        await app.call(pkg, "run_script", { script: /^[+\d]/.test(a) ? a : `+0 ${a}`, settle: 0 });
+      }
+      return { objects: nodes.map((n) => n.pkg), links: sc.links, steps: sc.script.length };
     },
     /** The flexo package a twin node names ({id} or null): Twin Function by its `twin`, Rig Physics by its rig's file. */
     async twinOf(id) {
@@ -214,6 +254,7 @@ export default (app) => {
       <div class="fl-main">
         <div class="fl-bar"><span class="fl-path"></span><span class="grow"></span>
           <select data-add title="Add a node"></select>
+          <button class="btn primary" data-run-flow title="Open every object of the flow in the scene, link them, and play their scripts together">▶ Run flow</button>
           <button class="btn" data-fit title="Fit the graph in view">Fit</button>
           <button class="btn" data-check title="Check the script with Archetype's CLI">Check</button>
           <button class="btn primary" data-save title="Save (a flow from Archetype is saved as a copy in kami's flows/)">Save</button>
@@ -253,8 +294,8 @@ export default (app) => {
     if (!m.el) return;
     const q = m.el.querySelector("[data-filter]").value.trim().toLowerCase();
     const fs = F.files.filter((f) => !q || f.name.toLowerCase().includes(q));
-    const group = (w, t) => { const xs = fs.filter((f) => f.where === w); return xs.length ? `<li class="h">${t}</li>` + xs.map((f) => `<li data-open="${esc(f.path)}" class="${f.path === F.path ? "on" : ""}">${esc(f.name.replace(/^examples\//, ""))}</li>`).join("") : ""; };
-    m.el.querySelector(".fl-files ul").innerHTML = group("kami", "kami's flows") + group("archetype", "Archetype examples") || `<li class="h">No flows found.</li>`;
+    const group = (w, t) => { const xs = fs.filter((f) => f.where === w); return xs.length ? `<li class="h">${t}</li>` + xs.map((f) => `<li data-open="${esc(f.path)}" class="${f.path === F.path ? "on" : ""}"${f.description ? ` title="${esc(f.description)}"` : ""}>${esc(f.name.replace(/^examples\//, ""))}</li>`).join("") : ""; };
+    m.el.querySelector(".fl-files ul").innerHTML = group("examples", "Examples") + group("kami", "kami's flows") + group("archetype", "Archetype examples") || `<li class="h">No flows found.</li>`;
   };
   m.renderAdd = () => {
     if (!m.el) return;
@@ -269,6 +310,8 @@ export default (app) => {
     const d = F.doc;
     m.el.querySelector(".fl-path").innerHTML = d ? `<code>${esc(F.path)}</code>${F.dirty ? ' <span class="dirty">● unsaved</span>' : ""}${d.errors.length ? ` <span class="err">${d.errors.length} problem(s)</span>` : ""}` : `<span class="dim">Open a flow on the left, or make a new one.</span>`;
     for (const b of m.el.querySelectorAll(".fl-bar button, .fl-bar select")) b.disabled = !d;
+    for (const b of m.el.querySelectorAll("[data-save], [data-check], [data-new]")) b.hidden = !!F.readOnly;
+    m.el.querySelector("[data-run-flow]").hidden = !(d && F.twinNodes().length);   // nowhere to save or check on the public site
     m.el.querySelector("[data-save-arch]").hidden = !(d && F.path?.startsWith("archetype:"));
     const crumbs = [];
     for (let g = F.level; g; g = d.nodes.get(g)?.group) crumbs.unshift(g);
@@ -497,6 +540,7 @@ export default (app) => {
       F.create(`flow-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}`); F.fit(); m.draw(); return;
     }
     if (b.dataset.level !== undefined) { F.level = b.dataset.level || null; F.sel = null; F.fit(); m.render(); return; }
+    if ("runFlow" in b.dataset) { F.msg = "Running the flow in the scene…"; m.render(); await F.runFlow(); F.msg = ""; m.render(); return; }
     if ("fit" in b.dataset) { F.fit(); m.draw(); return; }
     if ("check" in b.dataset) { F.msg = "Checking…"; m.render(); await F.validate(); F.msg = ""; m.render(); return; }
     if ("save" in b.dataset) { await F.save(); return; }

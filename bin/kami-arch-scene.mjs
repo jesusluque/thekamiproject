@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { FLEXO } from "../lib/config.mjs";
+import { flowScene } from "../web/core/flowscene.js";
 
 const [outDir, ...files] = process.argv.slice(2);
 if (!outDir || !files.length) { console.error("usage: kami-arch-scene.mjs out_dir flow.arch […]"); process.exit(2); }
@@ -23,35 +24,7 @@ for (const src of files) {
     if (!p.twin) continue;
     nodes.push({ pkg: path.basename(path.dirname(p.twin.v)), out: p.output?.v, script: p.script?.v || "", dur: +(p.duration?.v ?? 6), finish: p.finish?.v || "" });
   }
-  const byOut = Object.fromEntries(nodes.map((n) => [n.out, n.pkg]));
-  const links = [], acts = [];
-  for (const n of nodes) for (const raw of n.script.split("\n")) {
-    const l = raw.trim();
-    let m = /^# port (\w+) <- (\S+) (\w+)$/.exec(l);
-    if (m) { links.push(`${byOut[m[2]]}.${m[3]} -> ${n.pkg}.${m[1]}`); continue; }
-    m = /^([\d.]+)\s+(.+)$/.exec(l);
-    if (m) acts.push([+m[1], n.pkg, m[2]]);
-  }
-  acts.sort((a, b) => a[0] - b[0]);
-  // the clock in frames, as both engines count them (kami engine's frames_for: floor(seconds * fps)): an action runs
-  // frames_for(its end) frames (`over d` = d, a press = PRESS 0.15 s, a set = 0), and each wait is written a little
-  // over its frame count so that floor gives exactly the frames it means (10 frames = 0.3334, not 0.333 = 9)
-  const FPS = 30, PRESS = 0.15, ff = (s) => Math.floor(s * FPS + 1e-6);
-  const waitFor = (n) => {        // the shortest decimal whose floor(x * fps) is n frames
-    for (const k of [10, 100, 1000, 1e4]) for (const x of [Math.round((n / FPS) * k) / k, Math.ceil((n / FPS) * k) / k]) if (ff(x) === n) return `wait ${x}`;
-    return `wait ${(n + 0.5) / FPS}`;
-  };
-  const script = [];
-  let f = 0;
-  for (const [at, pkg, a] of acts) {
-    const target = Math.round(at * FPS);
-    if (target > f) { script.push(waitFor(target - f)); f = target; }
-    script.push(`${pkg}: ${a}`);
-    const over = /\bover\s+([\d.]+)/.exec(a);
-    f += ff(over ? +over[1] : a.startsWith("press") ? PRESS : 0);
-  }
-  const end = Math.round(Math.max(...nodes.map((n) => n.dur)) * FPS);
-  if (end > f) script.push(waitFor(end - f));
+  const { links, script } = flowScene(nodes);
   const widths = nodes.map((n) => JSON.parse(fs.readFileSync(path.join(FLEXO, "package", n.pkg, "spec.json"), "utf8")).overall_mm[0] / 1000);
   const gap = 0.08;
   let x = -(widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1)) / 2;

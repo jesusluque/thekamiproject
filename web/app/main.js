@@ -327,8 +327,8 @@ window.kami = {
   },
 
   /** Archetype flows: the same model the Flow tab edits (web/app/modules/flow.js); the page shows every change. */
-  flow: Object.fromEntries(["list", "open", "create", "summary", "addNode", "connect", "disconnect", "setParam", "setPos", "rename", "remove", "text", "save", "validate", "describe", "runTwin", "select", "checkScript", "compareTwin"]
-    .map((k) => [k, wrap(async (...a) => { if (UI && shell.center !== "flow" && k !== "runTwin" && k !== "compareTwin") shell.setCenter("flow"); return app.flow[k](...a); })])),
+  flow: Object.fromEntries(["list", "open", "create", "summary", "addNode", "connect", "disconnect", "setParam", "setPos", "rename", "remove", "text", "save", "validate", "describe", "runTwin", "select", "checkScript", "compareTwin", "runFlow"]
+    .map((k) => [k, wrap(async (...a) => { if (UI && shell.center !== "flow" && k !== "runTwin" && k !== "compareTwin" && k !== "runFlow") shell.setCenter("flow"); return app.flow[k](...a); })])),
 
   /** One of the agents' flow tools (web/app/flowtools.js: kami-mcp's flow_*, the chat). */
   flowTool: wrap((name, args) => runFlowTool(app, name, args || {})),
