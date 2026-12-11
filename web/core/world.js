@@ -153,6 +153,7 @@ export class World {
   sourceNames(l) {
     const o = this.origin(l), S = o.src.tw.S;
     const names = Object.fromEntries(Object.entries(o.sport.fields || {}).map(([f, d]) => [f, fieldValue(S, d, 0) || 0]));
+    for (const f of l.dport.reads || []) if (!(f in names)) names[f] = 0;   // a field this port reads but this source doesn't send is 0
     names.active = this.linkPayload(l).active ? 1 : 0;
     return names;
   }
@@ -288,7 +289,7 @@ export class World {
     const other = () => Object.values(dst.ports).filter((p) => p !== dport && p.direction === "in" && p.kind === sport.kind && fits(p)).map((p) => `${dst.id}.${p.name}`);
     const why = (m) => { const o = other(); return new InputError(`${from} -> ${to}: ${m} (${from} sends ${sends.join(", ") || "nothing"})${o.length ? `; try ${o.join(" or ")}` : ""}`); };
     if (want && sends.length && !fieldMap.length && !(sport.passthrough && !upl)) throw why(`${to} reads ${want.join(", ")}`);
-    const probe = Object.fromEntries([...sends.map((f) => [f, 0]), ["active", 0]]);
+    const probe = Object.fromEntries([...(want || []).map((f) => [f, 0]), ...sends.map((f) => [f, 0]), ["active", 1]]);
     for (const [cid, ex] of Object.entries(dport.drive || {})) {
       try { compileExpr(ex)(probe); } catch (e) { throw why(`its drive of ${cid} (${ex}) cannot be computed: ${e.message || e}`); }
     }
