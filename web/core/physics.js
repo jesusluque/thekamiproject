@@ -117,6 +117,8 @@ export class Physics {
     // body frame is the joints' frame (the Bodies scope at rest); a body's own rest transform is folded into its points.
     tw.group.updateMatrixWorld(true);
     const inv = new THREE.Matrix4(), rel = new THREE.Matrix4(), v = new THREE.Vector3();
+    // a mesh hidden at rest (spray, steam, flame an effect shows later) is not a solid part
+    const solid = (c) => { for (let o = tw.byPath.get(c); o && o !== tw.group; o = o.parent) if (!o.visible) return false; return true; };
     const bodyPoints = (bname) => {
       const bp = `${root}/Bodies/${bname}`, bo = tw.byPath.get(bp);
       if (!bo) return [];
@@ -127,7 +129,7 @@ export class Physics {
       const out = [];
       const walk = (p) => {
         for (const c of L.children(p)) {
-          if (L.prim(c)?.fields.typeName === "Mesh" && ["default", ""].includes(L.str(c, "purpose", "default"))) {
+          if (L.prim(c)?.fields.typeName === "Mesh" && ["default", ""].includes(L.str(c, "purpose", "default")) && solid(c)) {
             let P = L.num(c, "points", null);
             const o = tw.byPath.get(c);
             if (Array.isArray(P) && o) {

@@ -1,14 +1,19 @@
-// twin:doc:readout: the twin's own sentences for its state (python format subset: {x:.8g} {m:02.0f}).
+// twin:doc:readout: the twin's own sentences for its state (python format subset: {x:.8g} {m:02.0f} {d:+.2f} {n:,.0f} {p:.0%}).
 function pyfmt(v, spec) {
-  const m = /^(0?)(\d*)(?:\.(\d+))?([fgd]?)$/.exec(spec || "");
+  const m = /^([+\- ]?)(0?)(\d*)(,?)(?:\.(\d+))?([fgd%]?)$/.exec(spec || "");
   if (!m) { return String(v); }
-  const [, zero, width, prec, type] = m;
+  const [, sign, zero, width, comma, prec, type0] = m;
+  let type = type0;
+  if (type === "%") { v *= 100; type = "f"; }
   let out;
   if (type === "f") { out = v.toFixed(+(prec || 6)); }
   else if (type === "g") { out = String(+v.toPrecision(+(prec || 6))); }
   else if (type === "d") { out = String(Math.round(v)); }
   else { out = String(v); }
-  if (width) { out = out.padStart(+width, zero ? "0" : " "); }
+  if (comma) { const [i, f] = out.split("."); out = i.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (f != null ? "." + f : ""); }
+  if (type0 === "%") { out += "%"; }
+  if ((sign === "+" || sign === " ") && !out.startsWith("-")) { out = sign + out; }
+  if (width) { out = /^[+\- ]/.test(out) && zero ? out[0] + out.slice(1).padStart(+width - 1, "0") : out.padStart(+width, zero ? "0" : " "); }
   return out;
 }
 export function readout(B, S, lang = "es") {
