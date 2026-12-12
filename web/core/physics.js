@@ -444,6 +444,94 @@ export class Physics {
     return { engine: `mujoco ${this.mj.mj_versionString()} (wasm)`, dt: this.m.opt.timestep, joints, contacts, bodies: this.bodyNames.length, geoms: this.m.ngeom };
   }
 
+  /** A rest-pose check in the manner of PRIMA's contact test (arXiv 2612.17240, Eq. 2: a gap and a penetration, each
+   * within τ), on the collision shapes, plus the support test PRIMA leaves to future work:
+   *  - stand: would the object stand on its own? The centre of mass against the polygon of the points within τ of
+   *    the lowest point: margin (mm, negative = outside, it tips over) and the tilt at which it would tip.
+   *  - parts: every moving part (a body with a joint) and the nearest other part: gap (mm) or penetration (mm). A
+   *    part that touches nothing floats; one sunk deeper than τ into its neighbour overlaps.
+   * Read on a fresh MjData at rest; nothing of the running simulation changes. */
+  audit(tol = 0.002, current = false) {
+    const mj = this.mj, m = this.m, d = new mj.MjData(m);
+    try {
+      if (current && this.d) { const q = Array.from(this.d.qpos), Q = d.qpos; for (let i = 0; i < q.length; i++) Q[i] = q[i]; }   // the pose the object is in now
+      mj.mj_forward(m, d);
+      const g = Array.from(m.opt.gravity), gn = Math.hypot(...g) || 1, up = g.map((v) => -v / gn);
+      const type = Array.from(m.geom_type), gbody = Array.from(m.geom_bodyid), did = Array.from(m.geom_dataid);
+      const size = Array.from(m.geom_size), rb = Array.from(m.geom_rbound);
+      const xpos = Array.from(d.geom_xpos), xmat = Array.from(d.geom_xmat), xipos = Array.from(d.xipos);
+      const mass = Array.from(m.body_mass), parent = Array.from(m.body_parentid), jnum = Array.from(m.body_jntnum);
+      const jtype = Array.from(m.jnt_type), jadr = Array.from(m.body_jntadr);
+      const vadr = Array.from(m.mesh_vertadr), vnum = Array.from(m.mesh_vertnum), vert = m.mesh_vert;
+      const bname = (b) => mj.mj_id2name(m, mj.mjtObj.mjOBJ_BODY.value, b) || `body ${b}`;
+      const local = (gi) => {           // points of a geom in its own frame
+        const t = type[gi], s = size.slice(3 * gi, 3 * gi + 3);
+        if (t === 7 && did[gi] >= 0) { const a = vadr[did[gi]], n = vnum[did[gi]], out = []; for (let i = 0; i < n; i++) out.push([vert[3 * (a + i)], vert[3 * (a + i) + 1], vert[3 * (a + i) + 2]]); return out; }
+        const [x, y, z] = t === 2 ? [s[0], s[0], s[0]] : t === 3 || t === 5 ? [s[0], s[0], s[1] + (t === 3 ? s[0] : 0)] : s;
+        const out = []; for (const a of [-1, 1]) for (const b of [-1, 1]) for (const c of [-1, 1]) out.push([a * x, b * y, c * z]); return out;
+      };
+      const geoms = []; for (let gi = 0; gi < m.ngeom; gi++) if (gbody[gi] > 0 && type[gi] !== 0) geoms.push(gi);
+      // ---- stand
+      const pts = [];
+      for (const gi of geoms) {
+        const p = xpos.slice(3 * gi, 3 * gi + 3), R = xmat.slice(9 * gi, 9 * gi + 9);
+        for (const v of local(gi)) pts.push([0, 1, 2].map((r) => p[r] + R[3 * r] * v[0] + R[3 * r + 1] * v[1] + R[3 * r + 2] * v[2]));
+      }
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const e1 = Math.abs(up[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], k = dot(e1, up), u1 = e1.map((v, i) => v - k * up[i]), n1 = Math.hypot(...u1);
+      const a1 = u1.map((v) => v / n1), a2 = [up[1] * a1[2] - up[2] * a1[1], up[2] * a1[0] - up[0] * a1[2], up[0] * a1[1] - up[1] * a1[0]];
+      let hmin = Infinity; for (const p of pts) hmin = Math.min(hmin, dot(p, up));
+      const foot = pts.filter((p) => dot(p, up) < hmin + tol).map((p) => [dot(p, a1), dot(p, a2)]);
+      let M = 0; const c = [0, 0, 0];
+      for (let b = 1; b < m.nbody; b++) { M += mass[b]; for (let i = 0; i < 3; i++) c[i] += mass[b] * xipos[3 * b + i]; }
+      const com = c.map((v) => v / (M || 1)), c2 = [dot(com, a1), dot(com, a2)], comH = dot(com, up) - hmin;
+      const signedMargin = (hull) => {
+        if (hull.length < 3) return -Infinity;
+        let inside = true, dmin = Infinity;
+        for (let i = 0; i < hull.length; i++) {
+          const p = hull[i], q = hull[(i + 1) % hull.length], ex = q[0] - p[0], ey = q[1] - p[1], L = Math.hypot(ex, ey) || 1e-12;
+          const cross = (ex * (c2[1] - p[1]) - ey * (c2[0] - p[0])) / L;      // hull counter-clockwise: > 0 inside
+          if (cross < 0) inside = false;
+          const t = Math.max(0, Math.min(1, ((c2[0] - p[0]) * ex + (c2[1] - p[1]) * ey) / (L * L)));
+          dmin = Math.min(dmin, Math.hypot(c2[0] - p[0] - t * ex, c2[1] - p[1] - t * ey));
+        }
+        return inside ? dmin : -dmin;
+      };
+      const margin = signedMargin(convexHull(foot));
+      // outside its foot but over its whole outline: it rocks onto another point and rests; outside that too: it falls
+      const outline = margin > tol ? margin : signedMargin(convexHull(pts.map((p) => [dot(p, a1), dot(p, a2)])));
+      const stand = { mass_kg: +M.toFixed(4), com_height_mm: +(comH * 1000).toFixed(1), support_points: foot.length,
+        margin_mm: Number.isFinite(margin) ? +(margin * 1000).toFixed(1) : null,
+        tip_deg: margin > 0 ? +(Math.atan2(margin, comH) * 180 / Math.PI).toFixed(1) : 0,
+        stands: margin > tol, verdict: margin > tol ? "stands" : outline > 0 ? "rocks" : "falls" };
+      // ---- parts
+      const parts = [];
+      const ex = new Set((this.excluded || []).map((p) => [...p].sort().join("\u0000")));
+      const byBody = {}; for (const gi of geoms) (byBody[gbody[gi]] ||= []).push(gi);
+      for (let b = 1; b < m.nbody; b++) {
+        if (!jnum[b] || !byBody[b] || parent[b] === 0) continue;     // the object's own free body is not a part
+        if (jtype[jadr[b]] === 0) continue;                           // a loose piece (free joint: a die, a handset) may lie apart
+        let best = Infinity, who = null, pen = 0, penWho = null;
+        for (const gi of byBody[b]) for (const gj of geoms) {
+          if (gbody[gj] === b) continue;
+          const dc = Math.hypot(xpos[3 * gi] - xpos[3 * gj], xpos[3 * gi + 1] - xpos[3 * gj + 1], xpos[3 * gi + 2] - xpos[3 * gj + 2]);
+          if (dc - rb[gi] - rb[gj] > 0.05) continue;
+          const dist = mj.mj_geomDistance(m, d, gi, gj, 0.05, null);
+          if (dist < best) { best = dist; who = gbody[gj]; }
+          if (gbody[gj] === parent[b] && dist < pen) { pen = dist; penWho = gbody[gj]; }
+        }
+        if (who == null) continue;                                    // nothing else within 5 cm to touch: a part on its own
+        const r = { part: bname(b), nearest: who != null ? bname(who) : null, gap_mm: Number.isFinite(best) ? +(best * 1000).toFixed(2) : null };
+        if (penWho != null) r.into_parent_mm = +(-pen * 1000).toFixed(2);
+        r.floats = !(best <= tol);
+        r.overlaps = penWho != null && -pen > tol;
+        if (r.overlaps && ex.has([bname(b), bname(penWho)].sort().join("\u0000"))) { r.overlaps = false; r.excluded = true; }   // at rest already, so the physics never lets them collide
+        parts.push(r);
+      }
+      return { tol_mm: tol * 1000, stand, parts };
+    } finally { d.delete?.(); }
+  }
+
   reset() {
     this.mj.mj_resetData(this.m, this.d);
     this.mj.mj_forward(this.m, this.d);
@@ -456,4 +544,15 @@ function quatXAxis(q) {
   const [x, y, z, w] = Array.isArray(q) ? q : [0, 0, 0, 1];
   const ax = [1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)], n = Math.hypot(...ax) || 1;
   return ax.map((a) => a / n);
+}
+
+/** Convex hull of 2-D points, counter-clockwise (Andrew's monotone chain). */
+function convexHull(P) {
+  const p = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (p.length < 3) return p;
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], hi = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+  return lo.slice(0, -1).concat(hi.slice(0, -1));
 }

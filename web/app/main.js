@@ -289,7 +289,9 @@ window.kami = {
   clear: wrap(() => ({ cleared: app.clear() })),
   objects: () => [...world.sessions.keys()],
   selected: () => app.selected,
-  twin: (id) => sess(id || app.selected).tw,     // for checks from a headless page (materials, variants)
+  twin: (id) => sess(id || app.selected).tw,
+  /** Rest-pose check of an object's collision shapes (core/physics.js audit): would it stand on its own, and does each moving part touch its neighbour without sinking into it. Needs dynamic physics. */
+  audit: wrap((id, tol, current) => { const tw = sess(id || app.selected).tw; if (!tw.phys) throw new Error(`${tw.id}: no physics (${tw.physicsMode})`); return { object: tw.id, pose: current ? "now" : "rest", ...tw.phys.audit(tol ?? 0.002, !!current) }; }),     // for checks from a headless page (materials, variants)
   manifest: (id) => sess(id).manifest,
   /** control id -> {kind, default, tool, verb} (from the manifest) */
   controls: (id) => Object.fromEntries(sess(id).tw.B.controls.map((c) => {
@@ -306,6 +308,15 @@ window.kami = {
   /** The history from frame `from` per object: {T, C, X, E} (time, controls, states, effects per frame). */
   timeline: (from = 0) => world.timeline(from),
   view: () => { stage.place(0.5); app.render(); return true; },
+  /** The camera on a fixed view for reviews: azimuth from the front (degrees, + to the right), elevation (degrees),
+   * distance as a multiple of the framing distance; the HUD can be hidden. */
+  camera: (az = 0, el = 20, k = 1, hud = true) => {
+    const a = az * Math.PI / 180, e = el * Math.PI / 180, d = stage.dist * k;
+    stage.camera.position.set(stage.ctr.x + d * Math.cos(e) * Math.sin(a), stage.ctr.y + d * Math.sin(e), stage.ctr.z + d * Math.cos(e) * Math.cos(a));
+    stage.camera.lookAt(stage.ctr);
+    const h = document.getElementById("hud"); if (h) h.style.visibility = hud ? "" : "hidden";
+    app.render(); return true;
+  },
   settings: (o = {}) => app.setView({ ...o }),
 
   /** Film the history from frame `from`: n = film(); then seek(i) for i < n. focus = an object whose screen the camera closes in on. */
