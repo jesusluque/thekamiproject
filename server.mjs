@@ -37,7 +37,10 @@ const MUJOCO_DIR = path.join(ROOT, "node_modules", "@mujoco", "mujoco");
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml",
   ".usda": "text/plain; charset=utf-8", ".usdz": "model/vnd.usdz+zip", ".mp4": "video/mp4", ".exr": "application/octet-stream", ".wasm": "application/wasm" };
-const ram = new Map();
+// files kept in RAM, least recently used dropped first past KAMI_RAM_MB (default 1500): unbounded, a catalogue sweep
+// kept every package ever served (12 GB after five days)
+const ram = new Map(), RAM_MAX = (+process.env.KAMI_RAM_MB || 1500) * 1e6;
+let ramBytes = 0;
 const THUMBS = path.join(ROOT, "cache", "thumbs");
 
 // thumbnails: one sips at a time (flexo's disk is the bottleneck), remade when the render changes
@@ -61,10 +64,14 @@ const inside = (base, p) => { const r = path.resolve(base, p); return r === base
 async function readCached(file) {
   const st = await fs.promises.stat(file);
   const hit = ram.get(file);
-  if (hit && hit.mtime === st.mtimeMs) return hit;
+  if (hit && hit.mtime === st.mtimeMs) { ram.delete(file); ram.set(file, hit); return hit; }   // most recent last
+  if (hit) { ram.delete(file); ramBytes -= hit.data.length; }
   const data = await fs.promises.readFile(file);
   const e = { mtime: st.mtimeMs, data };
-  if (data.length < 400e6) ram.set(file, e);
+  if (data.length <= RAM_MAX / 4) {
+    ram.set(file, e); ramBytes += data.length;
+    for (const [k, v] of ram) { if (ramBytes <= RAM_MAX) break; ram.delete(k); ramBytes -= v.data.length; }
+  }
   return e;
 }
 
