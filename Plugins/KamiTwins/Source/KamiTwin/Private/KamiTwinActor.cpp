@@ -1,0 +1,296 @@
+// Copyright (c) 2026 jesus luque.
+#include "KamiTwinActor.h"
+#include "KamiCore.h"
+#include "KamiMaterials.h"
+#include "KamiStage.h"
+#include "KamiTwinLog.h"
+#include "KamiTwinSubsystem.h"
+#include "Components/SceneComponent.h"
+#include "Engine/World.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "ProceduralMeshComponent.h"
+
+#include "nlohmann/json.hpp"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(KamiTwinActor)
+
+namespace
+{
+	/// flexo's material parameters on UsdPreviewSurface -> the plugin surface's scalar names.
+	const TCHAR* ScalarFor(const std::string& Param)
+	{
+		if (Param == "roughness" || Param.empty()) return TEXT("Roughness");
+		if (Param == "metallic") return TEXT("Metallic");
+		if (Param == "opacity") return TEXT("Opacity");
+		return nullptr;   // coat, transmission, thin_film: OpenPBR only
+	}
+
+	/// A 4x4 of the door (row-major, column vectors) as a USD row-vector FMatrix.
+	FMatrix FromColumns(const nlohmann::json& A)
+	{
+		FMatrix M;
+		for (int32 R = 0; R < 4; ++R)
+			for (int32 C = 0; C < 4; ++C)
+				M.M[C][R] = A[R * 4 + C].get<double>();
+		return M;
+	}
+
+	FMatrix FromColumns(const std::array<double, 16>& A)
+	{
+		FMatrix M;
+		for (int32 R = 0; R < 4; ++R)
+			for (int32 C = 0; C < 4; ++C)
+				M.M[C][R] = A[R * 4 + C];
+		return M;
+	}
+}
+
+AKamiTwinActor::AKamiTwinActor()
+{
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	PrimaryActorTick.bCanEverTick = false;
+}
+
+USceneComponent* AKamiTwinActor::ComponentOf(const FString& Path) const
+{
+	const int32* I = IndexOf.Find(Path);
+	return I ? PrimComponents[*I].Get() : nullptr;
+}
+
+void AKamiTwinActor::ClearComponents()
+{
+	for (USceneComponent* C : PrimComponents)
+	{
+		if (C) C->DestroyComponent();
+	}
+	PrimComponents.Reset();
+	Materials.Reset();
+	IndexOf.Reset();
+	ParentOf.Reset();
+	OwnVisible.Reset();
+	RestUsd.Reset();
+	MaterialOf.Reset();
+	ScaleFill.Reset();
+}
+
+void AKamiTwinActor::Build(const FKamiStageData& Stage)
+{
+	ClearComponents();
+	MetersPerUnit = Stage.MetersPerUnit;
+	for (const FKamiMaterialData& M : Stage.Materials)
+	{
+		UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(KamiMaterials::Base(M.Opacity < 0.999f), this);
+		Mid->SetVectorParameterValue(TEXT("BaseColor"), M.BaseColor);
+		Mid->SetVectorParameterValue(TEXT("Emissive"), M.Emissive * EmissiveScale);
+		Mid->SetScalarParameterValue(TEXT("Metallic"), M.Metallic);
+		Mid->SetScalarParameterValue(TEXT("Roughness"), M.Roughness);
+		Mid->SetScalarParameterValue(TEXT("Opacity"), M.Opacity);
+		if (UTexture2D* T = KamiMaterials::Texture(M.BaseColorTexture)) Mid->SetTextureParameterValue(TEXT("BaseColorTex"), T);
+		if (UTexture2D* T = KamiMaterials::Texture(M.EmissiveTexture)) Mid->SetTextureParameterValue(TEXT("EmissiveTex"), T);
+		const int32 Index = Materials.Add(Mid);
+		MaterialOf.Add(M.Path, Index);
+		if (!M.PreviewShader.IsEmpty()) MaterialOf.Add(M.PreviewShader, Index);
+	}
+	UMaterialInterface* Plain = KamiMaterials::Base(false);
+	for (const FKamiPrimData& P : Stage.Prims)
+	{
+		USceneComponent* Parent = P.Parent == INDEX_NONE ? GetRootComponent() : PrimComponents[P.Parent].Get();
+		const FName Name = MakeUniqueObjectName(this, P.bMesh ? UProceduralMeshComponent::StaticClass() : USceneComponent::StaticClass(),
+			FName(*FPaths::GetCleanFilename(P.Path)));
+		USceneComponent* C = nullptr;
+		if (P.bMesh)
+		{
+			UProceduralMeshComponent* Mesh = NewObject<UProceduralMeshComponent>(this, Name, RF_Transient);
+			Mesh->bUseAsyncCooking = true;
+			const TArray<FLinearColor> NoColours;
+			const TArray<FProcMeshTangent> NoTangents;
+			Mesh->CreateMeshSection_LinearColor(0, P.Positions, P.Triangles, P.Normals, P.UVs, NoColours, NoTangents, false);
+			if (P.Material != INDEX_NONE)
+			{
+				Mesh->SetMaterial(0, Materials[P.Material]);
+			}
+			else
+			{
+				UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(Plain, this);
+				Mid->SetVectorParameterValue(TEXT("BaseColor"), P.DisplayColor);
+				Mesh->SetMaterial(0, Mid);
+			}
+			C = Mesh;
+		}
+		else
+		{
+			C = NewObject<USceneComponent>(this, Name, RF_Transient);
+		}
+		C->SetupAttachment(Parent);
+		C->SetRelativeTransform(P.Local);
+		C->RegisterComponent();
+		const int32 Index = PrimComponents.Add(C);
+		IndexOf.Add(P.Path, Index);
+		ParentOf.Add(P.Parent);
+		OwnVisible.Add(P.bVisible);
+		RestUsd.Add(P.LocalUsd);
+	}
+	UpdateVisibility();
+}
+
+void AKamiTwinActor::UpdateVisibility()
+{
+	TArray<bool> Shown;
+	Shown.SetNum(PrimComponents.Num());
+	for (int32 I = 0; I < PrimComponents.Num(); ++I)   // parents come first
+	{
+		Shown[I] = OwnVisible[I] && (ParentOf[I] == INDEX_NONE || Shown[ParentOf[I]]);
+		if (USceneComponent* C = PrimComponents[I])
+		{
+			if (C->IsVisible() != Shown[I]) C->SetVisibility(Shown[I], false);
+		}
+	}
+}
+
+void AKamiTwinActor::ApplyFrame(const FString& FrameJson)
+{
+	UKamiTwinSubsystem* Twins = GetWorld() ? GetWorld()->GetSubsystem<UKamiTwinSubsystem>() : nullptr;
+	const kami::Twin* Twin = Twins ? Twins->TwinOf(TwinId) : nullptr;
+	if (!Twin) return;
+	const nlohmann::json Frame = nlohmann::json::parse(TCHAR_TO_UTF8(*FrameJson), nullptr, false);
+	if (!Frame.is_object()) return;
+	const nlohmann::json Effects = Frame.value("effects", nlohmann::json::object());
+	bool bVisibilityChanged = false;
+	const auto Show = [&](const std::string& Target, bool bOn) {
+		if (const int32* I = IndexOf.Find(UTF8_TO_TCHAR(Target.c_str())))
+		{
+			if (OwnVisible[*I] != bOn) { OwnVisible[*I] = bOn; bVisibilityChanged = true; }
+		}
+	};
+	for (const kami::Effect& E : Twin->effects)
+	{
+		if (E.kind == "joint" || E.targets.empty()) continue;
+		const nlohmann::json& Vj = Effects.contains(E.name) ? Effects[E.name] : nlohmann::json(0.0);
+		const double V = Vj.is_number() ? Vj.get<double>() : 0.0;
+		const FLinearColor Scaled(float(E.colour[0] * V), float(E.colour[1] * V), float(E.colour[2] * V));
+		if (E.kind == "visibility")
+		{
+			for (const std::string& T : E.targets) Show(T, V > 0.5);
+			for (const std::string& T : E.follow) Show(T, V > 0.5);
+			continue;
+		}
+		if (E.kind == "scale")
+		{
+			const double S = FMath::Max(V, 1.0e-4);
+			FMatrix Fill = FMatrix::Identity;   // OpenUSD rows: grows along z from its base
+			Fill.M[2][2] = S;
+			Fill.M[3][2] = E.scaleBase * (1.0 - S);
+			const int32* I = IndexOf.Find(UTF8_TO_TCHAR(E.targets[0].c_str()));
+			if (I && PrimComponents[*I])
+			{
+				PrimComponents[*I]->SetRelativeTransform(KamiStage::ToUnreal(Fill * RestUsd[*I], MetersPerUnit));
+			}
+			continue;
+		}
+		for (const std::string& Target : E.targets)
+		{
+			const int32* M = MaterialOf.Find(UTF8_TO_TCHAR(Target.c_str()));
+			if (!M) continue;
+			UMaterialInstanceDynamic* Mid = Materials[*M];
+			if (E.kind == "emissive" || E.kind == "emissive_texture")
+			{
+				const FLinearColor C = E.kind == "emissive" ? Scaled : FLinearColor(float(V), float(V), float(V));
+				Mid->SetVectorParameterValue(TEXT("Emissive"), C * EmissiveScale);
+			}
+			else if (E.kind == "color")
+			{
+				Mid->SetVectorParameterValue(TEXT("BaseColor"), Scaled);
+			}
+			else if (E.kind == "material_param")
+			{
+				if (const TCHAR* Name = ScalarFor(E.parameter)) Mid->SetScalarParameterValue(Name, float(V));
+			}
+		}
+	}
+	if (bVisibilityChanged) UpdateVisibility();
+	// The bodies: pose x rest, rest being what the stage authored.
+	if (Frame.contains("bodies") && Frame["bodies"].is_object())
+	{
+		const nlohmann::json& Bodies = Frame["bodies"];
+		for (size_t B = 0; B < Twin->bodies.size() && B < Twin->bodyRest.size(); ++B)
+		{
+			const std::string& Path = Twin->bodies[B];
+			const std::string Name = Path.substr(Path.rfind('/') + 1);
+			const auto Found = Bodies.find(Name);
+			if (Found == Bodies.end() || !Found->is_array() || Found->size() != 16) continue;
+			const int32* I = IndexOf.Find(UTF8_TO_TCHAR(Path.c_str()));
+			if (!I || !PrimComponents[*I]) continue;
+			// Column vectors: local = pose . rest; rows: rest^T . pose^T.
+			const FMatrix Local = FromColumns(Twin->bodyRest[B]) * FromColumns(*Found);
+			PrimComponents[*I]->SetRelativeTransform(KamiStage::ToUnreal(Local, MetersPerUnit));
+		}
+	}
+}
+
+void AKamiTwinActor::Open()
+{
+	if (bOpening) return;
+	TGuardValue<bool> Guard(bOpening, true);
+	Close();
+	if (Package.FilePath.IsEmpty()) return;
+	UKamiTwinSubsystem* Twins = GetWorld() ? GetWorld()->GetSubsystem<UKamiTwinSubsystem>() : nullptr;
+	if (!Twins) return;
+	FString Error;
+	if (!Twins->OpenFor(this, FPaths::ConvertRelativePathToFull(Package.FilePath), Error))
+	{
+		Status = Error;
+		UE_LOG(LogKamiTwin, Warning, TEXT("%s: %s"), *GetName(), *Error);
+	}
+	else
+	{
+		Status = TEXT("open");
+	}
+}
+
+void AKamiTwinActor::Close()
+{
+	if (!TwinId.IsEmpty())
+	{
+		if (UKamiTwinSubsystem* Twins = GetWorld() ? GetWorld()->GetSubsystem<UKamiTwinSubsystem>() : nullptr)
+		{
+			Twins->CloseTwin(TwinId);
+		}
+		TwinId.Reset();
+	}
+	ClearComponents();
+}
+
+void AKamiTwinActor::PostRegisterAllComponents()
+{
+	Super::PostRegisterAllComponents();
+	UWorld* World = GetWorld();
+	if (TwinId.IsEmpty() && !Package.FilePath.IsEmpty() && World && !IsTemplate() && !HasAnyFlags(RF_ClassDefaultObject) &&
+		World->WorldType != EWorldType::EditorPreview && World->WorldType != EWorldType::Inactive)
+	{
+		Open();
+	}
+}
+
+void AKamiTwinActor::Destroyed()
+{
+	Close();
+	Super::Destroyed();
+}
+
+void AKamiTwinActor::EndPlay(const EEndPlayReason::Type Reason)
+{
+	Close();
+	Super::EndPlay(Reason);
+}
+
+#if WITH_EDITOR
+void AKamiTwinActor::PostEditChangeProperty(FPropertyChangedEvent& Event)
+{
+	Super::PostEditChangeProperty(Event);
+	if (Event.GetPropertyName() == GET_MEMBER_NAME_CHECKED(FFilePath, FilePath) ||
+		Event.GetPropertyName() == GET_MEMBER_NAME_CHECKED(AKamiTwinActor, Package))
+	{
+		Open();
+	}
+}
+#endif

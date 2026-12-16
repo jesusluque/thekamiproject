@@ -22,5 +22,10 @@ public class KamiTwin : ModuleRules
 			// OpenUSD as the engine bundles it (USDCore): no other OpenUSD in the process.
 			"UnrealUSDWrapper",
 		});
+		if (Target.bBuildEditor)
+		{
+			// The surface made in memory when the plugin carries no material asset.
+			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "MaterialEditor" });
+		}
 	}
 }

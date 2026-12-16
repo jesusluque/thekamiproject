@@ -134,4 +134,10 @@ struct Player
 	void reset();
 };
 
+/// One line of a scene's script, as kami web's bin/kami-scene.mjs runs it: "wait <s>" (advance on the first object),
+/// "<id>.<tool> {json}" (a tool call; a control's tool takes the scene's settle), "<id>: <script line>" (run_script,
+/// "+0 " prefixed when it has no time, with the scene's settle, else 0). Returns the tool's answer.
+/// `settle` < 0: the scene has none.
+Result<std::string> sceneLine(Player& player, const std::string& firstId, const std::string& line, double settle);
+
 }   // namespace kami

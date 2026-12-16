@@ -4,6 +4,8 @@
 
 #include "nlohmann/json.hpp"
 
+#include <regex>
+
 namespace kami
 {
 
@@ -64,6 +66,49 @@ void Player::reset()
 	host.reset();
 	objects.clear();
 	last.clear();
+}
+
+Result<std::string> sceneLine(Player& player, const std::string& firstId, const std::string& line, double settle)
+{
+	using R = Result<std::string>;
+	static const std::regex Wait(R"(^wait\s+([\d.]+))");
+	static const std::regex Tool(R"(^([\w-]+)\.(\w+)\s*(\{.*\})?\s*$)");
+	static const std::regex Script(R"(^([\w-]+):\s*([\s\S]+)$)");
+	static const std::regex Control(R"(^(press|set|toggle|hold|release|type)_?)");
+	static const std::regex Timed(R"(^[+\d])");
+	std::smatch m;
+	std::string id, tool;
+	nlohmann::json args = nlohmann::json::object();
+	if (std::regex_search(line, m, Wait))
+	{
+		id = firstId;
+		tool = "advance";
+		args["seconds"] = std::stod(m[1].str());
+	}
+	else if (std::regex_match(line, m, Tool))
+	{
+		id = m[1].str();
+		tool = m[2].str();
+		if (m[3].matched)
+		{
+			args = nlohmann::json::parse(m[3].str(), nullptr, false);
+			if (!args.is_object()) return R::Fail("not JSON: " + m[3].str());
+		}
+		if (settle >= 0 && !args.contains("settle") && std::regex_search(tool, Control)) args["settle"] = settle;
+	}
+	else if (std::regex_match(line, m, Script))
+	{
+		id = m[1].str();
+		tool = "run_script";
+		const std::string body = m[2].str();
+		args["script"] = std::regex_search(body, Timed) ? body : "+0 " + body;
+		args["settle"] = settle >= 0 ? settle : 0.0;
+	}
+	else
+	{
+		return R::Fail("not a step: " + line);
+	}
+	return player.call("tool", nlohmann::json{{"object", id}, {"name", tool}, {"arguments", args}}.dump());
 }
 
 }   // namespace kami
