@@ -83,12 +83,18 @@ UnrealEditor-Cmd <project> -run=KamiMaterials
 
 ## Results
 
+Checked on 16 December 2026 against kami web's own results (Win64):
+
 | check | UE 5.8 | UE 5.9 |
 |---|---|---|
-| builds (Win64, editor) | yes | yes |
-| examples of the 41 test twins | 30/30 (4 twins) | 272/272 on 41 twins |
+| builds (editor) and packages (BuildPlugin: editor and game) | yes | yes |
+| examples of 41 objects (the scene objects and four test objects) | 264/264 | 264/264 |
+| examples of the whole catalogue (318 objects) | — | 2070/2070 |
 | kami scenes, every state against kami web | 22/22 scenes, 0 differences | — |
 | MCP over HTTP (initialize, tools, a scene, ports) | yes | — |
+
+QuickJS is slower than a browser's JavaScript: most objects check their examples in seconds, the slowest (kendama)
+in 15 minutes.
 
 ## Layout
 
