@@ -27,6 +27,8 @@ namespace {
 
 /// What one call may take of the wall clock (flexo SPEC 7, limits).
 constexpr double kCallSeconds = 120.0;
+// check_examples runs every example of a twin in one call; some simulate minutes of the object's time.
+constexpr double kExamplesSeconds = 1800.0;
 constexpr size_t kMemoryBytes = size_t{1} << 30;
 
 std::string slurp(const std::filesystem::path& file, bool& found) {
@@ -215,7 +217,7 @@ Result<std::unique_ptr<Host>> Host::create(const std::string& scripts) {
 Result<std::string> Host::call(const std::string& method, const std::string& argumentsJson) {
     Impl& s = *impl;
     s.deadline = std::chrono::steady_clock::now() + std::chrono::duration_cast<std::chrono::steady_clock::duration>(
-                                                        std::chrono::duration<double>(kCallSeconds));
+                                                        std::chrono::duration<double>(method == "check_examples" ? kExamplesSeconds : kCallSeconds));
     JSValue arguments[2] = {JS_NewStringLen(s.context, method.data(), method.size()),
                             JS_NewStringLen(s.context, argumentsJson.data(), argumentsJson.size())};
     const JSValue returned = JS_Call(s.context, s.entry, JS_UNDEFINED, 2, arguments);
