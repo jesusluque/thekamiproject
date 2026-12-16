@@ -11,9 +11,14 @@ if (Test-Path "$out\KamiTwins.uplugin") {
   Remove-Item -Recurse -Force -ErrorAction SilentlyContinue "$out\Intermediate"
   Get-ChildItem -Recurse "$out" -Filter *.pdb | Remove-Item -Force
   $zip = "$root\dist\KamiTwins-0.1.0-UE$Ver-Win64.zip"; Remove-Item -Force -ErrorAction SilentlyContinue $zip
-  # .NET's ZipFile writes "/" separators (Compress-Archive on Windows PowerShell writes "\\", which other systems misread)
-  Add-Type -AssemblyName System.IO.Compression.FileSystem
-  [IO.Compression.ZipFile]::CreateFromDirectory($out, $zip, [IO.Compression.CompressionLevel]::Optimal, $true)
+  # Entries named with "/" by hand: Compress-Archive and .NET Framework's ZipFile both write "\", which other systems misread
+  Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+  $top = Split-Path $out -Leaf; $z = [IO.Compression.ZipFile]::Open($zip, "Create")
+  Get-ChildItem -Recurse -File $out | % {
+    $name = "$top/" + $_.FullName.Substring($out.Length + 1).Replace("\", "/")
+    [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, $_.FullName, $name, "Optimal")
+  }
+  $z.Dispose()
   Get-Item $zip | Select Name, Length
 }
 exit 0
