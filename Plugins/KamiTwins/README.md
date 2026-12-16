@@ -59,6 +59,10 @@ On top of these:
   plugin ships kami web's twelve example flows;
 - `live` switches the clock between live and stepped;
 - `twin_view` returns a PNG of the twins as they are now. It needs a renderer, so it does not work under `-nullrhi`.
+  `object` frames one twin, `focus` frames only the meshes under some of its USD prims (a comma list; the rest still
+  shows), `elevation` sets the camera height in degrees (negative looks up), and `unlit` drops the lighting. For example,
+  `{"object":"ph5","focus":"top_shade,main_shade,lower_shade,bottom_cone","elevation":-20}` shows the PH 5 lit
+  or dark (`docs/ph5_onoff_ue58.png`).
 
 Each twin's documents, examples and manifest are served as resources (`twin://<id>/doc/...`).
 
