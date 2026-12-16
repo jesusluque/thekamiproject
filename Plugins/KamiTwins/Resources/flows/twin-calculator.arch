@@ -1,0 +1,11 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"3d":3,"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[0.0,103.0],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+flowchart LR
+  n1["Calculator<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin":"archetype.aofx.twinfunction","name":"Calculator","inputs":1,"params":{"twin":{"v":"/Volumes/extern/luc/flexo/package/braun_et66/braun_et66.usda"},"script":{"v":"0.5 press ON\n+0.3 type 12+3="},"output":{"v":"~/archetype-twins/calculator"},"runtime":{"v":0},"python":{"v":"/Volumes/extern/luc/flexo/fab/.venv/bin/python"},"blender":{"v":"/Applications/Blender.app/Contents/MacOS/Blender"},"focus":{"v":"seg"}},"pos":[-500.0,0.0]}
+  n2["Render<br/><small>athenea</small>"]
+  %%@node n2 {"inputs":0,"name":"Render","params":{"splats":{"v":"~/archetype-twins/calculator/twin_final_yup.usda"},"fit":{"v":true},"size":{"d":2,"v":[1280,720]},"fov":{"v":35.0},"eye":{"d":3,"v":[0.05,0.28,0.12]},"target":{"d":3,"v":[0.0,0.0,-0.02]},"up":{"d":3,"v":[0,1,0]}},"plugin":"archetype.aofx.athenea","pos":[-200.0,0.0]}
+  n3["Viewer1"]
+  %%@node n3 {"inputs":1,"kind":"viewer","name":"Viewer1","pos":[100.0,0.0]}
+  n2 -->|0| n3

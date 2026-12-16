@@ -54,6 +54,9 @@ The tools are kami's MCP tools, all acting on the Unreal world:
 On top of these:
 
 - `load_scene` places a kami scene (its objects, positions, links and script);
+- `list_flows` and `load_flow` play an Archetype flow (`.arch`) as kami web's Flow tab does: its Twin Function nodes
+  become objects in a row, linked by their `# port` lines, every script on one clock (kami web's `flowscene.js`). The
+  plugin ships kami web's twelve example flows;
 - `live` switches the clock between live and stepped;
 - `twin_view` returns a PNG of the twins as they are now. It needs a renderer, so it does not work under `-nullrhi`.
 
@@ -64,11 +67,13 @@ Each twin's documents, examples and manifest are served as resources (`twin://<i
 ```
 UnrealEditor-Cmd <project> -run=KamiExamples -packages=<dir> [-ids=a,b] [-out=report.json]
 UnrealEditor-Cmd <project> -run=KamiScene    -packages=<dir> -scenes=<dir> [-out=report.json]
+UnrealEditor-Cmd <project> -run=KamiFlow      -packages=<dir> -flows=<dir or .arch> -out=<dir>
 UnrealEditor-Cmd <project> -run=KamiMaterials
 ```
 
 - **KamiExamples** runs each twin's `twin:examples`, as kami's `check_examples` does.
 - **KamiScene** plays kami scenes (`<name>.json`) and compares every state with kami web's own record (`<name>.kami.json`).
+- **KamiFlow** writes Archetype flows as kami scenes, as kami web's `bin/kami-arch-scene.mjs` does.
 - **KamiMaterials** rewrites the plugin's two surfaces (`Content/M_KamiTwin*.uasset`) with the running engine.
 
 ## What differs from kami web
@@ -91,6 +96,8 @@ Checked on 16 December 2026 against kami web's own results (Win64):
 | examples of 41 objects (the scene objects and four test objects) | 264/264 | 264/264 |
 | examples of the whole catalogue (318 objects) | — | 2070/2070 |
 | kami scenes, every state against kami web | 22/22 scenes, 0 differences | — |
+| Archetype flows as scenes (16), identical to kami web's conversion | 16/16 | 16/16 |
+| those with a kami web record (11), every state against it | 1069 states, 0 differences | 1069 states, 0 differences |
 | MCP over HTTP (initialize, tools, a scene, ports) | yes | — |
 
 QuickJS is slower than a browser's JavaScript: most objects check their examples in seconds, the slowest (kendama)

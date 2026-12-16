@@ -1,5 +1,7 @@
 // Copyright (c) 2026 jesus luque.
 #include "KamiMcpServer.h"
+#include "KamiCore.h"
+#include "KamiTwinModule.h"
 #include "KamiTwinActor.h"
 #include "KamiTwinLog.h"
 #include "KamiTwinSettings.h"
@@ -189,6 +191,10 @@ namespace
 			T("twin_disconnect", "Remove the link into an in-port \"<id>.<port>\".", {{"to", {{"type", "string"}}}}, {"to"}),
 			T("twin_links", "Current links with what each receiver makes of them (receiving, why, shows).", json::object()),
 			T("twin_view", "A picture of the Unreal world now (every loaded object), PNG.", {{"width", {{"type", "integer"}, {"minimum", 64}, {"maximum", 3840}, {"default", 1280}}}, {"height", {{"type", "integer"}, {"minimum", 64}, {"maximum", 2160}, {"default", 720}}}, {"unlit", {{"type", "boolean"}, {"default", false}, {"description", "base colour and emission only"}}}, {"object", {{"type", "string"}, {"description", "frame only this object (default: all)"}}}}),
+			T("list_flows", "Archetype flows this plugin can play: the example flows shipped with it (kami web's web/flows) and the .arch files of `dir` if given.",
+				{{"dir", {{"type", "string"}, {"description", "a folder of .arch flows (e.g. Archetype's examples)"}}}}),
+			T("load_flow", "An Archetype flow played in the world, as kami web's Flow tab runs it: its Twin Function nodes become objects in a row (finish as variant), linked as their scripts' '# port' lines say, every script on one clock (kami web's flowscene.js). Then as load_scene.",
+				{{"name", {{"type", "string"}, {"description", "a shipped flow (list_flows), e.g. twin-util-dx7-tivoli"}}}, {"path", {{"type", "string"}, {"description", "an .arch file instead"}}}, {"clear", {{"type", "boolean"}, {"default", true}}}}),
 			T("load_scene", "A scene (the format kami web and Archetype share: {objects:[{package, position, yaw, variant?}], links, script, settle?}) placed in the world (positions in metres) and its script run; returns each step and each object's final states.",
 				{{"scene", {{"type", "object"}}}, {"path", {{"type", "string"}, {"description", "a scene .json file instead of `scene`"}}}, {"clear", {{"type", "boolean"}, {"default", true}, {"description", "take the objects already in the world out first"}}}}),
 			T("live", "The world's clock: live (follows the wall clock, times speed) or held (moves only by advance and actions).", {{"on", {{"type", "boolean"}}}, {"speed", {{"type", "number"}, {"minimum", 0}, {"maximum", 100}}}}),
@@ -207,6 +213,31 @@ namespace
 			Tools.push_back(T(C[0], (std::string(C[1]) + " Objects that do not declare it (twin:compat) return an error naming what they support.").c_str(), Props));
 		}
 		return Tools;
+	}
+
+	FString FlowsDir() { return FPaths::GetPath(FKamiTwinModule::ScriptDir()) / TEXT("flows"); }
+
+	json ListFlows(const json& A)
+	{
+		json Flows = json::array();
+		FString Index;
+		if (FFileHelper::LoadFileToString(Index, *(FlowsDir() / TEXT("index.json"))))
+		{
+			const json I = json::parse(Utf8(Index), nullptr, false);
+			if (I.is_object())
+				for (const json& F : I.value("flows", json::array()))
+					Flows.push_back({{"name", F.value("file", std::string()).substr(0, F.value("file", std::string()).size() - 5)},
+						{"title", F.value("title", std::string())}, {"description", F.value("description", std::string())}, {"twins", F.value("twins", json::array())}});
+		}
+		if (A.contains("dir"))
+		{
+			const FString Dir = Tstr(A["dir"].get<std::string>());
+			TArray<FString> Files;
+			IFileManager::Get().FindFiles(Files, *(Dir / TEXT("*.arch")), true, false);
+			Files.Sort();
+			for (const FString& F : Files) Flows.push_back({{"path", Utf8(Dir / F)}});
+		}
+		return {{"flows", Flows}};
 	}
 
 	json LoadScene(const json& A)
@@ -384,6 +415,23 @@ namespace
 				{{"type", "text"}, {"text", "objects: " + (Ids.empty() ? std::string("none") : Ids.dump())}}})}};
 		}
 		if (Name == "load_scene") return Result(LoadScene(A));
+		if (Name == "list_flows") return Result(ListFlows(A));
+		if (Name == "load_flow")
+		{
+			const FString File = A.contains("path") ? Tstr(A["path"].get<std::string>())
+				: FlowsDir() / Tstr(A.value("name", std::string())).Replace(TEXT(".arch"), TEXT("")) + TEXT(".arch");
+			FString Text;
+			if (!FFileHelper::LoadFileToString(Text, *File)) throw FInputError{"no flow " + Utf8(File) + " (list_flows names them)"};
+			static kami::Player Converter;
+			Converter.scriptDir = Utf8(FKamiTwinModule::ScriptDir());
+			const kami::Result<std::string> Scene = kami::flowScene(Converter, Utf8(Text), Utf8(FPaths::GetCleanFilename(File)), Utf8(PackagesDir()));
+			if (!Scene) throw FInputError{Scene.error};
+			json Args = {{"scene", json::parse(Scene.value)}, {"clear", A.value("clear", true)}};
+			json Out = LoadScene(Args);
+			Out["flow"] = Utf8(FPaths::GetBaseFilename(File));
+			Out["scene"] = Args["scene"];
+			return Result(Out);
+		}
 		if (Name == "live")
 		{
 			if (A.contains("on")) S->bLive = A["on"].get<bool>();

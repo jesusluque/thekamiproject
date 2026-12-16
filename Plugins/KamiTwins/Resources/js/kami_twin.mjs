@@ -12,6 +12,7 @@ import { World } from "./kami/world.js";
 import { COMPAT_ACTIONS } from "./kami/session.js";
 import { compileExpr } from "./kami/expr.js";
 import { soundFrame } from "./flexo/twin_sound.mjs";
+import { flowScene } from "./kami/flowscene.js";
 
 /** A twin's physics as kami's world asks for it, answered by the engine's MuJoCo (kamiPhysics). `P` is the
  *  block's `physics`: {when: {joint: expression}} from twin:physics servo_when. */
@@ -252,6 +253,9 @@ const METHODS = {
   twin_disconnect(a) { return world.disconnect(String(a.to)); },
   twin_links() { return world.links.map((l) => world.describeLink(l)); },
   compat_actions() { return Object.keys(COMPAT_ACTIONS); },
+  /** An Archetype flow's Twin Function nodes [{pkg, out, script, dur, finish}] -> {links, script, variants}: kami
+   *  web's own conversion (web/core/flowscene.js), as its Flow tab and bin/kami-arch-scene.mjs use it. */
+  flow_scene(a) { return flowScene(a.nodes || []); },
   /** The twin's own examples (twin:examples), each from a fresh start and read as flexo's twin_doc.py reads it. */
   check_examples(a) {
     const s = session(a), out = [];

@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[1,1],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+%% A USB mouse on a Macintosh 128K. mx_master3.hid_out_usb_a -> util_usb_hid_to_mac_mouse -> mac128k.mouse_in_de9.
+%% Utility twins (util_*) are workflow nodes, not products (docs/SPEC.md 8.3; fab/handmade/_utility).
+flowchart LR
+  n1["MX Master 3<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "MX Master 3", "inputs": 0, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/mx_master3/mx_master3.usda"}, "script": {"v": "1.0 set move_x 0.75\n1.4 set move_x 0.5"}, "output": {"v": "~/archetype-twins/util/mx-mac/n1"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 5}}, "pos": [0, 0]}
+  n2["USB HID to Mac mouse<br/><small>twinfunction</small>"]
+  %%@node n2 {"plugin": "archetype.aofx.twinfunction", "name": "USB HID to Mac mouse", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/util_usb_hid_to_mac_mouse/util_usb_hid_to_mac_mouse.usda"}, "script": {"v": "# port hid_in_usb_a <- ~/archetype-twins/util/mx-mac/n1 hid_out_usb_a"}, "output": {"v": "~/archetype-twins/util/mx-mac/n2"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 5}}, "pos": [240, 0]}
+  n3["Macintosh 128K<br/><small>twinfunction</small>"]
+  %%@node n3 {"plugin": "archetype.aofx.twinfunction", "name": "Macintosh 128K", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/mac128k/mac128k.usda"}, "script": {"v": "# port mouse_in_de9 <- ~/archetype-twins/util/mx-mac/n2 mouse_out_de9\n0.0 set power 1"}, "output": {"v": "~/archetype-twins/util/mx-mac/n3"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 5}}, "pos": [480, 0]}
+  n1 -->|0| n2
+  n2 -->|0| n3

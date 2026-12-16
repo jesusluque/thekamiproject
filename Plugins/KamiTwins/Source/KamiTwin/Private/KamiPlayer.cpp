@@ -4,7 +4,11 @@
 
 #include "nlohmann/json.hpp"
 
+#include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <regex>
+#include <sstream>
 
 namespace kami
 {
@@ -111,4 +115,77 @@ Result<std::string> sceneLine(Player& player, const std::string& firstId, const 
 	return player.call("tool", nlohmann::json{{"object", id}, {"name", tool}, {"arguments", args}}.dump());
 }
 
+}   // namespace kami
+
+namespace kami
+{
+Result<std::string> flowScene(Player& player, const std::string& archText, const std::string& archFileName, const std::string& packagesDir)
+{
+	using R = Result<std::string>;
+	using nlohmann::json;
+	const auto value = [](const json& p, const char* key) -> json { return p.contains(key) && p[key].is_object() && p[key].contains("v") ? p[key]["v"] : json(); };
+	json nodes = json::array();
+	static const std::regex nodeLine(R"(^\s*%%@node (\w+) (\{.*\})\s*$)");
+	std::istringstream lines(archText);
+	for (std::string line; std::getline(lines, line);)
+	{
+		if (!line.empty() && line.back() == '\r') line.pop_back();
+		std::smatch m;
+		if (!std::regex_match(line, m, nodeLine)) continue;
+		const json node = json::parse(m[2].str(), nullptr, false);
+		if (node.is_discarded()) return R::Fail("flow: a %%@node line is not JSON: " + m[1].str());
+		const json p = node.value("params", json::object());
+		const json twin = value(p, "twin");
+		if (!twin.is_string() || twin.get<std::string>().empty()) continue;
+		// path.basename(path.dirname(twin)): the package id
+		std::string t = twin.get<std::string>();
+		while (!t.empty() && (t.back() == '/' || t.back() == '\\')) t.pop_back();
+		t = t.substr(0, t.find_last_of("/\\") == std::string::npos ? 0 : t.find_last_of("/\\"));
+		const std::string pkg = t.substr(t.find_last_of("/\\") == std::string::npos ? 0 : t.find_last_of("/\\") + 1);
+		json n = {{"pkg", pkg}};
+		if (const json out = value(p, "output"); !out.is_null()) n["out"] = out;
+		const json script = value(p, "script");
+		n["script"] = script.is_string() ? script.get<std::string>() : std::string();
+		const json dur = value(p, "duration");
+		n["dur"] = dur.is_number() ? dur.get<double>() : dur.is_string() ? std::atof(dur.get<std::string>().c_str()) : 6.0;
+		const json finish = value(p, "finish");
+		n["finish"] = finish.is_string() ? finish.get<std::string>() : std::string();
+		nodes.push_back(n);
+	}
+	if (nodes.empty()) return R::Fail("flow: no Twin Function node (a node whose params name a twin)");
+	if (!player.host)
+	{
+		auto made = Host::create(player.scriptDir);
+		if (!made) return R::Fail(made.error);
+		player.host = std::move(made.value);
+	}
+	R converted = player.host->call("flow_scene", json{{"nodes", nodes}}.dump());
+	if (!converted) return converted;
+	const json fs = json::parse(converted.value);
+	std::vector<double> widths;
+	double total = 0.0;
+	for (const json& n : nodes)
+	{
+		const std::filesystem::path spec = std::filesystem::path(reinterpret_cast<const char8_t*>(packagesDir.c_str())) / n["pkg"].get<std::string>() / "spec.json";
+		std::ifstream in(spec);
+		const json sj = json::parse(in, nullptr, false);
+		if (sj.is_discarded() || !sj.contains("overall_mm")) return R::Fail("flow: no overall_mm in " + n["pkg"].get<std::string>() + "/spec.json");
+		widths.push_back(sj["overall_mm"][0].get<double>() / 1000.0);
+		total += widths.back();
+	}
+	const double gap = 0.08;
+	const auto r3 = [](double x) { return std::floor(x * 1000.0 + 0.5) / 1000.0; };   // JS Math.round
+	double x = -(total + gap * double(widths.size() - 1)) / 2.0;
+	json objects = json::array();
+	for (size_t i = 0; i < nodes.size(); ++i)
+	{
+		json o = {{"package", nodes[i]["pkg"]}, {"position", {r3(x + widths[i] / 2.0), 0, 0}}, {"yaw", 0}};
+		if (!nodes[i]["finish"].get<std::string>().empty()) o["variant"] = nodes[i]["finish"];
+		objects.push_back(o);
+		x += widths[i] + gap;
+	}
+	const json scene = {{"objects", objects}, {"links", fs["links"]}, {"settle", 0}, {"script", fs["script"]},
+		{"from", "archetype examples/" + archFileName}};
+	return R::Ok(scene.dump());
+}
 }   // namespace kami
