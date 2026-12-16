@@ -97,7 +97,7 @@ Checked on 16 December 2026 against kami web's own results (Win64):
 | examples of the whole catalogue (318 objects) | — | 2070/2070 |
 | kami scenes, every state against kami web | 22/22 scenes, 0 differences | — |
 | Archetype flows as scenes (16), identical to kami web's conversion | 16/16 | 16/16 |
-| those with a kami web record (11), every state against it | 1069 states, 0 differences | 1069 states, 0 differences |
+| those with a kami web record (14), every state against it | 1239 states, 0 differences | 1239 states, 0 differences |
 | MCP over HTTP (initialize, tools, a scene, ports) | yes | — |
 
 QuickJS is slower than a browser's JavaScript: most objects check their examples in seconds, the slowest (kendama)
