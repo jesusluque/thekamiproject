@@ -108,6 +108,8 @@ void AKamiTwinActor::Build(const FKamiStageData& Stage)
 			if (P.Material != INDEX_NONE)
 			{
 				Mesh->SetMaterial(0, Materials[P.Material]);
+				const FKamiMaterialData& MD = Stage.Materials[P.Material];
+				UE_LOG(LogKamiTwin, Verbose, TEXT("%s: %s base %s tex '%s' emissive tex '%s'"), *P.Path, *MD.Path, *MD.BaseColor.ToString(), *MD.BaseColorTexture, *MD.EmissiveTexture);
 			}
 			else
 			{

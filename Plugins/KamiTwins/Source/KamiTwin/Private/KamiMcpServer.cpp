@@ -188,7 +188,7 @@ namespace
 			T("twin_connect", "Link an out-port to an in-port of the same kind: from \"<id>.<port>\" to \"<id>.<port>\" (both objects are loaded if needed).", {{"from", {{"type", "string"}}}, {"to", {{"type", "string"}}}}, {"from", "to"}),
 			T("twin_disconnect", "Remove the link into an in-port \"<id>.<port>\".", {{"to", {{"type", "string"}}}}, {"to"}),
 			T("twin_links", "Current links with what each receiver makes of them (receiving, why, shows).", json::object()),
-			T("twin_view", "A picture of the Unreal world now (every loaded object), PNG.", {{"width", {{"type", "integer"}, {"minimum", 64}, {"maximum", 3840}, {"default", 1280}}}, {"height", {{"type", "integer"}, {"minimum", 64}, {"maximum", 2160}, {"default", 720}}}}),
+			T("twin_view", "A picture of the Unreal world now (every loaded object), PNG.", {{"width", {{"type", "integer"}, {"minimum", 64}, {"maximum", 3840}, {"default", 1280}}}, {"height", {{"type", "integer"}, {"minimum", 64}, {"maximum", 2160}, {"default", 720}}}, {"unlit", {{"type", "boolean"}, {"default", false}, {"description", "base colour and emission only"}}}, {"object", {{"type", "string"}, {"description", "frame only this object (default: all)"}}}}),
 			T("load_scene", "A scene (the format kami web and Archetype share: {objects:[{package, position, yaw, variant?}], links, script, settle?}) placed in the world (positions in metres) and its script run; returns each step and each object's final states.",
 				{{"scene", {{"type", "object"}}}, {"path", {{"type", "string"}, {"description", "a scene .json file instead of `scene`"}}}, {"clear", {{"type", "boolean"}, {"default", true}, {"description", "take the objects already in the world out first"}}}}),
 			T("live", "The world's clock: live (follows the wall clock, times speed) or held (moves only by advance and actions).", {{"on", {{"type", "boolean"}}}, {"speed", {{"type", "number"}, {"minimum", 0}, {"maximum", 100}}}}),
@@ -377,7 +377,7 @@ namespace
 		{
 			TArray<uint8> Png;
 			FString Error;
-			if (!KamiView::Capture(TwinWorld(), A.value("width", 1280), A.value("height", 720), Png, Error)) throw FInputError{Utf8(Error)};
+			if (!KamiView::Capture(TwinWorld(), A.value("width", 1280), A.value("height", 720), Png, Error, A.value("unlit", false), FString(UTF8_TO_TCHAR(A.value("object", std::string()).c_str())))) throw FInputError{Utf8(Error)};
 			json Ids = json::array();
 			for (const FString& D : S->TwinIds()) Ids.push_back(Utf8(D));
 			return {{"content", json::array({{{"type", "image"}, {"data", Utf8(FBase64::Encode(Png))}, {"mimeType", "image/png"}},

@@ -171,8 +171,9 @@ namespace
 			const int N = Counts[Face];
 			for (int T = 1; T + 1 < N; ++T)
 			{
-				// Mirrored frame: the winding turns, (0, T, T+1) -> (0, T+1, T).
-				const int Corners[3] = {Corner, Corner + T + 1, Corner + T};
+				// USD's front faces wind counter-clockwise in a right-handed frame; mirrored into Unreal's left-handed
+				// one the same order reads clockwise, which is Unreal's front: the order is kept.
+				const int Corners[3] = {Corner, Corner + T, Corner + T + 1};
 				for (const int C : Corners)
 				{
 					if (C >= int(Indices.size())) continue;

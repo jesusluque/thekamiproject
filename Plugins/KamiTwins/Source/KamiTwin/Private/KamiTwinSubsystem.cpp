@@ -5,6 +5,9 @@
 #include "KamiTwinActor.h"
 #include "KamiTwinLog.h"
 #include "KamiTwinModule.h"
+#include "KamiView.h"
+#include "AssetCompilingManager.h"
+#include "ShaderCompiler.h"
 #include "Engine/World.h"
 #include "HAL/PlatformTime.h"
 
@@ -91,7 +94,10 @@ bool UKamiTwinSubsystem::OpenFor(AKamiTwinActor* Actor, const FString& File, FSt
 	const FString Id = Tstr(Player->last);
 	Actor->TwinId = Id;
 	Actors.Add(Id, Actor);
+	KamiView::EnsureStudio(GetWorld());
 	Actor->Build(Stage);
+	FAssetCompilingManager::Get().FinishAllCompilation();
+	if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
 	Actor->ApplyFrame(Tstr(Opened.value));
 	UE_LOG(LogKamiTwin, Display, TEXT("%s open: %d prims, %d materials (stage %.2f s, twin %.2f s)"), *Id, Stage.Prims.Num(),
 		Stage.Materials.Num(), Read - Start, FPlatformTime::Seconds() - Read);

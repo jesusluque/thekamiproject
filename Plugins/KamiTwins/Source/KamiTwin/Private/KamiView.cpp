@@ -1,6 +1,7 @@
 // Copyright (c) 2026 jesus luque.
 #include "KamiView.h"
 #include "KamiTwinActor.h"
+#include "KamiTwinLog.h"
 #include "Components/LightComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Engine/SceneCapture2D.h"
@@ -11,8 +12,14 @@
 #include "IImageWrapperModule.h"
 #include "Modules/ModuleManager.h"
 #include "TextureResource.h"
+#include "AssetCompilingManager.h"
+#include "ShaderCompiler.h"
+#include "RenderingThread.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Engine/DirectionalLight.h"
 
-bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& Png, FString& Error)
+bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& Png, FString& Error, bool bUnlit, const FString& Only)
 {
 	if (!World)
 	{
@@ -22,6 +29,7 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	FBox Bounds(ForceInit);
 	for (TActorIterator<AKamiTwinActor> It(World); It; ++It)
 	{
+		if (!Only.IsEmpty() && It->TwinId != Only) continue;
 		FVector Origin, Extent;
 		It->GetActorBounds(false, Origin, Extent, true);
 		if (!Extent.IsNearlyZero()) Bounds += FBox(Origin - Extent, Origin + Extent);
@@ -33,14 +41,18 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	bool bLit = false;
 	for (TObjectIterator<ULightComponent> It; It; ++It)
 	{
-		if (It->GetWorld() == World && It->IsVisible()) { bLit = true; break; }
+		if (It->GetWorld() != World) continue;
+		UE_LOG(LogKamiTwin, Display, TEXT("view: light %s of %s, %.2f, visible %d"), *It->GetClass()->GetName(), *GetNameSafe(It->GetOwner()), It->Intensity, It->IsVisible() ? 1 : 0);
+		if (It->IsVisible()) bLit = true;
 	}
+	UE_LOG(LogKamiTwin, Display, TEXT("view: lit %d, unlit %d, bounds %s"), bLit ? 1 : 0, bUnlit ? 1 : 0, *Bounds.ToString());
 	const float Fov = 40.f;
 	const FVector Center = Bounds.GetCenter();
 	const double Radius = FMath::Max(Bounds.GetExtent().Size(), 5.0);
-	const FVector Dir = FVector(-1.0, -0.8, 0.55).GetSafeNormal();   // from the front-left, above (Unreal: +x forward)
-	const double Distance = Radius / FMath::Tan(FMath::DegreesToRadians(Fov * 0.5)) * 1.1;
-	const FVector Eye = Center - Dir * -Distance;
+	// flexo's twins face -y in USD, +y here: the camera stands in front, to the left, above.
+	const FVector Dir = FVector(-0.55, 1.0, 0.6).GetSafeNormal();
+	const double Distance = Radius / FMath::Sin(FMath::DegreesToRadians(Fov * 0.5)) * 1.05;
+	const FVector Eye = Center + Dir * Distance;
 
 	FActorSpawnParameters Params;
 	Params.ObjectFlags = RF_Transient;
@@ -61,7 +73,41 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	C->CaptureSource = SCS_FinalColorLDR;
 	C->bCaptureEveryFrame = false;
 	C->bCaptureOnMovement = false;
-	if (!bLit) C->ShowFlags.SetLighting(false);
+	// Only the twins (and their own lights' effect): not the level's pawn, floor or sky.
+	C->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
+	for (TActorIterator<AKamiTwinActor> It(World); It; ++It)
+	{
+		if (Only.IsEmpty() || It->TwinId == Only) C->ShowOnlyActors.Add(*It);
+	}
+	// A fixed exposure (EV100 0), so that two pictures compare and the studio's few lux read as a lit room.
+	C->PostProcessBlendWeight = 1.f;
+	C->PostProcessSettings.bOverride_AutoExposureMethod = true;
+	C->PostProcessSettings.AutoExposureMethod = AEM_Manual;
+	C->PostProcessSettings.bOverride_AutoExposureBias = true;
+	C->PostProcessSettings.AutoExposureBias = 0.f;
+	C->PostProcessSettings.bOverride_AutoExposureApplyPhysicalCameraExposure = true;
+	C->PostProcessSettings.AutoExposureApplyPhysicalCameraExposure = 0;
+	// The studio's key light comes from over the camera's left shoulder.
+	for (TActorIterator<ADirectionalLight> It(World); It; ++It)
+	{
+		if (It->Tags.Contains(TEXT("KamiStudioKey")))
+		{
+			It->SetActorRotation(((Center - (Eye + FVector(0, 0, Distance * 0.6) - Camera->GetActorRightVector() * Distance * 0.5))).Rotation());
+		}
+		else if (It->Tags.Contains(TEXT("KamiStudioFill")))
+		{
+			It->SetActorRotation((Center - (Eye + Camera->GetActorRightVector() * Distance)).Rotation());
+		}
+	}
+	if (!bLit || bUnlit) C->ShowFlags.SetLighting(false);
+	// Materials and textures made a moment ago may still be compiling (the engine draws its checker meanwhile),
+	// and a light placed a moment ago has no shadow pages yet: wait for both, capture twice, keep the second.
+	FAssetCompilingManager::Get().FinishAllCompilation();
+	if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
+	C->CaptureScene();
+	FlushRenderingCommands();
+	FAssetCompilingManager::Get().FinishAllCompilation();
+	if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
 	C->CaptureScene();
 	TArray<FColor> Pixels;
 	FTextureRenderTargetResource* Resource = Target->GameThread_GetRenderTargetResource();
@@ -79,4 +125,34 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	const TArray64<uint8>& Encoded = Writer->GetCompressed();
 	Png = TArray<uint8>(Encoded.GetData(), int32(Encoded.Num()));
 	return true;
+}
+
+void KamiView::EnsureStudio(UWorld* World)
+{
+	if (!World) return;
+	for (TObjectIterator<ULightComponent> It; It; ++It)
+	{
+		if (It->GetWorld() == World) return;
+	}
+	for (TObjectIterator<USkyLightComponent> It; It; ++It)
+	{
+		if (It->GetWorld() == World) return;
+	}
+	FActorSpawnParameters Params;
+	Params.ObjectFlags = RF_Transient;
+	auto Light = [&](const TCHAR* Tag, float Lux, FRotator Rotation, bool bShadows)
+	{
+		ADirectionalLight* L = World->SpawnActor<ADirectionalLight>(FVector(0, 0, 300), Rotation, Params);
+		if (!L) return;
+		L->Tags.Add(Tag);
+#if WITH_EDITOR
+		L->SetActorLabel(Tag);
+#endif
+		UDirectionalLightComponent* C = Cast<UDirectionalLightComponent>(L->GetLightComponent());
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetIntensity(Lux);
+		C->SetCastShadows(bShadows);
+	};
+	Light(TEXT("KamiStudioKey"), 16.f, FRotator(-45.f, -60.f, 0.f), true);
+	Light(TEXT("KamiStudioFill"), 5.f, FRotator(-20.f, 150.f, 0.f), false);
 }
