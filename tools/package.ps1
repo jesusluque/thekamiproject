@@ -11,7 +11,9 @@ if (Test-Path "$out\KamiTwins.uplugin") {
   Remove-Item -Recurse -Force -ErrorAction SilentlyContinue "$out\Intermediate"
   Get-ChildItem -Recurse "$out" -Filter *.pdb | Remove-Item -Force
   $zip = "$root\dist\KamiTwins-0.1.0-UE$Ver-Win64.zip"; Remove-Item -Force -ErrorAction SilentlyContinue $zip
-  Compress-Archive -Path $out -DestinationPath $zip
+  # .NET's ZipFile writes "/" separators (Compress-Archive on Windows PowerShell writes "\\", which other systems misread)
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  [IO.Compression.ZipFile]::CreateFromDirectory($out, $zip, [IO.Compression.CompressionLevel]::Optimal, $true)
   Get-Item $zip | Select Name, Length
 }
 exit 0
