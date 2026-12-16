@@ -61,6 +61,10 @@ public:
 	virtual void PostEditChangeProperty(FPropertyChangedEvent& Event) override;
 #endif
 
+public:
+	/** World bounds of the meshes under a USD prim (its path, or a path ending as it does); false if none. */
+	bool PrimBounds(const FString& Prim, FBox& Out) const;
+
 private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<USceneComponent>> PrimComponents;

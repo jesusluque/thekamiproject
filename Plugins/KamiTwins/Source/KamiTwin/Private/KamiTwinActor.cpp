@@ -7,6 +7,7 @@
 #include "Engine/Texture2D.h"
 #include "KamiTwinSubsystem.h"
 #include "Components/SceneComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "ProceduralMeshComponent.h"
@@ -297,3 +298,20 @@ void AKamiTwinActor::PostEditChangeProperty(FPropertyChangedEvent& Event)
 	}
 }
 #endif
+
+bool AKamiTwinActor::PrimBounds(const FString& Prim, FBox& Out) const
+{
+	Out = FBox(ForceInit);
+	for (const TPair<FString, int32>& P : IndexOf)
+	{
+		const FString& Path = P.Key;
+		const bool bUnder = Path == Prim || Path.StartsWith(Prim + TEXT("/")) || Path.EndsWith(Prim) ||
+			Path.Contains(Prim + TEXT("/")) || Path.Contains(TEXT("/") + Prim + TEXT("/"));
+		if (!bUnder || !PrimComponents.IsValidIndex(P.Value)) continue;
+		if (const UPrimitiveComponent* C = Cast<UPrimitiveComponent>(PrimComponents[P.Value].Get()))
+		{
+			if (C->IsVisible()) Out += C->Bounds.GetBox();
+		}
+	}
+	return Out.IsValid != 0;
+}

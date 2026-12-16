@@ -190,7 +190,7 @@ namespace
 			T("twin_connect", "Link an out-port to an in-port of the same kind: from \"<id>.<port>\" to \"<id>.<port>\" (both objects are loaded if needed).", {{"from", {{"type", "string"}}}, {"to", {{"type", "string"}}}}, {"from", "to"}),
 			T("twin_disconnect", "Remove the link into an in-port \"<id>.<port>\".", {{"to", {{"type", "string"}}}}, {"to"}),
 			T("twin_links", "Current links with what each receiver makes of them (receiving, why, shows).", json::object()),
-			T("twin_view", "A picture of the Unreal world now (every loaded object), PNG.", {{"width", {{"type", "integer"}, {"minimum", 64}, {"maximum", 3840}, {"default", 1280}}}, {"height", {{"type", "integer"}, {"minimum", 64}, {"maximum", 2160}, {"default", 720}}}, {"unlit", {{"type", "boolean"}, {"default", false}, {"description", "base colour and emission only"}}}, {"object", {{"type", "string"}, {"description", "frame only this object (default: all)"}}}}),
+			T("twin_view", "A picture of the Unreal world now (every loaded object), PNG.", {{"width", {{"type", "integer"}, {"minimum", 64}, {"maximum", 3840}, {"default", 1280}}}, {"height", {{"type", "integer"}, {"minimum", 64}, {"maximum", 2160}, {"default", 720}}}, {"unlit", {{"type", "boolean"}, {"default", false}, {"description", "base colour and emission only"}}}, {"object", {{"type", "string"}, {"description", "frame only this object (default: all)"}}}, {"focus", {{"type", "string"}, {"description", "frame only the meshes under these USD prims (comma list, e.g. main_shade,lower_shade); the rest still shows"}}}, {"elevation", {{"type", "number"}, {"default", 28}, {"minimum", -80}, {"maximum", 80}, {"description", "camera height in degrees; negative looks up from below"}}}}),
 			T("list_flows", "Archetype flows this plugin can play: the example flows shipped with it (kami web's web/flows) and the .arch files of `dir` if given.",
 				{{"dir", {{"type", "string"}, {"description", "a folder of .arch flows (e.g. Archetype's examples)"}}}}),
 			T("load_flow", "An Archetype flow played in the world, as kami web's Flow tab runs it: its Twin Function nodes become objects in a row (finish as variant), linked as their scripts' '# port' lines say, every script on one clock (kami web's flowscene.js). Then as load_scene.",
@@ -408,7 +408,7 @@ namespace
 		{
 			TArray<uint8> Png;
 			FString Error;
-			if (!KamiView::Capture(TwinWorld(), A.value("width", 1280), A.value("height", 720), Png, Error, A.value("unlit", false), FString(UTF8_TO_TCHAR(A.value("object", std::string()).c_str())))) throw FInputError{Utf8(Error)};
+			if (!KamiView::Capture(TwinWorld(), A.value("width", 1280), A.value("height", 720), Png, Error, A.value("unlit", false), FString(UTF8_TO_TCHAR(A.value("object", std::string()).c_str())), FString(UTF8_TO_TCHAR(A.value("focus", std::string()).c_str())), A.value("elevation", 28.f))) throw FInputError{Utf8(Error)};
 			json Ids = json::array();
 			for (const FString& D : S->TwinIds()) Ids.push_back(Utf8(D));
 			return {{"content", json::array({{{"type", "image"}, {"data", Utf8(FBase64::Encode(Png))}, {"mimeType", "image/png"}},

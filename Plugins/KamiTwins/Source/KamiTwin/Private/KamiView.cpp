@@ -22,7 +22,7 @@
 #include "Components/SkyLightComponent.h"
 #include "Engine/DirectionalLight.h"
 
-bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& Png, FString& Error, bool bUnlit, const FString& Only)
+bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& Png, FString& Error, bool bUnlit, const FString& Only, const FString& Focus, float Elevation)
 {
 	if (!World)
 	{
@@ -33,9 +33,25 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	for (TActorIterator<AKamiTwinActor> It(World); It; ++It)
 	{
 		if (!Only.IsEmpty() && It->TwinId != Only) continue;
+		if (!Focus.IsEmpty())
+		{
+			TArray<FString> Parts;
+			Focus.ParseIntoArray(Parts, TEXT(","));
+			for (const FString& P : Parts)
+			{
+				FBox Part;
+				if (It->PrimBounds(P.TrimStartAndEnd(), Part)) Bounds += Part;
+			}
+			continue;
+		}
 		FVector Origin, Extent;
 		It->GetActorBounds(false, Origin, Extent, true);
 		if (!Extent.IsNearlyZero()) Bounds += FBox(Origin - Extent, Origin + Extent);
+	}
+	if (!Bounds.IsValid && !Focus.IsEmpty())
+	{
+		Error = TEXT("no mesh under ") + Focus;
+		return false;
 	}
 	if (!Bounds.IsValid)
 	{
@@ -53,7 +69,7 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	const FVector Center = Bounds.GetCenter();
 	const double Radius = FMath::Max(Bounds.GetExtent().Size(), 5.0);
 	// flexo's twins face -y in USD, +y here: the camera stands in front, to the left, above.
-	const FVector Dir = FVector(-0.55, 1.0, 0.6).GetSafeNormal();
+	const FVector Dir = FVector(-0.55, 1.0, 1.14 * FMath::Tan(FMath::DegreesToRadians(FMath::Clamp(Elevation, -80.f, 80.f)))).GetSafeNormal();
 	const double Distance = Radius / FMath::Sin(FMath::DegreesToRadians(Fov * 0.5)) * 1.05;
 	const FVector Eye = Center + Dir * Distance;
 
