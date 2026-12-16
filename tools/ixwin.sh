@@ -19,7 +19,7 @@ engine() {
     *) echo "unknown engine $1" >&2; exit 2 ;;
   esac
 }
-ps() { ssh -o BatchMode=yes "$HOST" "powershell -NoProfile -ExecutionPolicy Bypass -Command -" <<<"\$ProgressPreference='SilentlyContinue'; $1" | tr -d '\r'; }
+ps() { ssh -o BatchMode=yes "$HOST" "powershell -NoProfile -ExecutionPolicy Bypass -Command -" <<<"\$ProgressPreference='SilentlyContinue'; $1" | LC_ALL=C tr -d '\r'; }
 send() {   # local tgz -> remote folder, unpacked
   local tgz=$1 dest=$2
   scp -q -o BatchMode=yes "$tgz" "$HOST:kami-push.tgz"

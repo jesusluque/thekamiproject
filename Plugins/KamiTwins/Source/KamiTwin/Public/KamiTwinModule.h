@@ -6,6 +6,8 @@
 class KAMITWIN_API FKamiTwinModule : public IModuleInterface
 {
 public:
+	virtual void StartupModule() override;
+	virtual void ShutdownModule() override;
 	/// Resources/js of this plugin: flexo's runtime, kami's World and Session, the door.
 	static FString ScriptDir();
 };

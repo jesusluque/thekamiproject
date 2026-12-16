@@ -14,6 +14,9 @@
 #include "Materials/MaterialExpressionScalarParameter.h"
 #include "Materials/MaterialExpressionTextureSampleParameter2D.h"
 #include "Materials/MaterialExpressionVectorParameter.h"
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "Misc/PackageName.h"
+#include "UObject/SavePackage.h"
 #endif
 
 namespace
@@ -22,10 +25,9 @@ namespace
 	TWeakObjectPtr<UMaterialInterface> GBase[2];
 
 #if WITH_EDITOR
-	UMaterial* Make(bool bTranslucent)
+	UMaterial* Make(bool bTranslucent, UObject* Outer, FName Name, EObjectFlags Flags)
 	{
-		const FName Name = bTranslucent ? TEXT("M_KamiTwin_Translucent_Transient") : TEXT("M_KamiTwin_Transient");
-		UMaterial* M = NewObject<UMaterial>(GetTransientPackage(), Name, RF_Transient | RF_Public);
+		UMaterial* M = NewObject<UMaterial>(Outer, Name, Flags);
 		M->BlendMode = bTranslucent ? BLEND_Translucent : BLEND_Opaque;
 		M->TwoSided = true;
 		UTexture* White = LoadObject<UTexture>(nullptr, TEXT("/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"));
@@ -75,13 +77,41 @@ UMaterialInterface* KamiMaterials::Base(bool bTranslucent)
 	if (Slot.IsValid()) return Slot.Get();
 	UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, bTranslucent ? TEXT("/KamiTwins/M_KamiTwin_Translucent.M_KamiTwin_Translucent") : TEXT("/KamiTwins/M_KamiTwin.M_KamiTwin"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 #if WITH_EDITOR
-	if (!M) M = Make(bTranslucent);
+	if (!M && GIsEditor)
+	{
+		M = Make(bTranslucent, GetTransientPackage(), bTranslucent ? TEXT("M_KamiTwin_Translucent_Transient") : TEXT("M_KamiTwin_Transient"), RF_Transient | RF_Public);
+	}
 #endif
 	if (!M) M = UMaterial::GetDefaultMaterial(MD_Surface);
 	M->AddToRoot();
 	Slot = M;
 	return M;
 }
+
+#if WITH_EDITOR
+bool KamiMaterials::SaveAssets(FString& Report)
+{
+	for (const bool bTranslucent : {false, true})
+	{
+		const FString Name = bTranslucent ? TEXT("M_KamiTwin_Translucent") : TEXT("M_KamiTwin");
+		const FString PackagePath = TEXT("/KamiTwins/") + Name;
+		UPackage* Package = CreatePackage(*PackagePath);
+		UMaterial* M = Make(bTranslucent, Package, FName(*Name), RF_Public | RF_Standalone);
+		FAssetRegistryModule::AssetCreated(M);
+		Package->MarkPackageDirty();
+		const FString File = FPackageName::LongPackageNameToFilename(PackagePath, FPackageName::GetAssetPackageExtension());
+		FSavePackageArgs Args;
+		Args.TopLevelFlags = RF_Public | RF_Standalone;
+		if (!UPackage::SavePackage(Package, M, *File, Args))
+		{
+			Report = TEXT("could not save ") + File;
+			return false;
+		}
+		Report += File + TEXT("\n");
+	}
+	return true;
+}
+#endif
 
 UTexture2D* KamiMaterials::Texture(const FString& File)
 {

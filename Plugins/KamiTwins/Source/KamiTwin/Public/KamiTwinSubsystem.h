@@ -34,6 +34,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Kami")
 	bool Call(const FString& Method, const FString& ArgumentsJson, FString& Result);
 
+	/** One line of a scene's script, as kami web's kami-scene runs it (wait / <id>.<tool> {json} / <id>: <actions>). */
+	bool SceneLine(const FString& FirstId, const FString& Line, double Settle, FString& Result);
+
 	/** Opens the package (`<id>.usda`) for `Actor`: the twin joins the world and the actor shows it. */
 	bool OpenFor(AKamiTwinActor* Actor, const FString& File, FString& Error);
 	/** Takes the twin out of the world. */

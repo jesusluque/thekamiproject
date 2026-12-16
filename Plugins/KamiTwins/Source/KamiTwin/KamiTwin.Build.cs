@@ -18,14 +18,14 @@ public class KamiTwin : ModuleRules
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "ProceduralMeshComponent" });
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
-			"KamiQuickJS", "Projects", "Json", "HTTPServer", "ImageWrapper", "RenderCore", "RHI",
+			"KamiQuickJS", "Projects", "Json", "DeveloperSettings", "HTTPServer", "ImageWrapper", "RenderCore", "RHI",
 			// OpenUSD as the engine bundles it (USDCore): no other OpenUSD in the process.
 			"UnrealUSDWrapper",
 		});
 		if (Target.bBuildEditor)
 		{
 			// The surface made in memory when the plugin carries no material asset.
-			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "MaterialEditor" });
+			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "MaterialEditor", "AssetRegistry" });
 		}
 	}
 }

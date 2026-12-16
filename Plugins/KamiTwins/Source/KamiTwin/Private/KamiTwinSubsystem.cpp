@@ -57,6 +57,20 @@ bool UKamiTwinSubsystem::Call(const FString& Method, const FString& ArgumentsJso
 	return R.ok;
 }
 
+bool UKamiTwinSubsystem::SceneLine(const FString& FirstId, const FString& Line, double Settle, FString& Result)
+{
+	if (!Player || !Player->host)
+	{
+		Result = TEXT("no twin is open");
+		return false;
+	}
+	TGuardValue<bool> Guard(bInCall, true);
+	const kami::Result<std::string> R = kami::sceneLine(*Player, Utf8(FirstId), Utf8(Line), Settle);
+	Result = R ? Tstr(R.value) : Tstr(R.error);
+	if (R) RefreshAll();
+	return R.ok;
+}
+
 bool UKamiTwinSubsystem::OpenFor(AKamiTwinActor* Actor, const FString& File, FString& Error)
 {
 	const double Start = FPlatformTime::Seconds();
