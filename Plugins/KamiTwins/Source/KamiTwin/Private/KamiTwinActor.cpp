@@ -4,6 +4,7 @@
 #include "KamiMaterials.h"
 #include "KamiStage.h"
 #include "KamiTwinLog.h"
+#include "Engine/Texture2D.h"
 #include "KamiTwinSubsystem.h"
 #include "Components/SceneComponent.h"
 #include "Engine/World.h"

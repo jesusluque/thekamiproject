@@ -18,7 +18,7 @@ for ((i = 0; i < ${#ids[@]}; i += N)); do
   (cd "$FLEXO/package" && COPYFILE_DISABLE=1 tar --no-xattrs --exclude '*.usdz' --exclude renders --exclude data --exclude textures --exclude '*.png' --exclude '*.jpg' --exclude '*.exr' -czf "$T" "${batch[@]}")
   scp -q -o BatchMode=yes "$T" "$HOST:kami-cat.tgz"; rm -f "$T"
   ps "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue '$ROOT\\cat'; New-Item -ItemType Directory -Force '$ROOT\\cat' | Out-Null; tar -xzf \"\$env:USERPROFILE\\kami-cat.tgz\" -C '$ROOT\\cat'; Remove-Item \"\$env:USERPROFILE\\kami-cat.tgz\""
-  ps "& '$E\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe' '$P' -run=KamiExamples -packages='$ROOT\\cat' -out='$ROOT\\cat_result.json' -unattended -nullrhi -nosplash -nosound -stdout 2>&1 | Select-String -Pattern 'KamiExamples:' | Select-Object -Last 1"
+  ps "& '$E\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe' '$P' -run=KamiExamples -packages='$ROOT\\cat' -out='$ROOT\\cat_result.json' -unattended -nullrhi -nosplash -nosound -stdout 2>&1 | Select-String -Pattern 'KamiExamples:' | Select-Object -Last 1; exit 0"
   scp -q -o BatchMode=yes "$HOST:kami-unreal/cat_result.json" "$OUT/batch_$b.json"
 done
 ps "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue '$ROOT\\cat'"
