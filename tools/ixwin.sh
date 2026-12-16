@@ -46,7 +46,7 @@ case "$cmd" in
     ps "& '$E\\Engine\\Build\\BatchFiles\\Build.bat' KamiTestEditor Win64 Development -Project='$P' -WaitMutex -NoHotReloadFromIDE 2>&1 | Select-Object -Last 60; \"exit \$LASTEXITCODE\"" ;;
   examples)
     v=${1:-5.8}; shift || true; E=$(engine "$v"); P="$ROOT\\KamiTest${v/./}\\KamiTest.uproject"
-    ids=${1:+-ids=$1}; out="$ROOT\\examples_${v/./}.json"
+    ids=${1:+"-ids='$1'"}; out="$ROOT\\examples_${v/./}.json"
     ps "& '$E\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe' '$P' -run=KamiExamples -packages='$ROOT\\packages' $ids -out='$out' -unattended -nullrhi -nosplash -nosound -stdout -FullStdOutLogOutput 2>&1 | Select-String -Pattern 'LogKamiTwin|Error|error|Fatal' | Select-Object -Last 80; \"exit \$LASTEXITCODE\""
     mkdir -p "$HERE/out"; scp -q -o BatchMode=yes "$HOST:kami-unreal/examples_${v/./}.json" "$HERE/out/" && echo "-> out/examples_${v/./}.json" ;;
   scenes)   # kami web's flows/scenes (scene + .kami.json) -> kami-unreal\scenes, then runs them

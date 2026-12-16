@@ -24,7 +24,7 @@ int32 UKamiExamplesCommandlet::Main(const FString& Params)
 {
 	FString Packages, Ids, Out;
 	FParse::Value(*Params, TEXT("packages="), Packages);
-	FParse::Value(*Params, TEXT("ids="), Ids);
+	FParse::Value(*Params, TEXT("ids="), Ids, false);  // a,b,c: do not stop at the commas
 	FParse::Value(*Params, TEXT("out="), Out);
 	if (Packages.IsEmpty())
 	{
