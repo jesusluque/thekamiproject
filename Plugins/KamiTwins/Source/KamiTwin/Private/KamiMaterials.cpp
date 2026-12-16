@@ -4,6 +4,7 @@
 #include "Engine/Texture2D.h"
 #include "ImageUtils.h"
 #include "Materials/Material.h"
+#include "MaterialDomain.h"
 #include "Materials/MaterialInterface.h"
 #include "UObject/Package.h"
 #include "UObject/UObjectGlobals.h"

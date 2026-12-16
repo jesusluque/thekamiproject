@@ -20,10 +20,12 @@ FString FKamiTwinModule::ScriptDir()
 void FKamiTwinModule::StartupModule()
 {
 	// The MCP server in an editor or a game, not in a commandlet or a cook.
+	PRAGMA_DISABLE_DEPRECATION_WARNINGS  // GetOnPostEngineInit() is newer than 5.3
 	FCoreDelegates::OnPostEngineInit.AddLambda([]() {
 		if (IsRunningCommandlet() || !GetDefault<UKamiTwinSettings>()->bServeMcp) return;
 		FKamiMcpServer::Start(GetDefault<UKamiTwinSettings>()->Port());
 	});
+	PRAGMA_ENABLE_DEPRECATION_WARNINGS
 }
 
 void FKamiTwinModule::ShutdownModule()
