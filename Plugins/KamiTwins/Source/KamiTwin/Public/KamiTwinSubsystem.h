@@ -45,6 +45,12 @@ public:
 	/** Spawns an actor for a package, at a place and yaw (degrees), and opens it. */
 	UFUNCTION(BlueprintCallable, Category = "Kami")
 	AKamiTwinActor* SpawnTwin(const FString& File, FVector Location, float Yaw, FString& Error);
+	/** The world at a sequence's time (the "Kami Twin" track): twin `Id` at `Seconds` with its controls keyed
+	 *  (KeysJson, {control: [[t, v], ...]}); every twin keyed in the sequence together. While a sequence drives it,
+	 *  live mode waits. */
+	bool Sequence(const FString& Id, double Seconds, const FString& KeysJson, double SnapshotSeconds);
+	/** The sequence lets go of twin `Id` (its section ended): the clock is live mode's again when none is left. */
+	void EndSequence(const FString& Id);
 	/** Every actor brought to its twin's frame now. */
 	void RefreshAll();
 
@@ -66,5 +72,7 @@ private:
 	TUniquePtr<kami::Player> Player;
 	TMap<FString, TWeakObjectPtr<AKamiTwinActor>> Actors;
 	double Accum = 0.0;
+	TMap<FString, FString> SequenceKeys;   ///< by twin id, while a sequence keys it
+	uint64 SequenceFrame = 0;              ///< GFrameCounter at the sequence's last seek
 	bool bInCall = false;
 };

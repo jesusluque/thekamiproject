@@ -10,7 +10,7 @@ public class KamiTwinEditor : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
 			"KamiTwin", "UnrealEd", "Slate", "SlateCore", "ToolMenus", "DesktopPlatform", "Json", "PropertyEditor", "InputCore",
-			"UMG", "ImageWrapper", "RenderCore", "RHI",
+			"UMG", "ImageWrapper", "RenderCore", "RHI", "Sequencer", "MovieScene", "MovieSceneTools", "MovieSceneTracks", "LevelSequence", "LevelSequenceEditor", "AssetRegistry",
 		});
 	}
 }

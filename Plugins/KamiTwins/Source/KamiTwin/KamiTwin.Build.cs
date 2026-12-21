@@ -15,7 +15,7 @@ public class KamiTwin : ModuleRules
 		PrivateDefinitions.Add("_CRT_SECURE_NO_WARNINGS=1");
 		PrivateDefinitions.Add("_CRT_NONSTDC_NO_DEPRECATE=1");
 
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "ProceduralMeshComponent" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "ProceduralMeshComponent", "MovieScene" });
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
 			"KamiQuickJS", "Projects", "Json", "DeveloperSettings", "HTTPServer", "ImageWrapper", "RenderCore", "RHI",

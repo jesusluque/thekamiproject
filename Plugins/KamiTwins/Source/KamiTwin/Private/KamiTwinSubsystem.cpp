@@ -180,6 +180,8 @@ void UKamiTwinSubsystem::RefreshAll()
 void UKamiTwinSubsystem::Tick(float DeltaTime)
 {
 	if (!bLive || bInCall || !Player || !Player->host || Actors.Num() == 0) return;
+	// A sequence holds the clock while it evaluates (it seeks each frame; two quiet frames give it back).
+	if (SequenceKeys.Num() > 0 && GFrameCounter <= SequenceFrame + 2) { Accum = 0.0; return; }
 	const double Rate = Fps();
 	Accum += FMath::Min(double(DeltaTime), 0.25) * Speed;
 	const int64 Frames = int64(FMath::FloorToDouble(Accum * Rate));
@@ -193,6 +195,36 @@ void UKamiTwinSubsystem::Tick(float DeltaTime)
 		return;
 	}
 	RefreshAll();
+}
+
+bool UKamiTwinSubsystem::Sequence(const FString& Id, double Seconds, const FString& KeysJson, double SnapshotSeconds)
+{
+	if (!Player || !Player->host || bInCall) return false;
+	SequenceKeys.Add(Id, KeysJson);
+	SequenceFrame = GFrameCounter;
+	nlohmann::json Objects = nlohmann::json::object();
+	TArray<FString> Ids;
+	SequenceKeys.GetKeys(Ids);
+	Ids.Sort();
+	for (const FString& K : Ids)
+	{
+		nlohmann::json Keys = nlohmann::json::parse(TCHAR_TO_UTF8(*SequenceKeys[K]), nullptr, false);
+		Objects[TCHAR_TO_UTF8(*K)] = Keys.is_object() ? Keys : nlohmann::json::object();
+	}
+	const kami::Result<std::string> Sought = Player->call("sequence",
+		nlohmann::json{{"t", Seconds}, {"objects", Objects}, {"snapshot", SnapshotSeconds}}.dump());
+	if (!Sought)
+	{
+		UE_LOG(LogKamiTwin, Warning, TEXT("sequence: %s"), *Tstr(Sought.error));
+		return false;
+	}
+	RefreshAll();
+	return true;
+}
+
+void UKamiTwinSubsystem::EndSequence(const FString& Id)
+{
+	SequenceKeys.Remove(Id);
 }
 
 TArray<FString> UKamiTwinSubsystem::TwinIds() const

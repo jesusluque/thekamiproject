@@ -37,6 +37,15 @@
 #include "Framework/Docking/TabManager.h"
 #include "IDesktopPlatform.h"
 #include "KamiTwinActor.h"
+#include "KamiTwinTrackEditor.h"
+#include "MovieSceneKamiTwin.h"
+#include "LevelSequence.h"
+#include "MovieScene.h"
+#include "LevelSequenceEditorBlueprintLibrary.h"
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "FileHelpers.h"
+#include "Misc/PackageName.h"
+#include "ISequencerModule.h"
 #include "KamiTwinSubsystem.h"
 #include "LevelEditorViewport.h"
 #include "Modules/ModuleManager.h"
@@ -410,6 +419,101 @@ FString EditorConsole(const FString& ArgsJson, FString& Error)
 	return Answer({TextItem(Out)});
 }
 
+/** A LevelSequence for a twin with a "Kami Twin" track: its controls keyed as given, opened in Sequencer, at a frame. */
+FString EditorSequence(const FString& ArgsJson, FString& Error)
+{
+	const TSharedPtr<FJsonObject> A = ParseArgs(ArgsJson);
+	FString Path = TEXT("/Game/Kami/KamiSequence");
+	A->TryGetStringField(TEXT("path"), Path);
+	ULevelSequence* Seq = LoadObject<ULevelSequence>(nullptr, *(Path + TEXT(".") + FPackageName::GetShortName(Path)));
+	FString Out;
+	const TSharedPtr<FJsonObject>* Keys = nullptr;
+	if (A->TryGetObjectField(TEXT("keys"), Keys))
+	{
+		UKamiTwinSubsystem* S = Twins();
+		FString Id;
+		if (S && !A->TryGetStringField(TEXT("object"), Id) && S->TwinIds().Num()) Id = S->TwinIds()[0];
+		AKamiTwinActor* Actor = S ? S->ActorOf(Id) : nullptr;
+		if (!Actor) { Error = TEXT("no twin '") + Id + TEXT("'"); return FString(); }
+		double Seconds = 24.0, Fps = 30.0;
+		A->TryGetNumberField(TEXT("seconds"), Seconds);
+		A->TryGetNumberField(TEXT("fps"), Fps);
+		UPackage* Package = Seq ? Seq->GetPackage() : CreatePackage(*Path);
+		if (!Seq)
+		{
+			Seq = NewObject<ULevelSequence>(Package, FName(*FPackageName::GetShortName(Path)), RF_Public | RF_Standalone | RF_Transactional);
+			Seq->Initialize();
+			FAssetRegistryModule::AssetCreated(Seq);
+		}
+		UMovieScene* Scene = Seq->GetMovieScene();
+		Scene->Modify();
+		while (Scene->GetPossessableCount() > 0)
+		{
+			const FGuid G = Scene->GetPossessable(0).GetGuid();
+			Seq->UnbindPossessableObjects(G);
+			Scene->RemovePossessable(G);
+		}
+		Scene->SetDisplayRate(FFrameRate(FMath::RoundToInt(Fps), 1));
+		const FFrameRate Tick = Scene->GetTickResolution();
+		const FFrameNumber End = Tick.AsFrameNumber(Seconds);
+		Scene->SetPlaybackRange(TRange<FFrameNumber>(FFrameNumber(0), End));
+		Scene->SetViewRange(-0.5, Seconds + 0.5);
+		Scene->SetWorkingRange(-0.5, Seconds + 0.5);
+		const FGuid Binding = Scene->AddPossessable(Actor->GetActorLabel(), Actor->GetClass());
+		Seq->BindPossessableObject(Binding, *Actor, Actor->GetWorld());
+		UMovieSceneKamiTwinTrack* Track = Scene->AddTrack<UMovieSceneKamiTwinTrack>(Binding);
+		UMovieSceneKamiTwinSection* Section = Cast<UMovieSceneKamiTwinSection>(Track->CreateNewSection());
+		Section->SetRange(TRange<FFrameNumber>(FFrameNumber(0), End));
+		if (!Section->SetupControls(Actor)) { Error = TEXT("the twin's controls could not be listed"); return FString(); }
+		Track->AddSection(*Section);
+		int32 Count = 0;
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& K : (*Keys)->Values)
+		{
+			const FName Control(*K.Key);
+			const int32 F = Section->FloatControls.IndexOfByKey(Control), B = Section->BoolControls.IndexOfByKey(Control);
+			if (F == INDEX_NONE && B == INDEX_NONE) { Error = TEXT("no control '") + K.Key + TEXT("'"); return FString(); }
+			for (const TSharedPtr<FJsonValue>& V : K.Value->AsArray())
+			{
+				const TArray<TSharedPtr<FJsonValue>>& Key = V->AsArray();
+				if (Key.Num() < 2) continue;
+				const FFrameNumber At = Tick.AsFrameNumber(Key[0]->AsNumber());
+				const double Value = Key[1]->Type == EJson::Boolean ? (Key[1]->AsBool() ? 1.0 : 0.0) : Key[1]->AsNumber();
+				const FString Interp = Key.Num() > 2 ? Key[2]->AsString() : TEXT("linear");
+				if (B != INDEX_NONE) Section->BoolChannels[B].GetData().UpdateOrAddKey(At, Value != 0.0);
+				else if (Interp == TEXT("constant")) Section->FloatChannels[F].AddConstantKey(At, float(Value));
+				else if (Interp == TEXT("auto")) Section->FloatChannels[F].AddCubicKey(At, float(Value));
+				else Section->FloatChannels[F].AddLinearKey(At, float(Value));
+				++Count;
+			}
+		}
+		Section->MarkAsChanged();
+		UEditorLoadingAndSavingUtils::SavePackages({Package}, false);
+		Out += FString::Printf(TEXT("%s: %s bound, %.1f s at %.0f fps, %d keys on %d float and %d bool channels (%s; %s). "), *Path, *Id, Seconds, Fps, Count,
+			Section->FloatControls.Num(), Section->BoolControls.Num(),
+			*FString::JoinBy(Section->FloatControls, TEXT(","), [](FName N) { return N.ToString(); }),
+			*FString::JoinBy(Section->BoolControls, TEXT(","), [](FName N) { return N.ToString(); }));
+	}
+	if (!Seq) { Error = TEXT("no sequence at ") + Path + TEXT(" (give keys to make it)"); return FString(); }
+	bool bOpen = true;
+	A->TryGetBoolField(TEXT("open"), bOpen);
+	if (bOpen && ULevelSequenceEditorBlueprintLibrary::GetCurrentLevelSequence() != Seq) ULevelSequenceEditorBlueprintLibrary::OpenLevelSequence(Seq);
+	int32 Frame = 0;
+	if (A->TryGetNumberField(TEXT("frame"), Frame))
+	{
+		ULevelSequenceEditorBlueprintLibrary::SetCurrentTime(Frame);
+		ULevelSequenceEditorBlueprintLibrary::Pause();
+		Out += FString::Printf(TEXT("at frame %d. "), Frame);
+	}
+	if (UKamiTwinSubsystem* S = Twins())
+	{
+		FString State;
+		for (const FString& Id : S->TwinIds())
+			if (S->Call(TEXT("frame"), TEXT("{\"object\":\"") + Id + TEXT("\"}"), State)) Out += Id + TEXT(": ") + State.Left(400) + TEXT(" ");
+	}
+	RefreshDetails();
+	return Answer({TextItem(Out)});
+}
+
 FString EditorInspect(const FString& ArgsJson, FString& Error)
 {
 	const TSharedPtr<FJsonObject> A = ParseArgs(ArgsJson);
@@ -532,6 +636,7 @@ class FKamiTwinEditorModule : public IModuleInterface
 public:
 	virtual void StartupModule() override
 	{
+		TrackEditor = FModuleManager::LoadModuleChecked<ISequencerModule>("Sequencer").RegisterTrackEditor(FOnCreateTrackEditor::CreateStatic(&FKamiTwinTrackEditor::Create));
 		FGlobalTabmanager::Get()->RegisterNomadTabSpawner(ConsoleTab, FOnSpawnTab::CreateLambda([](const FSpawnTabArgs&) {
 			return SNew(SDockTab).TabRole(ETabRole::NomadTab)[SNew(SKamiConsole)];
 		}))
@@ -545,13 +650,16 @@ public:
 			TEXT("{\"type\":\"object\",\"properties\":{\"line\":{\"type\":\"string\"}},\"required\":[\"line\"]}"), &EditorConsole);
 		KamiMcpTools::Add(TEXT("editor_capture"), TEXT("A PNG of the editor's main window as Slate draws it (viewport, panels, the Kami console), at the window's size. Works under -RenderOffscreen."),
 			TEXT("{\"type\":\"object\",\"properties\":{\"gamma\":{\"type\":\"boolean\",\"default\":true},\"showflags\":{\"type\":\"string\",\"description\":\"e.g. Translucency=0,LensFlares=0\"}}}"), &EditorCapture);
+		KamiMcpTools::Add(TEXT("editor_sequence"), TEXT("A LevelSequence with a 'Kami Twin' track on a twin: with keys, made (or remade) at path, the twin bound, a channel per control and these keys ({control: [[seconds, value, 'constant'|'linear'|'auto'], ...]}, toggles and buttons 0/1); then opened in Sequencer and put at a frame (display rate). Answers the twins' frames there."),
+			TEXT("{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"default\":\"/Game/Kami/KamiSequence\"},\"object\":{\"type\":\"string\"},\"seconds\":{\"type\":\"number\",\"default\":24},\"fps\":{\"type\":\"number\",\"default\":30},\"keys\":{\"type\":\"object\"},\"open\":{\"type\":\"boolean\",\"default\":true},\"frame\":{\"type\":\"integer\"}}}"), &EditorSequence);
 		KamiMcpTools::Add(TEXT("editor_inspect"), TEXT("Every drawn part of a twin in the editor world: visible, material, its base material and blend mode, bounds."),
 			TEXT("{\"type\":\"object\",\"properties\":{\"object\":{\"type\":\"string\"}}}"), &EditorInspect);
 	}
 
 	virtual void ShutdownModule() override
 	{
-		for (const TCHAR* N : {TEXT("editor_setup"), TEXT("editor_console"), TEXT("editor_capture"), TEXT("editor_inspect")}) KamiMcpTools::Remove(N);
+		if (ISequencerModule* Sequencer = FModuleManager::GetModulePtr<ISequencerModule>("Sequencer")) Sequencer->UnRegisterTrackEditor(TrackEditor);
+		for (const TCHAR* N : {TEXT("editor_setup"), TEXT("editor_console"), TEXT("editor_capture"), TEXT("editor_inspect"), TEXT("editor_sequence")}) KamiMcpTools::Remove(N);
 		if (UObjectInitialized())
 		{
 			UToolMenus::UnRegisterStartupCallback(this);
@@ -573,6 +681,8 @@ private:
 			LOCTEXT("ConsoleTip", "Run kami scene lines (scripts, tools, waits) on the twins of this world."), FSlateIcon(),
 			FUIAction(FExecuteAction::CreateLambda([] { FGlobalTabmanager::Get()->TryInvokeTab(ConsoleTab); })));
 	}
+private:
+	FDelegateHandle TrackEditor;
 };
 
 IMPLEMENT_MODULE(FKamiTwinEditorModule, KamiTwinEditor)
