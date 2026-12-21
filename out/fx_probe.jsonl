@@ -8,6 +8,8 @@
 {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "advance", "arguments": {"object": "ph5", "seconds": 2}}}
 {"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "get_state", "arguments": {"object": "ph5"}}}
 {"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {"name": "twin_view", "arguments": {"object": "ph5", "width": 1280, "height": 720, "studio": 0.1, "floor": true, "focus": "main_shade", "elevation": 35}}}
+{"jsonrpc": "2.0", "id": 19, "method": "tools/call", "params": {"name": "twin_view", "arguments": {"object": "ph5", "width": 1280, "height": 720, "studio": 0.1, "floor": true, "focus": "main_shade", "elevation": 35, "ev": 3}}}
+{"jsonrpc": "2.0", "id": 20, "method": "tools/call", "params": {"name": "twin_view", "arguments": {"object": "ph5", "width": 1280, "height": 720, "studio": 0.1, "floor": true, "focus": "main_shade", "elevation": 35, "ev": -8}}}
 {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "twin_view", "arguments": {"object": "ph5", "width": 1280, "height": 720, "studio": 1, "floor": true, "focus": "main_shade", "elevation": 35}}}
 {"jsonrpc": "2.0", "id": 12, "method": "tools/call", "params": {"name": "twin_view", "arguments": {"object": "ph5", "width": 1280, "height": 720, "studio": 1, "elevation": 20}}}
 {"jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": {"name": "select_object", "arguments": {"id": "anglepoise_type75"}}}

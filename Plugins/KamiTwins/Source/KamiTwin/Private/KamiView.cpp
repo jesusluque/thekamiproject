@@ -228,9 +228,15 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 		UE_LOG(LogKamiTwin, Display, TEXT("view: floor %.1f lux at the brightest spot (studio %.1f of %.1f, %d lamps)"), Lux, StudioNow, StudioFull, Lamps.Num());
 		if (Floored) *Floored = FString::Printf(TEXT("floor %.0f lux at the brightest spot from %d lamps"), Lux, Lamps.Num());
 		Nominal = FMath::Max(Nominal, 1.0);
-		Ev = -float(FMath::Log2(FMath::Max(Lux, Nominal) / Nominal));
-		C->PostProcessSettings.AutoExposureBias = Ev;
+		// The tonemapper's shoulder sits some 4 stops over mid grey: the pool's peak may stand 2.5 stops over the full
+		// studio's floor and still keep its gradient; only what is brighter is brought down.
+		Ev = -float(FMath::Max(FMath::Log2(FMath::Max(Lux, Nominal) / Nominal) - 2.5, 0.0));
 	}
+	// The exposure as a gain on the scene's linear colour, before the tonemapper: a scene capture's own exposure
+	// bias never reached its picture (manual or not, eye adaptation on or off).
+	C->PostProcessSettings.AutoExposureBias = 0.f;
+	C->PostProcessSettings.bOverride_ColorGain = true;
+	C->PostProcessSettings.ColorGain = FVector4(FMath::Pow(2.f, Ev), FMath::Pow(2.f, Ev), FMath::Pow(2.f, Ev), 1.f);
 	if (EvUsed) *EvUsed = Ev;
 	UE_LOG(LogKamiTwin, Display, TEXT("view: exposure bias %.2f%s"), Ev, bAutoEv ? TEXT(" (auto)") : TEXT(""));
 	FAssetCompilingManager::Get().FinishAllCompilation();
@@ -270,8 +276,10 @@ FString KamiView::Lamps(UWorld* World, const FString& Only)
 		TArray<UPointLightComponent*> Lights;
 		It->GetComponents<UPointLightComponent>(Lights);
 		for (const UPointLightComponent* L : Lights)
-			Out += FString::Printf(TEXT("; %s lamp %s at %s, %.0f lm, visible %d"), *It->TwinId, *L->GetName(),
-				*L->GetComponentLocation().ToCompactString(), L->Intensity, L->IsVisible() ? 1 : 0);
+			Out += FString::Printf(TEXT("; %s lamp %s at %s, %.0f %s, visible %d, affects world %d, shadows %d, reach %.0f cm"),
+				*It->TwinId, *L->GetName(), *L->GetComponentLocation().ToCompactString(), L->Intensity,
+				L->IntensityUnits == ELightUnits::Lumens ? TEXT("lm") : L->IntensityUnits == ELightUnits::Candelas ? TEXT("cd") : TEXT("unitless"),
+				L->IsVisible() ? 1 : 0, L->bAffectsWorld ? 1 : 0, L->CastShadows ? 1 : 0, L->AttenuationRadius);
 		if (Lights.Num()) Out += FString::Printf(TEXT("; %s shadowless: %s"), *It->TwinId, *FString::Join(It->Shadowless, TEXT(", ")));
 	}
 	return Out;
