@@ -374,7 +374,7 @@ FString EditorSetup(const FString& ArgsJson, FString& Error)
 	{
 		const FVector Eye = Origin + Dir * Radius * Distance;
 		const FVector Right = FRotationMatrix((-Dir).Rotation()).GetUnitAxis(EAxis::Y);
-		const double D = Radius * Distance;
+		const double D = Radius * Distance;   // as KamiView::AimStudio (the runtime module's, private) does it
 		for (TActorIterator<ADirectionalLight> It(Actor->GetWorld()); It; ++It)
 		{
 			if (It->Tags.Contains(TEXT("KamiStudioKey"))) It->SetActorRotation((Origin - (Eye + FVector(0, 0, D * 0.6) - Right * D * 0.5)).Rotation());

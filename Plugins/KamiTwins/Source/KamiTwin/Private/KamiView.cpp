@@ -169,18 +169,7 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	C->PostProcessSettings.AutoExposureBias = Ev;   // stops: a lamp in a dark room wants -3 or -4
 	C->PostProcessSettings.bOverride_AutoExposureApplyPhysicalCameraExposure = true;
 	C->PostProcessSettings.AutoExposureApplyPhysicalCameraExposure = 0;
-	// The studio's key light comes from over the camera's left shoulder.
-	for (TActorIterator<ADirectionalLight> It(World); It; ++It)
-	{
-		if (It->Tags.Contains(TEXT("KamiStudioKey")))
-		{
-			It->SetActorRotation(((Center - (Eye + FVector(0, 0, Distance * 0.6) - Camera->GetActorRightVector() * Distance * 0.5))).Rotation());
-		}
-		else if (It->Tags.Contains(TEXT("KamiStudioFill")))
-		{
-			It->SetActorRotation((Center - (Eye + Camera->GetActorRightVector() * Distance)).Rotation());
-		}
-	}
+	AimStudio(World, Eye, Center, Camera->GetActorRightVector());
 	if (!bLit || bUnlit) C->ShowFlags.SetLighting(false);
 	// Materials and textures made a moment ago may still be compiling (the engine draws its checker meanwhile),
 	// and a light placed a moment ago has no shadow pages yet: wait for both, capture twice, keep the second.
@@ -265,6 +254,19 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	const TArray64<uint8>& Encoded = Writer->GetCompressed();
 	Png = TArray<uint8>(Encoded.GetData(), int32(Encoded.Num()));
 	return true;
+}
+
+void KamiView::AimStudio(UWorld* World, const FVector& Eye, const FVector& Center, const FVector& Right)
+{
+	// The key light over the camera's left shoulder, the fill from its right.
+	const double Distance = FVector::Dist(Eye, Center);
+	for (TActorIterator<ADirectionalLight> It(World); It; ++It)
+	{
+		if (It->Tags.Contains(TEXT("KamiStudioKey")))
+			It->SetActorRotation((Center - (Eye + FVector(0, 0, Distance * 0.6) - Right * Distance * 0.5)).Rotation());
+		else if (It->Tags.Contains(TEXT("KamiStudioFill")))
+			It->SetActorRotation((Center - (Eye + Right * Distance)).Rotation());
+	}
 }
 
 FString KamiView::Lamps(UWorld* World, const FString& Only)

@@ -9,6 +9,8 @@
 #include "AssetCompilingManager.h"
 #include "ShaderCompiler.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "Camera/PlayerCameraManager.h"
 #include "HAL/PlatformTime.h"
 
 #include "nlohmann/json.hpp"
@@ -179,6 +181,24 @@ void UKamiTwinSubsystem::RefreshAll()
 
 void UKamiTwinSubsystem::Tick(float DeltaTime)
 {
+	// In a game (PIE, a Movie Render Queue render, -game) the studio follows the camera that shows the world.
+	UWorld* World = GetWorld();
+	if (World && World->IsGameWorld() && Actors.Num() > 0)
+	{
+		const APlayerController* PC = World->GetFirstPlayerController();
+		if (const APlayerCameraManager* Cam = PC ? PC->PlayerCameraManager.Get() : nullptr)
+		{
+			FBox Box(ForceInit);
+			for (const TPair<FString, TWeakObjectPtr<AKamiTwinActor>>& A : Actors)
+				if (A.Value.IsValid()) Box += A.Value->GetComponentsBoundingBox(true);
+			const FVector Eye = Cam->GetCameraLocation();
+			if (Box.IsValid && !Eye.Equals(StudioEye, 0.1))
+			{
+				StudioEye = Eye;
+				KamiView::AimStudio(World, Eye, Box.GetCenter(), FRotationMatrix(Cam->GetCameraRotation()).GetUnitAxis(EAxis::Y));
+			}
+		}
+	}
 	if (!bLive || bInCall || !Player || !Player->host || Actors.Num() == 0) return;
 	// A sequence holds the clock while it evaluates (it seeks each frame; two quiet frames give it back).
 	if (SequenceKeys.Num() > 0 && GFrameCounter <= SequenceFrame + 2) { Accum = 0.0; return; }

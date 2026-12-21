@@ -73,6 +73,7 @@ private:
 	TMap<FString, TWeakObjectPtr<AKamiTwinActor>> Actors;
 	double Accum = 0.0;
 	TMap<FString, FString> SequenceKeys;   ///< by twin id, while a sequence keys it
-	uint64 SequenceFrame = 0;              ///< GFrameCounter at the sequence's last seek
+	uint64 SequenceFrame = 0;
+	FVector StudioEye = FVector(TNumericLimits<double>::Max());   ///< where the game's camera was when the studio was last aimed              ///< GFrameCounter at the sequence's last seek
 	bool bInCall = false;
 };
