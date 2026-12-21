@@ -250,6 +250,47 @@ function close(a, e, tol) {
   return tol === undefined || tol === null ? Math.abs(a - e) <= 1e-6 + 1e-3 * Math.abs(e) : Math.abs(a - e) <= Number(tol);
 }
 
+// ---- the Sequencer's time (KamiTwins' "Kami Twin" track): the world at a sequence time, deterministically.
+/** A deep copy of a twin's values (NaN and typed arrays kept, which JSON would lose). */
+function clone(v) {
+  if (v === null || typeof v !== "object") return v;
+  if (ArrayBuffer.isView(v)) return v.slice();
+  if (Array.isArray(v)) return v.map(clone);
+  const o = {};
+  for (const k in v) o[k] = clone(v[k]);
+  return o;
+}
+/** Everything a frame of the world depends on, but MuJoCo's (a twin with physics is replayed from 0 instead). */
+function snapshot() {
+  const ss = {};
+  for (const [id, s] of world.sessions) {
+    const E = s.tw.emu, c = E ? E.core : null;
+    ss[id] = { S: clone(s.tw.S), t: s.tw.t, cv: clone(s.tw.cv), ev: clone(s.tw.ev), JV: clone(s.tw.JV),
+      jeff: clone(s.tw.jeff), channel: clone(s.channel), keys: clone(s.keys), hold: clone(s.hold), variant: s.tw.variant,
+      emu: c ? { core: c.emu ? c.emu.serialize() : null, done: c.done, epoch: c.epoch, joy: c.joy, blank: c.blank,
+        rom: E.rom, level: E.level, last: clone(E.last) } : null };
+  }
+  return { frame: world.frame, t: world.t, last: world.history.at(-1), ss };
+}
+function restore(n) {
+  world.frame = n.frame; world.t = n.t; world.history = n.last ? [n.last] : [];
+  for (const [id, x] of Object.entries(n.ss)) {
+    const s = world.sessions.get(id);
+    if (!s) continue;
+    Object.assign(s.tw, { S: clone(x.S), t: x.t, cv: clone(x.cv), ev: clone(x.ev), JV: clone(x.JV), jeff: clone(x.jeff), variant: x.variant });
+    s.channel = clone(x.channel); s.keys = clone(x.keys); s.hold = clone(x.hold);
+    const E = s.tw.emu;
+    if (E && x.emu) {
+      const c = E.core;
+      if (x.emu.core && c.rom) c.load({ core: x.emu.core, done: x.emu.done, epoch: x.emu.epoch, joy: x.emu.joy, rom_sha256: c.romSha });
+      else c.emu = null;
+      c.done = x.emu.done; c.epoch = x.emu.epoch; c.joy = x.emu.joy; c.blank = x.emu.blank;
+      E.level = x.emu.level; E.last = clone(x.emu.last);
+    }
+  }
+}
+let seq = null;   // {sig, every (frames), snaps: [snapshot by frame]}
+
 const METHODS = {
   /** Adds a twin to the world (its frame 0 run) and selects it. */
   open(a) {
@@ -345,6 +386,42 @@ const METHODS = {
     const base = ((fb.palette || {}).base) || "#8a9a2a";
     return { ...head, rgba_sha256: f.rgba_sha256, rgb: base64(colourise(f.shades, palette(base, v))) };
   },
+  /** The world at a sequence's time `t` (s) with its controls keyed: objects = {id: {control: [[t, v], ...]}} (the
+   *  "Kami Twin" track's channels, sampled by the engine; kami's controlAt between them: linear for sliders, held for
+   *  toggles and buttons). Always the same state for the same t and keys: from t = 0 with those keys, forward
+   *  frame by frame; snapshots every `snapshot` s make going back (scrubbing) a restore and a few frames. */
+  sequence(a) {
+    const keys = a.objects || {}, sig = JSON.stringify(keys) + "|" + [...world.sessions.keys()].join(",");
+    const target = framesFor(Math.max(Number(a.t) || 0, 0), world.fps);
+    const physics = [...world.sessions.values()].some((s) => s.tw.phys);
+    let replayed = false;
+    if (!seq || seq.sig !== sig) {
+      world.reset(false);
+      for (const [id, ck] of Object.entries(keys)) {
+        const s = world.sessions.get(id);
+        if (!s) continue;
+        for (const [cid, k] of Object.entries(ck)) if (s.ctl[cid] && Array.isArray(k) && k.length) s.keys[cid] = k.map(([t, v]) => [+t, +v]);
+      }
+      world.reset(true);
+      seq = { sig, every: Math.max(1, Math.round((Number(a.snapshot) || 2) * world.fps)), snaps: physics ? [] : [snapshot()] };
+      replayed = true;
+    }
+    if (target < world.frame) {
+      if (physics || !seq.snaps.length) { world.reset(true); }
+      else {
+        let best = seq.snaps[0];
+        for (const n of seq.snaps) if (n.frame <= target && n.frame > best.frame) best = n;
+        restore(best);
+      }
+      replayed = true;
+    }
+    while (world.frame < target) {
+      const next = Math.min(target, (Math.floor(world.frame / seq.every) + 1) * seq.every);
+      world.run(next - world.frame);
+      if (!physics && world.frame % seq.every === 0 && !seq.snaps.some((n) => n.frame === world.frame)) seq.snaps.push(snapshot());
+    }
+    return { t: world.t, frame: world.frame, replayed, snapshots: seq.snaps.length };
+  },
   /** `light`: effects and bodies alone, what the stage needs. */
   frame(a) { return frameOf(session(a), !!a.light); },
   /** The clock on by `frames` (or `seconds`), every twin, with no report: what a player calls a frame. */
@@ -388,8 +465,14 @@ const METHODS = {
   },
 };
 
+/** What leaves the world as it is: the sequence's cache stays good. */
+const READS = new Set(["sequence", "frame", "framebuffer", "list_objects", "select_object", "manifest", "resource", "sound",
+  "twin_ports", "twin_links", "compat_actions", "flow_scene"]);
+
 globalThis.kamiTwin = (method, argumentsJson) => {
   const m = METHODS[method];
   if (!m) throw new InputError(`unknown method ${method}`);
-  return JSON.stringify(m(argumentsJson ? JSON.parse(argumentsJson) : {}));
+  const args = argumentsJson ? JSON.parse(argumentsJson) : {};
+  if (!READS.has(method) && !(method === "tool" && ["get_state", "describe", "list_controls", "list_variants"].includes(args.name))) seq = null;
+  return JSON.stringify(m(args));
 };
