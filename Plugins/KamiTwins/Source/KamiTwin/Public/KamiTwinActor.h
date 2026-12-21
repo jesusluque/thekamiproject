@@ -39,21 +39,21 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kami")
 	float EmissiveScale = 1.f;
 
-	/** The twin as it is now, for the Details panel (refreshed by the editor): its clock in seconds. */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami|Now")
-	float Time = 0.f;
+	/** The twin as it is now, for the Details panel (refreshed by the editor): its clock, hh:mm:ss. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami")
+	FString Time;
+
+	/** Each control's position, one per line. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami", meta = (MultiLine = true))
+	FString Controls;
+
+	/** Each state with its unit, one per line. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami", meta = (MultiLine = true))
+	FString States;
 
 	/** What a person would see now (the twin's readout sentences). */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami|Now", meta = (MultiLine = true))
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami", meta = (MultiLine = true))
 	FString Readout;
-
-	/** Each control's position. */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami|Now")
-	TMap<FString, FString> Controls;
-
-	/** Each state: value and unit. */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami|Now")
-	TMap<FString, FString> States;
 
 	/** Opens Package (again). */
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "Kami")

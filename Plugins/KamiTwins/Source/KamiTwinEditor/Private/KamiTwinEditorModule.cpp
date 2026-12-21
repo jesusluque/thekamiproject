@@ -249,7 +249,7 @@ void RefreshDetails()
 		if (!A || !S->Call(TEXT("tool"), FString::Printf(TEXT("{\"object\":\"%s\",\"name\":\"get_state\",\"arguments\":{}}"), *Id), Out)) continue;
 		const TSharedPtr<FJsonObject> G = ParseArgs(Out);
 		double T = 0.0;
-		if (G->TryGetNumberField(TEXT("t"), T)) A->Time = float(T);
+		if (G->TryGetNumberField(TEXT("t"), T)) A->Time = FString::Printf(TEXT("t = %.2f s"), T);
 		const TSharedPtr<FJsonValue> R = G->TryGetField(TEXT("readout"));
 		if (R.IsValid() && R->Type == EJson::Array)
 		{
@@ -257,12 +257,22 @@ void RefreshDetails()
 			for (const TSharedPtr<FJsonValue>& L : R->AsArray()) Lines.Add(Shown(L));
 			A->Readout = FString::Join(Lines, TEXT("\n"));
 		}
+		else if (R.IsValid() && R->Type == EJson::Object)
+		{
+			// {"en": [...], "es": [...]}: the English sentences.
+			const TArray<TSharedPtr<FJsonValue>>* En = nullptr;
+			TArray<FString> Lines;
+			if (R->AsObject()->TryGetArrayField(TEXT("en"), En) && En)
+				for (const TSharedPtr<FJsonValue>& L : *En) Lines.Add(Shown(L));
+			A->Readout = FString::Join(Lines, TEXT("\n"));
+		}
 		else if (R.IsValid()) A->Readout = Shown(R);
-		const auto Fill = [&G](const TCHAR* Field, TMap<FString, FString>& To) {
+		const auto Fill = [&G](const TCHAR* Field, FString& To) {
 			const TSharedPtr<FJsonObject>* O = nullptr;
 			if (!G->TryGetObjectField(Field, O) || !O) return;
-			To.Reset();
-			for (const TPair<FString, TSharedPtr<FJsonValue>>& P : (*O)->Values) To.Add(P.Key, Shown(P.Value));
+			TArray<FString> Lines;
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& P : (*O)->Values) Lines.Add(P.Key + TEXT(": ") + Shown(P.Value));
+			To = FString::Join(Lines, TEXT("\n"));
 		};
 		Fill(TEXT("controls"), A->Controls);
 		Fill(TEXT("states"), A->States);
