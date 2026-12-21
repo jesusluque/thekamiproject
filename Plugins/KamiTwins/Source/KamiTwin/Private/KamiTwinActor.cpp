@@ -85,9 +85,8 @@ void AKamiTwinActor::ClearComponents()
 
 namespace
 {
-	/** Whether a point (the mesh's own frame, cm) is inside the closed triangle mesh (ray parity) or within `Near`
-	 *  of its surface. */
-	bool LightTouches(const TArray<FVector>& Pos, const TArray<int32>& Tri, const FVector& P, double Near)
+	/** Whether a point (the mesh's own frame, cm) is inside the closed triangle mesh (ray parity). */
+	bool LightInside(const TArray<FVector>& Pos, const TArray<int32>& Tri, const FVector& P)
 	{
 		const FVector D = FVector(0.5774, 0.5771, 0.5779).GetSafeNormal();   // off the axes: no grazing edges
 		int32 Crossings = 0;
@@ -95,7 +94,6 @@ namespace
 		{
 			if (!Pos.IsValidIndex(Tri[T]) || !Pos.IsValidIndex(Tri[T + 1]) || !Pos.IsValidIndex(Tri[T + 2])) continue;
 			const FVector A = Pos[Tri[T]], B = Pos[Tri[T + 1]], C = Pos[Tri[T + 2]];
-			if (FVector::Dist(FMath::ClosestPointOnTriangleToPoint(P, A, B, C), P) <= Near) return true;
 			// Moller-Trumbore
 			const FVector E1 = B - A, E2 = C - A, H = FVector::CrossProduct(D, E2);
 			const double Det = FVector::DotProduct(E1, H);
@@ -206,21 +204,23 @@ void AKamiTwinActor::Build(const FKamiStageData& Stage)
 		RestUsd.Add(P.LocalUsd);
 	}
 	UpdateVisibility();
-	// A part a lamp's light is in (its bulb, a diffuser, the PH5's glare ring) or touches (within 5 mm of its
-	// surface) must not shadow it: the beam is shaped by what is around the light, as in flexo's renders. Inside is
-	// ray parity on the part's own triangles, whatever its size; a shade around the light is not inside its shell.
-	for (int32 LI = 0; LI < PrimComponents.Num(); ++LI)
+	// What must not shadow a lamp: its emitter (fab:role "light": the bulb), glass (fab:role "glass": a diffuser
+	// or a lens lets the light through; flexo's UsdPreviewSurface carries it opaque) and a part the light's point is
+	// inside (ray parity on the part's own triangles). Shades, reflectors and rings around it do shadow: they shape
+	// the beam, as in flexo's renders.
+	TArray<FVector> Lamps;
+	for (const TObjectPtr<USceneComponent>& LC : PrimComponents)
+		if (const UPointLightComponent* L = Cast<UPointLightComponent>(LC.Get())) Lamps.Add(L->GetComponentLocation());
+	for (int32 MI = 0; Lamps.Num() && MI < PrimComponents.Num() && MI < Stage.Prims.Num(); ++MI)
 	{
-		const UPointLightComponent* L = Cast<UPointLightComponent>(PrimComponents[LI].Get());
-		if (!L) continue;
-		const FVector At = L->GetComponentLocation();
-		for (int32 MI = 0; MI < PrimComponents.Num() && MI < Stage.Prims.Num(); ++MI)
-		{
-			UProceduralMeshComponent* M = Cast<UProceduralMeshComponent>(PrimComponents[MI].Get());
-			if (!M || !M->Bounds.GetBox().ExpandBy(1.0).IsInsideOrOn(At)) continue;
-			const FKamiPrimData& P = Stage.Prims[MI];
-			if (LightTouches(P.Positions, P.Triangles, M->GetComponentTransform().InverseTransformPosition(At), 0.5)) M->SetCastShadow(false);
-		}
+		UProceduralMeshComponent* M = Cast<UProceduralMeshComponent>(PrimComponents[MI].Get());
+		if (!M) continue;
+		const FKamiPrimData& P = Stage.Prims[MI];
+		bool bClear = P.Role == TEXT("light") || P.Role == TEXT("glass");
+		for (int32 K = 0; !bClear && K < Lamps.Num(); ++K)
+			bClear = M->Bounds.GetBox().IsInsideOrOn(Lamps[K]) &&
+				LightInside(P.Positions, P.Triangles, M->GetComponentTransform().InverseTransformPosition(Lamps[K]));
+		if (bClear) M->SetCastShadow(false);
 	}
 }
 

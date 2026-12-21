@@ -26,6 +26,7 @@ struct FKamiPrimData
 	FMatrix LocalUsd;                   ///< authored, USD row-vector convention, stage units (for poses)
 	bool bVisible = true;               ///< its own visibility attribute (inherited is the actor's to compute)
 	bool bMesh = false;
+	FString Role;                       ///< fab:role (shell, glass, light, ...)
 	bool bLight = false;                ///< a UsdLux light of the object's (not the render studio's under Env)
 	FLinearColor LightColor = FLinearColor::White;   ///< inputs:color, linear
 	float LightRadius = 0.f;            ///< inputs:radius, cm

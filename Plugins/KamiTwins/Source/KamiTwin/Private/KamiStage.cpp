@@ -267,6 +267,12 @@ namespace
 			if (Img && Img.GetVisibilityAttr().Get(&Vis, UsdTimeCode::Default()))
 				P.bVisible = Vis != UsdGeomTokens->invisible;
 			// The object's own lights; those under Env are flexo's render studio (kami web leaves them out too).
+			VtValue Role;
+			if (const UsdAttribute A = Prim.GetAttribute(TfToken("fab:role")); A && A.Get(&Role, UsdTimeCode::Default()))
+			{
+				if (Role.IsHolding<std::string>()) P.Role = Str(Role.UncheckedGet<std::string>());
+				else if (Role.IsHolding<TfToken>()) P.Role = Str(Role.UncheckedGet<TfToken>().GetString());
+			}
 			P.bLight = IsLight && !P.Path.StartsWith(Out.Root + TEXT("/Env/"));
 			if (P.bLight)
 			{
