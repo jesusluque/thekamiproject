@@ -440,7 +440,7 @@ TMap<FString, FExtraTool>& ExtraTools()
 			json Ids = json::array();
 			for (const FString& D : S->TwinIds()) Ids.push_back(Utf8(D));
 			return {{"content", json::array({{{"type", "image"}, {"data", Utf8(FBase64::Encode(Png))}, {"mimeType", "image/png"}},
-				{{"type", "text"}, {"text", "objects: " + (Ids.empty() ? std::string("none") : Ids.dump()) + "; exposure bias " + std::to_string(EvUsed)}}})}};
+				{{"type", "text"}, {"text", "objects: " + (Ids.empty() ? std::string("none") : Ids.dump()) + "; exposure bias " + std::to_string(EvUsed) + Utf8(KamiView::Lamps(TwinWorld()))}}})}};
 		}
 		if (Name == "load_scene") return Result(LoadScene(A));
 		if (Name == "list_flows") return Result(ListFlows(A));

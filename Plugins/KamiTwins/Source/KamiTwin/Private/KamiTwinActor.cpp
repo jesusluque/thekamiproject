@@ -85,10 +85,9 @@ void AKamiTwinActor::ClearComponents()
 
 namespace
 {
-	/** Whether a point (the mesh's own frame, cm) is inside the closed triangle mesh (ray parity). */
-	bool LightInside(const TArray<FVector>& Pos, const TArray<int32>& Tri, const FVector& P)
+	/** Whether a ray from P along D crosses the triangles an odd number of times. */
+	bool OddCrossings(const TArray<FVector>& Pos, const TArray<int32>& Tri, const FVector& P, const FVector& D)
 	{
-		const FVector D = FVector(0.5774, 0.5771, 0.5779).GetSafeNormal();   // off the axes: no grazing edges
 		int32 Crossings = 0;
 		for (int32 T = 0; T + 2 < Tri.Num(); T += 3)
 		{
@@ -108,6 +107,19 @@ namespace
 			if (F * FVector::DotProduct(E2, Q) > 0.0) ++Crossings;
 		}
 		return (Crossings & 1) != 0;
+	}
+
+	/** Whether a point (the mesh's own frame, cm) is inside the closed triangle mesh: odd crossings along six
+	 *  directions off the axes, all of them (an open shell, a lamp shade, is crossed once one way and not at all
+	 *  through its opening). */
+	bool LightInside(const TArray<FVector>& Pos, const TArray<int32>& Tri, const FVector& P)
+	{
+		static const FVector Dirs[] = {FVector(0.5774, 0.5771, 0.5779), FVector(-0.5772, -0.5776, -0.5774),
+			FVector(0.8165, -0.4081, 0.4083), FVector(-0.4084, 0.8164, -0.4080), FVector(0.4082, 0.4083, -0.8165),
+			FVector(-0.7071, 0.0012, 0.7071)};
+		for (const FVector& D : Dirs)
+			if (!OddCrossings(Pos, Tri, P, D.GetSafeNormal())) return false;
+		return true;
 	}
 }
 
@@ -208,6 +220,7 @@ void AKamiTwinActor::Build(const FKamiStageData& Stage)
 	// or a lens lets the light through; flexo's UsdPreviewSurface carries it opaque) and a part the light's point is
 	// inside (ray parity on the part's own triangles). Shades, reflectors and rings around it do shadow: they shape
 	// the beam, as in flexo's renders.
+	Shadowless.Reset();
 	TArray<FVector> Lamps;
 	for (const TObjectPtr<USceneComponent>& LC : PrimComponents)
 		if (const UPointLightComponent* L = Cast<UPointLightComponent>(LC.Get())) Lamps.Add(L->GetComponentLocation());
@@ -220,8 +233,9 @@ void AKamiTwinActor::Build(const FKamiStageData& Stage)
 		for (int32 K = 0; !bClear && K < Lamps.Num(); ++K)
 			bClear = M->Bounds.GetBox().IsInsideOrOn(Lamps[K]) &&
 				LightInside(P.Positions, P.Triangles, M->GetComponentTransform().InverseTransformPosition(Lamps[K]));
-		if (bClear) M->SetCastShadow(false);
+		if (bClear) { M->SetCastShadow(false); Shadowless.Add(FPaths::GetCleanFilename(P.Path)); }
 	}
+	UE_LOG(LogKamiTwin, Display, TEXT("%s: lamps not shadowed by %s"), *GetName(), *FString::Join(Shadowless, TEXT(", ")));
 }
 
 void AKamiTwinActor::UpdateVisibility()

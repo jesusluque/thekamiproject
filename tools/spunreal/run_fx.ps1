@@ -30,6 +30,7 @@ try {
     Add-Content $log ("> " + $line + "   ({0:n1} s)" -f ((Get-Date) - $t0).TotalSeconds)
     if ($img.Count) {
       [IO.File]::WriteAllBytes(("{0}\fx_{1}.png" -f $Here, $k), [Convert]::FromBase64String($img[0].data)); Add-Content $log "fx_$k.png"; "fx_$k.png"; $k++
+      foreach ($t in @($m.result.content | ? { $_.type -eq "text" })) { Add-Content $log $t.text }
     } else { Add-Content $log $text }
   }
 } finally { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }

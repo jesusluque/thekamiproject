@@ -104,6 +104,9 @@ private:
 	TMap<FString, int32> MaterialOf;        ///< Material prim path, or its PreviewSurface's -> Materials index
 	TMap<FString, FMatrix> ScaleFill;       ///< scale effects' fill, by target
 	FString FramebufferTarget;              ///< the emulator_framebuffer effect's screen part
+public:
+	TArray<FString> Shadowless;             ///< parts that do not shadow the lamps (their emitter, glass, what holds the light)
+private:
 	UPROPERTY(Transient)
 	TObjectPtr<UTexture2D> FramebufferTexture;
 	UPROPERTY(Transient)

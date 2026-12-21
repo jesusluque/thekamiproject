@@ -227,6 +227,21 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	return true;
 }
 
+FString KamiView::Lamps(UWorld* World)
+{
+	FString Out;
+	for (TActorIterator<AKamiTwinActor> It(World); It; ++It)
+	{
+		TArray<UPointLightComponent*> Lights;
+		It->GetComponents<UPointLightComponent>(Lights);
+		for (const UPointLightComponent* L : Lights)
+			Out += FString::Printf(TEXT("; %s lamp %s at %s, %.0f lm, visible %d"), *It->TwinId, *L->GetName(),
+				*L->GetComponentLocation().ToCompactString(), L->Intensity, L->IsVisible() ? 1 : 0);
+		if (Lights.Num()) Out += FString::Printf(TEXT("; %s shadowless: %s"), *It->TwinId, *FString::Join(It->Shadowless, TEXT(", ")));
+	}
+	return Out;
+}
+
 void KamiView::EnsureStudio(UWorld* World)
 {
 	if (!World) return;
