@@ -12,6 +12,10 @@
 #include "DesktopPlatformModule.h"
 #include "ShaderCompiler.h"
 #include "Components/PrimitiveComponent.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/Texture2D.h"
+#include "GameFramework/PlayerStart.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/Material.h"
 #include "Dom/JsonObject.h"
@@ -337,17 +341,46 @@ FString EditorSetup(const FString& ArgsJson, FString& Error)
 		// No transform gizmo on the selected twin (offscreen it is drawn as a white shape under the object).
 		C->ShowWidget(false);
 		C->EngineShowFlags.SetModeWidgets(false);
+		// No editor sprites (PlayerStart, lights), volumes or brushes over the scene.
+		C->EngineShowFlags.SetBillboardSprites(false);
+		C->EngineShowFlags.SetVolumes(false);
+		C->EngineShowFlags.SetBSP(false);
 		// Exposure from the world (the plugin's manual post-process volume), not the viewport's own.
 		C->ExposureSettings.bFixed = false;
 		Where = FString::Printf(TEXT("camera at %s looking %s, object at %s"), *C->GetViewLocation().ToString(), *C->GetViewRotation().ToString(), *Origin.ToString());
+	}
+	// Nothing but the twins and the studio drawn: the level's PlayerStart (its capsule, arrow and sprite) hidden.
+	for (TActorIterator<APlayerStart> It(Actor->GetWorld()); It; ++It) It->SetIsTemporarilyHiddenInEditor(true);
+	// The studio lights as the game's captures set them: the key over the camera's left shoulder, the fill from its right.
+	{
+		const FVector Eye = Origin + Dir * Radius * Distance;
+		const FVector Right = FRotationMatrix((-Dir).Rotation()).GetUnitAxis(EAxis::Y);
+		const double D = Radius * Distance;
+		for (TActorIterator<ADirectionalLight> It(Actor->GetWorld()); It; ++It)
+		{
+			if (It->Tags.Contains(TEXT("KamiStudioKey"))) It->SetActorRotation((Origin - (Eye + FVector(0, 0, D * 0.6) - Right * D * 0.5)).Rotation());
+			else if (It->Tags.Contains(TEXT("KamiStudioFill"))) It->SetActorRotation((Origin - (Eye + Right * D)).Rotation());
+		}
+	}
+	// hide: parts not drawn in the editor, by name (comma list, e.g. "recessed_cover_glass").
+	FString HideList, Hidden;
+	if (A->TryGetStringField(TEXT("hide"), HideList))
+	{
+		TArray<FString> Names;
+		HideList.ParseIntoArray(Names, TEXT(","));
+		TArray<UPrimitiveComponent*> Parts;
+		Actor->GetComponents<UPrimitiveComponent>(Parts);
+		for (UPrimitiveComponent* P : Parts)
+			for (const FString& N : Names)
+				if (!N.TrimStartAndEnd().IsEmpty() && P->GetName().Contains(N.TrimStartAndEnd())) { P->SetVisibility(false); Hidden += TEXT(" ") + P->GetName(); }
 	}
 	S->bLive = false;
 	// No engine on-screen messages over the viewport (e.g. the directional light notice).
 	GAreScreenMessagesEnabled = false;
 	RefreshDetails();
 	RedrawViewports();
-	return Answer({TextItem(FString::Printf(TEXT("editor %dx%d, %s selected, Kami console %s; %s"), W, H, *Id,
-		ConsoleWindow().IsValid() ? TEXT("open") : TEXT("not found"), *Where))});
+	return Answer({TextItem(FString::Printf(TEXT("editor %dx%d, %s selected, Kami console %s; %s; hidden:%s"), W, H, *Id,
+		ConsoleWindow().IsValid() ? TEXT("open") : TEXT("not found"), *Where, Hidden.IsEmpty() ? TEXT(" none") : *Hidden))});
 }
 
 FString EditorConsole(const FString& ArgsJson, FString& Error)
@@ -387,6 +420,17 @@ FString EditorInspect(const FString& ArgsJson, FString& Error)
 			*P->GetName(), P->IsVisible() ? 1 : 0, P->bHiddenInGame ? 1 : 0, M ? *M->GetName() : TEXT("-"),
 			Base ? *Base->GetName() : TEXT("-"), M ? int32(M->GetBlendMode()) : -1, P->TranslucencySortPriority,
 			*B.Origin.ToCompactString(), *B.BoxExtent.ToCompactString());
+		UTexture* Tex = nullptr;
+		if (M && M->GetTextureParameterValue(FHashedMaterialParameterInfo(TEXT("BaseColorTex")), Tex) && Tex)
+		{
+			const UTexture2D* T2 = Cast<UTexture2D>(Tex);
+			Out += FString::Printf(TEXT("    BaseColorTex=%s %dx%d mips=%d resident=%d neverStream=%d srgb=%d resource=%d\n"), *Tex->GetName(),
+				T2 ? T2->GetSizeX() : 0, T2 ? T2->GetSizeY() : 0, T2 ? T2->GetNumMips() : 0, T2 ? T2->GetNumResidentMips() : 0,
+				Tex->NeverStream ? 1 : 0, Tex->SRGB ? 1 : 0, Tex->GetResource() ? 1 : 0);
+		}
+		FLinearColor Base;
+		if (M && M->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("BaseColor")), Base) && P->GetName().Contains(TEXT("dial")))
+			Out += FString::Printf(TEXT("    BaseColor=%s\n"), *Base.ToString());
 	}
 	Out += TEXT("actors in the world:\n");
 	for (TActorIterator<AActor> It(Actor->GetWorld()); It; ++It)
