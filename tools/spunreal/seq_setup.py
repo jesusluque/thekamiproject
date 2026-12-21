@@ -1,5 +1,5 @@
 # Copyright (c) 2026 jesus luque.
-# The Sequencer acceptance test, in the editor (run_seq.ps1 starts it with -ExecutePythonScript): a level with the neon
+# The Sequencer acceptance test, in the editor (run_seq.ps1 starts it with -ExecCmds="py seq_setup.py": the editor stays): a level with the neon
 # clock (saved, for Movie Render Queue's PIE), then it waits. run_seq.ps1 drives the editor through the MCP server
 # (editor_setup, editor_sequence: the 24 s LevelSequence and its keys, editor_capture with Sequencer open), and when
 # it writes render.go here this renders the sequence with Movie Render Queue (a camera and a camera cut added first)
@@ -20,7 +20,7 @@ def log(text):
 
 def setup():
     levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
-    if not levels.load_level(MAP):
+    if not (unreal.EditorAssetLibrary.does_asset_exist(MAP) and levels.load_level(MAP)):
         levels.new_level(MAP)
         actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
         twin = actors.spawn_actor_from_class(unreal.KamiTwinActor, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))

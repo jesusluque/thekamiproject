@@ -19,7 +19,7 @@ Remove-Item -Recurse -Force -ErrorAction SilentlyContinue "$Here\render"
 "== editor"
 $env:KAMI_PACKAGES = "$Here\packages"
 $a = @("`"$Project`"", "-unattended", "-nosplash", "-nosound", "-log=seq.log", "-RenderOffscreen", "-ResX=1920", "-ResY=1080",
-       "-ExecutePythonScript=`"$Here\seq_setup.py`"")
+       "-ExecCmds=`"py $($Here -replace '\\','/')/seq_setup.py`"")
 $p = Start-Process -PassThru -WindowStyle Hidden "$Engine\Engine\Binaries\Win64\UnrealEditor.exe" -ArgumentList $a
 $log = "$Here\seq_answers.txt"; Set-Content $log ""
 $k = 0
@@ -27,7 +27,7 @@ try {
   $up = $false
   for ($i = 0; $i -lt 300; $i++) { Start-Sleep 2; try { $c = New-Object Net.Sockets.TcpClient("127.0.0.1", $Port); $c.Close(); $up = $true; break } catch {} }
   if (-not $up) { throw "the MCP server never came up (see KamiTest\Saved\Logs\seq.log)" }
-  for ($i = 0; $i -lt 150 -and -not (Select-String -Quiet -Path "$Here\seq_python.log" -Pattern "^level " -ErrorAction SilentlyContinue); $i++) { Start-Sleep 2 }
+  for ($i = 0; $i -lt 150 -and -not ((Test-Path "$Here\seq_python.log") -and (Select-String -Quiet -Path "$Here\seq_python.log" -Pattern "^level ")); $i++) { Start-Sleep 2 }
   foreach ($line in Get-Content "$Here\seq_accept.jsonl") {
     if (-not $line.Trim()) { continue }
     $t0 = Get-Date

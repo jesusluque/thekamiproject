@@ -47,7 +47,7 @@ public:
 	/** A channel for each control of the twin (list_controls), at its default value; the keys of the ones already
 	 *  there are kept. False if the twin is not open. */
 	UFUNCTION(BlueprintCallable, Category = "Kami")
-	bool SetupControls(AKamiTwinActor* Twin);
+	KAMITWIN_API bool SetupControls(AKamiTwinActor* Twin);
 
 	/** The keys as kami_twin.mjs's sequence takes them, {control: [[t, v], ...]} in twin seconds: sampled at the
 	 *  twin's rate between keys (the curves' shape) and at each key. */
