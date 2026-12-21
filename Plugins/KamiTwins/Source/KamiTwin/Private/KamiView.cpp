@@ -22,8 +22,13 @@
 #include "Components/SkyLightComponent.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/PostProcessVolume.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
+#include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "KamiMaterials.h"
 
-bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& Png, FString& Error, bool bUnlit, const FString& Only, const FString& Focus, float Elevation)
+bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& Png, FString& Error, bool bUnlit, const FString& Only, const FString& Focus, float Elevation, float Studio, bool bFloor)
 {
 	if (!World)
 	{
@@ -99,6 +104,37 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	{
 		if (Only.IsEmpty() || It->TwinId == Only) C->ShowOnlyActors.Add(*It);
 	}
+	// A floor under the objects (what their own lamps light), and the studio dimmed (`Studio` x its lux).
+	AStaticMeshActor* Floor = nullptr;
+	if (bFloor)
+	{
+		UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+		Floor = Plane ? World->SpawnActor<AStaticMeshActor>(FVector(Center.X, Center.Y, Bounds.Min.Z - 0.1), FRotator::ZeroRotator, Params) : nullptr;
+		if (Floor)
+		{
+			Floor->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
+			Floor->GetStaticMeshComponent()->SetStaticMesh(Plane);
+			Floor->SetActorScale3D(FVector(Radius * 8.0 / 100.0));
+			UMaterialInstanceDynamic* Grey = UMaterialInstanceDynamic::Create(KamiMaterials::Base(false), Floor);
+			Grey->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.35f, 0.35f, 0.35f));
+			Grey->SetScalarParameterValue(TEXT("Roughness"), 0.85f);
+			Floor->GetStaticMeshComponent()->SetMaterial(0, Grey);
+			C->ShowOnlyActors.Add(Floor);
+		}
+	}
+	TArray<TPair<UDirectionalLightComponent*, float>> Dimmed;
+	if (!FMath::IsNearlyEqual(Studio, 1.f))
+	{
+		for (TActorIterator<ADirectionalLight> It(World); It; ++It)
+		{
+			if (!It->Tags.Contains(TEXT("KamiStudioKey")) && !It->Tags.Contains(TEXT("KamiStudioFill"))) continue;
+			if (UDirectionalLightComponent* D = Cast<UDirectionalLightComponent>(It->GetLightComponent()))
+			{
+				Dimmed.Add({D, D->Intensity});
+				D->SetIntensity(D->Intensity * FMath::Max(Studio, 0.f));
+			}
+		}
+	}
 	// A fixed exposure (EV100 0), so that two pictures compare and the studio's few lux read as a lit room.
 	C->PostProcessBlendWeight = 1.f;
 	C->PostProcessSettings.bOverride_AutoExposureMethod = true;
@@ -133,6 +169,8 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	FTextureRenderTargetResource* Resource = Target->GameThread_GetRenderTargetResource();
 	const bool bRead = Resource && Resource->ReadPixels(Pixels);
 	Camera->Destroy();
+	if (Floor) Floor->Destroy();
+	for (const TPair<UDirectionalLightComponent*, float>& D : Dimmed) D.Key->SetIntensity(D.Value);
 	if (!bRead || Pixels.Num() != Width * Height)
 	{
 		Error = TEXT("the capture could not be read (a renderer is needed: not under -nullrhi)");

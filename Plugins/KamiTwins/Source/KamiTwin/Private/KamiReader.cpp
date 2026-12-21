@@ -157,6 +157,8 @@ Result<Twin> readStage(const std::string& file) {
             twin.doc["examples"] = value;
         } else if (name.rfind("twin:port:", 0) == 0) {
             twin.ports[name.substr(10)] = value;
+        } else if (name.rfind("twin:emulator", 0) == 0) {
+            twin.emulator[name] = value;
         }
     }
     for (const UsdPrim& prim : function.GetChild(TfToken("Controls")).GetChildren()) {

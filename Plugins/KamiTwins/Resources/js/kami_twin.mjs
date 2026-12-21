@@ -13,6 +13,7 @@ import { COMPAT_ACTIONS } from "./kami/session.js";
 import { compileExpr } from "./kami/expr.js";
 import { soundFrame } from "./flexo/twin_sound.mjs";
 import { flowScene } from "./kami/flowscene.js";
+import { EmuCore, palette, colourise } from "./flexo/twin_emu.mjs";
 
 /** A twin's physics as kami's world asks for it, answered by the engine's MuJoCo (kamiPhysics). `P` is the
  *  block's `physics`: {when: {joint: expression}} from twin:physics servo_when. */
@@ -35,7 +36,85 @@ function physicsOf(id, js, P) {
   };
 }
 
-let world = new World();
+/** The ROM a Game Pak delivers on the emulator's slot: the link into `sync.rom.port`, its origin's out-port `rom`
+ *  ({path, sha256, title}) and the origin's package folder (flexo's twin_mcp EmuSide.sync_rom). */
+function syncRom(w, s) {
+  const E = s.tw.emu, port = (E.sync.rom || {}).port;
+  const l = port ? w.links.find((x) => x.dst === s && x.dport.name === port) : null;
+  let want = null;
+  if (l) {
+    const o = w.origin(l), r = o.sport.rom;
+    if (r && r.path && o.src.tw.dir) want = { file: `${o.src.tw.dir}/${r.path}`, sha256: r.sha256 || null, title: r.title || "", from: `${o.src.id}.${o.sport.name}` };
+  }
+  if ((want && want.file) === (E.rom && E.rom.file)) return;
+  if (!want) E.core.eject();
+  else E.core.insert(new Uint8Array(globalThis.kamiReadFile(want.file)), want.sha256 || undefined);
+  E.rom = want;
+}
+
+/** kami's World with flexo's emulated-SoC rule: once per twin frame, after the script's step, the core is synced
+ *  from the twin's states and controls; its audio level goes back as controls["emu.audio_level"] (twin_runtime.mjs
+ *  run). A reset restarts the cores. kami's world.js itself is unchanged. */
+function newWorld() {
+  const w = new World();
+  const finish = w.finishFrame.bind(w), reset = w.reset.bind(w);
+  w.finishFrame = (list) => {
+    finish(list);
+    for (const s of list) {
+      const E = s.tw.emu;
+      if (!E) continue;
+      syncRom(w, s);
+      E.last = E.core.step(s.tw.S, s.tw.cv);
+      E.level = Math.min(1, 4 * (E.last.rms || 0));
+      s.channel[(E.sync.audio || {}).feedback || "emu.audio_level"] = E.level;
+    }
+  };
+  w.reset = (...args) => {
+    for (const s of w.sessions.values()) {
+      const E = s.tw.emu;
+      if (!E) continue;
+      const c = E.core;
+      c.saveRam(); c.emu = null; c.epoch = null; c.done = 0; c.blank = true; c.joy = 0;
+      E.level = 0; E.last = null;
+      delete s.channel[(E.sync.audio || {}).feedback || "emu.audio_level"];
+    }
+    return reset(...args);
+  };
+  return w;
+}
+
+/** The lumens of a `light` effect (Unreal's point lights are photometric): the effect's own state when it is a
+ *  luminous flux (lm), as flexo advises; else the effect's value, Blender watts in flexo's packages, at
+ *  LUMENS_PER_UNIT. */
+const LUMENS_PER_UNIT = 100;
+function lumensOf(tw, e) {
+  const v = Math.max(Number(tw.ev[e.name] ?? 0), 0);
+  const st = e.state ? tw.B.states.find((x) => x.id === e.state) : null;
+  if (st && /^(lm|lumen)/i.test(String(st.unit || ""))) return v > 0 ? Math.max(Number(tw.S[st.id] ?? 0), 0) : 0;
+  return v * LUMENS_PER_UNIT;
+}
+
+function emulatorOf(tw) {
+  const E = tw.emu;
+  if (!E) return undefined;
+  const f = E.core;
+  return { core: E.sync.core || null, cartridge: E.rom ? { from: E.rom.from, title: E.rom.title, rom_sha256: f.romSha } : null,
+    running: !!(E.last && E.last.run), frames: f.done, blank: f.blank, audio_level: E.level,
+    framebuffer: (E.sync.framebuffer || {}).effect || null };
+}
+
+/** Base64 of bytes (QuickJS has no btoa). */
+const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+function base64(b) {
+  let out = "";
+  for (let i = 0; i < b.length; i += 3) {
+    const n = (b[i] << 16) | ((b[i + 1] ?? 0) << 8) | (b[i + 2] ?? 0);
+    out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63] + (i + 1 < b.length ? B64[(n >> 6) & 63] : "=") + (i + 2 < b.length ? B64[n & 63] : "=");
+  }
+  return out;
+}
+
+let world = newWorld();
 let selected = null;
 
 /** kami's readTwin block from what the engine read of the stage, and the few attribute reads its Session makes. */
@@ -64,8 +143,15 @@ function twinOf(P) {
     str: (path, name, fallback = "") => (path === fnPath && name in P.attrs ? P.attrs[name] : fallback),
   };
   const jmap = Object.fromEntries(B.joints.map((j) => [j.id, j]));
+  let sync = null;
+  if (P.attrs["twin:emulator"] && P.attrs["twin:emulator:sync"]) {
+    try { sync = JSON.parse(P.attrs["twin:emulator:sync"]); } catch { sync = null; }
+  }
   const tw = {
     id: P.id, B, L, fn: RT.load(B.js), S: null, t: 0, cv: {}, ev: {},
+    dir: P.dir || "",          // the package's folder: a Game Pak's ROM is read from it
+    // the emulated SoC (twin:emulator, flexo's SPEC "Emulated SoC"): flexo's EmuCore, stepped after every frame
+    emu: sync ? { core: new EmuCore(sync), sync, rom: null, level: 0, last: null } : null,
     variant: P.variants ? (P.variant || P.variants.default) : null,   // the engine selects it on the stage from the frame
     phys: P.physics ? physicsOf(P.id, P.js, P.physics) : null,
     physicsMode: P.physics ? "dynamic" : "kinematic", physicsNote: P.physicsNote || "",
@@ -143,6 +229,10 @@ function frameOf(s, light = false) {
   for (const { e } of tw.arrFx) { const v = tw.S[e.arr.key]; if (Array.isArray(v)) arrays[e.arr.key] = v.map(Number); }
   const joints = tw.phys && tw.JV ? tw.JV : tw.jointTargets(tw.cv, tw.ev);   // dynamic: where the physics put them
   const finish = tw.B.variants ? { variant: tw.variant } : {};
+  const lights = {};
+  for (const e of tw.B.effects) if (e.kind === "light") lights[e.name] = lumensOf(tw, e);
+  if (Object.keys(lights).length) finish.lights = lights;
+  if (tw.emu) finish.emulator = emulatorOf(tw);
   if (light) return { object: s.id, t: world.t, frame: world.frame, effects, bodies: bodyMatrices(tw.B, joints), ...finish };
   return { object: s.id, t: world.t, frame: world.frame, states: s.states(), controls: { ...tw.cv }, effects,
     joints, bodies: bodyMatrices(tw.B, joints), arrays, ...finish };
@@ -168,7 +258,7 @@ const METHODS = {
     selected = s.id;
     return frameOf(s);
   },
-  close_all() { world = new World(); selected = null; return {}; },
+  close_all() { world = newWorld(); selected = null; return {}; },
   /** Takes one twin out of the world (kami's World.remove): its links go with it; the engine frees its physics
    *  and its place on the stage. The selection passes to the last twin left. */
   close_object(a) {
@@ -239,6 +329,21 @@ const METHODS = {
   },
   manifest(a) { return session(a).manifest; },
   resource(a) { return { text: session(a).resource(String(a.uri)) }; },
+  /** The emulated LCD now (emulator_framebuffer): the core's last whole frame, its shades in the twin's palette at
+   *  the effect's value (flexo's twin_emu palette + colourise), RGB bytes in base64, rows from the top. `since`:
+   *  the frames count and value the caller already shows, answered {unchanged} when nothing moved. */
+  framebuffer(a) {
+    const s = session(a), E = s.tw.emu;
+    if (!E) throw new InputError(`${s.id} has no emulated SoC (twin:emulator)`);
+    const fb = E.sync.framebuffer || {}, name = fb.effect;
+    const v = Math.max(Number(s.tw.ev[name] ?? 0), 0), f = E.core.frame();
+    const head = { object: s.id, effect: name, width: fb.width || 160, height: fb.height || 144, frames: f.frames,
+      value: v, blank: f.blank || !(v > 0) };
+    if (head.blank) return head;
+    if (a.since !== undefined && Number(a.since) === f.frames && Number(a.value) === v) return { ...head, unchanged: true };
+    const base = ((fb.palette || {}).base) || "#8a9a2a";
+    return { ...head, rgba_sha256: f.rgba_sha256, rgb: base64(colourise(f.shades, palette(base, v))) };
+  },
   /** `light`: effects and bodies alone, what the stage needs. */
   frame(a) { return frameOf(session(a), !!a.light); },
   /** The clock on by `frames` (or `seconds`), every twin, with no report: what a player calls a frame. */

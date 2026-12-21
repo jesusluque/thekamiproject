@@ -98,7 +98,7 @@ bool UKamiTwinSubsystem::OpenFor(AKamiTwinActor* Actor, const FString& File, FSt
 	Actor->Build(Stage);
 	FAssetCompilingManager::Get().FinishAllCompilation();
 	if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
-	Actor->ApplyFrame(Tstr(Opened.value));
+	Show(Actor, Id, Opened.value);
 	UE_LOG(LogKamiTwin, Display, TEXT("%s open: %d prims, %d materials (stage %.2f s, twin %.2f s)"), *Id, Stage.Prims.Num(),
 		Stage.Materials.Num(), Read - Start, FPlatformTime::Seconds() - Read);
 	return true;
@@ -144,6 +144,22 @@ AKamiTwinActor* UKamiTwinSubsystem::SpawnTwin(const FString& File, FVector Locat
 	return Actor;
 }
 
+void UKamiTwinSubsystem::Show(AKamiTwinActor* Actor, const FString& Id, const std::string& FrameJson)
+{
+	Actor->ApplyFrame(Tstr(FrameJson));
+	// An emulated SoC (twin:emulator): its LCD, when the core has run a frame the screen does not show yet.
+	if (FrameJson.find("\"emulator\":{") == std::string::npos || !Player || !Player->host) return;
+	nlohmann::json Args = {{"object", Utf8(Id)}};
+	if (Actor->FramebufferFrames >= 0)
+	{
+		Args["since"] = Actor->FramebufferFrames;
+		Args["value"] = Actor->FramebufferValue;
+	}
+	const kami::Result<std::string> Fb = Player->call("framebuffer", Args.dump());
+	if (Fb) Actor->ApplyFramebuffer(Tstr(Fb.value));
+	else UE_LOG(LogKamiTwin, Warning, TEXT("framebuffer %s: %s"), *Id, *Tstr(Fb.error));
+}
+
 void UKamiTwinSubsystem::RefreshAll()
 {
 	if (!Player || !Player->host) return;
@@ -157,7 +173,7 @@ void UKamiTwinSubsystem::RefreshAll()
 		}
 		const nlohmann::json Args = {{"object", Utf8(It.Key())}, {"light", true}};
 		const kami::Result<std::string> Frame = Player->call("frame", Args.dump());
-		if (Frame) Actor->ApplyFrame(Tstr(Frame.value));
+		if (Frame) Show(Actor, It.Key(), Frame.value);
 	}
 }
 

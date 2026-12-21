@@ -4,6 +4,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "Templates/UniquePtr.h"
+#include <string>
 #include "KamiTwinSubsystem.generated.h"
 
 class AKamiTwinActor;
@@ -60,6 +61,8 @@ public:
 	float Speed = 1.f;
 
 private:
+	/** Applies a twin's frame to its actor, and its emulated LCD when it has one. */
+	void Show(AKamiTwinActor* Actor, const FString& Id, const std::string& FrameJson);
 	TUniquePtr<kami::Player> Player;
 	TMap<FString, TWeakObjectPtr<AKamiTwinActor>> Actors;
 	double Accum = 0.0;

@@ -26,7 +26,10 @@ struct FKamiPrimData
 	FMatrix LocalUsd;                   ///< authored, USD row-vector convention, stage units (for poses)
 	bool bVisible = true;               ///< its own visibility attribute (inherited is the actor's to compute)
 	bool bMesh = false;
-	bool bLight = false;
+	bool bLight = false;                ///< a UsdLux light of the object's (not the render studio's under Env)
+	FLinearColor LightColor = FLinearColor::White;   ///< inputs:color, linear
+	float LightRadius = 0.f;            ///< inputs:radius, cm
+	float LightCone = 0.f;              ///< inputs:shaping:cone:angle, degrees (0: none, a point light)
 	// A mesh, un-indexed: three corners a triangle.
 	TArray<FVector> Positions;
 	TArray<FVector> Normals;

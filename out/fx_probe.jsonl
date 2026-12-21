@@ -1,0 +1,30 @@
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}
+{"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "live", "arguments": {"on": false}}}
+{"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "select_object", "arguments": {"id": "ph5"}}}
+{"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "operate", "arguments": {"object": "ph5", "control": "switch", "action": "set", "value": 0}}}
+{"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "advance", "arguments": {"object": "ph5", "seconds": 2}}}
+{"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "twin_view", "arguments": {"object": "ph5", "width": 1280, "height": 720, "floor": true, "studio": 0.1, "elevation": 20}}}
+{"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "operate", "arguments": {"object": "ph5", "control": "switch", "action": "set", "value": 1}}}
+{"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "advance", "arguments": {"object": "ph5", "seconds": 2}}}
+{"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "get_state", "arguments": {"object": "ph5"}}}
+{"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {"name": "twin_view", "arguments": {"object": "ph5", "width": 1280, "height": 720, "floor": true, "studio": 0.1, "elevation": 20}}}
+{"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "twin_view", "arguments": {"object": "ph5", "width": 1280, "height": 720, "floor": true, "studio": 1, "elevation": 20}}}
+{"jsonrpc": "2.0", "id": 12, "method": "tools/call", "params": {"name": "select_object", "arguments": {"id": "anglepoise_type75"}}}
+{"jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": {"name": "advance", "arguments": {"object": "anglepoise_type75", "seconds": 1}}}
+{"jsonrpc": "2.0", "id": 14, "method": "tools/call", "params": {"name": "twin_view", "arguments": {"object": "anglepoise_type75", "width": 1280, "height": 720, "floor": true, "studio": 0.1, "elevation": 20}}}
+{"jsonrpc": "2.0", "id": 15, "method": "tools/call", "params": {"name": "operate", "arguments": {"object": "anglepoise_type75", "control": "switch", "action": "set", "value": 1}}}
+{"jsonrpc": "2.0", "id": 16, "method": "tools/call", "params": {"name": "advance", "arguments": {"object": "anglepoise_type75", "seconds": 2}}}
+{"jsonrpc": "2.0", "id": 17, "method": "tools/call", "params": {"name": "get_state", "arguments": {"object": "anglepoise_type75"}}}
+{"jsonrpc": "2.0", "id": 18, "method": "tools/call", "params": {"name": "twin_view", "arguments": {"object": "anglepoise_type75", "width": 1280, "height": 720, "floor": true, "studio": 0.1, "elevation": 20}}}
+{"jsonrpc": "2.0", "id": 19, "method": "tools/call", "params": {"name": "twin_view", "arguments": {"object": "anglepoise_type75", "width": 1280, "height": 720, "floor": true, "studio": 1, "elevation": 20}}}
+{"jsonrpc": "2.0", "id": 20, "method": "tools/call", "params": {"name": "select_object", "arguments": {"id": "gb_cart_dmg_acid2"}}}
+{"jsonrpc": "2.0", "id": 21, "method": "tools/call", "params": {"name": "select_object", "arguments": {"id": "gameboy_dmg01"}}}
+{"jsonrpc": "2.0", "id": 22, "method": "tools/call", "params": {"name": "twin_connect", "arguments": {"from": "gb_cart_dmg_acid2.rom_out_gb_cart_edge_32", "to": "gameboy_dmg01.rom_in_gb_cart_slot_32"}}}
+{"jsonrpc": "2.0", "id": 23, "method": "tools/call", "params": {"name": "operate", "arguments": {"object": "gb_cart_dmg_acid2", "control": "insert", "action": "set", "value": 1}}}
+{"jsonrpc": "2.0", "id": 24, "method": "tools/call", "params": {"name": "advance", "arguments": {"object": "gameboy_dmg01", "seconds": 1}}}
+{"jsonrpc": "2.0", "id": 25, "method": "tools/call", "params": {"name": "twin_view", "arguments": {"object": "gameboy_dmg01", "width": 1280, "height": 720, "elevation": 10}}}
+{"jsonrpc": "2.0", "id": 26, "method": "tools/call", "params": {"name": "operate", "arguments": {"object": "gameboy_dmg01", "control": "power", "action": "set", "value": 1}}}
+{"jsonrpc": "2.0", "id": 27, "method": "tools/call", "params": {"name": "advance", "arguments": {"object": "gameboy_dmg01", "seconds": 7}}}
+{"jsonrpc": "2.0", "id": 28, "method": "tools/call", "params": {"name": "get_state", "arguments": {"object": "gameboy_dmg01"}}}
+{"jsonrpc": "2.0", "id": 29, "method": "tools/call", "params": {"name": "twin_view", "arguments": {"object": "gameboy_dmg01", "width": 1280, "height": 720, "elevation": 10}}}
+{"jsonrpc": "2.0", "id": 30, "method": "tools/call", "params": {"name": "twin_view", "arguments": {"object": "gameboy_dmg01", "width": 1280, "height": 720, "elevation": 5, "focus": "screen_lens"}}}

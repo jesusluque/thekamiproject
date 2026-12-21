@@ -266,7 +266,19 @@ namespace
 			const UsdGeomImageable Img(Prim);
 			if (Img && Img.GetVisibilityAttr().Get(&Vis, UsdTimeCode::Default()))
 				P.bVisible = Vis != UsdGeomTokens->invisible;
-			P.bLight = IsLight;
+			// The object's own lights; those under Env are flexo's render studio (kami web leaves them out too).
+			P.bLight = IsLight && !P.Path.StartsWith(Out.Root + TEXT("/Env/"));
+			if (P.bLight)
+			{
+				GfVec3f Colour(1.f);
+				if (const UsdAttribute A = Prim.GetAttribute(TfToken("inputs:color"))) A.Get(&Colour, UsdTimeCode::Default());
+				P.LightColor = FLinearColor(Colour[0], Colour[1], Colour[2]);
+				float Radius = 0.f, Cone = 0.f;
+				if (const UsdAttribute A = Prim.GetAttribute(TfToken("inputs:radius"))) A.Get(&Radius, UsdTimeCode::Default());
+				if (const UsdAttribute A = Prim.GetAttribute(TfToken("inputs:shaping:cone:angle"))) A.Get(&Cone, UsdTimeCode::Default());
+				P.LightRadius = float(Radius * K);
+				P.LightCone = Cone;
+			}
 			if (IsMesh)
 			{
 				P.bMesh = true;

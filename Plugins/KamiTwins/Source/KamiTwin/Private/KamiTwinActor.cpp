@@ -8,6 +8,9 @@
 #include "KamiTwinSubsystem.h"
 #include "Components/SceneComponent.h"
 #include "Components/PrimitiveComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Components/SpotLightComponent.h"
+#include "Misc/Base64.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "ProceduralMeshComponent.h"
@@ -73,6 +76,11 @@ void AKamiTwinActor::ClearComponents()
 	RestUsd.Reset();
 	MaterialOf.Reset();
 	ScaleFill.Reset();
+	FramebufferTarget.Reset();
+	FramebufferTexture = nullptr;
+	FramebufferMaterial = nullptr;
+	FramebufferFrames = -1;
+	FramebufferValue = 0.0;
 }
 
 void AKamiTwinActor::Build(const FKamiStageData& Stage)
@@ -121,12 +129,38 @@ void AKamiTwinActor::Build(const FKamiStageData& Stage)
 			}
 			C = Mesh;
 		}
+		else if (P.bLight)
+		{
+			// The object's lamp (a `light` effect's target): an Unreal light where flexo's SphereLight is, moving
+			// with its body, in lumens (the effect sets them every frame), off until then.
+			UPointLightComponent* L = nullptr;
+			if (P.LightCone > 0.f && P.LightCone < 89.f)
+			{
+				USpotLightComponent* Spot = NewObject<USpotLightComponent>(this, Name, RF_Transient);
+				Spot->SetOuterConeAngle(P.LightCone);
+				Spot->SetInnerConeAngle(P.LightCone * 0.8f);
+				L = Spot;
+			}
+			else
+			{
+				L = NewObject<UPointLightComponent>(this, Name, RF_Transient);
+			}
+			L->SetMobility(EComponentMobility::Movable);
+			L->IntensityUnits = ELightUnits::Lumens;
+			L->Intensity = 0.f;
+			L->SetLightColor(P.LightColor, false);
+			L->SourceRadius = P.LightRadius;
+			L->SetCastShadows(true);
+			C = L;
+		}
 		else
 		{
 			C = NewObject<USceneComponent>(this, Name, RF_Transient);
 		}
 		C->SetupAttachment(Parent);
 		C->SetRelativeTransform(P.Local);
+		// USD's lights shine down their -Z; Unreal's spot along its +X.
+		if (P.bLight && Cast<USpotLightComponent>(C)) C->AddLocalRotation(FRotator(-90.f, 0.f, 0.f));
 		C->RegisterComponent();
 		const int32 Index = PrimComponents.Add(C);
 		IndexOf.Add(P.Path, Index);
@@ -135,6 +169,26 @@ void AKamiTwinActor::Build(const FKamiStageData& Stage)
 		RestUsd.Add(P.LocalUsd);
 	}
 	UpdateVisibility();
+	// A lamp's own bulb or emitter (a small part around the light) must not shadow it: what shapes the beam is the
+	// shade around it, as in flexo's renders.
+	for (const TObjectPtr<USceneComponent>& LC : PrimComponents)
+	{
+		const UPointLightComponent* L = Cast<UPointLightComponent>(LC.Get());
+		if (!L) continue;
+		const FVector At = L->GetComponentLocation();
+		const FString LightName = L->GetName();
+		const int32 Cut = LightName.Find(TEXT("_light"), ESearchCase::IgnoreCase, ESearchDir::FromEnd);
+		const FString Stem = Cut > 0 ? LightName.Left(Cut) : FString();   // bulb_light2 -> bulb
+		for (const TObjectPtr<USceneComponent>& MC : PrimComponents)
+		{
+			UProceduralMeshComponent* M = Cast<UProceduralMeshComponent>(MC.Get());
+			if (!M) continue;
+			const FBox B = M->Bounds.GetBox();
+			const bool bAround = B.IsInsideOrOn(At) && B.GetSize().GetMax() < 15.0 * GetActorScale3D().GetMax();
+			const bool bNamed = !Stem.IsEmpty() && M->GetName().StartsWith(Stem);
+			if (bAround || bNamed) M->SetCastShadow(false);
+		}
+	}
 }
 
 void AKamiTwinActor::UpdateVisibility()
@@ -159,6 +213,8 @@ void AKamiTwinActor::ApplyFrame(const FString& FrameJson)
 	const nlohmann::json Frame = nlohmann::json::parse(TCHAR_TO_UTF8(*FrameJson), nullptr, false);
 	if (!Frame.is_object()) return;
 	const nlohmann::json Effects = Frame.value("effects", nlohmann::json::object());
+	const nlohmann::json Lights = Frame.value("lights", nlohmann::json::object());
+	const nlohmann::json Emulator = Frame.value("emulator", nlohmann::json());
 	bool bVisibilityChanged = false;
 	const auto Show = [&](const std::string& Target, bool bOn) {
 		if (const int32* I = IndexOf.Find(UTF8_TO_TCHAR(Target.c_str())))
@@ -172,6 +228,30 @@ void AKamiTwinActor::ApplyFrame(const FString& FrameJson)
 		const nlohmann::json& Vj = Effects.contains(E.name) ? Effects[E.name] : nlohmann::json(0.0);
 		const double V = Vj.is_number() ? Vj.get<double>() : 0.0;
 		const FLinearColor Scaled(float(E.colour[0] * V), float(E.colour[1] * V), float(E.colour[2] * V));
+		if (E.kind == "light")
+		{
+			// The lumens kami_twin.mjs gives the effect (its lumen state, or its value in flexo's watts).
+			const double Lm = Lights.contains(E.name) && Lights[E.name].is_number() ? Lights[E.name].get<double>() * LightScale : 0.0;
+			for (const std::string& T : E.targets)
+			{
+				const int32* I = IndexOf.Find(UTF8_TO_TCHAR(T.c_str()));
+				UPointLightComponent* L = I ? Cast<UPointLightComponent>(PrimComponents[*I].Get()) : nullptr;
+				if (!L || FMath::IsNearlyEqual(L->Intensity, float(Lm), 1.0e-3f)) continue;
+				L->SetIntensity(float(Lm));
+				// Out to where it gives half a lux (cd = lm / 4 pi), 2 to 20 m.
+				L->SetAttenuationRadius(float(FMath::Clamp(FMath::Sqrt(FMath::Max(Lm, 1.0) / (4.0 * UE_DOUBLE_PI) / 0.5) * 100.0, 200.0, 2000.0)));
+			}
+			continue;
+		}
+		if (E.kind == "emulator_framebuffer")
+		{
+			// The emulated LCD: shown while the core runs and the effect's value is above 0 (the texture comes
+			// with ApplyFramebuffer).
+			const bool bOn = Emulator.is_object() && !Emulator.value("blank", true) && V > 0.0;
+			for (const std::string& T : E.targets) Show(T, bOn);
+			FramebufferTarget = UTF8_TO_TCHAR(E.targets[0].c_str());
+			continue;
+		}
 		if (E.kind == "visibility")
 		{
 			for (const std::string& T : E.targets) Show(T, V > 0.5);
@@ -229,6 +309,52 @@ void AKamiTwinActor::ApplyFrame(const FString& FrameJson)
 			PrimComponents[*I]->SetRelativeTransform(KamiStage::ToUnreal(Local, MetersPerUnit));
 		}
 	}
+}
+
+void AKamiTwinActor::ApplyFramebuffer(const FString& Json)
+{
+	const nlohmann::json F = nlohmann::json::parse(TCHAR_TO_UTF8(*Json), nullptr, false);
+	if (!F.is_object() || F.value("blank", true) || F.value("unchanged", false) || !F.contains("rgb") || !F["rgb"].is_string()) return;
+	const int32 W = F.value("width", 160), H = F.value("height", 144);
+	TArray<uint8> Rgb;
+	if (W <= 0 || H <= 0 || !FBase64::Decode(UTF8_TO_TCHAR(F["rgb"].get<std::string>().c_str()), Rgb) || Rgb.Num() != W * H * 3) return;
+	FramebufferFrames = F.value("frames", int64(-1));
+	FramebufferValue = F.value("value", 0.0);
+	if (!FramebufferTexture || FramebufferTexture->GetSizeX() != W || FramebufferTexture->GetSizeY() != H)
+	{
+		FramebufferTexture = UTexture2D::CreateTransient(W, H, PF_B8G8R8A8);
+		FramebufferTexture->Filter = TF_Nearest;           // the LCD's own pixels
+		FramebufferTexture->SRGB = true;
+		FramebufferTexture->AddressX = TA_Clamp;
+		FramebufferTexture->AddressY = TA_Clamp;
+	}
+	FTexture2DMipMap& Mip = FramebufferTexture->GetPlatformData()->Mips[0];
+	uint8* Dst = static_cast<uint8*>(Mip.BulkData.Lock(LOCK_READ_WRITE));
+	for (int32 I = 0; I < W * H; ++I)
+	{
+		Dst[4 * I] = Rgb[3 * I + 2];
+		Dst[4 * I + 1] = Rgb[3 * I + 1];
+		Dst[4 * I + 2] = Rgb[3 * I];
+		Dst[4 * I + 3] = 255;
+	}
+	Mip.BulkData.Unlock();
+	FramebufferTexture->UpdateResource();
+	const int32* I = IndexOf.Find(FramebufferTarget);
+	UProceduralMeshComponent* Screen = I ? Cast<UProceduralMeshComponent>(PrimComponents[*I].Get()) : nullptr;
+	if (!Screen) return;
+	if (!FramebufferMaterial)
+	{
+		// A reflective STN LCD (no backlight): the picture as its colour, with a little of it emitted so that it
+		// reads in a dim room.
+		FramebufferMaterial = UMaterialInstanceDynamic::Create(KamiMaterials::Base(false), this);
+		FramebufferMaterial->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor::White);
+		FramebufferMaterial->SetVectorParameterValue(TEXT("Emissive"), FLinearColor(0.35f, 0.35f, 0.35f) * EmissiveScale);
+		FramebufferMaterial->SetScalarParameterValue(TEXT("Metallic"), 0.f);
+		FramebufferMaterial->SetScalarParameterValue(TEXT("Roughness"), 0.35f);
+		Screen->SetMaterial(0, FramebufferMaterial);
+	}
+	FramebufferMaterial->SetTextureParameterValue(TEXT("BaseColorTex"), FramebufferTexture);
+	FramebufferMaterial->SetTextureParameterValue(TEXT("EmissiveTex"), FramebufferTexture);
 }
 
 void AKamiTwinActor::Open()

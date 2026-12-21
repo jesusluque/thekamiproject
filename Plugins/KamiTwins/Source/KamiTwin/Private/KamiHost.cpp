@@ -88,6 +88,25 @@ struct Host::Impl {
         return js_strdup(ctx, path.c_str());
     }
 
+    /// kamiReadFile(path): the file's bytes as an ArrayBuffer.
+    static JSValue readFile(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv) {
+        if (argc < 1) return JS_ThrowTypeError(ctx, "kamiReadFile(path)");
+        const char* name = JS_ToCString(ctx, argv[0]);
+        if (name == nullptr) return JS_EXCEPTION;
+        const std::filesystem::path file(reinterpret_cast<const char8_t*>(name));
+        bool found = false;
+        std::error_code ec;
+        const auto size = std::filesystem::file_size(file, ec);
+        const std::string bytes = !ec && size <= (size_t{64} << 20) ? slurp(file, found) : std::string();
+        if (!found) {
+            const JSValue thrown = JS_ThrowReferenceError(ctx, "kamiReadFile: no file %s", name);
+            JS_FreeCString(ctx, name);
+            return thrown;
+        }
+        JS_FreeCString(ctx, name);
+        return JS_NewArrayBufferCopy(ctx, reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size());
+    }
+
     /// A module by name, from under `scripts` and nowhere else.
     static JSModuleDef* loadModule(JSContext* ctx, const char* name, void* opaque) {
         auto* self = static_cast<Impl*>(opaque);
@@ -187,6 +206,9 @@ Result<std::unique_ptr<Host>> Host::create(const std::string& scripts) {
         JS_SetPropertyStr(s.context, console, name, JS_NewCFunction(s.context, &Impl::logLine, name, 1));
     }
     JS_SetPropertyStr(s.context, global, "console", console);
+    // kamiReadFile(path) -> ArrayBuffer: a file a package delivers through a port (a Game Pak's ROM for the
+    // emulated SoC, twin_emu.mjs), at most 64 MiB.
+    JS_SetPropertyStr(s.context, global, "kamiReadFile", JS_NewCFunction(s.context, &Impl::readFile, "kamiReadFile", 1));
     JS_SetContextOpaque(s.context, &s);
     const JSValue ran = JS_Eval(s.context, entry.c_str(), entry.size(), "kami_twin.mjs", JS_EVAL_TYPE_MODULE);
     if (JS_IsException(ran)) {
@@ -259,7 +281,15 @@ Result<std::string> blockOf(const Twin& twin) {
     if (!twin.manifest.empty()) attrs["twin:mcp:manifest"] = twin.manifest;
     if (!twin.compat.empty()) attrs["twin:compat"] = twin.compat;
     if (!twin.sound.empty()) attrs["twin:sound"] = twin.sound;
+    for (const auto& [name, value] : twin.emulator) {
+        attrs[name] = value;
+    }
     block["attrs"] = std::move(attrs);
+    // The package's folder: what its ports deliver as files (a Game Pak's ROM) is read from it.
+    {
+        const size_t slash = twin.file.find_last_of("/\\");
+        block["dir"] = slash == std::string::npos ? std::string() : twin.file.substr(0, slash);
+    }
     // The finishes as kami's readVariants gives them: the declared ones the
     // stage's variant set has, each kept to what a player shows.
     block["variants"] = nullptr;

@@ -82,6 +82,7 @@ struct Twin
 	std::vector<std::string> variantNames;
 	std::map<std::string, std::string> doc;     ///< twin:doc:<key>, and twin:examples as "examples"
 	std::map<std::string, std::string> ports;   ///< twin:port:<name>, JSON each
+	std::map<std::string, std::string> emulator;   ///< twin:emulator and twin:emulator:<key> (the emulated SoC)
 	std::vector<Control> controls;
 	std::vector<State> states;
 	std::vector<Effect> effects;
