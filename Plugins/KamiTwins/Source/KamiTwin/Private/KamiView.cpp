@@ -28,7 +28,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "KamiMaterials.h"
 
-bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& Png, FString& Error, bool bUnlit, const FString& Only, const FString& Focus, float Elevation, float Studio, bool bFloor)
+bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& Png, FString& Error, bool bUnlit, const FString& Only, const FString& Focus, float Elevation, float Studio, bool bFloor, float Ev)
 {
 	if (!World)
 	{
@@ -76,7 +76,10 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	const double Radius = FMath::Max(Bounds.GetExtent().Size(), 5.0);
 	// flexo's twins face -y in USD, +y here: the camera stands in front, to the left, above.
 	const FVector Dir = FVector(-0.55, 1.0, 1.14 * FMath::Tan(FMath::DegreesToRadians(FMath::Clamp(Elevation, -80.f, 80.f)))).GetSafeNormal();
-	const double Distance = Radius / FMath::Sin(FMath::DegreesToRadians(Fov * 0.5)) * 1.05;
+	// Unreal's FOV is horizontal: a picture wider than tall sees less vertically, and a tall object must fit that.
+	const double HalfV = FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Fov * 0.5)) * double(Height) / double(FMath::Max(Width, 1)));
+	const double Half = FMath::Min(FMath::DegreesToRadians(Fov * 0.5), HalfV);
+	const double Distance = Radius / FMath::Sin(Half) * 1.05;
 	const FVector Eye = Center + Dir * Distance;
 
 	FActorSpawnParameters Params;
@@ -109,12 +112,21 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	if (bFloor)
 	{
 		UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
-		Floor = Plane ? World->SpawnActor<AStaticMeshActor>(FVector(Center.X, Center.Y, Bounds.Min.Z - 0.1), FRotator::ZeroRotator, Params) : nullptr;
+		// At the objects' ground: their origin (flexo's floor is z = 0), or under them if they reach lower.
+		double Ground = Bounds.Min.Z;
+		for (TActorIterator<AKamiTwinActor> It(World); It; ++It)
+		{
+			if (!Only.IsEmpty() && It->TwinId != Only) continue;
+			FVector O, E;
+			It->GetActorBounds(false, O, E, true);
+			Ground = FMath::Min(Ground, FMath::Min(It->GetActorLocation().Z, O.Z - E.Z));
+		}
+		Floor = Plane ? World->SpawnActor<AStaticMeshActor>(FVector(Center.X, Center.Y, Ground - 0.1), FRotator::ZeroRotator, Params) : nullptr;
 		if (Floor)
 		{
 			Floor->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
 			Floor->GetStaticMeshComponent()->SetStaticMesh(Plane);
-			Floor->SetActorScale3D(FVector(Radius * 8.0 / 100.0));
+			Floor->SetActorScale3D(FVector(FMath::Max(Radius * 8.0, (Center.Z - Ground) * 6.0) / 100.0));
 			UMaterialInstanceDynamic* Grey = UMaterialInstanceDynamic::Create(KamiMaterials::Base(false), Floor);
 			Grey->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.35f, 0.35f, 0.35f));
 			Grey->SetScalarParameterValue(TEXT("Roughness"), 0.85f);
@@ -140,7 +152,7 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	C->PostProcessSettings.bOverride_AutoExposureMethod = true;
 	C->PostProcessSettings.AutoExposureMethod = AEM_Manual;
 	C->PostProcessSettings.bOverride_AutoExposureBias = true;
-	C->PostProcessSettings.AutoExposureBias = 0.f;
+	C->PostProcessSettings.AutoExposureBias = Ev;   // stops: a lamp in a dark room wants -3 or -4
 	C->PostProcessSettings.bOverride_AutoExposureApplyPhysicalCameraExposure = true;
 	C->PostProcessSettings.AutoExposureApplyPhysicalCameraExposure = 0;
 	// The studio's key light comes from over the camera's left shoulder.

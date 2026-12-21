@@ -169,8 +169,8 @@ void AKamiTwinActor::Build(const FKamiStageData& Stage)
 		RestUsd.Add(P.LocalUsd);
 	}
 	UpdateVisibility();
-	// A lamp's own bulb or emitter (a small part around the light) must not shadow it: what shapes the beam is the
-	// shade around it, as in flexo's renders.
+	// A lamp's own bulb or emitter, and the small parts its light sits in (a PH5's glare ring), must not shadow it:
+	// what shapes the beam is the shade around it, as in flexo's renders.
 	for (const TObjectPtr<USceneComponent>& LC : PrimComponents)
 	{
 		const UPointLightComponent* L = Cast<UPointLightComponent>(LC.Get());
@@ -184,7 +184,7 @@ void AKamiTwinActor::Build(const FKamiStageData& Stage)
 			UProceduralMeshComponent* M = Cast<UProceduralMeshComponent>(MC.Get());
 			if (!M) continue;
 			const FBox B = M->Bounds.GetBox();
-			const bool bAround = B.IsInsideOrOn(At) && B.GetSize().GetMax() < 15.0 * GetActorScale3D().GetMax();
+			const bool bAround = B.IsInsideOrOn(At) && B.GetSize().GetMax() < 25.0 * GetActorScale3D().GetMax();
 			const bool bNamed = !Stem.IsEmpty() && M->GetName().StartsWith(Stem);
 			if (bAround || bNamed) M->SetCastShadow(false);
 		}
