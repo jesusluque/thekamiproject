@@ -436,11 +436,13 @@ TMap<FString, FExtraTool>& ExtraTools()
 			TArray<uint8> Png;
 			FString Error;
 			float EvUsed = 0.f;
-			if (!KamiView::Capture(TwinWorld(), A.value("width", 1280), A.value("height", 720), Png, Error, A.value("unlit", false), FString(UTF8_TO_TCHAR(A.value("object", std::string()).c_str())), FString(UTF8_TO_TCHAR(A.value("focus", std::string()).c_str())), A.value("elevation", 28.f), A.value("studio", 1.f), A.value("floor", false), A.contains("ev") && A["ev"].is_number() ? A["ev"].get<float>() : 0.f, !(A.contains("ev") && A["ev"].is_number()), &EvUsed)) throw FInputError{Utf8(Error)};
+			FString Floored;
+			const FString Only(UTF8_TO_TCHAR(A.value("object", std::string()).c_str()));
+			if (!KamiView::Capture(TwinWorld(), A.value("width", 1280), A.value("height", 720), Png, Error, A.value("unlit", false), FString(UTF8_TO_TCHAR(A.value("object", std::string()).c_str())), FString(UTF8_TO_TCHAR(A.value("focus", std::string()).c_str())), A.value("elevation", 28.f), A.value("studio", 1.f), A.value("floor", false), A.contains("ev") && A["ev"].is_number() ? A["ev"].get<float>() : 0.f, !(A.contains("ev") && A["ev"].is_number()), &EvUsed, &Floored)) throw FInputError{Utf8(Error)};
 			json Ids = json::array();
 			for (const FString& D : S->TwinIds()) Ids.push_back(Utf8(D));
 			return {{"content", json::array({{{"type", "image"}, {"data", Utf8(FBase64::Encode(Png))}, {"mimeType", "image/png"}},
-				{{"type", "text"}, {"text", "objects: " + (Ids.empty() ? std::string("none") : Ids.dump()) + "; exposure bias " + std::to_string(EvUsed) + Utf8(KamiView::Lamps(TwinWorld()))}}})}};
+				{{"type", "text"}, {"text", "objects: " + (Ids.empty() ? std::string("none") : Ids.dump()) + "; exposure bias " + std::to_string(EvUsed) + (Floored.IsEmpty() ? std::string() : " (" + Utf8(Floored) + ")") + Utf8(KamiView::Lamps(TwinWorld(), Only))}}})}};
 		}
 		if (Name == "load_scene") return Result(LoadScene(A));
 		if (Name == "list_flows") return Result(ListFlows(A));

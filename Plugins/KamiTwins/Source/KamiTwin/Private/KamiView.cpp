@@ -29,7 +29,7 @@
 #include "KamiMaterials.h"
 #include "Components/PointLightComponent.h"
 
-bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& Png, FString& Error, bool bUnlit, const FString& Only, const FString& Focus, float Elevation, float Studio, bool bFloor, float Ev, bool bAutoEv, float* EvUsed)
+bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& Png, FString& Error, bool bUnlit, const FString& Only, const FString& Focus, float Elevation, float Studio, bool bFloor, float Ev, bool bAutoEv, float* EvUsed, FString* Floored)
 {
 	if (!World)
 	{
@@ -161,6 +161,8 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	}
 	// A fixed exposure (EV100 0), so that two pictures compare and the studio's few lux read as a lit room.
 	C->PostProcessBlendWeight = 1.f;
+	// A scene capture has eye adaptation off: then no exposure setting, bias included, reaches the picture.
+	C->ShowFlags.SetEyeAdaptation(true);
 	C->PostProcessSettings.bOverride_AutoExposureMethod = true;
 	C->PostProcessSettings.AutoExposureMethod = AEM_Manual;
 	C->PostProcessSettings.bOverride_AutoExposureBias = true;
@@ -186,9 +188,9 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	if (bAutoEv)
 	{
 		double Nominal = 0.0;
-		// What the floor gets: the studio's lights by their slant; each lamp at its brightest spot, right below it, with
-		// its flux into the half space under it (a shade sends it down: the pool, not the room's average, sets the
-		// exposure); the other lamps there by distance and slant.
+		// What the floor gets: the studio's lights by their slant; each lamp at its brightest spot, right below it (the
+		// pool, not the room's average, sets the exposure), lm / 4 pi / r^2 as Unreal's point light gives it; the other
+		// lamps there by distance and slant. Only the lamps lit now (an object framed alone: its own).
 		TArray<const UPointLightComponent*> Lamps;
 		for (TObjectIterator<UPointLightComponent> It; It; ++It)
 		{
@@ -206,7 +208,7 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 			{
 				const FVector D = (B->GetComponentLocation() - Spot) / 100.0;
 				const double R2 = FMath::Max(D.SizeSquared(), 0.01);
-				E += B->Intensity / (2.0 * UE_DOUBLE_PI) / R2 * FMath::Max(D.Z, 0.0) / FMath::Sqrt(R2);
+				E += B->Intensity / (4.0 * UE_DOUBLE_PI) / R2 * FMath::Max(D.Z, 0.0) / FMath::Sqrt(R2);
 			}
 			Peak = FMath::Max(Peak, E);
 		}
@@ -223,7 +225,8 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 		}
 		const double Lux = StudioNow + Peak;
 		Nominal = StudioFull;
-		UE_LOG(LogKamiTwin, Display, TEXT("view: floor %.1f lux at the brightest spot (studio %.1f of %.1f)"), Lux, StudioNow, StudioFull);
+		UE_LOG(LogKamiTwin, Display, TEXT("view: floor %.1f lux at the brightest spot (studio %.1f of %.1f, %d lamps)"), Lux, StudioNow, StudioFull, Lamps.Num());
+		if (Floored) *Floored = FString::Printf(TEXT("floor %.0f lux at the brightest spot from %d lamps"), Lux, Lamps.Num());
 		Nominal = FMath::Max(Nominal, 1.0);
 		Ev = -float(FMath::Log2(FMath::Max(Lux, Nominal) / Nominal));
 		C->PostProcessSettings.AutoExposureBias = Ev;
@@ -258,11 +261,12 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	return true;
 }
 
-FString KamiView::Lamps(UWorld* World)
+FString KamiView::Lamps(UWorld* World, const FString& Only)
 {
 	FString Out;
 	for (TActorIterator<AKamiTwinActor> It(World); It; ++It)
 	{
+		if (!Only.IsEmpty() && It->TwinId != Only) continue;
 		TArray<UPointLightComponent*> Lights;
 		It->GetComponents<UPointLightComponent>(Lights);
 		for (const UPointLightComponent* L : Lights)
