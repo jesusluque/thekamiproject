@@ -7,8 +7,11 @@
 import math, os, unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MAP = "/Game/Kami/NeonSeqMap"
-SEQ = "/Game/Kami/NeonClock24"
+# Assets by engine version: an older engine cannot load what a newer one saved (/Game/Kami/UE58/...).
+_V = unreal.SystemLibrary.get_engine_version().split(".")
+FOLDER = "/Game/Kami/UE%s%s" % (_V[0], _V[1])
+MAP = FOLDER + "/NeonSeqMap"
+SEQ = FOLDER + "/NeonClock24"
 PACKAGE = os.path.join(os.environ["KAMI_PACKAGES"], "neon_clock_kami", "neon_clock_kami.usda")
 
 

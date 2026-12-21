@@ -22,6 +22,9 @@ $a = @("`"$Project`"", "-unattended", "-nosplash", "-nosound", "-log=seq.log", "
        "-ExecCmds=`"py $($Here -replace '\\','/')/seq_setup.py`"")
 $p = Start-Process -PassThru -WindowStyle Hidden "$Engine\Engine\Binaries\Win64\UnrealEditor.exe" -ArgumentList $a
 $log = "$Here\seq_answers.txt"; Set-Content $log ""
+# The sequence lives by engine version, as seq_setup.py saves it (an older engine cannot load a newer one's assets).
+$bv = Get-Content -Raw "$Engine\Engine\Build\Build.version" | ConvertFrom-Json
+$SeqPath = "/Game/Kami/UE{0}{1}/NeonClock24" -f $bv.MajorVersion, $bv.MinorVersion
 $k = 0
 try {
   $up = $false
@@ -30,6 +33,7 @@ try {
   for ($i = 0; $i -lt 150 -and -not ((Test-Path "$Here\seq_python.log") -and (Select-String -Quiet -Path "$Here\seq_python.log" -Pattern "^level ")); $i++) { Start-Sleep 2 }
   foreach ($line in Get-Content "$Here\seq_accept.jsonl") {
     if (-not $line.Trim()) { continue }
+    $line = $line.Replace("/Game/Kami/NeonClock24", $SeqPath)
     $t0 = Get-Date
     $r = Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:$Port/mcp" -Method Post -ContentType 'application/json' -Body ([Text.Encoding]::UTF8.GetBytes($line)) -TimeoutSec 900
     $text = [Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray())
