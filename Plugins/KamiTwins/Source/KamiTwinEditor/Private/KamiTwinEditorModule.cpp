@@ -428,9 +428,9 @@ FString EditorInspect(const FString& ArgsJson, FString& Error)
 				T2 ? T2->GetSizeX() : 0, T2 ? T2->GetSizeY() : 0, T2 ? T2->GetNumMips() : 0, T2 ? T2->GetNumResidentMips() : 0,
 				Tex->NeverStream ? 1 : 0, Tex->SRGB ? 1 : 0, Tex->GetResource() ? 1 : 0);
 		}
-		FLinearColor Base;
-		if (M && M->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("BaseColor")), Base) && P->GetName().Contains(TEXT("dial")))
-			Out += FString::Printf(TEXT("    BaseColor=%s\n"), *Base.ToString());
+		FLinearColor Tint;
+		if (M && M->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("BaseColor")), Tint) && P->GetName().Contains(TEXT("dial")))
+			Out += FString::Printf(TEXT("    BaseColor=%s\n"), *Tint.ToString());
 	}
 	Out += TEXT("actors in the world:\n");
 	for (TActorIterator<AActor> It(Actor->GetWorld()); It; ++It)
