@@ -8,7 +8,9 @@
 //   editor_setup    the Kami console beside the viewport, a twin selected (its Details) and framed
 //   editor_console  a line typed into the Kami console and run there
 //   editor_capture  the editor's main window as it is drawn (Slate), with the Kami console over it, as a PNG
+#include "AssetCompilingManager.h"
 #include "DesktopPlatformModule.h"
+#include "ShaderCompiler.h"
 #include "Dom/JsonObject.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "EngineUtils.h"
@@ -263,6 +265,9 @@ void RefreshDetails()
 void RedrawViewports()
 {
 	if (!GEditor) return;
+	// Materials and meshes finished first (a translucent glass still compiling is drawn as a grey disc).
+	FAssetCompilingManager::Get().FinishAllCompilation();
+	if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
 	for (FLevelEditorViewportClient* C : GEditor->GetLevelViewportClients())
 	{
 		if (!C) continue;
@@ -314,18 +319,27 @@ FString EditorSetup(const FString& ArgsJson, FString& Error)
 	const double Radius = FMath::Max(Extent.Size(), 5.0);
 	double Distance = 2.4;
 	A->TryGetNumberField(TEXT("distance"), Distance);
-	const FVector Dir = FVector(-0.25, 1.0, 0.15).GetSafeNormal();
+	// azimuth turns the camera about the vertical (degrees, 0 = in front: +y in Unreal), elevation raises it.
+	double Azimuth = 0.0, Elevation = 9.0;
+	A->TryGetNumberField(TEXT("azimuth"), Azimuth);
+	A->TryGetNumberField(TEXT("elevation"), Elevation);
+	const FVector Dir = FRotator(float(Elevation), float(90.0 + 14.0 + Azimuth), 0.f).Vector();
+	FString Where;
 	for (FLevelEditorViewportClient* C : GEditor->GetLevelViewportClients())
 	{
 		if (!C || !C->IsPerspective()) continue;
 		C->SetViewLocation(Origin + Dir * Radius * Distance);
 		C->SetViewRotation((-Dir).Rotation());
+		C->EngineShowFlags.SetOnScreenDebug(false);
+		// Exposure from the world (the plugin's manual post-process volume), not the viewport's own.
+		C->ExposureSettings.bFixed = false;
+		Where = FString::Printf(TEXT("camera at %s looking %s, object at %s"), *C->GetViewLocation().ToString(), *C->GetViewRotation().ToString(), *Origin.ToString());
 	}
 	S->bLive = false;
 	RefreshDetails();
 	RedrawViewports();
-	return Answer({TextItem(FString::Printf(TEXT("editor %dx%d, %s selected, Kami console %s"), W, H, *Id,
-		ConsoleWindow().IsValid() ? TEXT("open") : TEXT("not found")))});
+	return Answer({TextItem(FString::Printf(TEXT("editor %dx%d, %s selected, Kami console %s; %s"), W, H, *Id,
+		ConsoleWindow().IsValid() ? TEXT("open") : TEXT("not found"), *Where))});
 }
 
 FString EditorConsole(const FString& ArgsJson, FString& Error)

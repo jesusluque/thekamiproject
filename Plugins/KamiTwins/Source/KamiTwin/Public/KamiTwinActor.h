@@ -37,7 +37,7 @@ public:
 
 	/** Multiplies what an emissive effect writes (a twin's lamps and screens are in its own units). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kami")
-	float EmissiveScale = 3.f;
+	float EmissiveScale = 1.f;
 
 	/** The twin as it is now, for the Details panel (refreshed by the editor): its clock in seconds. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami|Now")

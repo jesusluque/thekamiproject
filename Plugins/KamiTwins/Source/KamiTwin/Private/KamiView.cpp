@@ -21,6 +21,7 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Engine/DirectionalLight.h"
+#include "Engine/PostProcessVolume.h"
 
 bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& Png, FString& Error, bool bUnlit, const FString& Only, const FString& Focus, float Elevation)
 {
@@ -149,6 +150,31 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 void KamiView::EnsureStudio(UWorld* World)
 {
 	if (!World) return;
+	FActorSpawnParameters Params;
+	Params.ObjectFlags = RF_Transient;
+	// Fixed exposure for the whole world (game, editor viewport, captures): an unbound post-process volume, manual,
+	// bias 0, no physical camera. Added once, even where the level brings its own lights.
+	bool bExposure = false;
+	for (TActorIterator<APostProcessVolume> It(World); It; ++It) bExposure = bExposure || It->Tags.Contains(TEXT("KamiStudioExposure"));
+	if (!bExposure)
+	{
+		if (APostProcessVolume* V = World->SpawnActor<APostProcessVolume>(FVector::ZeroVector, FRotator::ZeroRotator, Params))
+		{
+			V->Tags.Add(TEXT("KamiStudioExposure"));
+#if WITH_EDITOR
+			V->SetActorLabel(TEXT("KamiStudioExposure"));
+#endif
+			V->bUnbound = true;
+			V->Priority = 1000.f;
+			FPostProcessSettings& P = V->Settings;
+			P.bOverride_AutoExposureMethod = true;
+			P.AutoExposureMethod = AEM_Manual;
+			P.bOverride_AutoExposureBias = true;
+			P.AutoExposureBias = 0.f;
+			P.bOverride_AutoExposureApplyPhysicalCameraExposure = true;
+			P.AutoExposureApplyPhysicalCameraExposure = false;
+		}
+	}
 	for (TObjectIterator<ULightComponent> It; It; ++It)
 	{
 		if (It->GetWorld() == World) return;
@@ -157,9 +183,7 @@ void KamiView::EnsureStudio(UWorld* World)
 	{
 		if (It->GetWorld() == World) return;
 	}
-	FActorSpawnParameters Params;
-	Params.ObjectFlags = RF_Transient;
-	auto Light = [&](const TCHAR* Tag, float Lux, FRotator Rotation, bool bShadows)
+	auto Light = [&](const TCHAR* Tag, float Lux, FRotator Rotation, bool bShadows, int32 Priority)
 	{
 		ADirectionalLight* L = World->SpawnActor<ADirectionalLight>(FVector(0, 0, 300), Rotation, Params);
 		if (!L) return;
@@ -171,7 +195,9 @@ void KamiView::EnsureStudio(UWorld* World)
 		C->SetMobility(EComponentMobility::Movable);
 		C->SetIntensity(Lux);
 		C->SetCastShadows(bShadows);
+		// The key is the one directional light for forward shading, fog and translucency (no "competing" warning).
+		C->ForwardShadingPriority = Priority;
 	};
-	Light(TEXT("KamiStudioKey"), 16.f, FRotator(-45.f, -60.f, 0.f), true);
-	Light(TEXT("KamiStudioFill"), 5.f, FRotator(-20.f, 150.f, 0.f), false);
+	Light(TEXT("KamiStudioKey"), 16.f, FRotator(-45.f, -60.f, 0.f), true, 1);
+	Light(TEXT("KamiStudioFill"), 5.f, FRotator(-20.f, 150.f, 0.f), false, 0);
 }
