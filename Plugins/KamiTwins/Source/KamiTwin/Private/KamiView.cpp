@@ -108,6 +108,17 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	{
 		if (Only.IsEmpty() || It->TwinId == Only) C->ShowOnlyActors.Add(*It);
 	}
+	// One object framed alone: the others' lamps off too, while the picture is taken (they would light it).
+	TArray<ULightComponent*> Hushed;
+	if (!Only.IsEmpty())
+		for (TActorIterator<AKamiTwinActor> It(World); It; ++It)
+		{
+			if (It->TwinId == Only) continue;
+			TArray<ULightComponent*> Ls;
+			It->GetComponents<ULightComponent>(Ls);
+			for (ULightComponent* L : Ls)
+				if (L->IsVisible()) { L->SetVisibility(false); Hushed.Add(L); }
+		}
 	// At the objects' ground: their origin (flexo's floor is z = 0), or under them if they reach lower.
 	double Ground = Bounds.Min.Z;
 	for (TActorIterator<AKamiTwinActor> It(World); It; ++It)
@@ -171,29 +182,48 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	if (!bLit || bUnlit) C->ShowFlags.SetLighting(false);
 	// Materials and textures made a moment ago may still be compiling (the engine draws its checker meanwhile),
 	// and a light placed a moment ago has no shadow pages yet: wait for both, capture twice, keep the second.
-	// Automatic exposure, from the light on the floor: the studio's lux now plus, for each lamp shown, its
-	// illuminance straight below it (lm / 4 pi / h^2); exposed as the full studio is at EV 0, never brighter.
+	// Automatic exposure, from the light on the floor's brightest spot, against the full studio's at EV 0; never brighter.
 	if (bAutoEv)
 	{
-		double Nominal = 0.0, Now = 0.0;
-		for (TActorIterator<ADirectionalLight> It(World); It; ++It)
-		{
-			if (!It->Tags.Contains(TEXT("KamiStudioKey")) && !It->Tags.Contains(TEXT("KamiStudioFill"))) continue;
-			const ULightComponent* D = It->GetLightComponent();
-			if (!D) continue;
-			Now += D->Intensity;
-			const TPair<UDirectionalLightComponent*, float>* Was = Dimmed.FindByPredicate([D](const TPair<UDirectionalLightComponent*, float>& X) { return X.Key == D; });
-			Nominal += Was ? Was->Value : D->Intensity;
-		}
-		double Lux = Now;
+		double Nominal = 0.0;
+		// What the floor gets: the studio's lights by their slant; each lamp at its brightest spot, right below it, with
+		// its flux into the half space under it (a shade sends it down: the pool, not the room's average, sets the
+		// exposure); the other lamps there by distance and slant.
+		TArray<const UPointLightComponent*> Lamps;
 		for (TObjectIterator<UPointLightComponent> It; It; ++It)
 		{
 			const AKamiTwinActor* Owner = Cast<AKamiTwinActor>(It->GetOwner());
 			if (It->GetWorld() != World || !Owner || !It->IsVisible() || It->Intensity <= 0.f) continue;
 			if (!Only.IsEmpty() && Owner->TwinId != Only) continue;
-			const double H = FMath::Max((It->GetComponentLocation().Z - Ground) / 100.0, 0.1);
-			Lux += It->Intensity / (4.0 * UE_DOUBLE_PI) / (H * H);
+			Lamps.Add(*It);
 		}
+		double Peak = 0.0;
+		for (const UPointLightComponent* A : Lamps)
+		{
+			const FVector Spot(A->GetComponentLocation().X, A->GetComponentLocation().Y, Ground);
+			double E = 0.0;
+			for (const UPointLightComponent* B : Lamps)
+			{
+				const FVector D = (B->GetComponentLocation() - Spot) / 100.0;
+				const double R2 = FMath::Max(D.SizeSquared(), 0.01);
+				E += B->Intensity / (2.0 * UE_DOUBLE_PI) / R2 * FMath::Max(D.Z, 0.0) / FMath::Sqrt(R2);
+			}
+			Peak = FMath::Max(Peak, E);
+		}
+		auto Slant = [](const ADirectionalLight* L, double I) { return I * FMath::Max(FMath::Sin(-FMath::DegreesToRadians(L->GetActorRotation().Pitch)), 0.0); };
+		double StudioNow = 0.0, StudioFull = 0.0;
+		for (TActorIterator<ADirectionalLight> It(World); It; ++It)
+		{
+			if (!It->Tags.Contains(TEXT("KamiStudioKey")) && !It->Tags.Contains(TEXT("KamiStudioFill"))) continue;
+			const ULightComponent* D = It->GetLightComponent();
+			if (!D) continue;
+			const TPair<UDirectionalLightComponent*, float>* Was = Dimmed.FindByPredicate([D](const TPair<UDirectionalLightComponent*, float>& X) { return X.Key == D; });
+			StudioNow += Slant(*It, D->Intensity);
+			StudioFull += Slant(*It, Was ? Was->Value : D->Intensity);
+		}
+		const double Lux = StudioNow + Peak;
+		Nominal = StudioFull;
+		UE_LOG(LogKamiTwin, Display, TEXT("view: floor %.1f lux at the brightest spot (studio %.1f of %.1f)"), Lux, StudioNow, StudioFull);
 		Nominal = FMath::Max(Nominal, 1.0);
 		Ev = -float(FMath::Log2(FMath::Max(Lux, Nominal) / Nominal));
 		C->PostProcessSettings.AutoExposureBias = Ev;
@@ -213,6 +243,7 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	Camera->Destroy();
 	if (Floor) Floor->Destroy();
 	for (const TPair<UDirectionalLightComponent*, float>& D : Dimmed) D.Key->SetIntensity(D.Value);
+	for (ULightComponent* L : Hushed) L->SetVisibility(true);
 	if (!bRead || Pixels.Num() != Width * Height)
 	{
 		Error = TEXT("the capture could not be read (a renderer is needed: not under -nullrhi)");
