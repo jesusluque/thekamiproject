@@ -2,6 +2,9 @@
 #include "KamiMaterials.h"
 #include "KamiTwinLog.h"
 #include "Engine/Texture2D.h"
+#if WITH_EDITOR
+#include "TextureCompiler.h"
+#endif
 #include "ImageUtils.h"
 #include "Materials/Material.h"
 #include "MaterialDomain.h"
@@ -125,6 +128,14 @@ UTexture2D* KamiMaterials::Texture(const FString& File)
 		return nullptr;
 	}
 	T->AddToRoot();
+#if WITH_EDITOR
+	// In an editor the import goes through the texture compiler and streaming, which can leave the placeholder
+	// (black) on screen: whole mips at once, never streamed, compiled now.
+	T->NeverStream = true;
+	T->UpdateResource();
+	UTexture* const Compiled[] = {T};
+	FTextureCompilingManager::Get().FinishCompilation(Compiled);
+#endif
 	GTextures.Add(File, T);
 	return T;
 }

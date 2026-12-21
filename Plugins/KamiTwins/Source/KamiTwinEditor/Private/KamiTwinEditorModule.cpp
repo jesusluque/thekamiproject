@@ -334,6 +334,9 @@ FString EditorSetup(const FString& ArgsJson, FString& Error)
 		C->SetViewLocation(Origin + Dir * Radius * Distance);
 		C->SetViewRotation((-Dir).Rotation());
 		C->EngineShowFlags.SetOnScreenDebug(false);
+		// No transform gizmo on the selected twin (offscreen it is drawn as a white shape under the object).
+		C->ShowWidget(false);
+		C->EngineShowFlags.SetModeWidgets(false);
 		// Exposure from the world (the plugin's manual post-process volume), not the viewport's own.
 		C->ExposureSettings.bFixed = false;
 		Where = FString::Printf(TEXT("camera at %s looking %s, object at %s"), *C->GetViewLocation().ToString(), *C->GetViewRotation().ToString(), *Origin.ToString());
@@ -384,6 +387,13 @@ FString EditorInspect(const FString& ArgsJson, FString& Error)
 			*P->GetName(), P->IsVisible() ? 1 : 0, P->bHiddenInGame ? 1 : 0, M ? *M->GetName() : TEXT("-"),
 			Base ? *Base->GetName() : TEXT("-"), M ? int32(M->GetBlendMode()) : -1, P->TranslucencySortPriority,
 			*B.Origin.ToCompactString(), *B.BoxExtent.ToCompactString());
+	}
+	Out += TEXT("actors in the world:\n");
+	for (TActorIterator<AActor> It(Actor->GetWorld()); It; ++It)
+	{
+		TArray<UPrimitiveComponent*> Prims;
+		It->GetComponents<UPrimitiveComponent>(Prims);
+		Out += FString::Printf(TEXT("  %s (%s) hidden=%d primitives=%d\n"), *It->GetActorNameOrLabel(), *It->GetClass()->GetName(), It->IsHidden() ? 1 : 0, Prims.Num());
 	}
 	return Answer({TextItem(Out)});
 }
