@@ -339,6 +339,7 @@ Result<std::string> blockOf(const Twin& twin) {
                                  {"target", e.targets.empty() ? nlohmann::json(nullptr) : nlohmann::json(e.targets[0])},
                                  {"statePrim", e.state}, {"param", e.parameter}, {"nits", e.nits},
                                  {"scaleBase", e.scaleBase}};
+        if (e.lumensPerUnit > 0.0) effect["lumensPerUnit"] = e.lumensPerUnit;
         effect["color"] = e.hasColour ? nlohmann::json({e.colour[0], e.colour[1], e.colour[2]}) : nlohmann::json(nullptr);
         if (e.kind == "cable" || e.kind == "polyline") {
             effect["arr"] = {{"key", e.arrayKey},

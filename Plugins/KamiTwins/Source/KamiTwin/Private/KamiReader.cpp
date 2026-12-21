@@ -224,6 +224,9 @@ Result<Twin> readStage(const std::string& file) {
             }
         }
         number(prim, "twin:scaleBase", e.scaleBase);
+        if (e.kind == "light" && !e.targets.empty()) {
+            number(stage->GetPrimAtPath(SdfPath(e.targets[0])), "twin:light:lumens_per_unit", e.lumensPerUnit);
+        }
         if (e.kind == "cable" || e.kind == "polyline") {
             e.arrayKey = text(prim, ("twin:" + e.kind + ":key").c_str());
             e.arrayMesh = text(prim, ("twin:" + e.kind + ":mesh").c_str());

@@ -27,8 +27,9 @@
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "KamiMaterials.h"
+#include "Components/PointLightComponent.h"
 
-bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& Png, FString& Error, bool bUnlit, const FString& Only, const FString& Focus, float Elevation, float Studio, bool bFloor, float Ev)
+bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& Png, FString& Error, bool bUnlit, const FString& Only, const FString& Focus, float Elevation, float Studio, bool bFloor, float Ev, bool bAutoEv, float* EvUsed)
 {
 	if (!World)
 	{
@@ -107,20 +108,20 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	{
 		if (Only.IsEmpty() || It->TwinId == Only) C->ShowOnlyActors.Add(*It);
 	}
+	// At the objects' ground: their origin (flexo's floor is z = 0), or under them if they reach lower.
+	double Ground = Bounds.Min.Z;
+	for (TActorIterator<AKamiTwinActor> It(World); It; ++It)
+	{
+		if (!Only.IsEmpty() && It->TwinId != Only) continue;
+		FVector O, E;
+		It->GetActorBounds(false, O, E, true);
+		Ground = FMath::Min(Ground, FMath::Min(It->GetActorLocation().Z, O.Z - E.Z));
+	}
 	// A floor under the objects (what their own lamps light), and the studio dimmed (`Studio` x its lux).
 	AStaticMeshActor* Floor = nullptr;
 	if (bFloor)
 	{
 		UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
-		// At the objects' ground: their origin (flexo's floor is z = 0), or under them if they reach lower.
-		double Ground = Bounds.Min.Z;
-		for (TActorIterator<AKamiTwinActor> It(World); It; ++It)
-		{
-			if (!Only.IsEmpty() && It->TwinId != Only) continue;
-			FVector O, E;
-			It->GetActorBounds(false, O, E, true);
-			Ground = FMath::Min(Ground, FMath::Min(It->GetActorLocation().Z, O.Z - E.Z));
-		}
 		Floor = Plane ? World->SpawnActor<AStaticMeshActor>(FVector(Center.X, Center.Y, Ground - 0.1), FRotator::ZeroRotator, Params) : nullptr;
 		if (Floor)
 		{
@@ -170,6 +171,35 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	if (!bLit || bUnlit) C->ShowFlags.SetLighting(false);
 	// Materials and textures made a moment ago may still be compiling (the engine draws its checker meanwhile),
 	// and a light placed a moment ago has no shadow pages yet: wait for both, capture twice, keep the second.
+	// Automatic exposure, from the light on the floor: the studio's lux now plus, for each lamp shown, its
+	// illuminance straight below it (lm / 4 pi / h^2); exposed as the full studio is at EV 0, never brighter.
+	if (bAutoEv)
+	{
+		double Nominal = 0.0, Now = 0.0;
+		for (TActorIterator<ADirectionalLight> It(World); It; ++It)
+		{
+			if (!It->Tags.Contains(TEXT("KamiStudioKey")) && !It->Tags.Contains(TEXT("KamiStudioFill"))) continue;
+			const ULightComponent* D = It->GetLightComponent();
+			if (!D) continue;
+			Now += D->Intensity;
+			const TPair<UDirectionalLightComponent*, float>* Was = Dimmed.FindByPredicate([D](const TPair<UDirectionalLightComponent*, float>& X) { return X.Key == D; });
+			Nominal += Was ? Was->Value : D->Intensity;
+		}
+		double Lux = Now;
+		for (TObjectIterator<UPointLightComponent> It; It; ++It)
+		{
+			const AKamiTwinActor* Owner = Cast<AKamiTwinActor>(It->GetOwner());
+			if (It->GetWorld() != World || !Owner || !It->IsVisible() || It->Intensity <= 0.f) continue;
+			if (!Only.IsEmpty() && Owner->TwinId != Only) continue;
+			const double H = FMath::Max((It->GetComponentLocation().Z - Ground) / 100.0, 0.1);
+			Lux += It->Intensity / (4.0 * UE_DOUBLE_PI) / (H * H);
+		}
+		Nominal = FMath::Max(Nominal, 1.0);
+		Ev = -float(FMath::Log2(FMath::Max(Lux, Nominal) / Nominal));
+		C->PostProcessSettings.AutoExposureBias = Ev;
+	}
+	if (EvUsed) *EvUsed = Ev;
+	UE_LOG(LogKamiTwin, Display, TEXT("view: exposure bias %.2f%s"), Ev, bAutoEv ? TEXT(" (auto)") : TEXT(""));
 	FAssetCompilingManager::Get().FinishAllCompilation();
 	if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
 	C->CaptureScene();

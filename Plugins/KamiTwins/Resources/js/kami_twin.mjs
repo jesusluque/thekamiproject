@@ -83,12 +83,13 @@ function newWorld() {
   return w;
 }
 
-/** The lumens of a `light` effect (Unreal's point lights are photometric): the effect's own state when it is a
- *  luminous flux (lm), as flexo advises; else the effect's value, Blender watts in flexo's packages, at
- *  LUMENS_PER_UNIT. */
+/** The lumens of a `light` effect (Unreal's point lights are photometric): flexo's SPEC 0.9.0 photometry when the
+ *  light carries it (flux = effect value x twin:light:lumens_per_unit); before it, the effect's own state when that
+ *  is a luminous flux (lm); else the effect's value at LUMENS_PER_UNIT. */
 const LUMENS_PER_UNIT = 100;
 function lumensOf(tw, e) {
   const v = Math.max(Number(tw.ev[e.name] ?? 0), 0);
+  if (e.lumensPerUnit > 0) return v * e.lumensPerUnit;
   const st = e.state ? tw.B.states.find((x) => x.id === e.state) : null;
   if (st && /^(lm|lumen)/i.test(String(st.unit || ""))) return v > 0 ? Math.max(Number(tw.S[st.id] ?? 0), 0) : 0;
   return v * LUMENS_PER_UNIT;
@@ -130,7 +131,7 @@ function twinOf(P) {
     states: P.states.map((s) => ({ id: s.id, prim: s.prim, unit: s.unit, desc: s.desc, init: s.init, min: s.min, max: s.max })),
     effects: P.effects.map((e) => ({ name: e.name, kind: e.kind, target: e.target, targets: e.targets,
       state: e.statePrim ? stateId[e.statePrim] ?? leaf(e.statePrim) : null, color: e.color, nits: e.nits,
-      param: e.param || null, scaleBase: e.scaleBase, ...(e.arr ? { arr: e.arr } : {}) })),
+      param: e.param || null, scaleBase: e.scaleBase, lumensPerUnit: +e.lumensPerUnit || 0, ...(e.arr ? { arr: e.arr } : {}) })),
     joints: P.joints, bodies: P.bodies, readout: [], ports: {},
   };
   try { B.readout = JSON.parse(P.attrs["twin:doc:readout"] || "[]"); } catch { B.readout = []; }

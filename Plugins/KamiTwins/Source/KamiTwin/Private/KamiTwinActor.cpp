@@ -83,6 +83,36 @@ void AKamiTwinActor::ClearComponents()
 	FramebufferValue = 0.0;
 }
 
+namespace
+{
+	/** Whether a point (the mesh's own frame, cm) is inside the closed triangle mesh (ray parity) or within `Near`
+	 *  of its surface. */
+	bool LightTouches(const TArray<FVector>& Pos, const TArray<int32>& Tri, const FVector& P, double Near)
+	{
+		const FVector D = FVector(0.5774, 0.5771, 0.5779).GetSafeNormal();   // off the axes: no grazing edges
+		int32 Crossings = 0;
+		for (int32 T = 0; T + 2 < Tri.Num(); T += 3)
+		{
+			if (!Pos.IsValidIndex(Tri[T]) || !Pos.IsValidIndex(Tri[T + 1]) || !Pos.IsValidIndex(Tri[T + 2])) continue;
+			const FVector A = Pos[Tri[T]], B = Pos[Tri[T + 1]], C = Pos[Tri[T + 2]];
+			if (FVector::Dist(FMath::ClosestPointOnTriangleToPoint(P, A, B, C), P) <= Near) return true;
+			// Moller-Trumbore
+			const FVector E1 = B - A, E2 = C - A, H = FVector::CrossProduct(D, E2);
+			const double Det = FVector::DotProduct(E1, H);
+			if (FMath::Abs(Det) < 1.0e-12) continue;
+			const double F = 1.0 / Det;
+			const FVector S = P - A;
+			const double U = F * FVector::DotProduct(S, H);
+			if (U < 0.0 || U > 1.0) continue;
+			const FVector Q = FVector::CrossProduct(S, E1);
+			const double V = F * FVector::DotProduct(D, Q);
+			if (V < 0.0 || U + V > 1.0) continue;
+			if (F * FVector::DotProduct(E2, Q) > 0.0) ++Crossings;
+		}
+		return (Crossings & 1) != 0;
+	}
+}
+
 void AKamiTwinActor::Build(const FKamiStageData& Stage)
 {
 	ClearComponents();
@@ -150,6 +180,13 @@ void AKamiTwinActor::Build(const FKamiStageData& Stage)
 			L->Intensity = 0.f;
 			L->SetLightColor(P.LightColor, false);
 			L->SourceRadius = P.LightRadius;
+			if (P.LightKelvin > 0.f)
+			{
+				// The lamp's correlated colour temperature (flexo SPEC 0.9.0); inputs:color then stays white.
+				L->bUseTemperature = true;
+				L->Temperature = FMath::Clamp(P.LightKelvin, 1700.f, 12000.f);
+				L->SetLightColor(FLinearColor::White, false);
+			}
 			L->SetCastShadows(true);
 			C = L;
 		}
@@ -169,24 +206,20 @@ void AKamiTwinActor::Build(const FKamiStageData& Stage)
 		RestUsd.Add(P.LocalUsd);
 	}
 	UpdateVisibility();
-	// A lamp's own bulb or emitter, and the small parts its light sits in (a PH5's glare ring), must not shadow it:
-	// what shapes the beam is the shade around it, as in flexo's renders.
-	for (const TObjectPtr<USceneComponent>& LC : PrimComponents)
+	// A part a lamp's light is in (its bulb, a diffuser, the PH5's glare ring) or touches (within 5 mm of its
+	// surface) must not shadow it: the beam is shaped by what is around the light, as in flexo's renders. Inside is
+	// ray parity on the part's own triangles, whatever its size; a shade around the light is not inside its shell.
+	for (int32 LI = 0; LI < PrimComponents.Num(); ++LI)
 	{
-		const UPointLightComponent* L = Cast<UPointLightComponent>(LC.Get());
+		const UPointLightComponent* L = Cast<UPointLightComponent>(PrimComponents[LI].Get());
 		if (!L) continue;
 		const FVector At = L->GetComponentLocation();
-		const FString LightName = L->GetName();
-		const int32 Cut = LightName.Find(TEXT("_light"), ESearchCase::IgnoreCase, ESearchDir::FromEnd);
-		const FString Stem = Cut > 0 ? LightName.Left(Cut) : FString();   // bulb_light2 -> bulb
-		for (const TObjectPtr<USceneComponent>& MC : PrimComponents)
+		for (int32 MI = 0; MI < PrimComponents.Num() && MI < Stage.Prims.Num(); ++MI)
 		{
-			UProceduralMeshComponent* M = Cast<UProceduralMeshComponent>(MC.Get());
-			if (!M) continue;
-			const FBox B = M->Bounds.GetBox();
-			const bool bAround = B.IsInsideOrOn(At) && B.GetSize().GetMax() < 25.0 * GetActorScale3D().GetMax();
-			const bool bNamed = !Stem.IsEmpty() && M->GetName().StartsWith(Stem);
-			if (bAround || bNamed) M->SetCastShadow(false);
+			UProceduralMeshComponent* M = Cast<UProceduralMeshComponent>(PrimComponents[MI].Get());
+			if (!M || !M->Bounds.GetBox().ExpandBy(1.0).IsInsideOrOn(At)) continue;
+			const FKamiPrimData& P = Stage.Prims[MI];
+			if (LightTouches(P.Positions, P.Triangles, M->GetComponentTransform().InverseTransformPosition(At), 0.5)) M->SetCastShadow(false);
 		}
 	}
 }

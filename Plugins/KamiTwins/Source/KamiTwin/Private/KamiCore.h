@@ -55,6 +55,7 @@ struct Effect
 	double nits = 0.0;
 	std::vector<std::string> follow;
 	double scaleBase = 1.0;
+	double lumensPerUnit = 0.0;   ///< light: twin:light:lumens_per_unit on its UsdLux prim (SPEC 0.9.0), 0 if none
 	std::string arrayKey, arrayMesh;
 	std::map<std::string, std::string> shaders;   ///< a material target's shaders by info:id
 	std::vector<std::string> connected;           ///< their inputs fed by a connection

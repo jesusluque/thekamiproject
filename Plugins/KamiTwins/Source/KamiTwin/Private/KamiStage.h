@@ -29,6 +29,7 @@ struct FKamiPrimData
 	bool bLight = false;                ///< a UsdLux light of the object's (not the render studio's under Env)
 	FLinearColor LightColor = FLinearColor::White;   ///< inputs:color, linear
 	float LightRadius = 0.f;            ///< inputs:radius, cm
+	float LightKelvin = 0.f;            ///< twin:light:kelvin (SPEC 0.9.0), 0: inputs:color only
 	float LightCone = 0.f;              ///< inputs:shaping:cone:angle, degrees (0: none, a point light)
 	// A mesh, un-indexed: three corners a triangle.
 	TArray<FVector> Positions;

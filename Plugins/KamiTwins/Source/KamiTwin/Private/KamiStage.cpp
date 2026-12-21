@@ -278,6 +278,12 @@ namespace
 				if (const UsdAttribute A = Prim.GetAttribute(TfToken("inputs:shaping:cone:angle"))) A.Get(&Cone, UsdTimeCode::Default());
 				P.LightRadius = float(Radius * K);
 				P.LightCone = Cone;
+				VtValue Kelvin;
+				if (const UsdAttribute A = Prim.GetAttribute(TfToken("twin:light:kelvin")); A && A.Get(&Kelvin, UsdTimeCode::Default()))
+				{
+					if (Kelvin.IsHolding<float>()) P.LightKelvin = Kelvin.UncheckedGet<float>();
+					else if (Kelvin.IsHolding<double>()) P.LightKelvin = float(Kelvin.UncheckedGet<double>());
+				}
 			}
 			if (IsMesh)
 			{
