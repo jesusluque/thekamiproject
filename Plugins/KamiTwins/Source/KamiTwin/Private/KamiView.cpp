@@ -197,6 +197,7 @@ void KamiView::EnsureStudio(UWorld* World)
 		C->SetCastShadows(bShadows);
 		// The key is the one directional light for forward shading, fog and translucency (no "competing" warning).
 		C->ForwardShadingPriority = Priority;
+		C->MarkRenderStateDirty();
 	};
 	Light(TEXT("KamiStudioKey"), 16.f, FRotator(-45.f, -60.f, 0.f), true, 1);
 	Light(TEXT("KamiStudioFill"), 5.f, FRotator(-20.f, 150.f, 0.f), false, 0);

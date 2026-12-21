@@ -3,11 +3,13 @@
 # editor_setup (Kami console, the clock selected in Details and framed), lines typed into the Kami console, and
 # editor_capture (the whole editor window drawn by Slate) for every frame. Then ffmpeg joins the frames.
 #   powershell -ExecutionPolicy Bypass -File run_editor.ps1 [-Probe] [-Engine ...] [-Ffmpeg ...] [-NoBuild]
-# -Probe: only the setup and one capture (editor_probe.png), to see that Slate draws the editor offscreen.
+# -Probe: plays neon_editor_probe.jsonl (setup, editor_inspect, a few captures with show flags) and keeps every
+#   picture as probe_<n>.png and every text answer in neon_editor_answers.txt; no video.
+# -Requests <file.jsonl>: another sequence.
 # Out: neon_clock_editor_ue58.mp4 (12 fps), frames_editor\, neon_editor_answers.txt. Installs nothing.
 param([string]$Engine = "C:\Program Files\Epic Games\UE_5.8",
       [string]$Ffmpeg = "C:\splat2mesh\.venv\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v9.0.2.exe",
-      [switch]$Probe, [switch]$NoBuild, [int]$Port = 8792, [int]$StartMinutes = 60)
+      [switch]$Probe, [switch]$NoBuild, [string]$Requests = "", [int]$Port = 8792, [int]$StartMinutes = 60)
 $ErrorActionPreference = "Stop"; $Here = $PSScriptRoot
 $Project = "$Here\KamiTest\KamiTest.uproject"
 if (-not $NoBuild) {
@@ -36,18 +38,19 @@ try {
   if (-not $up) { throw "the MCP server never came up (see KamiTest\Saved\Logs\neon_editor.log)" }
   # The editor answers before its first level and shaders are ready: wait until the editor world holds the clock.
   Start-Sleep 20
-  foreach ($line in Get-Content "$Here\neon_editor.jsonl") {
+  $seq = if ($Requests) { $Requests } elseif ($Probe) { "$Here\neon_editor_probe.jsonl" } else { "$Here\neon_editor.jsonl" }
+  foreach ($line in Get-Content $seq) {
     if (-not $line.Trim()) { continue }
     $text = Send $line
     $m = $text | ConvertFrom-Json
     $img = @($m.result.content | ? { $_.type -eq "image" })
     if ($img.Count) {
-      $name = if ($Probe) { "$Here\editor_probe.png" } else { "{0}\f{1:d5}.png" -f $frames, $k }
+      $name = if ($Probe) { "$Here\probe_$k.png" } else { "{0}\f{1:d5}.png" -f $frames, $k }
       [IO.File]::WriteAllBytes($name, [Convert]::FromBase64String($img[0].data)); $k++
-      if ($Probe) { "== probe: $name"; break }
+      if ($Probe) { "== $name  " + (@($m.result.content | ? { $_.type -eq "text" })[0].text) }
       if ($k % 24 -eq 0) { "frame $k" }
     } else {
-      Add-Content $log $text.Substring(0, [Math]::Min(800, $text.Length))
+      Add-Content $log $(if ($Probe) { $text } else { $text.Substring(0, [Math]::Min(800, $text.Length)) })
       if ($m.error -or $m.result.isError) { "!! " + $text.Substring(0, [Math]::Min(400, $text.Length)) }
     }
   }

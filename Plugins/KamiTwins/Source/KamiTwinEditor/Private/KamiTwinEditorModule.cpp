@@ -11,6 +11,9 @@
 #include "AssetCompilingManager.h"
 #include "DesktopPlatformModule.h"
 #include "ShaderCompiler.h"
+#include "Components/PrimitiveComponent.h"
+#include "Materials/MaterialInterface.h"
+#include "Materials/Material.h"
 #include "Dom/JsonObject.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "EngineUtils.h"
@@ -336,6 +339,8 @@ FString EditorSetup(const FString& ArgsJson, FString& Error)
 		Where = FString::Printf(TEXT("camera at %s looking %s, object at %s"), *C->GetViewLocation().ToString(), *C->GetViewRotation().ToString(), *Origin.ToString());
 	}
 	S->bLive = false;
+	// No engine on-screen messages over the viewport (e.g. the directional light notice).
+	GAreScreenMessagesEnabled = false;
 	RefreshDetails();
 	RedrawViewports();
 	return Answer({TextItem(FString::Printf(TEXT("editor %dx%d, %s selected, Kami console %s; %s"), W, H, *Id,
@@ -356,6 +361,30 @@ FString EditorConsole(const FString& ArgsJson, FString& Error)
 	if (!C.IsValid()) { Error = TEXT("the Kami console could not be opened"); return FString(); }
 	const FString Out = C->RunLine(Text);
 	RefreshDetails();
+	return Answer({TextItem(Out)});
+}
+
+FString EditorInspect(const FString& ArgsJson, FString& Error)
+{
+	const TSharedPtr<FJsonObject> A = ParseArgs(ArgsJson);
+	UKamiTwinSubsystem* S = Twins();
+	FString Id;
+	if (S && !A->TryGetStringField(TEXT("object"), Id) && S->TwinIds().Num()) Id = S->TwinIds()[0];
+	AKamiTwinActor* Actor = S ? S->ActorOf(Id) : nullptr;
+	if (!Actor) { Error = TEXT("no twin '") + Id + TEXT("'"); return FString(); }
+	TArray<UPrimitiveComponent*> Parts;
+	Actor->GetComponents<UPrimitiveComponent>(Parts);
+	FString Out = FString::Printf(TEXT("%s: %d parts\n"), *Id, Parts.Num());
+	for (UPrimitiveComponent* P : Parts)
+	{
+		UMaterialInterface* M = P->GetNumMaterials() ? P->GetMaterial(0) : nullptr;
+		const UMaterial* Base = M ? M->GetMaterial() : nullptr;
+		const FBoxSphereBounds B = P->Bounds;
+		Out += FString::Printf(TEXT("%s visible=%d hiddenInGame=%d material=%s base=%s blend=%d sort=%d center=%s extent=%s\n"),
+			*P->GetName(), P->IsVisible() ? 1 : 0, P->bHiddenInGame ? 1 : 0, M ? *M->GetName() : TEXT("-"),
+			Base ? *Base->GetName() : TEXT("-"), M ? int32(M->GetBlendMode()) : -1, P->TranslucencySortPriority,
+			*B.Origin.ToCompactString(), *B.BoxExtent.ToCompactString());
+	}
 	return Answer({TextItem(Out)});
 }
 
@@ -381,6 +410,23 @@ FString EditorCapture(const FString& ArgsJson, FString& Error)
 	if (!Root.IsValid()) { Error = TEXT("no editor window"); return FString(); }
 	bool bGamma = true;
 	A->TryGetBoolField(TEXT("gamma"), bGamma);
+	// showflags: "Translucency=0,LensFlares=0,Bloom=1" (engine show flag names), kept by the viewports afterwards.
+	FString Flags, FlagNote;
+	if (A->TryGetStringField(TEXT("showflags"), Flags) && GEditor)
+	{
+		TArray<FString> Items;
+		Flags.ParseIntoArray(Items, TEXT(","));
+		for (const FString& Item : Items)
+		{
+			FString Name, Value;
+			if (!Item.Split(TEXT("="), &Name, &Value)) { Name = Item; Value = TEXT("1"); }
+			const int32 Index = FEngineShowFlags::FindIndexByName(*Name.TrimStartAndEnd());
+			if (Index == INDEX_NONE) { FlagNote += TEXT(" unknown flag ") + Name; continue; }
+			for (FLevelEditorViewportClient* C : GEditor->GetLevelViewportClients())
+				if (C) C->EngineShowFlags.SetSingleFlag(uint32(Index), Value.TrimStartAndEnd() != TEXT("0"));
+			FlagNote += TEXT(" ") + Name.TrimStartAndEnd() + TEXT("=") + Value.TrimStartAndEnd();
+		}
+	}
 	RefreshDetails();
 	RedrawViewports();
 	const FVector2D Size = Root->GetSizeInScreen();
@@ -413,7 +459,7 @@ FString EditorCapture(const FString& ArgsJson, FString& Error)
 	Img->SetStringField(TEXT("type"), TEXT("image"));
 	Img->SetStringField(TEXT("data"), FBase64::Encode(Encoded.GetData(), uint32(Encoded.Num())));
 	Img->SetStringField(TEXT("mimeType"), TEXT("image/png"));
-	return Answer({MakeShared<FJsonValueObject>(Img), TextItem(FString::Printf(TEXT("editor window %dx%d"), W, H))});
+	return Answer({MakeShared<FJsonValueObject>(Img), TextItem(FString::Printf(TEXT("editor window %dx%d%s"), W, H, *FlagNote))});
 }
 }
 
@@ -434,12 +480,14 @@ public:
 		KamiMcpTools::Add(TEXT("editor_console"), TEXT("Type a line into the Kami console and run it there (it shows in the console's log): 'neon_clock_kami: set rate 120', 'wait 2', 'neon_clock_kami.get_state {}'."),
 			TEXT("{\"type\":\"object\",\"properties\":{\"line\":{\"type\":\"string\"}},\"required\":[\"line\"]}"), &EditorConsole);
 		KamiMcpTools::Add(TEXT("editor_capture"), TEXT("A PNG of the editor's main window as Slate draws it (viewport, panels, the Kami console), at the window's size. Works under -RenderOffscreen."),
-			TEXT("{\"type\":\"object\",\"properties\":{\"gamma\":{\"type\":\"boolean\",\"default\":true}}}"), &EditorCapture);
+			TEXT("{\"type\":\"object\",\"properties\":{\"gamma\":{\"type\":\"boolean\",\"default\":true},\"showflags\":{\"type\":\"string\",\"description\":\"e.g. Translucency=0,LensFlares=0\"}}}"), &EditorCapture);
+		KamiMcpTools::Add(TEXT("editor_inspect"), TEXT("Every drawn part of a twin in the editor world: visible, material, its base material and blend mode, bounds."),
+			TEXT("{\"type\":\"object\",\"properties\":{\"object\":{\"type\":\"string\"}}}"), &EditorInspect);
 	}
 
 	virtual void ShutdownModule() override
 	{
-		for (const TCHAR* N : {TEXT("editor_setup"), TEXT("editor_console"), TEXT("editor_capture")}) KamiMcpTools::Remove(N);
+		for (const TCHAR* N : {TEXT("editor_setup"), TEXT("editor_console"), TEXT("editor_capture"), TEXT("editor_inspect")}) KamiMcpTools::Remove(N);
 		if (UObjectInitialized())
 		{
 			UToolMenus::UnRegisterStartupCallback(this);
