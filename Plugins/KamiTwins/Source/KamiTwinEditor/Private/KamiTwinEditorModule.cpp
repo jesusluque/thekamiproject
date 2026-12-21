@@ -4,7 +4,25 @@
 //   ph5: switch on, +2 wait          (kami's script, run_script)
 //   ph5.get_state {}                 (one of the twin's MCP tools, JSON arguments)
 //   wait 3                           (advance the clock)
+// And three MCP tools on the plugin's server, to show the editor at work without a screen (-RenderOffscreen):
+//   editor_setup    the Kami console beside the viewport, a twin selected (its Details) and framed
+//   editor_console  a line typed into the Kami console and run there
+//   editor_capture  the editor's main window as it is drawn (Slate), with the Kami console over it, as a PNG
 #include "DesktopPlatformModule.h"
+#include "Dom/JsonObject.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "EngineUtils.h"
+#include "IImageWrapper.h"
+#include "IImageWrapperModule.h"
+#include "KamiMcpTools.h"
+#include "Misc/Base64.h"
+#include "RenderingThread.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "Serialization/JsonWriter.h"
+#include "Slate/WidgetRenderer.h"
+#include "TextureResource.h"
+#include "Widgets/SWindow.h"
 #include "Editor.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Framework/Docking/TabManager.h"
@@ -83,6 +101,7 @@ public:
 
 	void Construct(const FArguments&)
 	{
+		GConsole = SharedThis(this);
 		ChildSlot
 		[
 			SNew(SVerticalBox)
@@ -128,6 +147,16 @@ public:
 		];
 	}
 
+	/** Types a line into the box and runs it, as a person would; returns what the console printed. */
+	FString RunLine(const FString& Text)
+	{
+		Line->SetText(FText::FromString(Text));
+		Run();
+		return Last;
+	}
+
+	static TWeakPtr<SKamiConsole> GConsole;
+
 private:
 	void Run()
 	{
@@ -137,14 +166,241 @@ private:
 		const TArray<FString> Ids = S->TwinIds();
 		FString Result;
 		const bool bOk = S->SceneLine(Ids.Num() ? Ids[0] : FString(), Text, 0.0, Result);
-		Log = FString::Printf(TEXT("> %s\n%s%s\n\n"), *Text, bOk ? TEXT("") : TEXT("error: "), *Result) + Log;
+		Last = FString::Printf(TEXT("%s%s"), bOk ? TEXT("") : TEXT("error: "), *Result);
+		Log = FString::Printf(TEXT("> %s\n%s\n\n"), *Text, *Last) + Log;
 		Output->SetText(FText::FromString(Log.Left(64 * 1024)));
 	}
 
 	TSharedPtr<SEditableTextBox> Line;
 	TSharedPtr<SMultiLineEditableTextBox> Output;
-	FString Log;
+	FString Log, Last;
 };
+
+TWeakPtr<SKamiConsole> SKamiConsole::GConsole;
+
+// ---- MCP tools for the editor -------------------------------------------------------------------------------------
+
+TSharedPtr<FJsonObject> ParseArgs(const FString& Text)
+{
+	TSharedPtr<FJsonObject> O;
+	const TSharedRef<TJsonReader<>> R = TJsonReaderFactory<>::Create(Text);
+	if (!FJsonSerializer::Deserialize(R, O) || !O.IsValid()) O = MakeShared<FJsonObject>();
+	return O;
+}
+
+FString Answer(const TArray<TSharedPtr<FJsonValue>>& Content)
+{
+	TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+	O->SetArrayField(TEXT("content"), Content);
+	FString Out;
+	const TSharedRef<TJsonWriter<>> W = TJsonWriterFactory<>::Create(&Out);
+	FJsonSerializer::Serialize(O, W);
+	return Out;
+}
+
+TSharedPtr<FJsonValue> TextItem(const FString& Text)
+{
+	TSharedRef<FJsonObject> I = MakeShared<FJsonObject>();
+	I->SetStringField(TEXT("type"), TEXT("text"));
+	I->SetStringField(TEXT("text"), Text);
+	return MakeShared<FJsonValueObject>(I);
+}
+
+FString Shown(const TSharedPtr<FJsonValue>& V)
+{
+	if (!V.IsValid()) return FString();
+	if (V->Type == EJson::Number) return FString::SanitizeFloat(V->AsNumber());
+	if (V->Type == EJson::Boolean) return V->AsBool() ? TEXT("on") : TEXT("off");
+	if (V->Type == EJson::String) return V->AsString();
+	if (V->Type == EJson::Object)
+	{
+		const TSharedPtr<FJsonObject> O = V->AsObject();
+		if (O->HasField(TEXT("value")))
+		{
+			FString Unit;
+			O->TryGetStringField(TEXT("unit"), Unit);
+			return (Shown(O->TryGetField(TEXT("value"))) + TEXT(" ") + Unit).TrimEnd();
+		}
+	}
+	FString Out;
+	const TSharedRef<TJsonWriter<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>> W = TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&Out);
+	FJsonSerializer::Serialize(V, FString(), W);
+	return Out;
+}
+
+/** Each twin's Details "Kami|Now" fields from its get_state. */
+void RefreshDetails()
+{
+	UKamiTwinSubsystem* S = Twins();
+	if (!S) return;
+	for (const FString& Id : S->TwinIds())
+	{
+		AKamiTwinActor* A = S->ActorOf(Id);
+		FString Out;
+		if (!A || !S->Call(TEXT("tool"), FString::Printf(TEXT("{\"object\":\"%s\",\"name\":\"get_state\",\"arguments\":{}}"), *Id), Out)) continue;
+		const TSharedPtr<FJsonObject> G = ParseArgs(Out);
+		double T = 0.0;
+		if (G->TryGetNumberField(TEXT("t"), T)) A->Time = float(T);
+		const TSharedPtr<FJsonValue> R = G->TryGetField(TEXT("readout"));
+		if (R.IsValid() && R->Type == EJson::Array)
+		{
+			TArray<FString> Lines;
+			for (const TSharedPtr<FJsonValue>& L : R->AsArray()) Lines.Add(Shown(L));
+			A->Readout = FString::Join(Lines, TEXT("\n"));
+		}
+		else if (R.IsValid()) A->Readout = Shown(R);
+		const auto Fill = [&G](const TCHAR* Field, TMap<FString, FString>& To) {
+			const TSharedPtr<FJsonObject>* O = nullptr;
+			if (!G->TryGetObjectField(Field, O) || !O) return;
+			To.Reset();
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& P : (*O)->Values) To.Add(P.Key, Shown(P.Value));
+		};
+		Fill(TEXT("controls"), A->Controls);
+		Fill(TEXT("states"), A->States);
+	}
+}
+
+void RedrawViewports()
+{
+	if (!GEditor) return;
+	for (FLevelEditorViewportClient* C : GEditor->GetLevelViewportClients())
+	{
+		if (!C) continue;
+		C->SetRealtime(true);
+		C->Invalidate();
+		if (C->Viewport) C->Viewport->Draw();
+	}
+	FlushRenderingCommands();
+}
+
+TSharedPtr<SWindow> ConsoleWindow()
+{
+	const TSharedPtr<SKamiConsole> C = SKamiConsole::GConsole.Pin();
+	return C.IsValid() ? FSlateApplication::Get().FindWidgetWindow(C.ToSharedRef()) : nullptr;
+}
+
+FString EditorSetup(const FString& ArgsJson, FString& Error)
+{
+	const TSharedPtr<FJsonObject> A = ParseArgs(ArgsJson);
+	UKamiTwinSubsystem* S = Twins();
+	if (!S || !GEditor) { Error = TEXT("no editor world"); return FString(); }
+	FString Id;
+	if (!A->TryGetStringField(TEXT("object"), Id) && S->TwinIds().Num()) Id = S->TwinIds()[0];
+	AKamiTwinActor* Actor = S->ActorOf(Id);
+	if (!Actor) { Error = TEXT("no twin '") + Id + TEXT("' in the editor world (select_object first)"); return FString(); }
+	const int32 W = A->HasField(TEXT("width")) ? int32(A->GetNumberField(TEXT("width"))) : 1920;
+	const int32 H = A->HasField(TEXT("height")) ? int32(A->GetNumberField(TEXT("height"))) : 1080;
+
+	const TSharedPtr<SWindow> Root = FGlobalTabmanager::Get()->GetRootWindow();
+	if (Root.IsValid())
+	{
+		Root->MoveWindowTo(FVector2D(0, 0));
+		Root->Resize(FVector2D(W, H));
+	}
+	FGlobalTabmanager::Get()->TryInvokeTab(ConsoleTab);
+	if (const TSharedPtr<SWindow> Win = ConsoleWindow(); Win.IsValid() && Win != Root)
+	{
+		Win->Resize(FVector2D(W * 0.32, H * 0.36));
+		Win->MoveWindowTo(FVector2D(W * 0.015, H * 0.6));
+	}
+
+	GEditor->SelectNone(false, true);
+	GEditor->SelectActor(Actor, true, true, true);
+	GEditor->NoteSelectionChange();
+
+	// The twin's front (+y in Unreal) towards the camera, a little from the left and above.
+	FVector Origin, Extent;
+	Actor->GetActorBounds(false, Origin, Extent, true);
+	const double Radius = FMath::Max(Extent.Size(), 5.0);
+	double Distance = 2.4;
+	A->TryGetNumberField(TEXT("distance"), Distance);
+	const FVector Dir = FVector(-0.25, 1.0, 0.15).GetSafeNormal();
+	for (FLevelEditorViewportClient* C : GEditor->GetLevelViewportClients())
+	{
+		if (!C || !C->IsPerspective()) continue;
+		C->SetViewLocation(Origin + Dir * Radius * Distance);
+		C->SetViewRotation((-Dir).Rotation());
+	}
+	S->bLive = false;
+	RefreshDetails();
+	RedrawViewports();
+	return Answer({TextItem(FString::Printf(TEXT("editor %dx%d, %s selected, Kami console %s"), W, H, *Id,
+		ConsoleWindow().IsValid() ? TEXT("open") : TEXT("not found")))});
+}
+
+FString EditorConsole(const FString& ArgsJson, FString& Error)
+{
+	const TSharedPtr<FJsonObject> A = ParseArgs(ArgsJson);
+	FString Text;
+	if (!A->TryGetStringField(TEXT("line"), Text) || Text.IsEmpty()) { Error = TEXT("line is required"); return FString(); }
+	TSharedPtr<SKamiConsole> C = SKamiConsole::GConsole.Pin();
+	if (!C.IsValid())
+	{
+		FGlobalTabmanager::Get()->TryInvokeTab(ConsoleTab);
+		C = SKamiConsole::GConsole.Pin();
+	}
+	if (!C.IsValid()) { Error = TEXT("the Kami console could not be opened"); return FString(); }
+	const FString Out = C->RunLine(Text);
+	RefreshDetails();
+	return Answer({TextItem(Out)});
+}
+
+bool DrawWindow(const TSharedRef<SWindow>& Window, int32 W, int32 H, bool bGamma, TArray<FColor>& Pixels)
+{
+	UTextureRenderTarget2D* Target = NewObject<UTextureRenderTarget2D>();
+	Target->ClearColor = FLinearColor::Black;
+	Target->InitCustomFormat(W, H, PF_B8G8R8A8, !bGamma);
+	Target->UpdateResourceImmediate(true);
+	FWidgetRenderer Renderer(bGamma, true);
+	Renderer.DrawWindow(Target, Window->GetHittestGrid(), Window, 1.f, FVector2D(W, H), 0.f);
+	FlushRenderingCommands();
+	FTextureRenderTargetResource* R = Target->GameThread_GetRenderTargetResource();
+	const bool bOk = R && R->ReadPixels(Pixels) && Pixels.Num() == W * H;
+	Target->MarkAsGarbage();
+	return bOk;
+}
+
+FString EditorCapture(const FString& ArgsJson, FString& Error)
+{
+	const TSharedPtr<FJsonObject> A = ParseArgs(ArgsJson);
+	const TSharedPtr<SWindow> Root = FGlobalTabmanager::Get()->GetRootWindow();
+	if (!Root.IsValid()) { Error = TEXT("no editor window"); return FString(); }
+	bool bGamma = true;
+	A->TryGetBoolField(TEXT("gamma"), bGamma);
+	RefreshDetails();
+	RedrawViewports();
+	const FVector2D Size = Root->GetSizeInScreen();
+	const int32 W = FMath::Max(64, int32(Size.X)), H = FMath::Max(64, int32(Size.Y));
+	TArray<FColor> Pixels;
+	if (!DrawWindow(Root.ToSharedRef(), W, H, bGamma, Pixels)) { Error = TEXT("the editor window could not be drawn"); return FString(); }
+	// The Kami console's own window, pasted where it stands over the main one.
+	if (const TSharedPtr<SWindow> Win = ConsoleWindow(); Win.IsValid() && Win != Root)
+	{
+		const FVector2D CS = Win->GetSizeInScreen();
+		const FVector2D At = Win->GetPositionInScreen() - Root->GetPositionInScreen();
+		const int32 CW = FMath::Max(16, int32(CS.X)), CH = FMath::Max(16, int32(CS.Y));
+		TArray<FColor> Sub;
+		if (DrawWindow(Win.ToSharedRef(), CW, CH, bGamma, Sub))
+		{
+			for (int32 Y = 0; Y < CH; ++Y)
+				for (int32 X = 0; X < CW; ++X)
+				{
+					const int32 TX = int32(At.X) + X, TY = int32(At.Y) + Y;
+					if (TX >= 0 && TY >= 0 && TX < W && TY < H) Pixels[TY * W + TX] = Sub[Y * CW + X];
+				}
+		}
+	}
+	for (FColor& P : Pixels) P.A = 255;
+	IImageWrapperModule& Images = FModuleManager::LoadModuleChecked<IImageWrapperModule>(TEXT("ImageWrapper"));
+	TSharedPtr<IImageWrapper> Writer = Images.CreateImageWrapper(EImageFormat::PNG);
+	Writer->SetRaw(Pixels.GetData(), Pixels.Num() * sizeof(FColor), W, H, ERGBFormat::BGRA, 8);
+	const TArray64<uint8>& Encoded = Writer->GetCompressed();
+	TSharedRef<FJsonObject> Img = MakeShared<FJsonObject>();
+	Img->SetStringField(TEXT("type"), TEXT("image"));
+	Img->SetStringField(TEXT("data"), FBase64::Encode(Encoded.GetData(), uint32(Encoded.Num())));
+	Img->SetStringField(TEXT("mimeType"), TEXT("image/png"));
+	return Answer({MakeShared<FJsonValueObject>(Img), TextItem(FString::Printf(TEXT("editor window %dx%d"), W, H))});
+}
 }
 
 class FKamiTwinEditorModule : public IModuleInterface
@@ -158,10 +414,18 @@ public:
 			.SetDisplayName(LOCTEXT("ConsoleTitle", "Kami console"))
 			.SetMenuType(ETabSpawnerMenuType::Hidden);
 		UToolMenus::RegisterStartupCallback(FSimpleMulticastDelegate::FDelegate::CreateRaw(this, &FKamiTwinEditorModule::Menus));
+		KamiMcpTools::Add(TEXT("editor_setup"), TEXT("The editor ready to be shown: its main window at width x height, the Kami console beside the viewport, a twin selected (Details: Kami|Now) and framed by the viewport camera. The world's clock is held."),
+			TEXT("{\"type\":\"object\",\"properties\":{\"object\":{\"type\":\"string\"},\"width\":{\"type\":\"integer\",\"default\":1920},\"height\":{\"type\":\"integer\",\"default\":1080},\"distance\":{\"type\":\"number\",\"default\":2.4,\"description\":\"camera distance in object radii\"}}}"),
+			&EditorSetup);
+		KamiMcpTools::Add(TEXT("editor_console"), TEXT("Type a line into the Kami console and run it there (it shows in the console's log): 'neon_clock_kami: set rate 120', 'wait 2', 'neon_clock_kami.get_state {}'."),
+			TEXT("{\"type\":\"object\",\"properties\":{\"line\":{\"type\":\"string\"}},\"required\":[\"line\"]}"), &EditorConsole);
+		KamiMcpTools::Add(TEXT("editor_capture"), TEXT("A PNG of the editor's main window as Slate draws it (viewport, panels, the Kami console), at the window's size. Works under -RenderOffscreen."),
+			TEXT("{\"type\":\"object\",\"properties\":{\"gamma\":{\"type\":\"boolean\",\"default\":true}}}"), &EditorCapture);
 	}
 
 	virtual void ShutdownModule() override
 	{
+		for (const TCHAR* N : {TEXT("editor_setup"), TEXT("editor_console"), TEXT("editor_capture")}) KamiMcpTools::Remove(N);
 		if (UObjectInitialized())
 		{
 			UToolMenus::UnRegisterStartupCallback(this);

@@ -37,7 +37,23 @@ public:
 
 	/** Multiplies what an emissive effect writes (a twin's lamps and screens are in its own units). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kami")
-	float EmissiveScale = 20.f;
+	float EmissiveScale = 3.f;
+
+	/** The twin as it is now, for the Details panel (refreshed by the editor): its clock in seconds. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami|Now")
+	float Time = 0.f;
+
+	/** What a person would see now (the twin's readout sentences). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami|Now", meta = (MultiLine = true))
+	FString Readout;
+
+	/** Each control's position. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami|Now")
+	TMap<FString, FString> Controls;
+
+	/** Each state: value and unit. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami|Now")
+	TMap<FString, FString> States;
 
 	/** Opens Package (again). */
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "Kami")

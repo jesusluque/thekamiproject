@@ -1,5 +1,6 @@
 // Copyright (c) 2026 jesus luque.
 #include "KamiMcpServer.h"
+#include "KamiMcpTools.h"
 #include "KamiCore.h"
 #include "KamiTwinModule.h"
 #include "KamiTwinActor.h"
@@ -27,6 +28,17 @@ using json = nlohmann::json;
 
 namespace
 {
+struct FExtraTool
+{
+	FString Description, Schema;
+	KamiMcpTools::FHandler Handler;
+};
+TMap<FString, FExtraTool>& ExtraTools()
+{
+	static TMap<FString, FExtraTool> Tools;
+	return Tools;
+}
+
 	struct FInputError
 	{
 		std::string Message;
@@ -199,6 +211,12 @@ namespace
 				{{"scene", {{"type", "object"}}}, {"path", {{"type", "string"}, {"description", "a scene .json file instead of `scene`"}}}, {"clear", {{"type", "boolean"}, {"default", true}, {"description", "take the objects already in the world out first"}}}}),
 			T("live", "The world's clock: live (follows the wall clock, times speed) or held (moves only by advance and actions).", {{"on", {{"type", "boolean"}}}, {"speed", {{"type", "number"}, {"minimum", 0}, {"maximum", 100}}}}),
 		});
+		for (const TPair<FString, FExtraTool>& E : ExtraTools())
+		{
+			json Schema = json::parse(Utf8(E.Value.Schema), nullptr, false);
+			if (Schema.is_discarded() || !Schema.is_object()) Schema = {{"type", "object"}};
+			Tools.push_back({{"name", Utf8(E.Key)}, {"description", Utf8(E.Value.Description)}, {"inputSchema", Schema}});
+		}
 		const char* Compat[][2] = {{"toggle_on", "Switch the object on (generic action, AI2-THOR ToggleObjectOn / OmniGibson ToggledOn), mapped onto its real controls."},
 			{"toggle_off", "Switch the object off (generic action, ToggleObjectOff), mapped onto its real controls."},
 			{"open", "Open its lid / door / drawer to `openness` 0..1 (generic action, OpenObject)."},
@@ -321,6 +339,15 @@ namespace
 
 	json CallTool(const std::string& Name, const json& A)
 	{
+		if (const FExtraTool* E = ExtraTools().Find(Tstr(Name)))
+		{
+			FString Error;
+			const FString Out = E->Handler(Tstr(A.dump()), Error);
+			if (!Error.IsEmpty()) throw FInputError{Utf8(Error)};
+			json R = json::parse(Utf8(Out), nullptr, false);
+			if (R.is_discarded()) throw std::runtime_error("tool '" + Name + "' answered no JSON");
+			return R;
+		}
 		UKamiTwinSubsystem* S = Twins();
 		if (Name == "list_objects")
 		{
@@ -582,4 +609,14 @@ void FKamiMcpServer::Stop()
 		GRouter->UnbindRoute(GGetRoute);
 	}
 	GRouter.Reset();
+}
+
+void KamiMcpTools::Add(const FString& Name, const FString& Description, const FString& InputSchemaJson, FHandler Handler)
+{
+	ExtraTools().Add(Name, FExtraTool{Description, InputSchemaJson, MoveTemp(Handler)});
+}
+
+void KamiMcpTools::Remove(const FString& Name)
+{
+	ExtraTools().Remove(Name);
 }
