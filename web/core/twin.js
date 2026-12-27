@@ -76,6 +76,67 @@ function bodyMatrices(B, jv) {
 }
 
 // what a colorway variant may change on a material (UsdPreviewSurface / OpenPBR inputs as the composer maps them)
+/** A cable's rest centreline (flat, m): its authored tube mesh's ring centres (cableTopology's ring order), resampled
+ *  to M.n nodes by arc length; null when the points don't match the topology. */
+function restNodes(pos, M) {
+  const R = RT.cableRings(M), S = Math.trunc(M.sides), n = Math.trunc(M.n);
+  if (pos.length !== (R * S + 2) * 3) return null;
+  const C = [];
+  for (let k = 0; k < R; k++) {
+    const c = [0, 0, 0];
+    for (let j = 0; j < S; j++) for (let a = 0; a < 3; a++) c[a] += pos[(k * S + j) * 3 + a] / S;
+    C.push(c);
+  }
+  if (M.turns) {                     // a coiled cord: the ring centres run round the helix; one turn's mean is its axis
+    const h = Math.max(1, Math.trunc(M.spt / 2)), A = C.map((_, k) => {
+      const lo = Math.max(0, k - h), hi = Math.min(R - 1, k + h), c = [0, 0, 0];
+      for (let q = lo; q <= hi; q++) for (let a = 0; a < 3; a++) c[a] += C[q][a] / (hi - lo + 1);
+      return c;
+    });
+    C.splice(0, R, ...A);
+  }
+  const L = [0];
+  for (let k = 1; k < R; k++) L.push(L[k - 1] + Math.hypot(C[k][0] - C[k - 1][0], C[k][1] - C[k - 1][1], C[k][2] - C[k - 1][2]));
+  if (!(L[R - 1] > 0)) return null;
+  const xs = [];
+  for (let i = 0, k = 0; i < n; i++) {
+    const s = L[R - 1] * i / (n - 1);
+    while (k < R - 2 && L[k + 1] < s) k++;
+    const u = Math.min(1, Math.max(0, (s - L[k]) / Math.max(L[k + 1] - L[k], 1e-12)));
+    for (let a = 0; a < 3; a++) xs.push(C[k][a] + u * (C[k + 1][a] - C[k][a]));
+  }
+  return xs;
+}
+
+/** Centreline nodes (flat, m, root frame) of a cable kami doesn't simulate. At rest: the authored shape (rest). As its
+ *  clamped ends move off their rest places, a cubic from one end to the other takes over (fully past 30 mm), leaving
+ *  each end along its exit direction and sagging by the slack of a cord of rest length L0 (above the desk, z = 0),
+ *  so the cable stays on the bodies it is fixed to. ends: fab:cable's [{body, pos (mm, rest), dir}]; T: each body's
+ *  displacement from rest (bodyMatrices). */
+function cordNodes(ends, T, rest, L0) {
+  const v = new THREE.Vector3(), P = [], D = [], n = rest.length / 3;
+  let moved = 0;
+  for (const e of ends) {
+    const m = T[e.body] || new THREE.Matrix4(), p0 = new THREE.Vector3(e.pos[0] / 1000, e.pos[1] / 1000, e.pos[2] / 1000);
+    P.push(p0.clone().applyMatrix4(m));
+    moved = Math.max(moved, P[P.length - 1].distanceTo(p0));
+    D.push(v.set(e.dir[0], e.dir[1], e.dir[2]).transformDirection(m).clone());
+  }
+  if (moved < 1e-5) return null;     // at rest: the authored mesh itself
+  const w = Math.min(1, moved / 0.03);
+  const d = P[0].distanceTo(P[1]), sag = 0.5 * Math.sqrt(Math.max(0, L0 * L0 - d * d)), a = Math.min(0.05, 0.25 * Math.max(d, L0));
+  const c0 = P[0].clone().addScaledVector(D[0], a), c1 = P[1].clone().addScaledVector(D[1], a);
+  c0.z -= sag; c1.z -= sag;
+  const xs = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), u = 1 - t, w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+    const q = [P[0], c0, c1, P[1]].reduce((s, p, k) => s.addScaledVector(p, w[k]), new THREE.Vector3());
+    q.z = Math.max(q.z, 0.004);
+    xs.push(rest[3 * i] + w * (q.x - rest[3 * i]), rest[3 * i + 1] + w * (q.y - rest[3 * i + 1]), rest[3 * i + 2] + w * (q.z - rest[3 * i + 2]));
+  }
+  return xs;
+}
+
 const VARIANT_PROPS = ["color", "map", "metalness", "metalnessMap", "roughness", "roughnessMap", "normalMap", "emissive",
   "emissiveMap", "emissiveIntensity", "opacity", "alphaMap", "transmission", "ior", "clearcoat", "clearcoatRoughness",
   "specularIntensity", "specularColor", "sheen", "sheenColor", "sheenRoughness", "thickness", "attenuationColor",
@@ -296,7 +357,13 @@ export class Twin {
       o.geometry = g;
       o.frustumCulled = false;
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.side = THREE.DoubleSide;
-      this.arrFx.push({ e, o, M, last: null });
+      // a cable's two clamped ends (fab:cable on the cable mesh): where kami doesn't simulate the cable, its centreline
+      // is drawn between them, so it stays on the bodies it is fixed to (the WE500's cord on the lifted handset)
+      let ends = null;
+      try { ends = JSON.parse(L.str(e.target, "fab:cable", "") || "null")?.ends || null; } catch { ends = null; }
+      if (!(ends?.length === 2 && ends.every((x) => x.body && x.pos && x.dir))) ends = null;
+      const rest = ends ? restNodes(pos, M) : null;
+      this.arrFx.push({ e, o, M, last: null, ends, rest, pos: ends ? pos.slice() : null });
     }
     // a picture texture on a screen whose uv0 tiles (raster UVs far outside 0..1): show it once over the face (uv1)
     const pics = new Set(B.effects.filter((e) => e.kind === "emissive_texture" && e.target).flatMap((e) => this.mats.get(e.target) || []));
@@ -389,8 +456,16 @@ export class Twin {
         }
       }
     }
+    const T = B.bodies.length ? bodyMatrices(B, jv) : null;
     for (const a of this.arrFx) {        // cable nodes / a drawn line, from the state (twin_runtime cableMesh / polylineMesh)
-      const xs = this.S?.[a.e.arr.key];
+      let xs = this.S?.[a.e.arr.key];
+      if ((!xs || !xs.length) && a.ends && a.rest && T) {
+        xs = cordNodes(a.ends, T, a.rest, a.M.L0 || 0.3);
+        if (!xs) {                       // back at rest: the authored points again
+          if (a.last) { a.o.geometry.attributes.position.array.set(a.pos); a.o.geometry.attributes.position.needsUpdate = true; a.o.geometry.computeVertexNormals(); a.last = null; }
+          continue;
+        }
+      }
       if (!xs || !xs.length) continue;
       if (a.last && a.last.length === xs.length) { let same = true; for (let i = 0; i < xs.length; i++) if (a.last[i] !== +xs[i]) { same = false; break; } if (same) continue; }
       a.last = Float64Array.from(xs, Number);
@@ -402,8 +477,7 @@ export class Twin {
       a.o.geometry.computeVertexNormals();
       a.o.geometry.computeBoundingSphere();
     }
-    if (B.bodies.length) {
-      const T = bodyMatrices(B, jv);
+    if (T) {
       for (const b of B.bodies) {
         const o = this.byPath.get(`${B.root}/Bodies/${b}`);
         if (o) { o.matrix.copy(T[b]).multiply(this.rest[b]); o.matrixWorldNeedsUpdate = true; }

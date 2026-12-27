@@ -3,8 +3,10 @@
 // drives the same page headless through window.kami.
 //
 // URL: ?ids=a,b  objects to open · headless  no panel (MCP / films) · w, h  stage size when headless · orbit  film swing
-//      modules=a,b  only these panels · layout=reset  forget the saved layout
+//      modules=a,b  only these panels · layout=reset  forget the saved layout · center=scene|flow  the centre tab
+//      flow=<file>.arch  open one of web/flows' examples in the Flow tab · run=1  and run it in the scene
 //      live=0  no real-time clock (UI) · physics=auto|kinematic|dynamic · hdri=interior|studio|room · bg=1 blur bgi  HDRI background · ao=1 aoi aor  ambient occlusion · env  light intensity
+import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Twin } from "/core/twin.js";
 import { World } from "/core/world.js";
@@ -309,19 +311,22 @@ window.kami = {
   timeline: (from = 0) => world.timeline(from),
   view: () => { stage.place(0.5); app.render(); return true; },
   /** The camera on a fixed view for reviews: azimuth from the front (degrees, + to the right), elevation (degrees),
-   * distance as a multiple of the framing distance; the HUD can be hidden. */
-  camera: (az = 0, el = 20, k = 1, hud = true) => {
+   * distance as a multiple of the framing distance; the HUD can be hidden; up and right move the aimed point by those
+   * fractions of the framing distance (room for a part that will rise or swing out of the rest framing). */
+  camera: (az = 0, el = 20, k = 1, hud = true, up = 0, right = 0) => {
     const a = az * Math.PI / 180, e = el * Math.PI / 180, d = stage.dist * k;
-    stage.camera.position.set(stage.ctr.x + d * Math.cos(e) * Math.sin(a), stage.ctr.y + d * Math.sin(e), stage.ctr.z + d * Math.cos(e) * Math.cos(a));
-    stage.camera.lookAt(stage.ctr);
+    const c = stage.ctr.clone().add(new THREE.Vector3(Math.cos(a), 0, -Math.sin(a)).multiplyScalar(right * stage.dist)).add(new THREE.Vector3(0, up * stage.dist, 0));
+    stage.camera.position.set(c.x + d * Math.cos(e) * Math.sin(a), c.y + d * Math.sin(e), c.z + d * Math.cos(e) * Math.cos(a));
+    stage.camera.lookAt(c);
     const h = document.getElementById("hud"); if (h) h.style.visibility = hud ? "" : "hidden";
     app.render(); return true;
   },
   settings: (o = {}) => app.setView({ ...o }),
 
-  /** Film the history from frame `from`: n = film(); then seek(i) for i < n. focus = an object whose screen the camera closes in on. */
-  film(from = 0, focus = null, focusAt = 0.5) {
-    film = { R: world.timeline(from), focus, focusAt };
+  /** Film the history from frame `from`: n = film(); then seek(i) for i < n. focus = an object whose screen the camera closes in on;
+   *  still = the camera stays where it is (set it first with camera()), with no orbit and no close-up. */
+  film(from = 0, focus = null, focusAt = 0.5, still = false) {
+    film = { R: world.timeline(from), focus, focusAt, still };
     return film.R[[...world.sessions.keys()][0]].T.length;
   },
   seek(i) {
@@ -330,6 +335,7 @@ window.kami = {
     world.t = R[ids[0]].T[i];
     world.paintScreens();
     app.act = caption(R, i);
+    if (film.still) { app.render(); return true; }
     const u = i / Math.max(n - 1, 1), s = film.focus && world.sessions.get(film.focus);
     const close = s?.screen ? stage.closeUp(s.tw.group, s.screen.mats) : null;
     stage.place(u, close ? Math.min(1, Math.max(0, (u - film.focusAt) / 0.12)) : 0, close);
@@ -387,6 +393,14 @@ function point(tool, args = {}) {
 // ------------------------------------------------------------------ start
 const ids = (Q.get("ids") || "").split(",").filter(Boolean);
 for (const id of ids) { try { await app.open(id); } catch { /* shown in the status card */ } }
+const flowQ = Q.get("flow");                 // a link to one of the shipped example flows, opened (and run with run=1)
+if (flowQ && /^[\w.-]+$/.test(flowQ)) {
+  try {
+    await app.flow.open(`web:${flowQ.replace(/\.arch$/, "")}.arch`);
+    if (UI) shell.setCenter("flow");
+    if (Q.get("run") === "1") await app.flow.runFlow();
+  } catch (e) { console.warn(`flow ${flowQ}: ${e.message || e}`); }
+}
 if (UI && !world.sessions.size && shell.center === "scene") app.picker?.openPicker();
 app.emit("world");
 app.render();
