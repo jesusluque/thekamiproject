@@ -318,6 +318,7 @@ window.kami = {
     const c = stage.ctr.clone().add(new THREE.Vector3(Math.cos(a), 0, -Math.sin(a)).multiplyScalar(right * stage.dist)).add(new THREE.Vector3(0, up * stage.dist, 0));
     stage.camera.position.set(c.x + d * Math.cos(e) * Math.sin(a), c.y + d * Math.sin(e), c.z + d * Math.cos(e) * Math.cos(a));
     stage.camera.lookAt(c);
+    if (orbit) { orbit.target.copy(c); orbit.update(); }      // the orbit aims where the camera was put
     const h = document.getElementById("hud"); if (h) h.style.visibility = hud ? "" : "hidden";
     app.render(); return true;
   },
