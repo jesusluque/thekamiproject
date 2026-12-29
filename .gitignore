@@ -1,0 +1,14 @@
+node_modules/
+dist/
+out/
+cache/
+.venv/
+__pycache__/
+*.log
+.DS_Store
+deploy/*/site/
+deploy/*/site.*/
+deploy/*/prev/
+deploy/*/keys*.txt
+deploy/*/todo*.txt
+deploy/*/done*.txt
