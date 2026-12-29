@@ -9,13 +9,17 @@ manejan tanto personas (en un visor web) como agentes de IA (cada objeto es un s
 
 - Web del proyecto: [GitHub Pages](https://jesusluque.github.io/thekamiproject/) (carpeta `docs/`)
 - Especificación: [docs/SPEC.md](docs/SPEC.md)
+- Catálogo de los 322 objetos: [docs/CATALOG.md](docs/CATALOG.md) (generado con `tools/catalog.py`)
+- Escenas de ejemplo ejecutables: [examples/scenes](examples/scenes) (`node kami/bin/kami-scene.mjs <escena>.json`)
 
 | Carpeta | Qué es |
 |---|---|
 | `kami/` | Visor web: three.js lee el USD tal cual y ejecuta la lógica del gemelo en vivo con física MuJoCo (WASM); lo manejan tools MCP y un chat |
 | `kamiUE5/` | El lado Unreal Engine 5 |
 | `deploy/kami/`, `deploy/kamiusd/` | Workers de Cloudflare de kami.lucab.co.uk y kamiusd.lucab.co.uk |
-| `docs/` | Web del proyecto (GitHub Pages) y especificación |
+| `docs/` | Web del proyecto (GitHub Pages), especificación y catálogo |
+| `examples/scenes/` | Escenas portables (objetos, enlaces y guion) con su resultado `.kami.json` |
+| `tools/` | Utilidades del repo (catálogo) |
 
 Los paquetes de los gemelos (USD, texturas, renders) no van en git: están en los buckets privados de R2.
 
@@ -142,7 +146,10 @@ flowchart LR
 - **Ports**: `reference_in_data` (la señal del reloj maestro) y `time_out_data` (la hora que muestra).
 
 Así, el mismo paquete USD que cualquier herramienta abre como un reloj bien modelado, en kami **funciona como el
-reloj de la estación**: se para, espera y salta. Y un agente puede preguntarle la hora, cortarle la línea o adelantarlo
+reloj de la estación**: se para, espera y salta. La escena
+[`swiss_clock_impulse.json`](examples/scenes/swiss_clock_impulse.json) lo pone a las 10:08:50, deja que salte el
+minuto, corta la línea dos minutos (el reloj se queda en las 10:09 con el segundero esperando) y, al restablecerla,
+recupera los impulsos hasta las 10:11. Y un agente puede preguntarle la hora, cortarle la línea o adelantarlo
 por MCP con herramientas que se generan solas desde el USD.
 
 ---

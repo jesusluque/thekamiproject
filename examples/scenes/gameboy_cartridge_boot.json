@@ -1,0 +1,21 @@
+{
+ "about": "Game Boy boots when a Game Pak is inserted: 4 AA cells and the Tobu Tobu Girl cartridge linked by their real connectors; the cartridge is pushed in, the console switched on, the boot ROM scrolls the logo, dings, checks the header at 5.59 s and hands over to the game.",
+ "objects": [
+  {"package": "util_battery_lr6", "position": [-0.10, 0, 0], "yaw": 0},
+  {"package": "gameboy_dmg01", "position": [0.0, 0, 0], "yaw": 0},
+  {"package": "gb_cart_tobu_tobu_girl", "position": [0.0, 0.03, 0.12], "yaw": 0}
+ ],
+ "links": [
+  "util_battery_lr6.power_out_lr6 -> gameboy_dmg01.power_in_lr6",
+  "gb_cart_tobu_tobu_girl.rom_out_gb_cart_edge_32 -> gameboy_dmg01.rom_in_gb_cart_slot_32"
+ ],
+ "script": [
+  "util_battery_lr6: set cells 4",
+  "gb_cart_tobu_tobu_girl: set insert 1 over 1.0",
+  "wait 1.2",
+  "gameboy_dmg01: set power 1",
+  "wait 7",
+  "gameboy_dmg01: press start 0.3",
+  "wait 3"
+ ]
+}

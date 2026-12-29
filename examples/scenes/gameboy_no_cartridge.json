@@ -1,0 +1,6 @@
+{
+ "about": "The same console switched on with no cartridge: the boot ROM scrolls a black box instead of the logo and locks up after the header check.",
+ "objects": [{"package": "gameboy_dmg01", "position": [0, 0, 0], "yaw": 0}],
+ "links": [],
+ "script": ["gameboy_dmg01: set power 1", "wait 7"]
+}

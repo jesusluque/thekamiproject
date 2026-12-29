@@ -1,0 +1,324 @@
+{
+ "scene": "swiss_clock_impulse.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 6.535,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open swiss_railway_clock",
+   "ok": true
+  },
+  {
+   "step": "swiss_railway_clock: set set_h 10",
+   "ok": true,
+   "ms": 6,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "The clock shows 10:08, the second hand at 51.4 s.",
+     "Master clock: 100850.0 (hhmmss.s)."
+    ],
+    "es": [
+     "The clock shows 10:08, the second hand at 51.4 s.",
+     "Master clock: 100850.0 (hhmmss.s)."
+    ]
+   },
+   "t": 0.1
+  },
+  {
+   "step": "swiss_railway_clock: set set_m 8",
+   "ok": true,
+   "ms": 3,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "The clock shows 10:08, the second hand at 51.5 s.",
+     "Master clock: 100850.1 (hhmmss.s)."
+    ],
+    "es": [
+     "The clock shows 10:08, the second hand at 51.5 s.",
+     "Master clock: 100850.1 (hhmmss.s)."
+    ]
+   },
+   "t": 0.2
+  },
+  {
+   "step": "swiss_railway_clock: set set_s 50",
+   "ok": true,
+   "ms": 4,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "The clock shows 10:08, the second hand at 51.6 s.",
+     "Master clock: 100850.2 (hhmmss.s)."
+    ],
+    "es": [
+     "The clock shows 10:08, the second hand at 51.6 s.",
+     "Master clock: 100850.2 (hhmmss.s)."
+    ]
+   },
+   "t": 0.3
+  },
+  {
+   "step": "wait 15",
+   "ok": true,
+   "ms": 48,
+   "frames": 450,
+   "readout": {
+    "en": [
+     "The clock shows 10:09, the second hand at 5.4 s.",
+     "Master clock: 100905.2 (hhmmss.s)."
+    ],
+    "es": [
+     "The clock shows 10:09, the second hand at 5.4 s.",
+     "Master clock: 100905.2 (hhmmss.s)."
+    ]
+   },
+   "t": 15.3
+  },
+  {
+   "step": "swiss_railway_clock: set impulse_on 0",
+   "ok": true,
+   "ms": 2,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "The clock shows 10:09, the second hand at 5.4 s.",
+     "Master clock: 100905.2 (hhmmss.s)."
+    ],
+    "es": [
+     "The clock shows 10:09, the second hand at 5.4 s.",
+     "Master clock: 100905.2 (hhmmss.s)."
+    ]
+   },
+   "t": 15.3
+  },
+  {
+   "step": "swiss_railway_clock: set time_warp 20",
+   "ok": true,
+   "ms": 2,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "The clock shows 10:09, the second hand at 6.5 s.",
+     "Master clock: 100906.3 (hhmmss.s)."
+    ],
+    "es": [
+     "The clock shows 10:09, the second hand at 6.5 s.",
+     "Master clock: 100906.3 (hhmmss.s)."
+    ]
+   },
+   "t": 15.4
+  },
+  {
+   "step": "wait 7",
+   "ok": true,
+   "ms": 18,
+   "frames": 210,
+   "readout": {
+    "en": [
+     "The clock shows 10:09, the second hand at 60.0 s.",
+     "The second hand is stopped at 12, waiting for the minute impulse.",
+     "The hands lag the master clock by 2 min (2 impulses owed).",
+     "Master clock: 101126.3 (hhmmss.s)."
+    ],
+    "es": [
+     "The clock shows 10:09, the second hand at 60.0 s.",
+     "The second hand is stopped at 12, waiting for the minute impulse.",
+     "The hands lag the master clock by 2 min (2 impulses owed).",
+     "Master clock: 101126.3 (hhmmss.s)."
+    ]
+   },
+   "t": 22.4
+  },
+  {
+   "step": "swiss_railway_clock: set impulse_on 1",
+   "ok": true,
+   "ms": 2,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "The clock shows 10:09, the second hand at 60.0 s.",
+     "The second hand is stopped at 12, waiting for the minute impulse.",
+     "The hands lag the master clock by 2 min (2 impulses owed).",
+     "Master clock: 101126.3 (hhmmss.s)."
+    ],
+    "es": [
+     "The clock shows 10:09, the second hand at 60.0 s.",
+     "The second hand is stopped at 12, waiting for the minute impulse.",
+     "The hands lag the master clock by 2 min (2 impulses owed).",
+     "Master clock: 101126.3 (hhmmss.s)."
+    ]
+   },
+   "t": 22.4
+  },
+  {
+   "step": "swiss_railway_clock: set time_warp 1",
+   "ok": true,
+   "ms": 1,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "The clock shows 10:09, the second hand at 0.1 s.",
+     "The hands lag the master clock by 2 min (1 impulses owed).",
+     "Master clock: 101127.3 (hhmmss.s)."
+    ],
+    "es": [
+     "The clock shows 10:09, the second hand at 0.1 s.",
+     "The hands lag the master clock by 2 min (1 impulses owed).",
+     "Master clock: 101127.3 (hhmmss.s)."
+    ]
+   },
+   "t": 22.5
+  },
+  {
+   "step": "wait 5",
+   "ok": true,
+   "ms": 14,
+   "frames": 150,
+   "readout": {
+    "en": [
+     "The clock shows 10:11, the second hand at 5.2 s.",
+     "Master clock: 101132.3 (hhmmss.s)."
+    ],
+    "es": [
+     "The clock shows 10:11, the second hand at 5.2 s.",
+     "Master clock: 101132.3 (hhmmss.s)."
+    ]
+   },
+   "t": 27.5
+  }
+ ],
+ "links": {
+  "links": []
+ },
+ "objects": {
+  "swiss_railway_clock": {
+   "t": 27.5,
+   "readout": {
+    "en": [
+     "The clock shows 10:11, the second hand at 5.2 s.",
+     "Master clock: 101132.3 (hhmmss.s)."
+    ],
+    "es": [
+     "The clock shows 10:11, the second hand at 5.2 s.",
+     "Master clock: 101132.3 (hhmmss.s)."
+    ]
+   },
+   "states": {
+    "hp": {
+     "value": 10,
+     "unit": "h",
+     "desc": "memory of set_h (edge detection)"
+    },
+    "mp": {
+     "value": 8,
+     "unit": "min",
+     "desc": "memory of set_m"
+    },
+    "sp": {
+     "value": 50,
+     "unit": "s",
+     "desc": "memory of set_s"
+    },
+    "resync": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 on the steps where the time is being set"
+    },
+    "boundary": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 on the step where the master clock passes a full minute"
+    },
+    "pulse": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "minute impulse received by the clock on this step"
+    },
+    "owed": {
+     "value": 0,
+     "unit": "impulses",
+     "desc": "minute impulses missed while the line was off (caught up later)"
+    },
+    "catch_t": {
+     "value": 0,
+     "unit": "s",
+     "desc": "timer of the catch-up impulses"
+    },
+    "master_s": {
+     "value": 36692.3999999578,
+     "unit": "s",
+     "desc": "master clock time, seconds since 0:00 / 12:00 (mod 12 h)"
+    },
+    "local_s": {
+     "value": 36692.3999999578,
+     "unit": "s",
+     "desc": "the clock's own (quartz) time base, seconds mod 12 h"
+    },
+    "minutes": {
+     "value": 611,
+     "unit": "min",
+     "desc": "minute steps made by the minute hand (counter)"
+    },
+    "sweep_s": {
+     "value": 5.053166666666723,
+     "unit": "s",
+     "desc": "time since the second hand was released at 12 (own time base)"
+    },
+    "sec_deg": {
+     "value": 31.096410256410604,
+     "unit": "deg",
+     "desc": "second-hand angle from 12, clockwise"
+    },
+    "min_shown": {
+     "value": 610.9999999999983,
+     "unit": "min",
+     "desc": "minute-hand position in minutes (with the ~0.2 s jump)"
+    },
+    "waiting": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "second hand stopped at 12 waiting for the impulse"
+    },
+    "shown_h": {
+     "value": 10,
+     "unit": "h",
+     "desc": "time shown: hours (0-11)"
+    },
+    "shown_m": {
+     "value": 11,
+     "unit": "min",
+     "desc": "time shown: minutes"
+    },
+    "shown_s": {
+     "value": 5.182735042735101,
+     "unit": "s",
+     "desc": "time shown by the second hand (s on the dial)"
+    },
+    "master_hms": {
+     "value": 101132.3,
+     "unit": "hhmmss",
+     "desc": "master clock as hhmmss.s (e.g. 101105.0)"
+    },
+    "behind_min": {
+     "value": 0,
+     "unit": "min",
+     "desc": "minutes the hands lag the master clock"
+    },
+    "drift_s": {
+     "value": 0,
+     "unit": "s",
+     "desc": "accumulated rate error of the clock's time base vs the master"
+    },
+    "glass_vis": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "glass shown in renders"
+    }
+   },
+   "variant": "silver_16sbb"
+  }
+ },
+ "console_errors": []
+}

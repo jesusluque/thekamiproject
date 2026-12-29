@@ -1,0 +1,17 @@
+{
+ "about": "Swiss railway clock: set to 10:08:50; the second hand reaches 12 at 58.5 s, waits for the master clock's minute impulse and the minute hand jumps. Then the impulse line is cut for two minutes (the clock owes 2 impulses) and restored: it catches up one impulse per second.",
+ "objects": [{"package": "swiss_railway_clock", "position": [0, 0, 0], "yaw": 0}],
+ "links": [],
+ "script": [
+  "swiss_railway_clock: set set_h 10",
+  "swiss_railway_clock: set set_m 8",
+  "swiss_railway_clock: set set_s 50",
+  "wait 15",
+  "swiss_railway_clock: set impulse_on 0",
+  "swiss_railway_clock: set time_warp 20",
+  "wait 7",
+  "swiss_railway_clock: set impulse_on 1",
+  "swiss_railway_clock: set time_warp 1",
+  "wait 5"
+ ]
+}

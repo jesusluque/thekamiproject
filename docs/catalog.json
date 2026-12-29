@@ -1,0 +1,6534 @@
+[
+ {
+  "id": "aeron_b",
+  "name": "Herman Miller Aeron Chair (classic), size B",
+  "category": "furniture",
+  "size_mm": [
+   785.7,
+   782.5,
+   1122.4
+  ],
+  "mass_kg": 18.677,
+  "controls": 11,
+  "ports": [
+   "load_mech",
+   "mass_mech",
+   "seat_mech"
+  ],
+  "version": "1.4.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "aeropress",
+  "name": "AeroPress Original coffee press (current polypropylene generation)",
+  "category": "appliance",
+  "size_mm": [
+   107.2,
+   93.9,
+   133.6
+  ],
+  "mass_kg": 0.134,
+  "controls": 11,
+  "ports": [
+   "coffee_fluid",
+   "cup_in_mech",
+   "water_fluid_in"
+  ],
+  "version": "3.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "alessi_9093",
+  "name": "Alessi 9093 kettle (Michael Graves), classic",
+  "category": "appliance",
+  "size_mm": [
+   257.3,
+   220.0,
+   225.0
+  ],
+  "mass_kg": 1.368,
+  "controls": 6,
+  "ports": [
+   "water_fluid"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "alex",
+  "name": "IKEA ALEX drawer unit 36x70 cm, white",
+  "category": "furniture",
+  "size_mm": [
+   360.0,
+   580.0,
+   700.0
+  ],
+  "mass_kg": 26.085,
+  "controls": 5,
+  "ports": [
+   "drawers_mech",
+   "top_mech"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "anglepoise1227",
+  "name": "Anglepoise Original 1227 desk lamp",
+  "category": "lighting (layered physical rig: root + MaterialX looks + UsdPhysics rig + geometry payload)",
+  "size_mm": null,
+  "mass_kg": 3.034,
+  "controls": 8,
+  "ports": [
+   "light_out_optical",
+   "power_in_bs546"
+  ],
+  "version": "2.3.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "anglepoise_type75",
+  "name": "Anglepoise Type 75 desk lamp, Jet Black",
+  "category": "mechanical",
+  "size_mm": [
+   427.1,
+   195.6,
+   520.7
+  ],
+  "mass_kg": 2.59,
+  "controls": 6,
+  "ports": [
+   "cord_probe",
+   "light_out_optical",
+   "mass_mech",
+   "power_in_nema1_15"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "apple_ii",
+  "name": "Apple II (1977)",
+  "category": "electronics",
+  "size_mm": [
+   387.4,
+   451.1,
+   108.0
+  ],
+  "mass_kg": 5.299,
+  "controls": 54,
+  "ports": [
+   "cord_probe",
+   "power_in_nema5_15",
+   "sound_out_acoustic",
+   "video_out_rca"
+  ],
+  "version": "3.3.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "artek_stool60",
+  "name": "Artek Stool 60",
+  "category": "furniture",
+  "size_mm": [
+   384.9,
+   386.0,
+   440.0
+  ],
+  "mass_kg": 2.756,
+  "controls": 4,
+  "ports": [
+   "load_mech",
+   "seat_mech",
+   "stack_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "artemide_tolomeo",
+  "name": "Artemide Tolomeo Tavolo LED (A004800) on the Ø 230 base",
+  "category": "mechanical",
+  "size_mm": [
+   246.7,
+   230.0,
+   1290.0
+  ],
+  "mass_kg": 4.66,
+  "controls": 8,
+  "ports": [
+   "cord_probe",
+   "light_out_optical",
+   "power_in_cee7_16"
+  ],
+  "version": "2.3.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "atari_2600",
+  "name": "Atari Video Computer System (2600) heavy sixer",
+  "category": "electronics",
+  "size_mm": [
+   346.0,
+   232.5,
+   89.0
+  ],
+  "mass_kg": 2.057,
+  "controls": 8,
+  "ports": [
+   "controller_de9_1",
+   "controller_de9_2",
+   "power_in_ts35dc",
+   "rf_out_rca"
+  ],
+  "version": "3.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "atari_cx40",
+  "name": "Atari CX40 joystick",
+  "category": "electronics",
+  "size_mm": [
+   88.9,
+   95.2,
+   114.3
+  ],
+  "mass_kg": 0.181,
+  "controls": 3,
+  "ports": [
+   "joystick_out_de9"
+  ],
+  "version": "2.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "auratone_5c",
+  "name": "Auratone 5C Super Sound Cube",
+  "category": "electronics",
+  "size_mm": [
+   165.0,
+   152.0,
+   165.0
+  ],
+  "mass_kg": 2.969,
+  "controls": 3,
+  "ports": [
+   "sound_out_acoustic",
+   "speaker_in_spk",
+   "terminals_probe"
+  ],
+  "version": "1.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "bahco_8070",
+  "name": "BAHCO 8070 adjustable wrench 6 in / 155 mm",
+  "category": "mechanical",
+  "size_mm": [
+   154.8,
+   44.1,
+   11.6
+  ],
+  "mass_kg": 0.135,
+  "controls": 5,
+  "ports": [
+   "jaws_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ball_mason_jar",
+  "name": "Ball Regular Mouth Quart Mason Jar (62000) with flat lid and band",
+  "category": "appliance",
+  "size_mm": [
+   98.8,
+   97.9,
+   172.5
+  ],
+  "mass_kg": 0.442,
+  "controls": 8,
+  "ports": [
+   "closure_mech",
+   "contents_fluid",
+   "pour_fluid",
+   "sound_out_acoustic",
+   "water_fluid_in",
+   "weight_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "barcelona_chair",
+  "name": "Knoll Barcelona Chair (250LS, stainless, black leather)",
+  "category": "furniture",
+  "size_mm": [
+   749.4,
+   762.2,
+   811.3
+  ],
+  "mass_kg": 23.081,
+  "controls": 2,
+  "ports": [],
+  "version": "1.3.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "bathroom_scale",
+  "name": "Digital glass bathroom scale",
+  "category": "household",
+  "size_mm": [
+   300.0,
+   300.0,
+   19.4
+  ],
+  "mass_kg": 1.603,
+  "controls": 7,
+  "ports": [
+   "input_probe",
+   "load_mech",
+   "power_in_cr2032",
+   "weight_mech"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "beogram_4000",
+  "name": "Bang & Olufsen Beogram 4000 tangential turntable",
+  "category": "electronics",
+  "size_mm": [
+   482.6,
+   368.3,
+   95.3
+  ],
+  "mass_kg": 11.963,
+  "controls": 11,
+  "ports": [
+   "phono_out_din5",
+   "platter_out_mech",
+   "power_in_cee7_16",
+   "record_in_mech"
+  ],
+  "version": "3.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "bertoia_diamond",
+  "name": "Knoll Bertoia Diamond Chair (polished chrome, seat pad)",
+  "category": "furniture",
+  "size_mm": [
+   851.9,
+   711.3,
+   761.1
+  ],
+  "mass_kg": 6.897,
+  "controls": 6,
+  "ports": [
+   "light_in_optical",
+   "load_in_mech",
+   "mass_out_mech",
+   "seat_out_mech",
+   "sitter_in_mech"
+  ],
+  "version": "1.4.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "bestlite_bl1",
+  "name": "Bestlite BL1 table lamp, Chrome / Black Semi Matt (GUBI)",
+  "category": "mechanical",
+  "size_mm": [
+   539.5,
+   210.0,
+   575.2
+  ],
+  "mass_kg": 3.44,
+  "controls": 8,
+  "ports": [
+   "cord_probe",
+   "lamp_out_e27",
+   "light_out_optical",
+   "power_in_cee7_16"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "bic_cristal",
+  "name": "BIC Cristal Original ballpoint pen (medium 1.0, blue)",
+  "category": "mechanical",
+  "size_mm": [
+   149.5,
+   11.3,
+   13.0
+  ],
+  "mass_kg": 0.006,
+  "controls": 7,
+  "ports": [
+   "ink_line_out_data",
+   "tip_mech",
+   "trace_mech"
+  ],
+  "version": "2.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "bike_floor_pump",
+  "name": "Bicycle floor pump",
+  "category": "mechanical",
+  "size_mm": [
+   250.0,
+   156.0,
+   650.0
+  ],
+  "mass_kg": 1.57,
+  "controls": 4,
+  "ports": [
+   "air_out_fluid",
+   "base_mech",
+   "tyre_in_fluid"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "bike_lights_usb",
+  "name": "Bike light set, front + rear (USB)",
+  "category": "transport",
+  "size_mm": [
+   77.5,
+   101.2,
+   27.2
+  ],
+  "mass_kg": 0.131,
+  "controls": 11,
+  "ports": [
+   "light_out_optical",
+   "light_out_optical_2",
+   "mount_in_mech",
+   "mount_in_mech_2",
+   "power_in_usbpwr",
+   "power_in_usbpwr_2",
+   "sink_out_usbpwr",
+   "sink_out_usbpwr_2"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "bodum_chambord8",
+  "name": "Bodum Chambord French press 8 cup 1.0 l (1928-16, chrome)",
+  "category": "appliance",
+  "size_mm": [
+   170.8,
+   105.0,
+   245.0
+  ],
+  "mass_kg": 0.636,
+  "controls": 7,
+  "ports": [
+   "coffee_fluid",
+   "water_fluid_in"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "boss_ds1",
+  "name": "Boss DS-1 Distortion",
+  "category": "electronics",
+  "size_mm": [
+   73.6,
+   129.0,
+   59.0
+  ],
+  "mass_kg": 0.312,
+  "controls": 7,
+  "ports": [
+   "instrument_in_trs635",
+   "instrument_out_trs635",
+   "power_in_6lr61",
+   "power_in_dc"
+  ],
+  "version": "1.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "boston_ks",
+  "name": "Boston Model KS crank pencil sharpener",
+  "category": "mechanical",
+  "size_mm": [
+   87.5,
+   133.4,
+   95.2
+  ],
+  "mass_kg": 0.38,
+  "controls": 10,
+  "ports": [
+   "crank_load_mech",
+   "hand_mech",
+   "pencil_mech",
+   "pencil_out_mech",
+   "shavings_mech"
+  ],
+  "version": "3.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "brabantia_pedal_bin",
+  "name": "Brabantia NewIcon Pedal Bin 30 L, Matt Steel",
+  "category": "appliance",
+  "size_mm": [
+   293.0,
+   379.8,
+   679.0
+  ],
+  "mass_kg": 3.755,
+  "controls": 4,
+  "ports": [
+   "lid_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "braun_ab1",
+  "name": "Braun AB 1 travel alarm clock (black; re-edition BC02X tooling)",
+  "category": "electronics",
+  "size_mm": [
+   57.0,
+   27.6,
+   57.5
+  ],
+  "mass_kg": 0.072,
+  "controls": 9,
+  "ports": [
+   "power_in_lr6",
+   "reference_in_data",
+   "time_out_data"
+  ],
+  "version": "2.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "braun_et66",
+  "name": "Braun ET66 pocket calculator",
+  "category": "electronics",
+  "size_mm": [
+   81.0,
+   16.0,
+   138.0
+  ],
+  "mass_kg": 0.113,
+  "controls": 28,
+  "ports": [
+   "check_in_data",
+   "display_out_data",
+   "power_in_lr44"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "braun_kf20",
+  "name": "Braun KF 20 Aromaster drip coffee maker (type 4 050, yellow-orange, 220 V 750 W, 10 cups)",
+  "category": "appliance",
+  "size_mm": [
+   151.7,
+   155.0,
+   395.0
+  ],
+  "mass_kg": 2.109,
+  "controls": 12,
+  "ports": [
+   "coffee_out_fluid",
+   "cord_probe",
+   "dose_mech",
+   "power_in_cee7_7",
+   "water_fluid_in"
+  ],
+  "version": "2.2.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "braun_sk4",
+  "name": "Braun SK 4 Phonosuper radio-phonograph ('Schneewittchensarg')",
+  "category": "electronics",
+  "size_mm": [
+   583.0,
+   290.0,
+   241.0
+  ],
+  "mass_kg": 11.173,
+  "controls": 12,
+  "ports": [
+   "power_in_cee7_16",
+   "record_in_mech",
+   "sound_out_acoustic"
+  ],
+  "version": "3.3.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "braun_t3",
+  "name": "Braun T 3 pocket transistor radio (transistor 3)",
+  "category": "electronics",
+  "size_mm": [
+   150.8,
+   41.7,
+   83.0
+  ],
+  "mass_kg": 0.504,
+  "controls": 4,
+  "ports": [
+   "power_in_r6",
+   "sound_out_acoustic"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "braun_tp1",
+  "name": "Braun TP 1 phono-transistor combination (T 4 radio + P 1 record player)",
+  "category": "electronics",
+  "size_mm": [
+   235.0,
+   152.9,
+   45.0
+  ],
+  "mass_kg": 1.075,
+  "controls": 11,
+  "ports": [
+   "power_in_r6",
+   "record_in_mech",
+   "sound_out_acoustic"
+  ],
+  "version": "3.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "brompton_m6l",
+  "name": "Brompton M6L (2010, Orange)",
+  "category": "mechanical",
+  "size_mm": [
+   1507.0,
+   569.1,
+   1015.0
+  ],
+  "mass_kg": 11.564,
+  "controls": 18,
+  "ports": [
+   "front_block_mech",
+   "ride_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "bt_speaker_cyl",
+  "name": "Cylindrical Bluetooth speaker with AUX in",
+  "category": "electronics",
+  "size_mm": [
+   175.0,
+   70.0,
+   68.0
+  ],
+  "mass_kg": 0.512,
+  "controls": 15,
+  "ports": [
+   "audio_in_bt",
+   "line_in_trs35",
+   "power_in_usbpwr",
+   "sink_out_usbpwr",
+   "sound_out_acoustic",
+   "status_out_bt"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "butterfly_stool",
+  "name": "Vitra Butterfly Stool (Sori Yanagi)",
+  "category": "furniture",
+  "size_mm": [
+   420.1,
+   310.0,
+   389.9
+  ],
+  "mass_kg": 2.206,
+  "controls": 9,
+  "ports": [
+   "load_mech",
+   "mass_mech",
+   "ply_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "canon_ae1",
+  "name": "Canon AE-1 35 mm SLR camera with FD 50mm f/1.8 S.C. lens",
+  "category": "mechanical",
+  "size_mm": [
+   141.0,
+   47.5,
+   87.0
+  ],
+  "mass_kg": 0.8,
+  "controls": 16,
+  "ports": [
+   "film_in_135",
+   "film_out_data",
+   "hand_mech",
+   "lamp_light_in_optical",
+   "meter_out_data",
+   "power_in_4lr44",
+   "scene_light_in_optical"
+  ],
+  "version": "2.3.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "cash_register_kami",
+  "name": "Mechanical counter register",
+  "category": "mechanical",
+  "size_mm": [
+   368.2,
+   363.8,
+   357.0
+  ],
+  "mass_kg": 38.096,
+  "controls": 42,
+  "ports": [],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "casio_ca53w",
+  "name": "Casio CA-53W calculator watch (module 3208)",
+  "category": "electronics",
+  "size_mm": [
+   34.4,
+   8.2,
+   43.2
+  ],
+  "mass_kg": 0.026,
+  "controls": 18,
+  "ports": [
+   "display_out_data",
+   "power_in_cr2016",
+   "time_out_data"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "casio_dw5600",
+  "name": "Casio G-Shock DW-5600E (module 3229)",
+  "category": "electronics",
+  "size_mm": [
+   42.8,
+   48.9,
+   13.4
+  ],
+  "mass_kg": 0.053,
+  "controls": 6,
+  "ports": [
+   "power_in_cr2016",
+   "time_out_data"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "casio_f91w",
+  "name": "Casio F-91W (module 593)",
+  "category": "electronics",
+  "size_mm": [
+   35.2,
+   8.5,
+   38.2
+  ],
+  "mass_kg": 0.021,
+  "controls": 5,
+  "ports": [
+   "cell_probe",
+   "power_in_cr2016",
+   "time_out_data"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "cassina_lc4",
+  "name": "Cassina LC4 chaise longue",
+  "category": "furniture",
+  "size_mm": [
+   1630.2,
+   560.0,
+   690.0
+  ],
+  "mass_kg": 31.026,
+  "controls": 7,
+  "ports": [
+   "light_in_optical",
+   "load_mech",
+   "mass_mech",
+   "seat_mech",
+   "stability_mech",
+   "tilt_mech"
+  ],
+  "version": "1.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ceramic_mug",
+  "name": "Ceramic mug 330 ml",
+  "category": "mechanical",
+  "size_mm": [
+   120.9,
+   82.0,
+   95.0
+  ],
+  "mass_kg": 0.34,
+  "controls": 7,
+  "ports": [
+   "coffee_in_fluid",
+   "contents_fluid",
+   "cup_mech",
+   "mass_mech",
+   "pour_fluid",
+   "wall_thermal",
+   "water_in_fluid"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "cesca_b32",
+  "name": "Knoll Cesca Chair, armless (Marcel Breuer B32)",
+  "category": "furniture",
+  "size_mm": [
+   469.9,
+   596.9,
+   800.1
+  ],
+  "mass_kg": 6.35,
+  "controls": 7,
+  "ports": [
+   "bounce_mech",
+   "light_in_optical",
+   "load_mech",
+   "mass_mech",
+   "seat_mech",
+   "stability_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ch07_shell",
+  "name": "Carl Hansen & Son CH07 Shell Chair",
+  "category": "furniture",
+  "size_mm": [
+   919.2,
+   830.7,
+   739.4
+  ],
+  "mass_kg": 13.507,
+  "controls": 8,
+  "ports": [
+   "light_in_optical",
+   "load_mech",
+   "mass_mech",
+   "seat_mech",
+   "stability_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "channellock_420",
+  "name": "CHANNELLOCK 420 9.5-inch straight jaw tongue & groove pliers",
+  "category": "mechanical",
+  "size_mm": [
+   241.4,
+   48.9,
+   11.9
+  ],
+  "mass_kg": 0.395,
+  "controls": 6,
+  "ports": [
+   "hand_mech",
+   "jaws_mech",
+   "torque_out_mech",
+   "workpiece_mech"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "chemex_6cup",
+  "name": "Chemex Classic six-cup coffeemaker (CM-6A)",
+  "category": "appliance",
+  "size_mm": [
+   137.9,
+   138.2,
+   215.9
+  ],
+  "mass_kg": 0.517,
+  "controls": 4,
+  "ports": [
+   "coffee_fluid",
+   "water_fluid_in"
+  ],
+  "version": "2.3.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "clothes_peg",
+  "name": "Wooden clothes peg 72 mm",
+  "category": "mechanical",
+  "size_mm": [
+   72.0,
+   13.1,
+   10.0
+  ],
+  "mass_kg": 0.007,
+  "controls": 4,
+  "ports": [
+   "grip_mech",
+   "hand_mech_in",
+   "jaws_mech_in",
+   "load_mech_in",
+   "mass_mech"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "comandante_c40",
+  "name": "Comandante C40 MK4 Nitro Blade hand coffee grinder (black)",
+  "category": "appliance",
+  "size_mm": [
+   61.0,
+   61.0,
+   160.1
+  ],
+  "mass_kg": 0.692,
+  "controls": 6,
+  "ports": [
+   "crank_load_mech",
+   "grounds_out_data",
+   "hand_mech"
+  ],
+  "version": "2.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "combination_pliers_180",
+  "name": "Combination pliers 180 mm, VDE insulated (ISO 5746 / IEC 60900)",
+  "category": "tools",
+  "size_mm": [
+   187.5,
+   58.8,
+   17.1
+  ],
+  "mass_kg": 0.277,
+  "controls": 8,
+  "ports": [
+   "hand_mech",
+   "head_probe",
+   "jaws_mech",
+   "live_part_probe",
+   "workpiece_mech",
+   "workpiece_mech_in"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "combination_spanner_13",
+  "name": "Combination spanner 13 mm",
+  "category": "tools",
+  "size_mm": [
+   170.0,
+   29.6,
+   13.7
+  ],
+  "mass_kg": 0.069,
+  "controls": 10,
+  "ports": [
+   "counterhold_mech_in",
+   "jaws_mech",
+   "mass_mech"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "commodore_1530",
+  "name": "Commodore 1530 Datasette (C2N)",
+  "category": "electronics",
+  "size_mm": [
+   195.0,
+   150.6,
+   50.1
+  ],
+  "mass_kg": 0.7,
+  "controls": 15,
+  "ports": [
+   "cassette_seat_mech",
+   "power_in_edge",
+   "tape_in_edge",
+   "tape_out_edge",
+   "transport_out_mech"
+  ],
+  "version": "1.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "commodore_1702",
+  "name": "Commodore 1702 colour video monitor",
+  "category": "electronics",
+  "size_mm": [
+   373.0,
+   409.4,
+   363.0
+  ],
+  "mass_kg": 14.507,
+  "controls": 15,
+  "ports": [
+   "audio_in_rca_1",
+   "audio_in_rca_2",
+   "chroma_in_rca",
+   "cord_probe",
+   "luma_in_rca",
+   "power_in_nema1_15",
+   "video_in_rca"
+  ],
+  "version": "1.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "commodore_c64",
+  "name": "Commodore 64 home computer (1982, NTSC breadbin)",
+  "category": "electronics",
+  "size_mm": [
+   404.0,
+   200.6,
+   75.0
+  ],
+  "mass_kg": 1.82,
+  "controls": 68,
+  "ports": [
+   "power_in_cbmpwr",
+   "rf_out_rca",
+   "video_out_din8"
+  ],
+  "version": "3.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "compact_cassette_c60",
+  "name": "C60 compact cassette (plain label)",
+  "category": "mechanical",
+  "size_mm": [
+   100.4,
+   12.4,
+   63.8
+  ],
+  "mass_kg": 0.04,
+  "controls": 7,
+  "ports": [
+   "cassette_out_mech",
+   "transport_in_mech"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "compact_umbrella",
+  "name": "Compact umbrella",
+  "category": "mechanical",
+  "size_mm": [
+   1000.0,
+   1000.0,
+   560.0
+  ],
+  "mass_kg": 0.369,
+  "controls": 5,
+  "ports": [
+   "hand_mech",
+   "mass_mech",
+   "rain_in_fluid",
+   "runoff_out_fluid",
+   "wind_in_fluid"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "componibili_3",
+  "name": "Kartell Componibili round, 3 elements (4967), red",
+  "category": "furniture",
+  "size_mm": [
+   320.0,
+   320.0,
+   585.0
+  ],
+  "mass_kg": 3.215,
+  "controls": 15,
+  "ports": [
+   "lid_mech",
+   "load_mech_b",
+   "load_mech_m",
+   "load_mech_t",
+   "stack_mech"
+  ],
+  "version": "3.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "copal_caravelle",
+  "name": "Copal 227 flip alarm clock (cream case, black face, 12-hour, 50 Hz)",
+  "category": "electronics",
+  "size_mm": [
+   150.0,
+   84.8,
+   68.7
+  ],
+  "mass_kg": 0.278,
+  "controls": 8,
+  "ports": [
+   "power_in_bs1363",
+   "reference_in_data",
+   "time_out_data"
+  ],
+  "version": "2.6.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "cutting_board_bamboo",
+  "name": "Bamboo cutting board",
+  "category": "kitchen",
+  "size_mm": [
+   330.2,
+   215.9,
+   19.0
+  ],
+  "mass_kg": 0.927,
+  "controls": 9,
+  "ports": [
+   "board_mech",
+   "edge_in_data",
+   "food_mech_in",
+   "surface_out_data"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "dewalt_dcd771",
+  "name": "DeWalt DCD771 20V MAX* compact drill/driver (with DCB203 2.0 Ah pack)",
+  "category": "electronics",
+  "size_mm": [
+   219.3,
+   80.8,
+   217.2
+  ],
+  "mass_kg": 1.631,
+  "controls": 11,
+  "ports": [
+   "bit_in_mech",
+   "chuck_mech",
+   "pack_current_probe",
+   "power_in_pack",
+   "terminals_probe",
+   "vise_mech",
+   "workpiece_mech"
+  ],
+  "version": "3.6.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "dice_d6_casino",
+  "name": "Precision casino die, 3/4 in",
+  "category": "mechanical",
+  "size_mm": [
+   19.1,
+   19.1,
+   19.1
+  ],
+  "mass_kg": 0.018,
+  "controls": 10,
+  "ports": [
+   "edge_mech",
+   "roll_out_data",
+   "weight_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "door_lever_handle",
+  "name": "Door lever handle on rose",
+  "category": "mechanical",
+  "size_mm": [
+   212.0,
+   182.3,
+   140.0
+  ],
+  "mass_kg": 1.221,
+  "controls": 3,
+  "ports": [
+   "door_mech",
+   "hand_mech",
+   "sound_out_acoustic",
+   "strike_in_mech"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "dualit_classic2",
+  "name": "Dualit Classic 2-slot toaster (NewGen, polished)",
+  "category": "appliance",
+  "size_mm": [
+   260.0,
+   210.0,
+   220.1
+  ],
+  "mass_kg": 3.59,
+  "controls": 5,
+  "ports": [
+   "cord_probe",
+   "power_in_bs1363",
+   "slot_mech",
+   "toast_out_mech"
+  ],
+  "version": "2.4.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "dualshock_scph1200",
+  "name": "Sony DualShock analog controller (SCPH-1200)",
+  "category": "electronics",
+  "size_mm": [
+   157.0,
+   95.0,
+   55.0
+  ],
+  "mass_kg": 0.145,
+  "controls": 21,
+  "ports": [
+   "pad_out_psx9",
+   "rumble_mech"
+  ],
+  "version": "2.1.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "duncan_imperial",
+  "name": "Duncan Imperial yo-yo (translucent blue)",
+  "category": "mechanical",
+  "size_mm": [
+   57.3,
+   34.2,
+   57.3
+  ],
+  "mass_kg": 0.052,
+  "controls": 3,
+  "ports": [
+   "string_mech",
+   "yoyo_mech"
+  ],
+  "version": "2.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "duralex_picardie",
+  "name": "Duralex Le Picardie 25 cl tumbler (clear, ref. 1027A)",
+  "category": "mechanical",
+  "size_mm": [
+   87.0,
+   87.0,
+   90.0
+  ],
+  "mass_kg": 0.211,
+  "controls": 9,
+  "ports": [
+   "coffee_fluid_in",
+   "contents_fluid",
+   "cup_mech",
+   "mass_out_mech",
+   "pour_in_fluid",
+   "wall_thermal"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "dyson_dc01",
+  "name": "Dyson DC01 Dual Cyclone upright vacuum cleaner (UK standard, grey and yellow, 240 V 1200 W)",
+  "category": "appliance",
+  "size_mm": [
+   310.0,
+   387.3,
+   1075.6
+  ],
+  "mass_kg": 5.915,
+  "controls": 9,
+  "ports": [
+   "bin_mech",
+   "cord_probe",
+   "power_in_bs1363",
+   "sound_out_acoustic"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "eames_dsw",
+  "name": "Vitra Eames Plastic Side Chair DSW",
+  "category": "furniture",
+  "size_mm": [
+   465.0,
+   550.6,
+   829.9
+  ],
+  "mass_kg": 4.669,
+  "controls": 2,
+  "ports": [
+   "load_mech",
+   "seat_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "eames_hang_it_all",
+  "name": "Eames Hang-It-All (Herman Miller, multi colour)",
+  "category": "furniture",
+  "size_mm": [
+   501.6,
+   161.9,
+   371.5
+  ],
+  "mass_kg": 1.421,
+  "controls": 17,
+  "ports": [
+   "hook_mech_b1",
+   "hook_mech_b2",
+   "hook_mech_b3",
+   "hook_mech_b4",
+   "hook_mech_m1",
+   "hook_mech_m2",
+   "hook_mech_s1",
+   "hook_mech_s2",
+   "hook_mech_s3",
+   "hook_mech_s4",
+   "hook_mech_t1",
+   "hook_mech_t2",
+   "hook_mech_t3",
+   "hook_mech_t4",
+   "rack_mech",
+   "wall_fixings_mech"
+  ],
+  "version": "3.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "eames_lounge_670",
+  "name": "Herman Miller Eames Lounge Chair 670",
+  "category": "furniture",
+  "size_mm": [
+   840.0,
+   850.5,
+   840.2
+  ],
+  "mass_kg": 43.081,
+  "controls": 7,
+  "ports": [
+   "light_in_optical",
+   "load_mech",
+   "mass_mech",
+   "seat_mech",
+   "shock_mounts_mech",
+   "stability_mech",
+   "tilt_mech"
+  ],
+  "version": "2.5.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "egg_chair",
+  "name": "Fritz Hansen Egg chair 3316",
+  "category": "furniture",
+  "size_mm": [
+   860.0,
+   790.0,
+   1070.2
+  ],
+  "mass_kg": 19.801,
+  "controls": 8,
+  "ports": [
+   "light_in_optical",
+   "load_mech",
+   "mass_mech",
+   "seat_mech",
+   "stability_mech"
+  ],
+  "version": "2.4.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "electric_kettle_17",
+  "name": "Electric kettle 1.7 l, glass, 2.2 kW",
+  "category": "kitchen",
+  "size_mm": [
+   221.7,
+   140.8,
+   265.2
+  ],
+  "mass_kg": 1.403,
+  "controls": 9,
+  "ports": [
+   "input_probe",
+   "mass_out_mech",
+   "power_in_cee7_7",
+   "wall_thermal",
+   "water_fill_fluid",
+   "water_fluid"
+  ],
+  "version": "1.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "electric_toothbrush",
+  "name": "electric toothbrush",
+  "category": "appliance",
+  "size_mm": [
+   59.6,
+   65.1,
+   254.6
+  ],
+  "mass_kg": 0.197,
+  "controls": 5,
+  "ports": [
+   "brush_mech",
+   "input_probe",
+   "mass_mech",
+   "power_in_cee7_16",
+   "sound_out_acoustic"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "emeco_1006",
+  "name": "Emeco 1006 Navy Chair, hand brushed",
+  "category": "furniture",
+  "size_mm": [
+   393.7,
+   495.2,
+   863.6
+  ],
+  "mass_kg": 3.173,
+  "controls": 2,
+  "ports": [
+   "load_mech",
+   "seat_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "estwing_e3_16c",
+  "name": "Estwing E3-16C 16 oz curved claw hammer",
+  "category": "mechanical",
+  "size_mm": [
+   330.0,
+   131.0,
+   30.8
+  ],
+  "mass_kg": 0.809,
+  "controls": 5,
+  "ports": [],
+  "version": "1.4.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "etch_a_sketch",
+  "name": "Etch A Sketch Magic Screen No. 505",
+  "category": "mechanical",
+  "size_mm": [
+   245.0,
+   50.0,
+   205.0
+  ],
+  "mass_kg": 0.56,
+  "controls": 3,
+  "ports": [
+   "stylus_mech"
+  ],
+  "version": "2.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "f_clamp_300",
+  "name": "F-clamp 200 x 80 mm",
+  "category": "tools",
+  "size_mm": [
+   271.0,
+   127.5,
+   27.0
+  ],
+  "mass_kg": 0.819,
+  "controls": 5,
+  "ports": [
+   "jaws_mech",
+   "jaws_mech_in",
+   "load_mech_in",
+   "mass_mech"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "fender_champ_5f1",
+  "name": "Fender Champ 5F1",
+  "category": "electronics",
+  "size_mm": [
+   342.9,
+   193.0,
+   317.5
+  ],
+  "mass_kg": 6.71,
+  "controls": 5,
+  "ports": [
+   "instrument_in_trs635_1",
+   "instrument_in_trs635_2",
+   "power_in_nema1_15",
+   "sound_out_acoustic"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "fender_strat",
+  "name": "Fender American Vintage II 1957 Stratocaster, 2-Color Sunburst",
+  "category": "mechanical",
+  "size_mm": [
+   979.3,
+   326.1,
+   54.0
+  ],
+  "mass_kg": 3.638,
+  "controls": 27,
+  "ports": [
+   "instrument_out_trs635",
+   "jack_probe",
+   "sound_out_acoustic",
+   "weight_mech"
+  ],
+  "version": "2.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "fiskars_classic",
+  "name": "Fiskars Classic universal scissors 21 cm",
+  "category": "mechanical",
+  "size_mm": [
+   209.2,
+   80.0,
+   13.3
+  ],
+  "mass_kg": 0.082,
+  "controls": 5,
+  "ports": [],
+  "version": "1.5.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "floppy_35_sony",
+  "name": "3.5 in micro floppy disk (Macintosh 400K)",
+  "category": "electronics",
+  "size_mm": [
+   90.0,
+   94.0,
+   3.3
+  ],
+  "mass_kg": 0.021,
+  "controls": 6,
+  "ports": [
+   "disk_out_mech",
+   "drive_in_data"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "flos_arco",
+  "name": "Flos Arco floor lamp (E27, F0300000)",
+  "category": "mechanical",
+  "size_mm": [
+   2200.0,
+   311.8,
+   2400.0
+  ],
+  "mass_kg": 64.259,
+  "controls": 3,
+  "ports": [
+   "light_out_optical",
+   "power_in_cee7_7"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "fluke_87v",
+  "name": "Fluke 87V True RMS Multimeter",
+  "category": "electronics",
+  "size_mm": [
+   98.0,
+   201.1,
+   52.1
+  ],
+  "mass_kg": 0.624,
+  "controls": 19,
+  "ports": [
+   "meter_load_probe",
+   "reading_out_data",
+   "sound_out_acoustic",
+   "test_leads_probe"
+  ],
+  "version": "2.3.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "frisbee_pro",
+  "name": "Wham-O Frisbee Pro Classic",
+  "category": "mechanical",
+  "size_mm": [
+   254.0,
+   254.0,
+   31.5
+  ],
+  "mass_kg": 0.13,
+  "controls": 10,
+  "ports": [
+   "diameter_mech",
+   "flight_out_data",
+   "height_mech",
+   "onto_mech",
+   "rim_mech",
+   "weight_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "frying_pan_28",
+  "name": "Non-stick aluminium frying pan 28 cm, induction base (IKEA HEMLAGAD)",
+  "category": "kitchen",
+  "size_mm": [
+   470.2,
+   280.5,
+   53.8
+  ],
+  "mass_kg": 0.883,
+  "controls": 7,
+  "ports": [
+   "base_thermal",
+   "contents_fluid",
+   "heat_in_thermal",
+   "smoke_out_aerosol",
+   "weight_mech"
+  ],
+  "version": "1.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "gameboy_dmg01",
+  "name": "Nintendo Game Boy (DMG-01)",
+  "category": "electronics",
+  "size_mm": [
+   90.5,
+   32.2,
+   148.0
+  ],
+  "mass_kg": 0.264,
+  "controls": 12,
+  "ports": [
+   "cells_probe",
+   "phones_out_trs35",
+   "power_in_lr6",
+   "rom_in_gb_cart_slot_32",
+   "sound_out_acoustic"
+  ],
+  "version": "3.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "garden_hose_nozzle",
+  "name": "Garden hose spray gun",
+  "category": "mechanical",
+  "size_mm": [
+   136.2,
+   170.8,
+   68.2
+  ],
+  "mass_kg": 0.15,
+  "controls": 6,
+  "ports": [
+   "mass_mech",
+   "spray_out_fluid",
+   "supply_in_fluid"
+  ],
+  "version": "1.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "garlic_press",
+  "name": "Garlic press",
+  "category": "mechanical",
+  "size_mm": [
+   188.9,
+   67.2,
+   38.0
+  ],
+  "mass_kg": 0.173,
+  "controls": 8,
+  "ports": [
+   "garlic_mech",
+   "hand_mech_in",
+   "mass_mech",
+   "plunger_mech"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "gb_cart_2048",
+  "name": "2048-gb Game Boy cartridge (DMG Game Pak form)",
+  "category": "electronics",
+  "size_mm": [
+   57.0,
+   7.5,
+   65.5
+  ],
+  "mass_kg": 0.021,
+  "controls": 1,
+  "ports": [
+   "rom_out_gb_cart_edge_32"
+  ],
+  "version": "1.2.0",
+  "utility": false,
+  "cartridge": true
+ },
+ {
+  "id": "gb_cart_dmg_acid2",
+  "name": "dmg-acid2 test cartridge (DMG Game Pak form)",
+  "category": "electronics",
+  "size_mm": [
+   57.0,
+   7.5,
+   65.5
+  ],
+  "mass_kg": 0.021,
+  "controls": 1,
+  "ports": [
+   "rom_out_gb_cart_edge_32"
+  ],
+  "version": "1.2.0",
+  "utility": false,
+  "cartridge": true
+ },
+ {
+  "id": "gb_cart_libbet",
+  "name": "Libbet and the Magic Floor Game Boy cartridge (DMG Game Pak form)",
+  "category": "electronics",
+  "size_mm": [
+   57.0,
+   7.5,
+   65.5
+  ],
+  "mass_kg": 0.021,
+  "controls": 1,
+  "ports": [
+   "rom_out_gb_cart_edge_32"
+  ],
+  "version": "1.2.0",
+  "utility": false,
+  "cartridge": true
+ },
+ {
+  "id": "gb_cart_tobu_tobu_girl",
+  "name": "Tobu Tobu Girl Game Boy cartridge (DMG Game Pak form)",
+  "category": "electronics",
+  "size_mm": [
+   57.0,
+   7.5,
+   65.5
+  ],
+  "mass_kg": 0.021,
+  "controls": 1,
+  "ports": [
+   "rom_out_gb_cart_edge_32"
+  ],
+  "version": "1.2.0",
+  "utility": false,
+  "cartridge": true
+ },
+ {
+  "id": "global_g2",
+  "name": "Global G-2 cook's knife 20 cm",
+  "category": "appliance",
+  "size_mm": [
+   325.0,
+   46.3,
+   19.9
+  ],
+  "mass_kg": 0.167,
+  "controls": 13,
+  "ports": [
+   "edge_out_data",
+   "hand_mech",
+   "portion_mech",
+   "slice_mech"
+  ],
+  "version": "3.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "gpo746",
+  "name": "GPO Telephone No. 746 (rotary dial table telephone)",
+  "category": "electronics",
+  "size_mm": [
+   254.0,
+   210.8,
+   133.0
+  ],
+  "mass_kg": 1.453,
+  "controls": 9,
+  "ports": [
+   "line_in_bs6312",
+   "line_out_bs6312",
+   "sound_out_acoustic"
+  ],
+  "version": "2.4.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "gras_205",
+  "name": "Lampe Gras 205 articulated wall lamp, black body, conic Raw Copper shade (DCW éditions)",
+  "category": "mechanical",
+  "size_mm": [
+   504.9,
+   210.0,
+   780.0
+  ],
+  "mass_kg": 3.454,
+  "controls": 9,
+  "ports": [
+   "cord_probe",
+   "light_out_optical",
+   "mass_mech",
+   "mount_in_mech",
+   "power_in_cee7_7",
+   "wall_mech"
+  ],
+  "version": "3.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "hacksaw_300",
+  "name": "Hacksaw 300 mm",
+  "category": "tools",
+  "size_mm": [
+   447.5,
+   108.6,
+   28.3
+  ],
+  "mass_kg": 0.313,
+  "controls": 7,
+  "ports": [
+   "blade_mech",
+   "mass_mech",
+   "work_mech_in"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "hair_dryer",
+  "name": "Hair dryer",
+  "category": "appliance",
+  "size_mm": [
+   209.0,
+   274.3,
+   111.8
+  ],
+  "mass_kg": 0.508,
+  "controls": 7,
+  "ports": [
+   "air_out_fluid",
+   "input_probe",
+   "mass_mech",
+   "nozzle_thermal",
+   "outlet_mech",
+   "power_in_bs1363"
+  ],
+  "version": "1.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "hand_mixer",
+  "name": "Hand mixer",
+  "category": "appliance",
+  "size_mm": [
+   153.9,
+   74.1,
+   206.1
+  ],
+  "mass_kg": 0.94,
+  "controls": 6,
+  "ports": [
+   "input_probe",
+   "mass_mech",
+   "power_in_cee7_16",
+   "tools_mech"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "hario_buono",
+  "name": "Hario V60 Drip Kettle Buono 1.2 L (VKB-120HSV)",
+  "category": "appliance",
+  "size_mm": [
+   273.3,
+   144.0,
+   147.0
+  ],
+  "mass_kg": 0.447,
+  "controls": 5,
+  "ports": [
+   "base_thermal",
+   "heat_in_thermal",
+   "mass_out_mech",
+   "water_fluid"
+  ],
+  "version": "1.1.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "hario_v60_02",
+  "name": "Hario V60 coffee dripper 02, ceramic, white (VDC-02W)",
+  "category": "appliance",
+  "size_mm": [
+   140.4,
+   119.8,
+   102.0
+  ],
+  "mass_kg": 0.415,
+  "controls": 4,
+  "ports": [
+   "coffee_fluid",
+   "water_fluid_in"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "hasselblad_500cm",
+  "name": "Hasselblad 500C/M (chrome) with Planar C 80 mm f/2.8, A12 and focusing hood",
+  "category": "mechanical",
+  "size_mm": [
+   114.0,
+   87.0,
+   107.0
+  ],
+  "mass_kg": 1.399,
+  "controls": 14,
+  "ports": [
+   "exposure_out_data",
+   "lamp_light_in_optical",
+   "scene_light_in_optical"
+  ],
+  "version": "2.3.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "hex_key_set",
+  "name": "Hex key set 1.5-6 mm in holder (8 pieces)",
+  "category": "tools",
+  "size_mm": [
+   62.2,
+   92.7,
+   10.0
+  ],
+  "mass_kg": 0.093,
+  "controls": 6,
+  "ports": [
+   "drive_mech",
+   "gauge_mech",
+   "mass_mech",
+   "socket_in_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "hohner_marine_band",
+  "name": "Hohner Marine Band 1896 Classic (C)",
+  "category": "mechanical",
+  "size_mm": [
+   101.6,
+   27.0,
+   16.1
+  ],
+  "mass_kg": 0.063,
+  "controls": 3,
+  "ports": [],
+  "version": "1.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "hole_punch_2",
+  "name": "Two-hole paper punch 80 mm (25 sheets)",
+  "category": "mechanical",
+  "size_mm": [
+   115.0,
+   93.0,
+   76.8
+  ],
+  "mass_kg": 0.42,
+  "controls": 5,
+  "ports": [
+   "body_mech",
+   "confetti_mech",
+   "hand_mech",
+   "paper_mech_in",
+   "stack_mech"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "hourglass_3min",
+  "name": "3-minute sand timer (egg timer)",
+  "category": "mechanical",
+  "size_mm": [
+   38.1,
+   38.1,
+   101.6
+  ],
+  "mass_kg": 0.042,
+  "controls": 1,
+  "ports": [
+   "done_out_data",
+   "hand_mech",
+   "orientation_mech"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "hp12c",
+  "name": "Hewlett-Packard HP-12C financial calculator",
+  "category": "electronics",
+  "size_mm": [
+   128.0,
+   15.0,
+   79.0
+  ],
+  "mass_kg": 0.112,
+  "controls": 40,
+  "ports": [
+   "check_in_data",
+   "display_out_data",
+   "power_in_lr44"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "hp35",
+  "name": "Hewlett-Packard HP-35 scientific pocket calculator",
+  "category": "electronics",
+  "size_mm": [
+   81.3,
+   147.3,
+   33.0
+  ],
+  "mass_kg": 0.255,
+  "controls": 38,
+  "ports": [
+   "check_in_data",
+   "display_out_data",
+   "power_in_pack"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ibm_model_m",
+  "name": "IBM Model M Enhanced Keyboard 1391401",
+  "category": "electronics",
+  "size_mm": [
+   492.0,
+   209.9,
+   49.0
+  ],
+  "mass_kg": 2.062,
+  "controls": 102,
+  "ports": [
+   "case_mech",
+   "keyboard_out_mdin6"
+  ],
+  "version": "2.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ikea_bekvam",
+  "name": "IKEA BEKVÄM step stool",
+  "category": "furniture",
+  "size_mm": [
+   430.0,
+   390.0,
+   500.0
+  ],
+  "mass_kg": 4.358,
+  "controls": 17,
+  "ports": [
+   "height_mech",
+   "load_mech_low",
+   "load_mech_top",
+   "mass_mech",
+   "step_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ikea_billy",
+  "name": "IKEA BILLY bookcase 80x28x202 cm, white",
+  "category": "furniture",
+  "size_mm": [
+   798.0,
+   280.0,
+   2020.0
+  ],
+  "mass_kg": 34.877,
+  "controls": 12,
+  "ports": [
+   "shelf_mech",
+   "shelf_mech_1",
+   "shelf_mech_2",
+   "shelf_mech_3",
+   "shelf_mech_4",
+   "shelf_mech_b",
+   "shelf_mech_m"
+  ],
+  "version": "3.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ikea_frosta",
+  "name": "IKEA FROSTA stool",
+  "category": "furniture",
+  "size_mm": [
+   420.0,
+   420.0,
+   450.0
+  ],
+  "mass_kg": 2.615,
+  "controls": 4,
+  "ports": [
+   "load_mech",
+   "seat_mech",
+   "stack_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ikea_kallax_2x2",
+  "name": "IKEA KALLAX shelving unit 77x77 cm, white",
+  "category": "furniture",
+  "size_mm": [
+   765.0,
+   390.5,
+   765.0
+  ],
+  "mass_kg": 11.106,
+  "controls": 12,
+  "ports": [
+   "cube_mech_bl",
+   "cube_mech_br",
+   "cube_mech_tl",
+   "cube_mech_tr",
+   "shelf_mech",
+   "top_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ikea_lack",
+  "name": "IKEA LACK side table 55x55 cm, white",
+  "category": "furniture",
+  "size_mm": [
+   550.0,
+   550.0,
+   450.0
+  ],
+  "mass_kg": 3.369,
+  "controls": 7,
+  "ports": [
+   "table_mech",
+   "top_mech"
+  ],
+  "version": "3.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ikea_poang",
+  "name": "IKEA POÄNG armchair, birch veneer / Knisa light beige",
+  "category": "furniture",
+  "size_mm": [
+   687.2,
+   820.2,
+   1000.3
+  ],
+  "mass_kg": 8.857,
+  "controls": 2,
+  "ports": [],
+  "version": "1.4.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "imac_g3_bondi",
+  "name": "Apple iMac G3 (Bondi Blue, 1998)",
+  "category": "electronics",
+  "size_mm": [
+   380.0,
+   440.0,
+   395.0
+  ],
+  "mass_kg": 16.08,
+  "controls": 7,
+  "ports": [
+   "cord_probe",
+   "disc_in_mech",
+   "power_in_nema5_15",
+   "power_out_usbpwr",
+   "tray_mech",
+   "usb_in_usb_a",
+   "usb_in_usb_a_2"
+  ],
+  "version": "3.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "induction_hob_2kw",
+  "name": "Portable single induction hob 2 kW",
+  "category": "kitchen",
+  "size_mm": [
+   285.0,
+   340.0,
+   60.1
+  ],
+  "mass_kg": 2.501,
+  "controls": 13,
+  "ports": [
+   "heat_out_thermal",
+   "input_probe",
+   "pan_in_mech",
+   "pan_in_thermal",
+   "power_in_cee7_7"
+  ],
+  "version": "1.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "iphone_2g",
+  "name": "Apple iPhone (1st generation, 8 GB)",
+  "category": "electronics",
+  "size_mm": [
+   61.6,
+   11.6,
+   115.9
+  ],
+  "mass_kg": 0.136,
+  "controls": 10,
+  "ports": [
+   "ambient_optical",
+   "power_in_dock30",
+   "screen_optical"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ipod_classic1",
+  "name": "Apple iPod (1st generation, 5 GB)",
+  "category": "electronics",
+  "size_mm": [
+   61.8,
+   19.9,
+   102.0
+  ],
+  "mass_kg": 0.187,
+  "controls": 8,
+  "ports": [
+   "phones_out_trs35",
+   "power_in_fw6"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "jielde_signal",
+  "name": "Jieldé Signal SI333 desk lamp",
+  "category": "mechanical",
+  "size_mm": [
+   414.2,
+   160.0,
+   511.0
+  ],
+  "mass_kg": 2.408,
+  "controls": 7,
+  "ports": [
+   "light_out_optical",
+   "power_in_cee7_7"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "jvc_c1455",
+  "name": "JVC C-1455US 13-inch colour TV",
+  "category": "electronics",
+  "size_mm": [
+   370.0,
+   379.0,
+   350.0
+  ],
+  "mass_kg": 10.007,
+  "controls": 18,
+  "ports": [
+   "light_out_optical",
+   "power_in_nema1_15",
+   "rf_in_f"
+  ],
+  "version": "2.0.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "kaiser_idell_6631",
+  "name": "KAISER idell 6631-T Luxus table lamp, black (Fritz Hansen)",
+  "category": "mechanical",
+  "size_mm": [
+   327.8,
+   285.0,
+   425.0
+  ],
+  "mass_kg": 3.798,
+  "controls": 6,
+  "ports": [
+   "cord_probe",
+   "light_out_optical",
+   "power_in_cee7_7"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "kala_ka15s",
+  "name": "Kala KA-15S satin mahogany soprano ukulele",
+  "category": "mechanical",
+  "size_mm": [
+   535.0,
+   177.8,
+   60.1
+  ],
+  "mass_kg": 0.379,
+  "controls": 16,
+  "ports": [
+   "nut_mech",
+   "sound_out_acoustic",
+   "weight_mech"
+  ],
+  "version": "2.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "kendama",
+  "name": "Kendama, JKA competition standard (beech, red tama)",
+  "category": "mechanical",
+  "size_mm": [
+   70.0,
+   60.0,
+   182.7
+  ],
+  "mass_kg": 0.142,
+  "controls": 5,
+  "ports": [
+   "hand_mech",
+   "score_out_data",
+   "tama_mech",
+   "weight_mech"
+  ],
+  "version": "2.3.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "keyboard_60_mech",
+  "name": "60 % mechanical keyboard (ANSI, USB-C)",
+  "category": "electronics",
+  "size_mm": [
+   302.0,
+   108.0,
+   40.0
+  ],
+  "mass_kg": 0.59,
+  "controls": 6,
+  "ports": [
+   "hid_out_usb_a",
+   "power_in_usbpwr",
+   "sink_out_usbpwr",
+   "weight_mech"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "kitchen_timer_lux",
+  "name": "Lux Minute Minder 60-minute kitchen timer (model 2428, white)",
+  "category": "appliance",
+  "size_mm": [
+   68.3,
+   40.6,
+   82.3
+  ],
+  "mass_kg": 0.091,
+  "controls": 4,
+  "ports": [
+   "done_out_data",
+   "reference_in_data",
+   "shot_fluid",
+   "sound_out_acoustic"
+  ],
+  "version": "3.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "kitchen_tongs",
+  "name": "Kitchen tongs 30 cm",
+  "category": "mechanical",
+  "size_mm": [
+   305.1,
+   38.0,
+   32.0
+  ],
+  "mass_kg": 0.13,
+  "controls": 5,
+  "ports": [
+   "grip_mech",
+   "hand_mech_in",
+   "held_mech",
+   "item_mech_in",
+   "mass_mech"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "kitchenaid_artisan",
+  "name": "KitchenAid Artisan tilt-head stand mixer KSM150PS (4.8 L)",
+  "category": "appliance",
+  "size_mm": [
+   235.1,
+   362.5,
+   356.0
+  ],
+  "mass_kg": 9.997,
+  "controls": 8,
+  "ports": [
+   "bowl_mech",
+   "cord_probe",
+   "hub_mech",
+   "power_in_nema5_15"
+  ],
+  "version": "1.5.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "knipex_cobra",
+  "name": "KNIPEX Cobra 87 01 250 water pump pliers",
+  "category": "mechanical",
+  "size_mm": [
+   250.5,
+   43.9,
+   14.0
+  ],
+  "mass_kg": 0.335,
+  "controls": 5,
+  "ports": [
+   "hand_mech",
+   "jaws_mech",
+   "workpiece_mech",
+   "workpiece_mech_in"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "kodak_brownie_hawkeye",
+  "name": "Kodak Brownie Hawkeye Camera (original 1949 model)",
+  "category": "mechanical",
+  "size_mm": [
+   95.1,
+   115.1,
+   100.0
+  ],
+  "mass_kg": 0.463,
+  "controls": 7,
+  "ports": [
+   "exposure_out_data",
+   "lamp_light_in_optical",
+   "scene_light_in_optical"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "kodak_instamatic100",
+  "name": "Kodak Instamatic 100 Camera (1963)",
+  "category": "mechanical",
+  "size_mm": [
+   110.3,
+   55.9,
+   64.6
+  ],
+  "mass_kg": 0.314,
+  "controls": 12,
+  "ports": [
+   "exposure_out_data",
+   "lamp_light_in_optical",
+   "scene_light_in_optical"
+  ],
+  "version": "2.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "kodak_trix_135",
+  "name": "Kodak Tri-X 400 135-36 film cartridge",
+  "category": "mechanical",
+  "size_mm": [
+   25.4,
+   25.9,
+   47.1
+  ],
+  "mass_kg": 0.019,
+  "controls": 7,
+  "ports": [
+   "cartridge_out_135",
+   "gate_in_data",
+   "shutter_in_data"
+  ],
+  "version": "1.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "koss_portapro",
+  "name": "Koss Porta Pro (Classic)",
+  "category": "electronics",
+  "size_mm": [
+   185.6,
+   163.0,
+   62.6
+  ],
+  "mass_kg": 0.06,
+  "controls": 11,
+  "ports": [
+   "phones_in_trs35",
+   "sound_out_acoustic"
+  ],
+  "version": "3.5.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "la_pavoni",
+  "name": "La Pavoni Europiccola Lusso",
+  "category": "appliance",
+  "size_mm": [
+   200.0,
+   367.1,
+   490.1
+  ],
+  "mass_kg": 6.499,
+  "controls": 14,
+  "ports": [
+   "element_probe",
+   "espresso_fluid",
+   "grounds_in_data",
+   "power_in_cee7_7",
+   "steam_thermal",
+   "water_fluid_in"
+  ],
+  "version": "3.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "lamy_safari",
+  "name": "LAMY safari fountain pen (red, nib M)",
+  "category": "mechanical",
+  "size_mm": [
+   139.6,
+   14.3,
+   14.7
+  ],
+  "mass_kg": 0.014,
+  "controls": 7,
+  "ports": [
+   "ink_line_out_data",
+   "trace_mech"
+  ],
+  "version": "2.3.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "le_creuset_24",
+  "name": "Le Creuset Signature round casserole 24 cm (Volcanic)",
+  "category": "appliance",
+  "size_mm": [
+   324.7,
+   252.0,
+   166.0
+  ],
+  "mass_kg": 4.331,
+  "controls": 7,
+  "ports": [
+   "base_thermal",
+   "heat_in_thermal",
+   "weight_mech"
+  ],
+  "version": "1.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "leatherman_wave",
+  "name": "Leatherman Wave+",
+  "category": "mechanical",
+  "size_mm": [
+   100.5,
+   34.9,
+   18.0
+  ],
+  "mass_kg": 0.225,
+  "controls": 18,
+  "ports": [
+   "cutter_mech",
+   "jaws_mech",
+   "wire_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "led_bulb_a60_e27",
+  "name": "LED lamp A60 E27 806 lm 2700 K (generic)",
+  "category": "electronics",
+  "size_mm": [
+   106.2,
+   60.0,
+   60.0
+  ],
+  "mass_kg": 0.031,
+  "controls": 4,
+  "ports": [
+   "input_probe",
+   "light_out_optical",
+   "power_in_e27"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "lego_brick_2x4",
+  "name": "LEGO brick 2 x 4 (3001), two bricks",
+  "category": "mechanical",
+  "size_mm": [
+   31.8,
+   15.8,
+   11.3
+  ],
+  "mass_kg": 0.004,
+  "controls": 1,
+  "ports": [
+   "stack_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "leica_m3",
+  "name": "Leica M3 (double stroke) with collapsible Summicron 5 cm f/2",
+  "category": "mechanical",
+  "size_mm": [
+   138.0,
+   33.6,
+   77.0
+  ],
+  "mass_kg": 0.815,
+  "controls": 12,
+  "ports": [
+   "exposure_out_data",
+   "lamp_light_in_optical",
+   "scene_light_in_optical"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "leitz_5008",
+  "name": "Leitz 5008 NeXXt metal office hole punch (black)",
+  "category": "mechanical",
+  "size_mm": [
+   99.0,
+   121.5,
+   108.9
+  ],
+  "mass_kg": 0.434,
+  "controls": 5,
+  "ports": [
+   "body_mech",
+   "confetti_mech",
+   "hand_mech",
+   "paper_mech_in",
+   "stack_mech"
+  ],
+  "version": "2.4.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "lettera32",
+  "name": "Olivetti Lettera 32 portable typewriter",
+  "category": "mechanical",
+  "size_mm": [
+   326.0,
+   328.7,
+   94.2
+  ],
+  "mass_kg": 5.058,
+  "controls": 56,
+  "ports": [
+   "page_out_data",
+   "signature_in_data"
+  ],
+  "version": "2.2.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "littmann_classic3",
+  "name": "3M Littmann Classic III stethoscope",
+  "category": "mechanical",
+  "size_mm": [
+   172.8,
+   353.8,
+   24.0
+  ],
+  "mass_kg": 0.15,
+  "controls": 7,
+  "ports": [
+   "chest_in_data",
+   "sound_out_acoustic"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "lodge_l8sk3",
+  "name": "Lodge L8SK3 10.25 in cast-iron skillet",
+  "category": "appliance",
+  "size_mm": [
+   409.4,
+   271.2,
+   50.8
+  ],
+  "mass_kg": 2.568,
+  "controls": 7,
+  "ports": [
+   "food_in_thermal",
+   "food_mech_in",
+   "heat_in_thermal",
+   "heat_out_thermal",
+   "mass_out_mech"
+  ],
+  "version": "3.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "louis_ghost",
+  "name": "Kartell Louis Ghost",
+  "category": "furniture",
+  "size_mm": [
+   540.0,
+   549.7,
+   930.1
+  ],
+  "mass_kg": 4.8,
+  "controls": 12,
+  "ports": [
+   "compare_mech",
+   "light_in_optical",
+   "light_out_optical",
+   "load_mech",
+   "mass_mech",
+   "seat_mech",
+   "stability_mech",
+   "stack_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "lp_record_12in",
+  "name": "12 in LP record (plain label)",
+  "category": "mechanical",
+  "size_mm": [
+   301.6,
+   301.6,
+   1.9
+  ],
+  "mass_kg": 0.151,
+  "controls": 6,
+  "ports": [
+   "platter_in_mech",
+   "record_out_mech"
+  ],
+  "version": "1.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "luxo_l1",
+  "name": "Luxo L-1 (current Glamox/Luxo classic, clamp, black)",
+  "category": "mechanical",
+  "size_mm": [
+   660.6,
+   155.0,
+   737.7
+  ],
+  "mass_kg": 1.285,
+  "controls": 7,
+  "ports": [
+   "light_out_optical",
+   "power_in_cee7_16"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "mac128k",
+  "name": "Apple Macintosh 128K (M0001)",
+  "category": "electronics",
+  "size_mm": [
+   243.8,
+   277.3,
+   345.4
+  ],
+  "mass_kg": 7.446,
+  "controls": 7,
+  "ports": [
+   "cord_probe",
+   "disk_in_mech",
+   "mouse_in_de9",
+   "power_in_nema5_15",
+   "screen_out_data"
+  ],
+  "version": "3.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "magic_8_ball",
+  "name": "Magic 8 Ball",
+  "category": "mechanical",
+  "size_mm": [
+   101.6,
+   101.6,
+   97.9
+  ],
+  "mass_kg": 0.271,
+  "controls": 3,
+  "ports": [
+   "answer_out_data",
+   "hand_mech",
+   "orientation_mech"
+  ],
+  "version": "2.3.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "maglite_2d",
+  "name": "Maglite 2-Cell D (incandescent)",
+  "category": "mechanical",
+  "size_mm": [
+   255.5,
+   57.0,
+   58.3
+  ],
+  "mass_kg": 0.65,
+  "controls": 4,
+  "ports": [
+   "power_in_lr20"
+  ],
+  "version": "1.3.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "marantz_2270",
+  "name": "Marantz 2270 stereophonic receiver",
+  "category": "electronics",
+  "size_mm": [
+   440.0,
+   356.5,
+   143.0
+  ],
+  "mass_kg": 17.244,
+  "controls": 24,
+  "ports": [
+   "aux_in_rca",
+   "cord_probe",
+   "headphone_out_trs635",
+   "phono_in_rca",
+   "power_in_nema1_15",
+   "speaker_out_spk_l",
+   "speaker_out_spk_r",
+   "tape_in_rca",
+   "tape_out_rca"
+  ],
+  "version": "1.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "master_lock_3",
+  "name": "Master Lock No. 3 laminated steel padlock",
+  "category": "mechanical",
+  "size_mm": [
+   39.9,
+   21.0,
+   60.4
+  ],
+  "mass_kg": 0.233,
+  "controls": 6,
+  "ports": [
+   "shackle_mech"
+  ],
+  "version": "2.2.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "matchbox_bluebird",
+  "name": "Lesney Matchbox 1-75 No. 5a London Bus (1954)",
+  "category": "mechanical",
+  "size_mm": [
+   51.0,
+   16.7,
+   28.9
+  ],
+  "mass_kg": 0.029,
+  "controls": 6,
+  "ports": [
+   "length_mech",
+   "motion_mech",
+   "weight_mech",
+   "width_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "megadrive_1601",
+  "name": "Sega Mega Drive (model 1, MK-1601-07, PAL Asia)",
+  "category": "electronics",
+  "size_mm": [
+   280.1,
+   212.2,
+   56.0
+  ],
+  "mass_kg": 1.199,
+  "controls": 9,
+  "ports": [
+   "av_out_din8",
+   "cart_in_edge",
+   "controller_de9_1",
+   "controller_de9_2",
+   "phones_out_trs35",
+   "power_in_dc"
+  ],
+  "version": "3.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "megadrive_pad_3b",
+  "name": "Sega Mega Drive Control Pad (model 1650, 3 buttons)",
+  "category": "electronics",
+  "size_mm": [
+   165.3,
+   96.4,
+   25.0
+  ],
+  "mass_kg": 0.181,
+  "controls": 8,
+  "ports": [
+   "pad_out_de9",
+   "power_in_de9"
+  ],
+  "version": "1.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "microplane_zester",
+  "name": "Microplane Classic Zester/Grater 40020 (black handle)",
+  "category": "appliance",
+  "size_mm": [
+   304.8,
+   33.3,
+   25.4
+  ],
+  "mass_kg": 0.055,
+  "controls": 8,
+  "ports": [
+   "blade_mech",
+   "food_in_mech",
+   "grated_mech",
+   "hand_mech",
+   "hang_mech"
+  ],
+  "version": "3.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "microsd_sd_adapter",
+  "name": "microSD card 64 GB with SD adapter",
+  "category": "electronics",
+  "size_mm": [
+   24.0,
+   32.0,
+   2.2
+  ],
+  "mass_kg": 0.002,
+  "controls": 9,
+  "ports": [
+   "data_out_sd",
+   "data_out_usd",
+   "host_in_sd",
+   "host_in_usd",
+   "power_in_sd",
+   "power_in_usd",
+   "weight_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "microwave_oven",
+  "name": "Microwave oven 20 L",
+  "category": "appliance",
+  "size_mm": [
+   439.5,
+   338.3,
+   256.2
+  ],
+  "mass_kg": 10.82,
+  "controls": 7,
+  "ports": [
+   "cavity_thermal",
+   "input_probe",
+   "load_mech",
+   "power_in_cee7_7"
+  ],
+  "version": "1.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "mitutoyo_500_196",
+  "name": "Mitutoyo ABSOLUTE Digimatic caliper 500-196-30",
+  "category": "mechanical",
+  "size_mm": [
+   233.0,
+   76.9,
+   15.6
+  ],
+  "mass_kg": 0.166,
+  "controls": 6,
+  "ports": [
+   "jaws_mech",
+   "jaws_mech_od",
+   "power_in_sr44"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "mixer_tap",
+  "name": "Single-lever basin mixer tap",
+  "category": "mechanical",
+  "size_mm": [
+   50.0,
+   150.0,
+   146.0
+  ],
+  "mass_kg": 0.793,
+  "controls": 6,
+  "ports": [
+   "cold_in_fluid",
+   "deck_mech",
+   "hot_in_fluid",
+   "water_out_fluid"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "moka_express6",
+  "name": "Bialetti Moka Express, 6 cups",
+  "category": "appliance",
+  "size_mm": [
+   168.0,
+   100.7,
+   209.6
+  ],
+  "mass_kg": 0.739,
+  "controls": 3,
+  "ports": [
+   "coffee_fluid",
+   "contents_fluid",
+   "steam_thermal"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "moleskine_classic",
+  "name": "Moleskine Classic Notebook, hard cover, Large, ruled",
+  "category": "mechanical",
+  "size_mm": [
+   130.0,
+   210.0,
+   16.0
+  ],
+  "mass_kg": 0.338,
+  "controls": 11,
+  "ports": [
+   "ballpoint_line_in_data",
+   "fountain_line_in_data",
+   "pages_out_data",
+   "weight_mech"
+  ],
+  "version": "1.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "mondaine_classic",
+  "name": "Mondaine Official Swiss Railways Classic 40 mm (A660.30360.16SBB)",
+  "category": "mechanical",
+  "size_mm": [
+   40.0,
+   8.0,
+   40.0
+  ],
+  "mass_kg": 0.045,
+  "controls": 13,
+  "ports": [
+   "cell_probe",
+   "power_in_sr626",
+   "reference_in_data",
+   "time_out_data"
+  ],
+  "version": "1.0.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "montblanc_149",
+  "name": "Montblanc Meisterstück 149 fountain pen (black, gold-coated, 18 K nib M)",
+  "category": "mechanical",
+  "size_mm": [
+   147.5,
+   17.4,
+   17.4
+  ],
+  "mass_kg": 0.031,
+  "controls": 12,
+  "ports": [
+   "ink_line_out_data",
+   "lamp_light_in_optical",
+   "trace_mech",
+   "weight_mech"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "motorola_startac",
+  "name": "Motorola StarTAC 3000",
+  "category": "electronics",
+  "size_mm": [
+   55.0,
+   94.0,
+   19.0
+  ],
+  "mass_kg": 0.107,
+  "controls": 7,
+  "ports": [
+   "battery_probe",
+   "phone_in_data",
+   "power_in_pack",
+   "sound_out_acoustic"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "music_box_18",
+  "name": "Sankyo 18-note wind-up musical movement (Fuer Elise)",
+  "category": "mechanical",
+  "size_mm": [
+   50.8,
+   44.1,
+   20.6
+  ],
+  "mass_kg": 0.057,
+  "controls": 2,
+  "ports": [
+   "lid_mech",
+   "sound_out_acoustic",
+   "tempo_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "mx_master3",
+  "name": "Logitech MX Master 3 wireless mouse",
+  "category": "electronics",
+  "size_mm": [
+   84.1,
+   124.9,
+   50.9
+  ],
+  "mass_kg": 0.141,
+  "controls": 17,
+  "ports": [
+   "hid_out_usb_a",
+   "power_in_usbpwr",
+   "sink_out_usbpwr",
+   "weight_mech"
+  ],
+  "version": "3.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "nalgene_32",
+  "name": "Nalgene 32 oz Wide Mouth Tritan bottle, clear with green loop-top cap (2020-3732)",
+  "category": "appliance",
+  "size_mm": [
+   88.9,
+   89.5,
+   215.0
+  ],
+  "mass_kg": 0.174,
+  "controls": 9,
+  "ports": [
+   "contents_fluid",
+   "loop_mech",
+   "pour_fluid",
+   "water_fluid_in",
+   "weight_mech"
+  ],
+  "version": "2.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "neon_clock_kami",
+  "name": "Pink neon diner clock",
+  "category": "mechanical",
+  "size_mm": [
+   623.2,
+   125.8,
+   616.2
+  ],
+  "mass_kg": 21.072,
+  "controls": 8,
+  "ports": [],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "nes_001",
+  "name": "Nintendo Entertainment System (NES-001 Control Deck)",
+  "category": "electronics",
+  "size_mm": [
+   256.0,
+   203.0,
+   89.0
+  ],
+  "mass_kg": 1.068,
+  "controls": 8,
+  "ports": [
+   "controller_nes7_1",
+   "controller_nes7_2",
+   "power_in_nespwr",
+   "rf_out_rca",
+   "video_out_rca"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "nes_controller",
+  "name": "Nintendo Entertainment System controller (NES-004)",
+  "category": "electronics",
+  "size_mm": [
+   123.4,
+   53.6,
+   17.6
+  ],
+  "mass_kg": 0.119,
+  "controls": 8,
+  "ports": [
+   "pad_out_nes7"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "nes_zapper",
+  "name": "Nintendo Zapper light gun (NES-005, grey)",
+  "category": "electronics",
+  "size_mm": [
+   280.1,
+   137.0,
+   34.1
+  ],
+  "mass_kg": 0.257,
+  "controls": 9,
+  "ports": [
+   "gun_out_nes7",
+   "light_in_optical",
+   "power_in_nes7"
+  ],
+  "version": "1.0.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "nespresso_essenza",
+  "name": "Nespresso Essenza Mini C30 (Pure White)",
+  "category": "appliance",
+  "size_mm": [
+   84.0,
+   324.7,
+   204.2
+  ],
+  "mass_kg": 2.3,
+  "controls": 10,
+  "ports": [
+   "capsule_in_mech",
+   "cup_in_mech",
+   "espresso_fluid",
+   "power_in_bs1363"
+  ],
+  "version": "3.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "newtons_cradle",
+  "name": "Newton's cradle (Eisco PH0349ECB, red wood base)",
+  "category": "mechanical",
+  "size_mm": [
+   135.0,
+   115.0,
+   140.6
+  ],
+  "mass_kg": 0.449,
+  "controls": 4,
+  "ports": [
+   "sound_out_acoustic",
+   "timer_in_data"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "nikon_f",
+  "name": "Nikon F (chrome, eye-level finder) with NIKKOR-S Auto 1:2 f=5cm",
+  "category": "mechanical",
+  "size_mm": [
+   147.2,
+   89.2,
+   98.0
+  ],
+  "mass_kg": 0.885,
+  "controls": 16,
+  "ports": [
+   "film_out_data",
+   "finder_image_optical",
+   "flash_sync_iso519",
+   "hand_mech",
+   "lamp_light_in_optical",
+   "scene_light_in_optical"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "nimh_charger_aa",
+  "name": "NiMH battery charger with 4 AA cells",
+  "category": "electronics",
+  "size_mm": [
+   72.0,
+   88.0,
+   25.0
+  ],
+  "mass_kg": 0.151,
+  "controls": 13,
+  "ports": [
+   "cell1_in_lr03",
+   "cell1_in_lr6",
+   "cell1_probe",
+   "cells_out_hr6",
+   "power_in_usbpwr",
+   "sink_out_usbpwr"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "noguchi_akari_1a",
+  "name": "Akari 1A table lamp (Isamu Noguchi, Vitra)",
+  "category": "mechanical",
+  "size_mm": [
+   249.9,
+   249.9,
+   430.0
+  ],
+  "mass_kg": 0.225,
+  "controls": 3,
+  "ports": [
+   "cord_probe",
+   "lamp_out_e27",
+   "light_out_optical",
+   "power_in_cee7_16"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "noguchi_table",
+  "name": "Isamu Noguchi coffee table (Herman Miller), walnut base, 3/4 in glass",
+  "category": "furniture",
+  "size_mm": [
+   1270.0,
+   914.4,
+   400.0
+  ],
+  "mass_kg": 48.165,
+  "controls": 8,
+  "ports": [
+   "light_in_optical",
+   "load2_mech",
+   "load_mech",
+   "support_mech",
+   "under_glass_optical",
+   "weight_mech"
+  ],
+  "version": "3.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "nokia_3310",
+  "name": "Nokia 3310",
+  "category": "electronics",
+  "size_mm": [
+   48.0,
+   22.0,
+   113.0
+  ],
+  "mass_kg": 0.133,
+  "controls": 21,
+  "ports": [
+   "battery_probe",
+   "keypad_out_data",
+   "power_in_pack"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "office_chair_gaslift",
+  "name": "Office task chair with gas lift",
+  "category": "furniture",
+  "size_mm": [
+   685.2,
+   685.0,
+   1000.0
+  ],
+  "mass_kg": 14.528,
+  "controls": 9,
+  "ports": [
+   "floor_mech",
+   "load_mech",
+   "seat_mech",
+   "sound_out_acoustic"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "office_scissors",
+  "name": "Office scissors 210 mm",
+  "category": "mechanical",
+  "size_mm": [
+   210.0,
+   67.7,
+   11.7
+  ],
+  "mass_kg": 0.075,
+  "controls": 5,
+  "ports": [
+   "cut_mech",
+   "hand_mech",
+   "paper_mech_in"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "olivetti_valentine",
+  "name": "Olivetti Valentine portable typewriter",
+  "category": "mechanical",
+  "size_mm": [
+   330.0,
+   340.0,
+   103.0
+  ],
+  "mass_kg": 4.829,
+  "controls": 60,
+  "ports": [],
+  "version": "1.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "olympus_om1",
+  "name": "Olympus M-1 / OM-1 35 mm SLR with G.Zuiko Auto-S 50 mm f/1.4",
+  "category": "mechanical",
+  "size_mm": [
+   136.0,
+   50.0,
+   83.0
+  ],
+  "mass_kg": 0.744,
+  "controls": 17,
+  "ports": [
+   "exposure_out_data",
+   "lamp_light_in_optical",
+   "power_in_mr9",
+   "scene_light_in_optical"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "omega_speedmaster",
+  "name": "Omega Speedmaster Professional Moonwatch (cal. 1861, hesalite)",
+  "category": "mechanical",
+  "size_mm": [
+   42.2,
+   13.8,
+   48.2
+  ],
+  "mass_kg": 0.15,
+  "controls": 7,
+  "ports": [
+   "reference_in_data",
+   "time_out_data"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "op1",
+  "name": "Teenage Engineering OP-1 portable synthesizer (original)",
+  "category": "electronics",
+  "size_mm": [
+   282.0,
+   102.0,
+   13.5
+  ],
+  "mass_kg": 0.576,
+  "controls": 64,
+  "ports": [
+   "power_in_usb_mini_b",
+   "sound_out_acoustic"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "opinel_no8",
+  "name": "Opinel N°08 Carbone",
+  "category": "mechanical",
+  "size_mm": [
+   193.3,
+   29.3,
+   20.3
+  ],
+  "mass_kg": 0.042,
+  "controls": 4,
+  "ports": [],
+  "version": "1.4.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "oxo_salad_spinner",
+  "name": "OXO Good Grips Salad Spinner (large, 32480)",
+  "category": "appliance",
+  "size_mm": [
+   282.0,
+   282.0,
+   142.0
+  ],
+  "mass_kg": 0.911,
+  "controls": 4,
+  "ports": [
+   "spin_mech",
+   "water_fluid"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "panthella",
+  "name": "Panthella table lamp (Verner Panton, Louis Poulsen)",
+  "category": "mechanical",
+  "size_mm": [
+   400.0,
+   400.0,
+   580.1
+  ],
+  "mass_kg": 2.507,
+  "controls": 3,
+  "ports": [
+   "cord_probe",
+   "lamp_out_e27",
+   "light_out_optical",
+   "mass_out_mech",
+   "power_in_cee7_16"
+  ],
+  "version": "1.4.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "panton_chair",
+  "name": "Vitra Panton Chair",
+  "category": "furniture",
+  "size_mm": [
+   500.0,
+   610.0,
+   859.5
+  ],
+  "mass_kg": 6.266,
+  "controls": 3,
+  "ports": [
+   "load_mech",
+   "seat_mech",
+   "stack_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "parker_jotter",
+  "name": "Parker Jotter ballpoint (stainless steel CT)",
+  "category": "mechanical",
+  "size_mm": [
+   128.0,
+   10.0,
+   10.1
+  ],
+  "mass_kg": 0.014,
+  "controls": 5,
+  "ports": [
+   "ink_line_out_data",
+   "trace_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "pepper_mill",
+  "name": "Pepper mill 22 cm (turned beech, carbon-steel burr, top-knob grind setting)",
+  "category": "mechanical",
+  "size_mm": [
+   58.0,
+   58.0,
+   220.0
+  ],
+  "mass_kg": 0.263,
+  "controls": 7,
+  "ports": [
+   "ground_mech",
+   "hand_mech",
+   "mill_mech",
+   "turn_load_mech"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "peugeot_paris",
+  "name": "Peugeot Paris u'Select pepper mill 22 cm (natural beech)",
+  "category": "appliance",
+  "size_mm": [
+   59.0,
+   59.0,
+   220.0
+  ],
+  "mass_kg": 0.318,
+  "controls": 6,
+  "ports": [
+   "ground_mech",
+   "hand_mech",
+   "mill_mech",
+   "turn_load_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ph5",
+  "name": "Louis Poulsen PH 5 pendant, White Classic",
+  "category": "mechanical",
+  "size_mm": [
+   500.0,
+   500.0,
+   267.0
+  ],
+  "mass_kg": 1.804,
+  "controls": 3,
+  "ports": [
+   "light_out_optical",
+   "mount_in_mech",
+   "power_in_terminals"
+  ],
+  "version": "3.4.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "pipistrello",
+  "name": "Martinelli Luce Pipistrello 620/OP",
+  "category": "appliance",
+  "size_mm": [
+   550.0,
+   550.0,
+   860.0
+  ],
+  "mass_kg": 8.799,
+  "controls": 3,
+  "ports": [
+   "light_out_optical",
+   "power_in_cee7_16"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "polaroid_onestep",
+  "name": "Polaroid OneStep Land Camera (rainbow, 1977)",
+  "category": "mechanical",
+  "size_mm": [
+   110.0,
+   141.0,
+   95.0
+  ],
+  "mass_kg": 0.545,
+  "controls": 7,
+  "ports": [
+   "exposure_out_data",
+   "lamp_light_in_optical",
+   "power_in_integral",
+   "scene_light_in_optical"
+  ],
+  "version": "2.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "polaroid_sx70",
+  "name": "Polaroid SX-70 Land Camera (folding SLR instant camera)",
+  "category": "mechanical",
+  "size_mm": [
+   105.0,
+   177.1,
+   125.0
+  ],
+  "mass_kg": 0.859,
+  "controls": 8,
+  "ports": [
+   "exposure_out_data",
+   "lamp_light_in_optical",
+   "power_in_integral",
+   "scene_light_in_optical"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "polaroid_sx70_film",
+  "name": "Polaroid SX-70 Land Film pack",
+  "category": "mechanical",
+  "size_mm": [
+   91.0,
+   110.0,
+   14.0
+  ],
+  "mass_kg": 0.078,
+  "controls": 7,
+  "ports": [
+   "exposure_in_data",
+   "power_out_integral",
+   "print_out_data"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "power_bank_10k",
+  "name": "Power bank 10 000 mAh, USB-C PD 20 W",
+  "category": "electronics",
+  "size_mm": [
+   71.2,
+   147.0,
+   14.2
+  ],
+  "mass_kg": 0.23,
+  "controls": 13,
+  "ports": [
+   "power_in_usbpwr",
+   "power_out_usbpwr",
+   "power_out_usbpwr_2",
+   "power_out_usbpwr_3",
+   "sink_in_usbpwr",
+   "sink_in_usbpwr_2",
+   "sink_in_usbpwr_3",
+   "sink_out_usbpwr"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "power_strip_4",
+  "name": "4-way Schuko power strip with switch (generic)",
+  "category": "electronics",
+  "size_mm": [
+   256.0,
+   56.0,
+   40.0
+  ],
+  "mass_kg": 0.411,
+  "controls": 8,
+  "ports": [
+   "input_probe",
+   "load_in_probe_1",
+   "load_in_probe_2",
+   "load_in_probe_3",
+   "load_in_probe_4",
+   "power_in_cee7_7",
+   "power_out_cee7_3_1",
+   "power_out_cee7_3_2",
+   "power_out_cee7_3_3",
+   "power_out_cee7_3_4"
+  ],
+  "version": "1.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "probe_thermometer",
+  "name": "Instant-read digital probe thermometer",
+  "category": "kitchen",
+  "size_mm": [
+   225.0,
+   22.1,
+   18.8
+  ],
+  "mass_kg": 0.044,
+  "controls": 11,
+  "ports": [
+   "input_probe",
+   "power_in_lr44",
+   "probe_in_fluid",
+   "probe_in_thermal",
+   "reading_out_data"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ps1_scph1001",
+  "name": "Sony PlayStation SCPH-1001",
+  "category": "electronics",
+  "size_mm": [
+   270.0,
+   188.0,
+   45.0
+  ],
+  "mass_kg": 1.446,
+  "controls": 7,
+  "ports": [
+   "av_out_rca",
+   "controller_psx9_1",
+   "controller_psx9_2",
+   "cord_probe",
+   "disc_seat_mech",
+   "memcard_edge_1",
+   "memcard_edge_2",
+   "power_in_nema1_15"
+  ],
+  "version": "3.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "pulltap",
+  "name": "Pulltap's Classic Graphite double-lever waiter's corkscrew (Pulltex 109-142-00)",
+  "category": "appliance",
+  "size_mm": [
+   127.2,
+   13.0,
+   103.7
+  ],
+  "mass_kg": 0.09,
+  "controls": 10,
+  "ports": [
+   "cork_in_mech",
+   "cork_mech",
+   "weight_mech"
+  ],
+  "version": "3.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "pyrex_cup",
+  "name": "Pyrex 2-cup glass measuring cup (Prepware 6001075, red graphics, open handle)",
+  "category": "appliance",
+  "size_mm": [
+   165.1,
+   111.2,
+   117.6
+  ],
+  "mass_kg": 0.63,
+  "controls": 5,
+  "ports": [
+   "contents_fluid",
+   "espresso_fluid_in",
+   "mass_out_mech",
+   "pour_fluid",
+   "water_fluid_in",
+   "weight_mech"
+  ],
+  "version": "2.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "qi_pad_15w",
+  "name": "Qi wireless charging pad 15 W, USB-C input",
+  "category": "electronics",
+  "size_mm": [
+   100.0,
+   100.0,
+   7.8
+  ],
+  "mass_kg": 0.088,
+  "controls": 11,
+  "ports": [
+   "charge_out_qi",
+   "load_in_qi",
+   "power_in_usbpwr",
+   "sink_out_usbpwr"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "radiator_trv",
+  "name": "Radiator thermostatic valve",
+  "category": "mechanical",
+  "size_mm": [
+   84.5,
+   53.0,
+   138.0
+  ],
+  "mass_kg": 0.365,
+  "controls": 7,
+  "ports": [
+   "body_out_thermal",
+   "radiator_out_fluid",
+   "room_in_thermal",
+   "sensor_air_in_fluid",
+   "supply_in_fluid",
+   "tailpiece_mech"
+  ],
+  "version": "1.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "radio_flyer_18",
+  "name": "Radio Flyer No. 18 Classic Red Wagon",
+  "category": "mechanical",
+  "size_mm": [
+   446.0,
+   1005.1,
+   365.0
+  ],
+  "mass_kg": 11.107,
+  "controls": 9,
+  "ports": [
+   "cargo_mech",
+   "kettle_mech",
+   "load_mech",
+   "pull_mech"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "rancilio_silvia",
+  "name": "Rancilio Silvia V6 E espresso machine",
+  "category": "appliance",
+  "size_mm": [
+   235.0,
+   290.9,
+   340.0
+  ],
+  "mass_kg": 13.998,
+  "controls": 16,
+  "ports": [
+   "cup_in_mech",
+   "element_probe",
+   "espresso_fluid",
+   "grounds_in_data",
+   "power_in_cee7_7",
+   "steam_thermal",
+   "water_fluid_in"
+  ],
+  "version": "3.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ratchet_half_inch",
+  "name": "Ratchet 1/2 in, 72 teeth",
+  "category": "tools",
+  "size_mm": [
+   261.9,
+   41.6,
+   42.3
+  ],
+  "mass_kg": 0.601,
+  "controls": 9,
+  "ports": [
+   "counterhold_mech_in",
+   "drive_mech",
+   "mass_mech"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "rayban_wayfarer",
+  "name": "Ray-Ban Original Wayfarer RB2140 (50-22)",
+  "category": "mechanical",
+  "size_mm": [
+   143.9,
+   158.0,
+   50.6
+  ],
+  "mass_kg": 0.045,
+  "controls": 9,
+  "ports": [
+   "lens_optical",
+   "light_in_optical"
+  ],
+  "version": "2.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "roberts_revival",
+  "name": "Roberts Revival RD-60 DAB/FM RDS digital radio (red)",
+  "category": "electronics",
+  "size_mm": [
+   250.0,
+   100.0,
+   155.1
+  ],
+  "mass_kg": 1.475,
+  "controls": 16,
+  "ports": [],
+  "version": "1.1.3",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "rocker_light_switch",
+  "name": "Rocker light switch",
+  "category": "electronics",
+  "size_mm": [
+   80.0,
+   80.0,
+   45.4
+  ],
+  "mass_kg": 0.07,
+  "controls": 6,
+  "ports": [
+   "input_probe",
+   "load_in_probe",
+   "power_in_terminals",
+   "power_out_terminals",
+   "sound_out_acoustic"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "roland_tr808",
+  "name": "Roland TR-808 Rhythm Composer",
+  "category": "electronics",
+  "size_mm": [
+   508.0,
+   305.0,
+   105.0
+  ],
+  "mass_kg": 4.999,
+  "controls": 56,
+  "ports": [
+   "line_out_trs635",
+   "power_in_bs1363",
+   "tempo_out_data"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "rolleiflex_28f",
+  "name": "Rolleiflex 2.8 F twin-lens reflex (Carl Zeiss Planar 80 mm f/2.8)",
+  "category": "mechanical",
+  "size_mm": [
+   109.1,
+   105.0,
+   146.1
+  ],
+  "mass_kg": 1.245,
+  "controls": 17,
+  "ports": [
+   "exposure_out_data",
+   "lamp_light_in_optical",
+   "scene_light_in_optical"
+  ],
+  "version": "2.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "rotring_600",
+  "name": "rOtring 600 mechanical pencil 0.5 mm (black)",
+  "category": "mechanical",
+  "size_mm": [
+   141.6,
+   9.0,
+   8.9
+  ],
+  "mass_kg": 0.022,
+  "controls": 8,
+  "ports": [],
+  "version": "1.2.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "rubiks_cube",
+  "name": "Rubik's Cube 3x3x3 (Ideal Toy Corp., 1980)",
+  "category": "mechanical",
+  "size_mm": [
+   57.0,
+   57.0,
+   57.0
+  ],
+  "mass_kg": 0.117,
+  "controls": 12,
+  "ports": [
+   "cube_out_data",
+   "timer_in_data"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "salter_kitchen_scale",
+  "name": "Salter 022 Dietary mechanical kitchen scale (500 g x 5 g)",
+  "category": "mechanical",
+  "size_mm": [
+   121.3,
+   91.0,
+   150.5
+  ],
+  "mass_kg": 0.164,
+  "controls": 6,
+  "ports": [
+   "cup_fluid",
+   "pan_mech",
+   "poured_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "saucepan_20",
+  "name": "Stainless steel saucepan 20 cm with glass lid (IKEA MIDDAGSMAT 3 l)",
+  "category": "appliance",
+  "size_mm": [
+   300.0,
+   200.0,
+   150.0
+  ],
+  "mass_kg": 0.942,
+  "controls": 6,
+  "ports": [
+   "base_thermal",
+   "contents_fluid",
+   "heat_in_thermal",
+   "pour_fluid",
+   "water_fill_fluid",
+   "weight_mech"
+  ],
+  "version": "1.0.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "schuko_socket",
+  "name": "Schuko wall socket",
+  "category": "electronics",
+  "size_mm": [
+   120.0,
+   62.0,
+   120.0
+  ],
+  "mass_kg": 0.417,
+  "controls": 4,
+  "ports": [
+   "input_probe",
+   "load_in_probe",
+   "power_in_terminals",
+   "power_out_cee7_3",
+   "sound_out_acoustic"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "scotch_c38",
+  "name": "3M Scotch C38 desktop tape dispenser (black) with Scotch Magic Tape",
+  "category": "mechanical",
+  "size_mm": [
+   67.3,
+   161.7,
+   68.0
+  ],
+  "mass_kg": 0.423,
+  "controls": 6,
+  "ports": [
+   "roll_mech",
+   "seal_mech",
+   "strip_out_data",
+   "weight_mech"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "sculta_hinge",
+  "name": "Sculta rigid-stack hinge",
+  "category": "mechanical",
+  "size_mm": [
+   240.0,
+   160.0,
+   68.0
+  ],
+  "mass_kg": 3.433,
+  "controls": 1,
+  "ports": [],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "series7_3107",
+  "name": "Fritz Hansen Series 7 chair, model 3107 (coloured ash red, chrome base, seat height 46.5 cm)",
+  "category": "furniture",
+  "size_mm": [
+   500.0,
+   520.0,
+   804.9
+  ],
+  "mass_kg": 3.862,
+  "controls": 2,
+  "ports": [],
+  "version": "1.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "shure_55sh",
+  "name": "Shure 55SH Series II dynamic microphone",
+  "category": "electronics",
+  "size_mm": [
+   55.6,
+   77.9,
+   187.9
+  ],
+  "mass_kg": 0.625,
+  "controls": 5,
+  "ports": [
+   "mic_out_xlr3",
+   "sound_in_acoustic"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "shure_sm58",
+  "name": "Shure SM58 dynamic vocal microphone",
+  "category": "electronics",
+  "size_mm": [
+   51.0,
+   51.0,
+   161.9
+  ],
+  "mass_kg": 0.336,
+  "controls": 4,
+  "ports": [
+   "mic_out_xlr3",
+   "mount_in_uns58",
+   "sound_in_acoustic"
+  ],
+  "version": "3.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "silva_ranger",
+  "name": "Silva Ranger 515 CL mirror sighting compass",
+  "category": "mechanical",
+  "size_mm": [
+   63.5,
+   101.6,
+   16.0
+  ],
+  "mass_kg": 0.068,
+  "controls": 11,
+  "ports": [
+   "bearing_out_data",
+   "clino_mech"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "singer_221",
+  "name": "Singer 221 Featherweight portable sewing machine",
+  "category": "mechanical",
+  "size_mm": [
+   400.1,
+   188.2,
+   247.7
+  ],
+  "mass_kg": 5.034,
+  "controls": 8,
+  "ports": [
+   "cord_probe",
+   "power_in_nema1_15",
+   "seam_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "slinky",
+  "name": "Slinky (original metal)",
+  "category": "mechanical",
+  "size_mm": [
+   68.4,
+   68.4,
+   66.3
+  ],
+  "mass_kg": 0.241,
+  "controls": 4,
+  "ports": [
+   "mass_mech",
+   "stair_mech"
+  ],
+  "version": "3.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "smart_plug_meter",
+  "name": "Smart plug with energy meter (generic, Schuko 16 A)",
+  "category": "electronics",
+  "size_mm": [
+   50.0,
+   87.0,
+   50.7
+  ],
+  "mass_kg": 0.073,
+  "controls": 10,
+  "ports": [
+   "input_probe",
+   "load_in_probe",
+   "meter_out_data",
+   "power_in_cee7_7",
+   "power_out_cee7_3"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "smartphone_generic",
+  "name": "smartphone",
+  "category": "electronics",
+  "size_mm": [
+   70.9,
+   146.3,
+   7.6
+  ],
+  "mass_kg": 0.167,
+  "controls": 19,
+  "ports": [
+   "audio_out_bt",
+   "charge_in_qi",
+   "host_out_usbpwr",
+   "light_out_optical",
+   "load_out_qi",
+   "power_in_usbpwr",
+   "sink_out_usbpwr",
+   "sound_out_acoustic",
+   "status_in_bt"
+  ],
+  "version": "1.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "smeg_klf03",
+  "name": "SMEG KLF03 kettle, 50's Style, 1.7 l (cream)",
+  "category": "appliance",
+  "size_mm": [
+   199.8,
+   171.0,
+   248.0
+  ],
+  "mass_kg": 1.55,
+  "controls": 7,
+  "ports": [],
+  "version": "1.1.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "smoke_detector_9v",
+  "name": "Optical smoke alarm, 9 V battery (EN 14604)",
+  "category": "household",
+  "size_mm": [
+   102.0,
+   101.8,
+   36.0
+  ],
+  "mass_kg": 0.084,
+  "controls": 8,
+  "ports": [
+   "fire_in_thermal",
+   "input_probe",
+   "power_in_6lr61",
+   "smoke_in_aerosol",
+   "sound_out_acoustic",
+   "status_out_data"
+  ],
+  "version": "1.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "snap_knife_18",
+  "name": "Snap-off utility knife 18 mm",
+  "category": "tools",
+  "size_mm": [
+   144.1,
+   42.1,
+   20.7
+  ],
+  "mass_kg": 0.036,
+  "controls": 7,
+  "ports": [
+   "blade_mech",
+   "length_mech_in",
+   "mass_mech"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "soap_pump_dispenser",
+  "name": "Soap pump dispenser",
+  "category": "mechanical",
+  "size_mm": [
+   64.4,
+   64.0,
+   165.1
+  ],
+  "mass_kg": 0.036,
+  "controls": 5,
+  "ports": [
+   "mass_mech",
+   "refill_fluid_in",
+   "soap_out_fluid"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "soldering_iron_60w",
+  "name": "Soldering iron 40 W with stand (kit)",
+  "category": "tools",
+  "size_mm": [
+   134.5,
+   90.0,
+   114.7
+  ],
+  "mass_kg": 0.408,
+  "controls": 9,
+  "ports": [
+   "load_probe",
+   "plug_pins_probe",
+   "power_in_bs1363",
+   "tip_probe",
+   "tip_thermal",
+   "work_mech_in"
+  ],
+  "version": "1.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "sony_mdr7506",
+  "name": "Sony MDR-7506 professional headphones",
+  "category": "electronics",
+  "size_mm": [
+   160.0,
+   81.6,
+   199.8
+  ],
+  "mass_kg": 0.23,
+  "controls": 10,
+  "ports": [
+   "audio_in_trs35",
+   "weight_mech"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "sony_trinitron",
+  "name": "Sony Trinitron KV-1311CR 13-inch colour TV / RGB monitor",
+  "category": "electronics",
+  "size_mm": [
+   385.0,
+   433.9,
+   342.0
+  ],
+  "mass_kg": 12.213,
+  "controls": 19,
+  "ports": [
+   "cord_probe",
+   "power_in_nema1_15",
+   "rf_in_f",
+   "rgb_in_sony34",
+   "video_in_rca"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "spirit_level_600",
+  "name": "Spirit level 600 mm, 3 vials",
+  "category": "tools",
+  "size_mm": [
+   600.0,
+   24.0,
+   47.8
+  ],
+  "mass_kg": 0.37,
+  "controls": 5,
+  "ports": [
+   "mass_mech",
+   "profile_mech",
+   "reading_out_data",
+   "surface_mech_in"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "spirograph",
+  "name": "Spirograph (Denys Fisher / Kenner set)",
+  "category": "mechanical",
+  "size_mm": [
+   641.0,
+   330.0,
+   24.3
+  ],
+  "mass_kg": 0.419,
+  "controls": 8,
+  "ports": [
+   "hand_mech",
+   "pattern_out_data",
+   "pen_mech",
+   "pen_trace_mech"
+  ],
+  "version": "3.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "staedtler_mars_lumograph",
+  "name": "Staedtler Mars Lumograph 100 HB drawing pencil",
+  "category": "mechanical",
+  "size_mm": [
+   175.0,
+   8.2,
+   7.2
+  ],
+  "mass_kg": 0.004,
+  "controls": 7,
+  "ports": [
+   "hand_mech",
+   "pencil_mech",
+   "point_mech",
+   "sharpened_in_mech"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "stanley_classic_bottle",
+  "name": "Stanley Classic Legendary Bottle 1.1 qt / 1.0 L, Hammertone Green (10-08266-001)",
+  "category": "appliance",
+  "size_mm": [
+   117.0,
+   94.0,
+   358.0
+  ],
+  "mass_kg": 0.781,
+  "controls": 12,
+  "ports": [
+   "coffee_fluid_in",
+   "contents_fluid",
+   "cup_contents_fluid",
+   "pour_fluid",
+   "water_fluid_in",
+   "weight_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "stanley_no4",
+  "name": "Stanley Bailey No. 4 smooth plane (1949 catalogue type)",
+  "category": "mechanical",
+  "size_mm": [
+   243.3,
+   60.0,
+   141.9
+  ],
+  "mass_kg": 1.675,
+  "controls": 6,
+  "ports": [
+   "sole_mech",
+   "workpiece_mech"
+  ],
+  "version": "2.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "stanley_powerlock",
+  "name": "Stanley PowerLock 25 ft tape rule",
+  "category": "mechanical",
+  "size_mm": [
+   85.2,
+   45.9,
+   86.3
+  ],
+  "mass_kg": 0.385,
+  "controls": 7,
+  "ports": [
+   "blade_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "staunton_king",
+  "name": "Staunton chess king, House of Staunton Professional Series 3.75 in",
+  "category": "mechanical",
+  "size_mm": [
+   43.2,
+   43.2,
+   95.4
+  ],
+  "mass_kg": 0.076,
+  "controls": 6,
+  "ports": [
+   "base_mech",
+   "weight_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "steam_iron",
+  "name": "Steam iron",
+  "category": "appliance",
+  "size_mm": [
+   120.0,
+   152.0,
+   303.0
+  ],
+  "mass_kg": 1.447,
+  "controls": 7,
+  "ports": [
+   "input_probe",
+   "mass_mech",
+   "power_in_cee7_7",
+   "soleplate_thermal",
+   "spray_out_fluid",
+   "steam_out_fluid",
+   "water_fill_fluid"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "stelton_em77",
+  "name": "Stelton EM77 vacuum jug 1 l (red)",
+  "category": "appliance",
+  "size_mm": [
+   171.8,
+   107.0,
+   301.0
+  ],
+  "mass_kg": 0.958,
+  "controls": 4,
+  "ports": [
+   "pour_fluid",
+   "weight_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "stick_blender",
+  "name": "Stick blender",
+  "category": "appliance",
+  "size_mm": [
+   60.0,
+   60.0,
+   385.0
+  ],
+  "mass_kg": 0.854,
+  "controls": 11,
+  "ports": [
+   "blade_mech",
+   "food_in_fluid",
+   "hub_mech",
+   "input_probe",
+   "mass_mech",
+   "power_in_cee7_16"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "swatch_gent",
+  "name": "Swatch Gent (GB247R BLACK SUIT, 34 mm)",
+  "category": "electronics",
+  "size_mm": [
+   34.0,
+   8.8,
+   39.4
+  ],
+  "mass_kg": 0.017,
+  "controls": 11,
+  "ports": [
+   "power_in_sr1130",
+   "reference_in_data",
+   "time_out_data"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "swing_a_way",
+  "name": "Swing-A-Way 407 portable can opener (avocado green, St. Louis)",
+  "category": "appliance",
+  "size_mm": [
+   216.0,
+   38.1,
+   101.6
+  ],
+  "mass_kg": 0.272,
+  "controls": 7,
+  "ports": [
+   "can_in_mech",
+   "lid_mech",
+   "weight_mech"
+  ],
+  "version": "3.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "swingline_747",
+  "name": "Swingline 747 Classic desk stapler (black)",
+  "category": "mechanical",
+  "size_mm": [
+   42.9,
+   187.5,
+   60.5
+  ],
+  "mass_kg": 0.368,
+  "controls": 5,
+  "ports": [
+   "paper_in_mech",
+   "stack_mech"
+  ],
+  "version": "3.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "swiss_railway_clock",
+  "name": "Swiss railway clock (Mondaine Official Swiss Railways wall clock 25 cm)",
+  "category": "mechanical",
+  "size_mm": [
+   250.0,
+   43.0,
+   250.0
+  ],
+  "mass_kg": 0.833,
+  "controls": 8,
+  "ports": [
+   "power_in_lr6",
+   "reference_in_data",
+   "time_out_data"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "tamagotchi_p1",
+  "name": "Bandai Tamagotchi (1996/97, P1)",
+  "category": "electronics",
+  "size_mm": [
+   42.1,
+   51.2,
+   18.7
+  ],
+  "mass_kg": 0.026,
+  "controls": 6,
+  "ports": [
+   "pet_out_data",
+   "power_in_lr44",
+   "watch_in_data"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "technics_sl1200mk2",
+  "name": "Technics SL-1200MK2 quartz direct-drive turntable",
+  "category": "electronics",
+  "size_mm": [
+   453.0,
+   360.0,
+   162.0
+  ],
+  "mass_kg": 12.429,
+  "controls": 13,
+  "ports": [
+   "phono_out_rca",
+   "power_in_nema1_15",
+   "record_in_mech"
+  ],
+  "version": "3.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "tedco_gyroscope",
+  "name": "Tedco Original Gyroscope",
+  "category": "mechanical",
+  "size_mm": [
+   73.6,
+   73.6,
+   137.9
+  ],
+  "mass_kg": 0.064,
+  "controls": 8,
+  "ports": [
+   "frame_mech",
+   "rotor_mech",
+   "sound_out_acoustic",
+   "spin_out_data",
+   "weight_mech"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "thonet14",
+  "name": "Thonet No. 14 / 214 bentwood chair, cane seat",
+  "category": "furniture",
+  "size_mm": [
+   430.0,
+   520.4,
+   840.6
+  ],
+  "mass_kg": 2.618,
+  "controls": 1,
+  "ports": [
+   "load_mech",
+   "seat_mech"
+  ],
+  "version": "2.3.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "ti84_plus",
+  "name": "Texas Instruments TI-84 Plus graphing calculator",
+  "category": "electronics",
+  "size_mm": [
+   84.2,
+   190.3,
+   22.3
+  ],
+  "mass_kg": 0.295,
+  "controls": 51,
+  "ports": [
+   "display_out_data",
+   "power_in_lr03"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "tin_can_300x407",
+  "name": "300 x 407 food can, plain label",
+  "category": "mechanical",
+  "size_mm": [
+   76.2,
+   76.2,
+   112.7
+  ],
+  "mass_kg": 0.071,
+  "controls": 7,
+  "ports": [
+   "can_mech",
+   "food_fluid",
+   "lid_in_mech",
+   "opener_in_mech",
+   "weight_mech"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "tip_ton",
+  "name": "Vitra Tip Ton",
+  "category": "furniture",
+  "size_mm": [
+   509.0,
+   555.0,
+   786.0
+  ],
+  "mass_kg": 4.5,
+  "controls": 8,
+  "ports": [
+   "light_in_optical",
+   "load_mech",
+   "mass_mech",
+   "seat_mech",
+   "stack_mech",
+   "tilt_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "tivoli_model_one",
+  "name": "Tivoli Audio Model One AM/FM table radio (walnut / beige)",
+  "category": "electronics",
+  "size_mm": [
+   212.7,
+   133.3,
+   114.3
+  ],
+  "mass_kg": 1.787,
+  "controls": 9,
+  "ports": [
+   "line_in_trs35",
+   "power_in_cee7_16",
+   "sound_out_acoustic"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "tizio",
+  "name": "Artemide Tizio (halogen, black)",
+  "category": "appliance",
+  "size_mm": [
+   906.2,
+   111.0,
+   632.5
+  ],
+  "mass_kg": 3.397,
+  "controls": 5,
+  "ports": [
+   "light_out_optical",
+   "power_in_cee7_16"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "tolix_a",
+  "name": "Tolix Chaise A (A Chair), varnished raw steel",
+  "category": "furniture",
+  "size_mm": [
+   440.2,
+   515.0,
+   850.0
+  ],
+  "mass_kg": 4.59,
+  "controls": 2,
+  "ports": [
+   "load_mech",
+   "seat_mech"
+  ],
+  "version": "2.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "trigger_spray_bottle",
+  "name": "Trigger spray bottle",
+  "category": "mechanical",
+  "size_mm": [
+   89.4,
+   70.6,
+   240.0
+  ],
+  "mass_kg": 0.059,
+  "controls": 6,
+  "ports": [
+   "mass_mech",
+   "pour_fluid",
+   "refill_fluid_in",
+   "spray_out_fluid"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "tulip_table",
+  "name": "Knoll Saarinen side table, round 20 in, white base, Carrara marble",
+  "category": "furniture",
+  "size_mm": [
+   508.0,
+   508.0,
+   509.0
+  ],
+  "mass_kg": 12.406,
+  "controls": 4,
+  "ports": [],
+  "version": "1.1.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "tv_remote",
+  "name": "TV remote control",
+  "category": "electronics",
+  "size_mm": [
+   47.1,
+   173.1,
+   20.2
+  ],
+  "mass_kg": 0.067,
+  "controls": 33,
+  "ports": [
+   "input_probe",
+   "ir_out_optical",
+   "power_in_lr03"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "tws_earbuds",
+  "name": "True-wireless earbuds with charging case",
+  "category": "electronics",
+  "size_mm": [
+   71.0,
+   44.0,
+   29.0
+  ],
+  "mass_kg": 0.063,
+  "controls": 17,
+  "ports": [
+   "audio_in_bt",
+   "charge_in_qi",
+   "load_out_qi",
+   "power_in_usbpwr",
+   "sink_out_usbpwr",
+   "sound_out_acoustic",
+   "status_out_bt"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "usb_flash_64",
+  "name": "USB-C flash drive 64 GB, USB 3.2",
+  "category": "electronics",
+  "size_mm": [
+   80.0,
+   18.4,
+   10.7
+  ],
+  "mass_kg": 0.023,
+  "controls": 13,
+  "ports": [
+   "power_in_usbpwr_a",
+   "power_in_usbpwr_c",
+   "sink_out_usbpwr_a",
+   "sink_out_usbpwr_c",
+   "storage_out_data"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "usbc_charger_65w",
+  "name": "USB-C GaN charger 65 W (generic, EU plug)",
+  "category": "electronics",
+  "size_mm": [
+   55.8,
+   93.2,
+   29.0
+  ],
+  "mass_kg": 0.115,
+  "controls": 7,
+  "ports": [
+   "input_probe",
+   "power_in_cee7_16",
+   "power_out_usbpwr",
+   "sink_in_usbpwr"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "usm_haller_1x2",
+  "name": "USM Haller sideboard 1x2 (lowboard, 2 drop-down doors), pure white RAL 9010",
+  "category": "furniture",
+  "size_mm": [
+   1523.0,
+   373.0,
+   389.6
+  ],
+  "mass_kg": 33.904,
+  "controls": 19,
+  "ports": [
+   "load_mech_a",
+   "load_mech_b",
+   "mass_mech",
+   "top_mech"
+  ],
+  "version": "3.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_4lr44",
+  "name": "4LR44 battery (4LR44 (PX28A) 6 V alkaline stack)",
+  "category": "electronics",
+  "size_mm": [
+   89.8,
+   65.0,
+   39.6
+  ],
+  "mass_kg": 0.075,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_4lr44"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_6lr61",
+  "name": "6LR61 battery (9 V (PP3) alkaline)",
+  "category": "electronics",
+  "size_mm": [
+   93.8,
+   65.0,
+   44.1
+  ],
+  "mass_kg": 0.125,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_6lr61"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_cr2016",
+  "name": "CR2016 battery (CR2016 lithium coin)",
+  "category": "electronics",
+  "size_mm": [
+   117.8,
+   65.0,
+   28.2
+  ],
+  "mass_kg": 0.092,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_cr2016"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_cr2032",
+  "name": "CR2032 battery (CR2032 lithium coin)",
+  "category": "electronics",
+  "size_mm": [
+   117.8,
+   65.0,
+   29.8
+  ],
+  "mass_kg": 0.096,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_cr2032"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_lr03",
+  "name": "LR03 battery (AAA alkaline)",
+  "category": "electronics",
+  "size_mm": [
+   79.8,
+   81.0,
+   37.1
+  ],
+  "mass_kg": 0.112,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_lr03"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_lr20",
+  "name": "LR20 battery (D alkaline)",
+  "category": "electronics",
+  "size_mm": [
+   174.6,
+   91.0,
+   60.8
+  ],
+  "mass_kg": 0.756,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_lr20"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_lr44",
+  "name": "LR44 battery (LR44 (AG13) alkaline button)",
+  "category": "electronics",
+  "size_mm": [
+   84.2,
+   65.0,
+   32.0
+  ],
+  "mass_kg": 0.076,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_lr44"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_lr6",
+  "name": "LR6 battery (AA alkaline)",
+  "category": "electronics",
+  "size_mm": [
+   95.8,
+   81.0,
+   41.1
+  ],
+  "mass_kg": 0.173,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_lr6"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_mr9",
+  "name": "MR9 battery (MR9 (PX625) mercury, 1.35 V)",
+  "category": "electronics",
+  "size_mm": [
+   100.2,
+   65.0,
+   32.8
+  ],
+  "mass_kg": 0.084,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_mr9"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_pack_82001a",
+  "name": "HP 82001A NiCd pack (3 x AA) 3.75 V 500 mAh",
+  "category": "electronics",
+  "size_mm": [
+   93.8,
+   65.0,
+   41.6
+  ],
+  "mass_kg": 0.157,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_pack"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_pack_bmc3",
+  "name": "Nokia BMC-3 NiMH pack 3.6 V 900 mAh",
+  "category": "electronics",
+  "size_mm": [
+   93.8,
+   65.0,
+   32.6
+  ],
+  "mass_kg": 0.108,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_pack"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_pack_startac",
+  "name": "Motorola StarTAC standard NiMH pack 3.6 V",
+  "category": "electronics",
+  "size_mm": [
+   93.8,
+   65.0,
+   34.6
+  ],
+  "mass_kg": 0.115,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_pack"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_r6",
+  "name": "R6 battery (AA zinc-carbon)",
+  "category": "electronics",
+  "size_mm": [
+   95.8,
+   81.0,
+   41.1
+  ],
+  "mass_kg": 0.173,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_r6"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_sr1130",
+  "name": "SR1130 battery (SR1130 (390) silver oxide button)",
+  "category": "electronics",
+  "size_mm": [
+   84.2,
+   65.0,
+   29.6
+  ],
+  "mass_kg": 0.065,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_sr1130"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_battery_sr44",
+  "name": "SR44 battery (SR44 (357) silver oxide button)",
+  "category": "electronics",
+  "size_mm": [
+   84.2,
+   65.0,
+   32.0
+  ],
+  "mass_kg": 0.067,
+  "controls": 4,
+  "ports": [
+   "load_in_probe",
+   "power_out_sr44"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_din8_to_rca",
+  "name": "8-pin DIN to RCA A/V cable (utility)",
+  "category": "electronics",
+  "size_mm": [
+   173.6,
+   40.6,
+   22.6
+  ],
+  "mass_kg": 0.058,
+  "controls": 1,
+  "ports": [
+   "av_in_din8",
+   "video_out_rca"
+  ],
+  "version": "1.0.2",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_mains_120v_60hz",
+  "name": "Mains supply 120 V 60 Hz (North America (IEC 60038 / ANSI C84.1 120 V))",
+  "category": "electronics",
+  "size_mm": [
+   113.8,
+   80.6,
+   35.4
+  ],
+  "mass_kg": 0.14,
+  "controls": 3,
+  "ports": [
+   "load_in_probe",
+   "power_out_nema5_15"
+  ],
+  "version": "1.0.2",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_mains_230v_50hz",
+  "name": "Mains supply 230 V 50 Hz (Europe / UK (IEC 60038 230 V))",
+  "category": "electronics",
+  "size_mm": [
+   153.8,
+   90.6,
+   35.4
+  ],
+  "mass_kg": 0.217,
+  "controls": 3,
+  "ports": [
+   "load_in_probe",
+   "power_out_bs1363",
+   "power_out_cee7_3",
+   "power_out_cee7_5"
+  ],
+  "version": "1.0.2",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_pal_i_to_ntsc_m",
+  "name": "PAL-I to NTSC-M standards converter (utility)",
+  "category": "electronics",
+  "size_mm": [
+   190.6,
+   70.6,
+   30.6
+  ],
+  "mass_kg": 0.111,
+  "controls": 2,
+  "ports": [
+   "rf_in_rca",
+   "rf_out_f"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_plug_nema_to_cee",
+  "name": "Travel plug adapter NEMA to CEE 7 (utility)",
+  "category": "electronics",
+  "size_mm": [
+   86.2,
+   50.6,
+   40.0
+  ],
+  "mass_kg": 0.052,
+  "controls": 1,
+  "ports": [
+   "power_in_cee7_16",
+   "power_out_nema5_15"
+  ],
+  "version": "1.0.2",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_pots_exchange",
+  "name": "Telephone exchange, RJ11 to BS 6312 (utility)",
+  "category": "electronics",
+  "size_mm": [
+   136.6,
+   70.6,
+   34.6
+  ],
+  "mass_kg": 0.122,
+  "controls": 1,
+  "ports": [
+   "line_in_rj11",
+   "line_out_bs6312"
+  ],
+  "version": "1.0.2",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_psu_atari_2600",
+  "name": "Atari 2600 AC adapter role (Atari CO10472: 120 V 60 Hz in, 9 V DC 500 mA, tip positive)",
+  "category": "electronics",
+  "size_mm": [
+   161.5,
+   68.4,
+   46.6
+  ],
+  "mass_kg": 0.131,
+  "controls": 3,
+  "ports": [
+   "input_probe",
+   "load_in_probe",
+   "power_in_nema1_15",
+   "power_out_ts35dc"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_psu_iphone_usb",
+  "name": "iPhone USB power adapter role (Apple A1265: 100-240 V in, 5 V DC 1 A USB)",
+  "category": "electronics",
+  "size_mm": [
+   113.0,
+   68.4,
+   46.6
+  ],
+  "mass_kg": 0.129,
+  "controls": 3,
+  "ports": [
+   "input_probe",
+   "load_in_probe",
+   "power_in_nema1_15",
+   "power_out_usbpwr"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_psu_megadrive",
+  "name": "Mega Drive AC adapter role (Sega MK-1602-50: 230 V 50 Hz in, 9 V DC 1.2 A, centre negative)",
+  "category": "electronics",
+  "size_mm": [
+   160.1,
+   68.4,
+   46.6
+  ],
+  "mass_kg": 0.134,
+  "controls": 3,
+  "ports": [
+   "input_probe",
+   "load_in_probe",
+   "power_in_cee7_16",
+   "power_out_dc"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_psu_nes",
+  "name": "NES AC adapter role (Nintendo NES-002: 120 V 60 Hz in, 9 V AC 1.3 A out)",
+  "category": "electronics",
+  "size_mm": [
+   157.0,
+   68.4,
+   46.6
+  ],
+  "mass_kg": 0.132,
+  "controls": 3,
+  "ports": [
+   "input_probe",
+   "load_in_probe",
+   "power_in_nema1_15",
+   "power_out_nespwr"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_psu_nokia_acp7",
+  "name": "Nokia charger role (ACP-7E: 230 V 50 Hz in, 3.7 V DC 355 mA, 3.5 mm pin)",
+  "category": "electronics",
+  "size_mm": [
+   160.1,
+   68.4,
+   46.6
+  ],
+  "mass_kg": 0.134,
+  "controls": 3,
+  "ports": [
+   "input_probe",
+   "load_in_probe",
+   "power_in_cee7_16",
+   "power_out_dc"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_psu_zx_spectrum",
+  "name": "ZX Spectrum PSU role (Sinclair UK1400: 240 V 50 Hz in, 9 V DC 1.4 A unregulated, centre negative)",
+  "category": "electronics",
+  "size_mm": [
+   163.3,
+   68.4,
+   50.0
+  ],
+  "mass_kg": 0.152,
+  "controls": 3,
+  "ports": [
+   "input_probe",
+   "load_in_probe",
+   "power_in_bs1363",
+   "power_out_dc"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_rca_to_f",
+  "name": "RCA to F RF adapter (utility)",
+  "category": "electronics",
+  "size_mm": [
+   122.1,
+   40.6,
+   22.6
+  ],
+  "mass_kg": 0.04,
+  "controls": 2,
+  "ports": [
+   "rf_in_rca",
+   "rf_out_f"
+  ],
+  "version": "1.0.0",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_riaa_preamp",
+  "name": "RIAA phono preamplifier (utility)",
+  "category": "electronics",
+  "size_mm": [
+   157.1,
+   70.6,
+   32.6
+  ],
+  "mass_kg": 0.119,
+  "controls": 1,
+  "ports": [
+   "line_out_trs35",
+   "phono_in_din5",
+   "phono_in_rca"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_transformer_230_120",
+  "name": "Step-down transformer 230 V to 120 V (utility; 300 VA, 50 Hz stays 50 Hz)",
+  "category": "electronics",
+  "size_mm": [
+   116.2,
+   68.4,
+   47.0
+  ],
+  "mass_kg": 0.134,
+  "controls": 3,
+  "ports": [
+   "input_probe",
+   "load_in_probe",
+   "power_in_cee7_7",
+   "power_out_nema5_15"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_trs635_to_trs35",
+  "name": "6.35 mm to 3.5 mm audio cable (utility)",
+  "category": "electronics",
+  "size_mm": [
+   196.6,
+   40.6,
+   22.6
+  ],
+  "mass_kg": 0.045,
+  "controls": 1,
+  "ports": [
+   "line_in_trs635",
+   "line_out_trs35"
+  ],
+  "version": "1.0.2",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_tv_game_switch",
+  "name": "TV / GAME RF switch box (utility)",
+  "category": "electronics",
+  "size_mm": [
+   170.6,
+   50.6,
+   24.6
+  ],
+  "mass_kg": 0.063,
+  "controls": 1,
+  "ports": [
+   "antenna_in_f",
+   "rf_in_rca",
+   "rf_out_f"
+  ],
+  "version": "1.0.1",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "util_usb_hid_to_mac_mouse",
+  "name": "USB HID to Macintosh mouse adapter (utility)",
+  "category": "electronics",
+  "size_mm": [
+   93.1,
+   44.6,
+   22.6
+  ],
+  "mass_kg": 0.045,
+  "controls": 1,
+  "ports": [
+   "hid_in_usb_a",
+   "mouse_out_de9"
+  ],
+  "version": "1.0.2",
+  "utility": true,
+  "cartridge": false
+ },
+ {
+  "id": "victorinox_spartan",
+  "name": "Victorinox Spartan",
+  "category": "mechanical",
+  "size_mm": [
+   91.0,
+   25.5,
+   14.0
+  ],
+  "mass_kg": 0.058,
+  "controls": 9,
+  "ports": [
+   "can_mech",
+   "cork_mech",
+   "tools_mech"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "viewmaster_g",
+  "name": "View-Master Model G stereo viewer (Sawyer's, beige)",
+  "category": "mechanical",
+  "size_mm": [
+   123.9,
+   73.1,
+   95.2
+  ],
+  "mass_kg": 0.117,
+  "controls": 4,
+  "ports": [
+   "light_in_optical",
+   "view_optical"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "vise_grip_10wr",
+  "name": "IRWIN VISE-GRIP The Original 10WR curved jaw locking pliers with wire cutter",
+  "category": "mechanical",
+  "size_mm": [
+   254.0,
+   72.5,
+   21.3
+  ],
+  "mass_kg": 0.537,
+  "controls": 5,
+  "ports": [
+   "hand_mech",
+   "jaws_mech",
+   "workpiece_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "vornado_660",
+  "name": "Vornado 660 Large Whole Room Air Circulator",
+  "category": "appliance",
+  "size_mm": [
+   342.9,
+   298.4,
+   381.0
+  ],
+  "mass_kg": 3.29,
+  "controls": 8,
+  "ports": [
+   "airflow_fluid",
+   "cord_probe",
+   "power_in_nema1_15",
+   "sound_out_acoustic"
+  ],
+  "version": "2.5.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "walkman_tpsl2",
+  "name": "Sony Walkman TPS-L2 stereo cassette player",
+  "category": "electronics",
+  "size_mm": [
+   88.3,
+   29.1,
+   133.8
+  ],
+  "mass_kg": 0.432,
+  "controls": 9,
+  "ports": [
+   "cassette_seat_mech",
+   "phones_out_trs35",
+   "power_in_dc",
+   "power_in_lr6"
+  ],
+  "version": "3.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "wassily_b3",
+  "name": "Knoll Wassily Chair (Marcel Breuer B3)",
+  "category": "furniture",
+  "size_mm": [
+   787.0,
+   686.0,
+   730.0
+  ],
+  "mass_kg": 11.151,
+  "controls": 1,
+  "ports": [
+   "load_mech",
+   "seat_mech"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "we500_phone",
+  "name": "Western Electric 500 desk telephone (500 C/D, black, 1955)",
+  "category": "electronics",
+  "size_mm": [
+   203.0,
+   216.0,
+   127.0
+  ],
+  "mass_kg": 1.708,
+  "controls": 10,
+  "ports": [
+   "line_out_rj11",
+   "sound_out_acoustic"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "webcam_1080p",
+  "name": "1080p USB webcam with clip (UVC)",
+  "category": "electronics",
+  "size_mm": [
+   95.0,
+   71.0,
+   44.1
+  ],
+  "mass_kg": 0.128,
+  "controls": 12,
+  "ports": [
+   "clip_mech",
+   "input_probe",
+   "mount_in_iso1222",
+   "power_in_usbpwr",
+   "scene_light_in_optical",
+   "sink_out_usbpwr",
+   "sound_in_acoustic",
+   "video_out_data"
+  ],
+  "version": "1.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "weber_original57",
+  "name": "Weber Original Kettle 57 cm charcoal barbecue (1502202)",
+  "category": "appliance",
+  "size_mm": [
+   594.5,
+   635.0,
+   1000.0
+  ],
+  "mass_kg": 14.728,
+  "controls": 5,
+  "ports": [
+   "fire_thermal",
+   "smoke_out_aerosol",
+   "thermocouple_probe"
+  ],
+  "version": "2.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "wera_kraftform",
+  "name": "Wera Kraftform Plus 350 PH 2 x 100 screwdriver (Lasertip)",
+  "category": "mechanical",
+  "size_mm": [
+   205.0,
+   36.1,
+   36.1
+  ],
+  "mass_kg": 0.085,
+  "controls": 9,
+  "ports": [
+   "hand_mech",
+   "tip_mech",
+   "vise_mech",
+   "workpiece_mech"
+  ],
+  "version": "3.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "westclox_big_ben",
+  "name": "Westclox Big Ben alarm clock (Style 6, 1949-1956; ivory Chime Alarm)",
+  "category": "mechanical",
+  "size_mm": [
+   124.4,
+   64.6,
+   139.7
+  ],
+  "mass_kg": 0.472,
+  "controls": 8,
+  "ports": [
+   "reference_in_data",
+   "time_out_data"
+  ],
+  "version": "2.1.2",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "whistling_kettle",
+  "name": "Whistling kettle 2.5 L",
+  "category": "mechanical",
+  "size_mm": [
+   219.1,
+   195.1,
+   240.1
+  ],
+  "mass_kg": 0.67,
+  "controls": 7,
+  "ports": [
+   "base_thermal",
+   "contents_fluid",
+   "heat_in_thermal",
+   "pour_fluid",
+   "steam_out_fluid",
+   "water_fill_fluid",
+   "weight_mech",
+   "whistle_out_acoustic"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "window_handle",
+  "name": "Tilt-and-turn window handle",
+  "category": "mechanical",
+  "size_mm": [
+   70.0,
+   132.1,
+   200.0
+  ],
+  "mass_kg": 0.734,
+  "controls": 4,
+  "ports": [
+   "frame_in_mech",
+   "sash_mech",
+   "sound_out_acoustic"
+  ],
+  "version": "1.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "wine_bottle_bordeaux",
+  "name": "Bordeaux wine bottle 75 cl, natural cork, plain label",
+  "category": "mechanical",
+  "size_mm": [
+   76.9,
+   76.8,
+   300.8
+  ],
+  "mass_kg": 0.575,
+  "controls": 6,
+  "ports": [
+   "cork_in_mech",
+   "cork_mech",
+   "weight_mech",
+   "wine_fluid"
+  ],
+  "version": "1.1.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "wishbone_ch24",
+  "name": "Carl Hansen & Søn CH24 Wishbone Chair, oak soap, natural paper cord",
+  "category": "furniture",
+  "size_mm": [
+   549.9,
+   509.9,
+   760.0
+  ],
+  "mass_kg": 4.156,
+  "controls": 1,
+  "ports": [],
+  "version": "1.2.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "wittner_taktell",
+  "name": "Wittner Taktell Piccolo (series 830, orange 830231)",
+  "category": "mechanical",
+  "size_mm": [
+   70.4,
+   45.6,
+   150.0
+  ],
+  "mass_kg": 0.171,
+  "controls": 4,
+  "ports": [
+   "beat_out_data",
+   "sync_in_data"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "wood_chisel_20",
+  "name": "Bevel-edge wood chisel 3/4 in (19 mm), impact handle",
+  "category": "tools",
+  "size_mm": [
+   152.9,
+   19.6,
+   21.6
+  ],
+  "mass_kg": 0.076,
+  "controls": 8,
+  "ports": [
+   "blade_mech",
+   "depth_mech_in",
+   "mass_mech",
+   "strike_mech_in"
+  ],
+  "version": "1.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "wusthof_classic8",
+  "name": "Wusthof Classic 8in cook's knife",
+  "category": "appliance",
+  "size_mm": [
+   333.5,
+   47.7,
+   19.1
+  ],
+  "mass_kg": 0.263,
+  "controls": 12,
+  "ports": [
+   "edge_out_data",
+   "hand_mech",
+   "portion_mech",
+   "slice_mech"
+  ],
+  "version": "2.0.0",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "yamaha_dx7",
+  "name": "Yamaha DX7 (1983)",
+  "category": "electronics",
+  "size_mm": [
+   1018.0,
+   329.9,
+   102.2
+  ],
+  "mass_kg": 14.192,
+  "controls": 110,
+  "ports": [
+   "cart_in_edge",
+   "line_out_trs635",
+   "midi_in_din5",
+   "power_in_bs1363"
+  ],
+  "version": "3.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "zassenhaus_brasilia",
+  "name": "Zassenhaus Brasilia coffee mill (natural beech)",
+  "category": "appliance",
+  "size_mm": [
+   120.0,
+   125.0,
+   200.0
+  ],
+  "mass_kg": 1.026,
+  "controls": 5,
+  "ports": [
+   "grounds_out_data"
+  ],
+  "version": "2.1.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "zippo_classic",
+  "name": "Zippo Classic Brushed Chrome (model 200)",
+  "category": "mechanical",
+  "size_mm": [
+   38.1,
+   12.7,
+   57.1
+  ],
+  "mass_kg": 0.056,
+  "controls": 5,
+  "ports": [
+   "flame_thermal",
+   "thermocouple_probe"
+  ],
+  "version": "2.2.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "zx_spectrum",
+  "name": "Sinclair ZX Spectrum 48K",
+  "category": "electronics",
+  "size_mm": [
+   233.0,
+   144.0,
+   30.1
+  ],
+  "mass_kg": 0.551,
+  "controls": 41,
+  "ports": [
+   "power_in_dc",
+   "rf_out_rca"
+  ],
+  "version": "3.0.1",
+  "utility": false,
+  "cartridge": false
+ },
+ {
+  "id": "zyliss_susi3",
+  "name": "ZYLISS Susi 3 garlic press (12084, silver with red cleaner)",
+  "category": "appliance",
+  "size_mm": [
+   155.0,
+   26.3,
+   57.0
+  ],
+  "mass_kg": 0.141,
+  "controls": 9,
+  "ports": [
+   "chamber_mech",
+   "garlic_mech",
+   "weight_mech"
+  ],
+  "version": "2.0.1",
+  "utility": false,
+  "cartridge": false
+ }
+]
