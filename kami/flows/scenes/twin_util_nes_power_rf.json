@@ -1,0 +1,5 @@
+{"objects":[{"package":"util_mains_120v_60hz","position":[-0.637,0,0],"yaw":0},{"package":"util_psu_nes","position":[-0.421,0,0],"yaw":0},{"package":"nes_001","position":[-0.135,0,0],"yaw":0},{"package":"util_tv_game_switch","position":[0.158,0,0],"yaw":0},{"package":"jvc_c1455","position":[0.509,0,0],"yaw":0}],
+ "links":["util_mains_120v_60hz.power_out_nema5_15 -> util_psu_nes.power_in_nema1_15","util_psu_nes.power_out_nespwr -> nes_001.power_in_nespwr","nes_001.rf_out_rca -> util_tv_game_switch.rf_in_rca","util_tv_game_switch.rf_out_f -> jvc_c1455.rf_in_f"],
+ "settle":0,
+ "script":["jvc_c1455: press main_power","wait 0.07","jvc_c1455: set band 0","jvc_c1455: set tuning 0.21324 over 0.2","wait 0.1","nes_001: set door 1 over 0.7","wait 0.3","nes_001: set cart_in 1 over 1.5","wait 0.3","nes_001: set press 1 over 0.3","wait 0.2","nes_001: set press 0 over 0.3","wait 0.3","nes_001: set door 0 over 0.6","wait 0.8","nes_001: set power 1","wait 2.2","util_tv_game_switch: set select 0","wait 1","util_tv_game_switch: set select 1","wait 2","util_mains_120v_60hz: set switch 0","wait 2"],
+ "from":"archetype examples/twin-util-nes-power-rf.arch"}

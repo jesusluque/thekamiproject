@@ -1,0 +1,5 @@
+{"objects":[{"package":"mx_master3","position":[-0.248,0,0],"yaw":0},{"package":"util_usb_hid_to_mac_mouse","position":[-0.08,0,0],"yaw":0},{"package":"mac128k","position":[0.169,0,0],"yaw":0}],
+ "links":["mx_master3.hid_out_usb_a -> util_usb_hid_to_mac_mouse.hid_in_usb_a","util_usb_hid_to_mac_mouse.mouse_out_de9 -> mac128k.mouse_in_de9"],
+ "settle":0,
+ "script":["mac128k: set power 1","wait 1","mx_master3: set move_x 0.75","wait 0.4","mx_master3: set move_x 0.5","wait 3.6"],
+ "from":"archetype examples/twin-util-mx-mac.arch"}

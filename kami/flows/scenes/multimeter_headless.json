@@ -1,0 +1,3 @@
+{"objects":[{"package":"fluke_87v","position":[0,0,0],"yaw":0}],
+ "links":[],
+ "script":["fluke_87v: set rotary 2; set v_dc 12.62","wait 2","fluke_87v: set rotary 1; set v_ac 230; set f_hz 50","wait 2","fluke_87v: press k_hz","wait 1.5"]}

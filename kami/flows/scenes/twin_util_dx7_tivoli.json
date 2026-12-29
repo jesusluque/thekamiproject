@@ -1,0 +1,5 @@
+{"objects":[{"package":"yamaha_dx7","position":[-0.285,0,0],"yaw":0},{"package":"util_trs635_to_trs35","position":[0.403,0,0],"yaw":0},{"package":"tivoli_model_one","position":[0.687,0,0],"yaw":0}],
+ "links":["yamaha_dx7.line_out_trs635 -> util_trs635_to_trs35.line_in_trs635","util_trs635_to_trs35.line_out_trs35 -> tivoli_model_one.line_in_trs35"],
+ "settle":0,
+ "script":["yamaha_dx7: set power 1","tivoli_model_one: set source 1 over 0.2","tivoli_model_one: set volume 0.5 over 0.2","wait 0.6","yamaha_dx7: set key_60 1 over 0.05","wait 0.97","yamaha_dx7: set key_60 0 over 0.05","wait 3.97"],
+ "from":"archetype examples/twin-util-dx7-tivoli.arch"}

@@ -1,0 +1,21 @@
+{
+ "objects": [
+  {
+   "package": "atari_2600",
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  }
+ ],
+ "links": [],
+ "script": [
+  "atari_2600: set cartridge 1 over 1.2",
+  "atari_2600: toggle power",
+  "wait 1.5",
+  "atari_2600: press game_select",
+  "wait 1"
+ ]
+}

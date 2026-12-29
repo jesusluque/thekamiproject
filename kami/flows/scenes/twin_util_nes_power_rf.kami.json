@@ -1,0 +1,1025 @@
+{
+ "scene": "twin_util_nes_power_rf.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 1.947,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open util_mains_120v_60hz",
+   "ok": true
+  },
+  {
+   "step": "open util_psu_nes",
+   "ok": true
+  },
+  {
+   "step": "open nes_001",
+   "ok": true
+  },
+  {
+   "step": "open util_tv_game_switch",
+   "ok": true
+  },
+  {
+   "step": "open jvc_c1455",
+   "ok": true
+  },
+  {
+   "step": "link util_mains_120v_60hz.power_out_nema5_15 -> util_psu_nes.power_in_nema1_15",
+   "ok": true
+  },
+  {
+   "step": "link util_psu_nes.power_out_nespwr -> nes_001.power_in_nespwr",
+   "ok": true
+  },
+  {
+   "step": "link nes_001.rf_out_rca -> util_tv_game_switch.rf_in_rca",
+   "ok": true
+  },
+  {
+   "step": "link util_tv_game_switch.rf_out_f -> jvc_c1455.rf_in_f",
+   "ok": true
+  },
+  {
+   "step": "jvc_c1455: press main_power",
+   "ok": true,
+   "ms": 16,
+   "frames": 4,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 2 cd/m²; mains power 54 W.",
+     "The tuner is at 195 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 2 cd/m²; mains power 54 W.",
+     "The tuner is at 195 MHz."
+    ]
+   },
+   "t": 0.133333333
+  },
+  {
+   "step": "wait 0.07",
+   "ok": true,
+   "ms": 7,
+   "frames": 2,
+   "readout": {
+    "en": [
+     "Socket voltage 120 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 120 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 0.2
+  },
+  {
+   "step": "jvc_c1455: set band 0",
+   "ok": true,
+   "ms": 6,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 8 cd/m²; mains power 55 W.",
+     "The tuner is at 71 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 8 cd/m²; mains power 55 W.",
+     "The tuner is at 71 MHz."
+    ]
+   },
+   "t": 0.3
+  },
+  {
+   "step": "jvc_c1455: set tuning 0.21324 over 0.2",
+   "ok": true,
+   "ms": 9,
+   "frames": 6,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 15 cd/m²; mains power 56 W.",
+     "The tuner is at 61 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 15 cd/m²; mains power 56 W.",
+     "The tuner is at 61 MHz."
+    ]
+   },
+   "t": 0.5
+  },
+  {
+   "step": "wait 0.1",
+   "ok": true,
+   "ms": 6,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "Socket voltage 120 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 120 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 0.6
+  },
+  {
+   "step": "nes_001: set door 1 over 0.7",
+   "ok": true,
+   "ms": 21,
+   "frames": 21,
+   "readout": {
+    "en": [
+     "Contact quality 0.000 (pin force 0.000 N, carrier at 0.00 deg).",
+     "RF output carrier 61.25 MHz."
+    ],
+    "es": [
+     "Contact quality 0.000 (pin force 0.000 N, carrier at 0.00 deg).",
+     "RF output carrier 61.25 MHz."
+    ]
+   },
+   "t": 1.3
+  },
+  {
+   "step": "wait 0.3",
+   "ok": true,
+   "ms": 10,
+   "frames": 9,
+   "readout": {
+    "en": [
+     "Socket voltage 120 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 120 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 1.6
+  },
+  {
+   "step": "nes_001: set cart_in 1 over 1.5",
+   "ok": true,
+   "ms": 38,
+   "frames": 45,
+   "readout": {
+    "en": [
+     "Contact quality 0.000 (pin force 0.000 N, carrier at 0.00 deg).",
+     "RF output carrier 61.25 MHz."
+    ],
+    "es": [
+     "Contact quality 0.000 (pin force 0.000 N, carrier at 0.00 deg).",
+     "RF output carrier 61.25 MHz."
+    ]
+   },
+   "t": 3.1
+  },
+  {
+   "step": "wait 0.3",
+   "ok": true,
+   "ms": 9,
+   "frames": 9,
+   "readout": {
+    "en": [
+     "Socket voltage 120 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 120 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 3.4
+  },
+  {
+   "step": "nes_001: set press 1 over 0.3",
+   "ok": true,
+   "ms": 4,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "Contact quality 0.000 (pin force 0.000 N, carrier at 0.00 deg).",
+     "RF output carrier 61.25 MHz."
+    ],
+    "es": [
+     "Contact quality 0.000 (pin force 0.000 N, carrier at 0.00 deg).",
+     "RF output carrier 61.25 MHz."
+    ]
+   },
+   "t": 3.4
+  },
+  {
+   "step": "wait 0.2",
+   "ok": true,
+   "ms": 7,
+   "frames": 6,
+   "readout": {
+    "en": [
+     "Socket voltage 120 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 120 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 3.6
+  },
+  {
+   "step": "nes_001: set press 0 over 0.3",
+   "ok": true,
+   "ms": 2,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "Contact quality 1.000 (pin force 0.906 N, carrier at 5.30 deg).",
+     "RF output carrier 61.25 MHz."
+    ],
+    "es": [
+     "Contact quality 1.000 (pin force 0.906 N, carrier at 5.30 deg).",
+     "RF output carrier 61.25 MHz."
+    ]
+   },
+   "t": 3.6
+  },
+  {
+   "step": "wait 0.3",
+   "ok": true,
+   "ms": 10,
+   "frames": 9,
+   "readout": {
+    "en": [
+     "Socket voltage 120 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 120 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 3.9
+  },
+  {
+   "step": "nes_001: set door 0 over 0.6",
+   "ok": true,
+   "ms": 15,
+   "frames": 18,
+   "readout": {
+    "en": [
+     "Contact quality 1.000 (pin force 0.837 N, carrier at 4.95 deg).",
+     "RF output carrier 61.25 MHz."
+    ],
+    "es": [
+     "Contact quality 1.000 (pin force 0.837 N, carrier at 4.95 deg).",
+     "RF output carrier 61.25 MHz."
+    ]
+   },
+   "t": 4.5
+  },
+  {
+   "step": "wait 0.8",
+   "ok": true,
+   "ms": 20,
+   "frames": 24,
+   "readout": {
+    "en": [
+     "Socket voltage 120 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 120 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 5.3
+  },
+  {
+   "step": "nes_001: set power 1",
+   "ok": true,
+   "ms": 3,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "Contact quality 1.000 (pin force 0.837 N, carrier at 4.95 deg).",
+     "RF output carrier 61.25 MHz."
+    ],
+    "es": [
+     "Contact quality 1.000 (pin force 0.837 N, carrier at 4.95 deg).",
+     "RF output carrier 61.25 MHz."
+    ]
+   },
+   "t": 5.3
+  },
+  {
+   "step": "wait 2.2",
+   "ok": true,
+   "ms": 49,
+   "frames": 66,
+   "readout": {
+    "en": [
+     "Socket voltage 120 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 120 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 7.5
+  },
+  {
+   "step": "util_tv_game_switch: set select 0",
+   "ok": true,
+   "ms": 3,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "GAME position: 1."
+    ],
+    "es": [
+     "Posición JUEGO: 1."
+    ]
+   },
+   "t": 7.5
+  },
+  {
+   "step": "wait 1",
+   "ok": true,
+   "ms": 25,
+   "frames": 30,
+   "readout": {
+    "en": [
+     "Socket voltage 120 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 120 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 8.5
+  },
+  {
+   "step": "util_tv_game_switch: set select 1",
+   "ok": true,
+   "ms": 3,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "GAME position: 0."
+    ],
+    "es": [
+     "Posición JUEGO: 0."
+    ]
+   },
+   "t": 8.5
+  },
+  {
+   "step": "wait 2",
+   "ok": true,
+   "ms": 44,
+   "frames": 60,
+   "readout": {
+    "en": [
+     "Socket voltage 120 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 120 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 10.5
+  },
+  {
+   "step": "util_mains_120v_60hz: set switch 0",
+   "ok": true,
+   "ms": 4,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "Socket voltage 120 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 120 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 10.5
+  },
+  {
+   "step": "wait 2",
+   "ok": true,
+   "ms": 47,
+   "frames": 60,
+   "readout": {
+    "en": [
+     "Socket voltage 0 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 0 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "t": 12.5
+  }
+ ],
+ "links": {
+  "links": [
+   {
+    "from": "util_mains_120v_60hz.power_out_nema5_15",
+    "to": "util_psu_nes.power_in_nema1_15",
+    "kind": "power",
+    "channel": [
+     "power_in_nema1_15.voltage",
+     "power_in_nema1_15.frequency",
+     "power_in_nema1_15.powered"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "power_in_nema1_15",
+     "kind": "power",
+     "direction": "in",
+     "linked": [
+      "util_mains_120v_60hz.power_out_nema5_15"
+     ],
+     "receiving": false,
+     "why": "util_mains_120v_60hz.power_out_nema5_15 is not transmitting"
+    }
+   },
+   {
+    "from": "util_psu_nes.power_out_nespwr",
+    "to": "nes_001.power_in_nespwr",
+    "kind": "power",
+    "channel": [
+     "power_in_nespwr.voltage",
+     "power_in_nespwr.powered"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "power_in_nespwr",
+     "kind": "power",
+     "direction": "in",
+     "linked": [
+      "util_psu_nes.power_out_nespwr"
+     ],
+     "receiving": false,
+     "why": "util_psu_nes.power_out_nespwr is not transmitting"
+    }
+   },
+   {
+    "from": "nes_001.rf_out_rca",
+    "to": "util_tv_game_switch.rf_in_rca",
+    "kind": "rf_video",
+    "channel": [
+     "rf_in_rca.video",
+     "rf_in_rca.powered",
+     "rf_in_rca.vision_carrier_frequency",
+     "rf_in_rca.lock",
+     "rf_in_rca.resets"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "rf_in_rca",
+     "kind": "rf_video",
+     "direction": "in",
+     "linked": [
+      "nes_001.rf_out_rca"
+     ],
+     "receiving": false,
+     "why": "nes_001.rf_out_rca is not transmitting"
+    }
+   },
+   {
+    "from": "util_tv_game_switch.rf_out_f",
+    "to": "jvc_c1455.rf_in_f",
+    "kind": "rf_video",
+    "channel": [
+     "rf_in_f.video",
+     "rf_in_f.powered"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "rf_in_f",
+     "kind": "rf_video",
+     "direction": "in",
+     "linked": [
+      "util_tv_game_switch.rf_out_f"
+     ],
+     "tuned": {
+      "state": "tuned_mhz",
+      "value": 61.25016,
+      "carrier": {
+       "state": "rf_MHz"
+      },
+      "tolerance": 3
+     },
+     "receiving": false,
+     "why": "util_tv_game_switch.rf_out_f is not passing (passing = 0); nes_001.rf_out_rca is not transmitting"
+    }
+   }
+  ]
+ },
+ "objects": {
+  "util_mains_120v_60hz": {
+   "t": 12.5,
+   "readout": {
+    "en": [
+     "Socket voltage 0 V.",
+     "Breaker tripped: 0."
+    ],
+    "es": [
+     "Tensión del enchufe 0 V.",
+     "Magnetotérmico disparado: 0."
+    ]
+   },
+   "states": {
+    "voltage": {
+     "value": 0,
+     "unit": "V",
+     "desc": "rms voltage at the socket (0 when off or tripped)"
+    },
+    "frequency": {
+     "value": 0,
+     "unit": "Hz",
+     "desc": "mains frequency (0 when off)"
+    },
+    "electric_current": {
+     "value": 0,
+     "unit": "A",
+     "desc": "rms current drawn"
+    },
+    "power": {
+     "value": 0,
+     "unit": "W",
+     "desc": "real power delivered: the load tap's own power when it sends one, else voltage x current (resistive load)"
+    },
+    "apparent_power": {
+     "value": 0,
+     "unit": "VA",
+     "desc": "apparent power, voltage x current"
+    },
+    "power_factor": {
+     "value": 1,
+     "unit": "1",
+     "desc": "real / apparent power (1 with no load or a resistive load)"
+    },
+    "powered": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while the socket is live"
+    },
+    "tripped": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 after the breaker tripped (until RESET)"
+    },
+    "overload": {
+     "value": 0,
+     "unit": "s",
+     "desc": "overload integral of (I/I_rated)^2 - 1 (trips above the limit)"
+    },
+    "reset_prev": {
+     "value": 0,
+     "unit": "1",
+     "desc": "RESET last frame (edge detection)"
+    },
+    "load_linked": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while a device tap is linked into LOAD_IN_PROBE"
+    },
+    "load_ratio": {
+     "value": 0,
+     "unit": "1",
+     "desc": "current / rated current"
+    }
+   }
+  },
+  "util_psu_nes": {
+   "t": 12.5,
+   "readout": {
+    "en": [
+     "Output 0 V.",
+     "Blown: 0."
+    ],
+    "es": [
+     "Salida 0 V.",
+     "Fundido: 0."
+    ]
+   },
+   "states": {
+    "input_voltage": {
+     "value": 0,
+     "unit": "V",
+     "desc": "mains voltage on the plug (0 unplugged)"
+    },
+    "input_frequency": {
+     "value": 0,
+     "unit": "Hz",
+     "desc": "mains frequency on the plug"
+    },
+    "input_linked": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 while a mains utility is linked (else the assumed supply)"
+    },
+    "input_ok": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while the input is in range and nothing blew or cut out"
+    },
+    "voltage": {
+     "value": 0,
+     "unit": "V",
+     "desc": "output voltage (rms for AC)"
+    },
+    "frequency": {
+     "value": 0,
+     "unit": "Hz",
+     "desc": "output frequency (AC output only; 0 for DC)"
+    },
+    "electric_current": {
+     "value": 0,
+     "unit": "A",
+     "desc": "output current"
+    },
+    "power": {
+     "value": 0,
+     "unit": "W",
+     "desc": "output power"
+    },
+    "input_power": {
+     "value": 0,
+     "unit": "W",
+     "desc": "power drawn from the mains"
+    },
+    "input_current": {
+     "value": 0,
+     "unit": "A",
+     "desc": "rms current drawn from the mains"
+    },
+    "efficiency": {
+     "value": 0,
+     "unit": "1",
+     "desc": "output / input power"
+    },
+    "powered": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while the output is live"
+    },
+    "blown": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 after an over-voltage blew the primary fuse (until RESET)"
+    },
+    "overload": {
+     "value": 0,
+     "unit": "s",
+     "desc": "overload integral of (I/I_rated)^2 - 1"
+    },
+    "cutout": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 after the overload cut-out opened (until unplugged or RESET)"
+    },
+    "reset_prev": {
+     "value": 0,
+     "unit": "1",
+     "desc": "RESET last frame (edge detection)"
+    },
+    "load_linked": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while a device tap is linked into LOAD_IN_PROBE"
+    }
+   }
+  },
+  "nes_001": {
+   "t": 12.5,
+   "readout": {
+    "en": [
+     "Contact quality 1.000 (pin force 0.837 N, carrier at 4.95 deg).",
+     "RF output carrier 61.25 MHz."
+    ],
+    "es": [
+     "Contact quality 1.000 (pin force 0.837 N, carrier at 4.95 deg).",
+     "RF output carrier 61.25 MHz."
+    ]
+   },
+   "states": {
+    "door_deg": {
+     "value": 1.6718683871137107e-28,
+     "unit": "deg",
+     "desc": "lid opening angle"
+    },
+    "cart_pos": {
+     "value": 0.9865421297253646,
+     "unit": "1",
+     "desc": "Game Pak insertion (1 = home in the connector)"
+    },
+    "cart_mm": {
+     "value": 2.0186805411953115,
+     "unit": "mm",
+     "desc": "Game Pak travel out of the chamber"
+    },
+    "seated": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "Game Pak fully home in the connector"
+    },
+    "press_prev": {
+     "value": 0,
+     "unit": "1",
+     "desc": "previous press value (edge detection of the push-push latch)"
+    },
+    "locked": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "carrier held down by the latch"
+    },
+    "tray_frac": {
+     "value": 0.900000000000002,
+     "unit": "1",
+     "desc": "carrier stroke (0 up, 0.9 latched, 1 bottom stop)"
+    },
+    "tray_deg": {
+     "value": 4.950000000000011,
+     "unit": "deg",
+     "desc": "carrier angle"
+    },
+    "defl_mm": {
+     "value": 1.0800000000000023,
+     "unit": "mm",
+     "desc": "contact deflection imposed by the carrier"
+    },
+    "gap_mm": {
+     "value": 0.15,
+     "unit": "mm",
+     "desc": "contact gap opened by wear"
+    },
+    "pin_force_N": {
+     "value": 0.8370000000000021,
+     "unit": "N",
+     "desc": "contact force per pin"
+    },
+    "contact_q": {
+     "value": 1,
+     "unit": "1",
+     "desc": "contact quality (pin force / 0.6 N)"
+    },
+    "key_ok": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "the lock can talk to the key in the Game Pak (or the lock is defeated)"
+    },
+    "on": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "power switch closed (AC adapter assumed connected)"
+    },
+    "power_mm": {
+     "value": 8.87601379945613e-22,
+     "unit": "mm",
+     "desc": "POWER cap travel (latched 2 mm when ON)"
+    },
+    "reset_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "RESET cap travel"
+    },
+    "lock_st": {
+     "value": 0,
+     "unit": "1",
+     "desc": "10NES lock: 0 idle / held in reset, 1 key OK (game runs), 2 lockout loop"
+    },
+    "lock_t": {
+     "value": 0,
+     "unit": "s",
+     "desc": "time in the lockout loop"
+    },
+    "cic_reset": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "the lock pulls /RESET low (1 Hz square wave in lockout)"
+    },
+    "cic_prev": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "previous cic_reset (edge counting)"
+    },
+    "resets": {
+     "value": 0,
+     "unit": "1",
+     "desc": "number of lockout reset pulses since power-on (= LED blinks)"
+    },
+    "rst": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "/RESET line held low (RESET button or the lock)"
+    },
+    "cpu_t": {
+     "value": 0,
+     "unit": "s",
+     "desc": "time since the CPU last left reset"
+    },
+    "led": {
+     "value": 0,
+     "unit": "1",
+     "desc": "power LED brightness"
+    },
+    "video": {
+     "value": 0,
+     "unit": "1",
+     "desc": "picture: 0 none (grey screen), 1 glitchy graphics, 2 clean game"
+    },
+    "rf_MHz": {
+     "value": 61.25,
+     "unit": "MHz",
+     "desc": "RF modulator video carrier (CH3 61.25 / CH4 67.25 MHz)"
+    },
+    "ch_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "CH3/CH4 knob position"
+    }
+   }
+  },
+  "util_tv_game_switch": {
+   "t": 12.5,
+   "readout": {
+    "en": [
+     "GAME position: 1."
+    ],
+    "es": [
+     "Posición JUEGO: 1."
+    ]
+   },
+   "states": {
+    "input_linked": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 while a console is linked into RF_IN_RCA"
+    },
+    "signal_present": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while the console sends a picture"
+    },
+    "game_selected": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 = GAME position"
+    },
+    "passing": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while the console's signal reaches the TV (present and GAME)"
+    },
+    "insertion_loss": {
+     "value": 1,
+     "unit": "dB",
+     "desc": "insertion loss in GAME, est."
+    },
+    "output_level": {
+     "value": -120,
+     "unit": "dB",
+     "desc": "console level at the TV lead; -120 nothing, -60 leakage (TV position)"
+    },
+    "aerial_linked": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while an aerial source is linked"
+    },
+    "powered": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "the indicator: 1 while passing (symbolic)"
+    }
+   }
+  },
+  "jvc_c1455": {
+   "t": 12.5,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 75 cd/m²; mains power 63 W.",
+     "The tuner is at 61 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 75 cd/m²; mains power 63 W.",
+     "The tuner is at 61 MHz."
+    ]
+   },
+   "states": {
+    "mains": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "MAIN POWER latched on"
+    },
+    "standby_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "POWER (stand-by) state; the set remembers ON"
+    },
+    "tv_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "picture and sound on"
+    },
+    "channel": {
+     "value": 4,
+     "unit": "",
+     "desc": "memorised channel number"
+    },
+    "volume_level": {
+     "value": 0.35,
+     "unit": "",
+     "desc": "volume 0..1 (on-screen bar)"
+    },
+    "screen_luminance": {
+     "value": 74.96656437712956,
+     "unit": "cd/m2",
+     "desc": "peak white luminance (quick-start tube: picture in ~5 s; gone ~0.1 s after switch-off)"
+    },
+    "cathode_warm": {
+     "value": 0.9995957761166,
+     "unit": "-",
+     "desc": "cathode emission 0..1 (warm-up after switch-on)"
+    },
+    "color_saturation": {
+     "value": 1,
+     "unit": "",
+     "desc": "saturation multiplier 0..2"
+    },
+    "hue_shift": {
+     "value": 0,
+     "unit": "",
+     "desc": "hue shift (turns)"
+    },
+    "tuned_mhz": {
+     "value": 61.25016,
+     "unit": "MHz",
+     "desc": "tuner frequency set by band + TUNING VR"
+    },
+    "audio_w": {
+     "value": 0.147,
+     "unit": "W",
+     "desc": "audio output (1.2 W max, manual p.1)"
+    },
+    "power_draw_w": {
+     "value": 63.17198772525555,
+     "unit": "W",
+     "desc": "mains power (87 W max, 60 W avg; rating plate)"
+    },
+    "temp_c": {
+     "value": 22.256268812427862,
+     "unit": "degC",
+     "desc": "air temperature inside the cabinet"
+    },
+    "led_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "LED channel display lit"
+    },
+    "m_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous MAIN POWER state (edge detection)"
+    },
+    "p_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous POWER state"
+    },
+    "cu_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous CHANNEL + state"
+    },
+    "cd_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous CHANNEL - state"
+    }
+   }
+  }
+ },
+ "console_errors": []
+}

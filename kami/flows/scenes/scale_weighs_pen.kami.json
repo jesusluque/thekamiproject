@@ -1,0 +1,579 @@
+{
+ "scene": "scale_weighs_pen.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 6.324,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open salter_kitchen_scale",
+   "ok": true
+  },
+  {
+   "step": "open montblanc_149",
+   "ok": true
+  },
+  {
+   "step": "link montblanc_149.weight_mech -> salter_kitchen_scale.pan_mech",
+   "ok": true
+  },
+  {
+   "step": "wait 3",
+   "ok": true,
+   "ms": 88,
+   "frames": 90,
+   "readout": {
+    "en": [
+     "The pointer shows 32.0 g (1.13 oz); true load 32 g.",
+     "Furthest swing of the pointer since the load last changed: 54 g (natural frequency 11.2 Hz, damping ratio 0.113).",
+     "Settled reading minus true load: 0.0 g."
+    ],
+    "es": [
+     "The pointer shows 32.0 g (1.13 oz); true load 32 g.",
+     "Furthest swing of the pointer since the load last changed: 54 g (natural frequency 11.2 Hz, damping ratio 0.113).",
+     "Settled reading minus true load: 0.0 g."
+    ]
+   },
+   "t": 3
+  }
+ ],
+ "links": {
+  "links": [
+   {
+    "from": "montblanc_149.weight_mech",
+    "to": "salter_kitchen_scale.pan_mech",
+    "kind": "mechanical",
+    "channel": [
+     "pan_mech.mass"
+    ],
+    "drive": [
+     "load_g"
+    ],
+    "peer": null,
+    "receiver": {
+     "port": "pan_mech",
+     "kind": "mechanical",
+     "direction": "in",
+     "linked": [
+      "montblanc_149.weight_mech"
+     ],
+     "receiving": true,
+     "payload": {
+      "from": "montblanc_149.weight_mech",
+      "kind": "mechanical",
+      "carrier": {},
+      "active": true,
+      "fields": {
+       "mass": 0.0319993,
+       "balance_offset": 60.364101955861116,
+       "ink_volume": 1.4133,
+       "posted": 0
+      }
+     }
+    }
+   }
+  ]
+ },
+ "objects": {
+  "salter_kitchen_scale": {
+   "t": 3,
+   "readout": {
+    "en": [
+     "The pointer shows 32.0 g (1.13 oz); true load 32 g.",
+     "Furthest swing of the pointer since the load last changed: 54 g (natural frequency 11.2 Hz, damping ratio 0.113).",
+     "Settled reading minus true load: 0.0 g."
+    ],
+    "es": [
+     "The pointer shows 32.0 g (1.13 oz); true load 32 g.",
+     "Furthest swing of the pointer since the load last changed: 54 g (natural frequency 11.2 Hz, damping ratio 0.113).",
+     "Settled reading minus true load: 0.0 g."
+    ]
+   },
+   "states": {
+    "anchor_m": {
+     "value": 0,
+     "unit": "m",
+     "desc": "spring anchor displacement from the zero screw (down +)"
+    },
+    "load_kg": {
+     "value": 0.0319993,
+     "unit": "kg",
+     "desc": "ingredient mass actually on the platform"
+    },
+    "weight_N": {
+     "value": 0.313805935345,
+     "unit": "N",
+     "desc": "force on the platform beyond the factory zero (bowl tared)"
+    },
+    "mass_kg": {
+     "value": 0.12559130000000002,
+     "unit": "kg",
+     "desc": "moving mass: carrier + pointer inertia / r_p^2 + bowl + load"
+    },
+    "acc": {
+     "value": -2.4659401176038263e-11,
+     "unit": "m/s2",
+     "desc": "platform acceleration (down +)"
+    },
+    "v_raw": {
+     "value": -1.025125617972421e-12,
+     "unit": "m/s",
+     "desc": "platform velocity before the stops"
+    },
+    "x_m": {
+     "value": 0.0005026438524103437,
+     "unit": "m",
+     "desc": "platform deflection from the zero position (down +)"
+    },
+    "v": {
+     "value": -1.025125617972421e-12,
+     "unit": "m/s",
+     "desc": "platform velocity (down +), zeroed on a stop"
+    },
+    "pointer_deg": {
+     "value": 23.039497073047475,
+     "unit": "deg",
+     "desc": "pointer angle clockwise from 0 at the top (rack and pinion)"
+    },
+    "reading_g": {
+     "value": 31.999301490343715,
+     "unit": "g",
+     "desc": "what the pointer shows on the gram scale (negative = left of 0)"
+    },
+    "reading_oz": {
+     "value": 1.128742143183536,
+     "unit": "oz",
+     "desc": "what the pointer shows on the ounce scale"
+    },
+    "dial_g": {
+     "value": 31.999301490343715,
+     "unit": "g",
+     "desc": "printed gram mark under the pointer (0..500, wraps like the dial)"
+    },
+    "peak_g": {
+     "value": 54.3722687774647,
+     "unit": "g",
+     "desc": "highest reading since the load last changed (swing of the pointer)"
+    },
+    "load_prev": {
+     "value": 31.9993,
+     "unit": "g",
+     "desc": "memory of the LOAD control (change detection)"
+    },
+    "eq_g": {
+     "value": 31.9993,
+     "unit": "g",
+     "desc": "where the pointer will settle (static equilibrium, with the stops)"
+    },
+    "true_g": {
+     "value": 31.9993,
+     "unit": "g",
+     "desc": "true mass of the ingredient on the scale"
+    },
+    "error_g": {
+     "value": 0,
+     "unit": "g",
+     "desc": "settled reading minus true mass (zero offset / overload)"
+    },
+    "overload": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while the carrier rests on the overload stop"
+    },
+    "settled": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 when the pointer is still (|v| < 0.1 mm/s and within 1 g)"
+    },
+    "freq_hz": {
+     "value": 11.221237202079534,
+     "unit": "Hz",
+     "desc": "natural frequency of the loaded platform"
+    },
+    "zeta": {
+     "value": 0.11293273159739708,
+     "unit": "1",
+     "desc": "damping ratio of the loaded platform"
+    },
+    "spring_mm": {
+     "value": 22.502643852410344,
+     "unit": "mm",
+     "desc": "length of the spring (hook to hook)"
+    },
+    "wheel_deg": {
+     "value": 0,
+     "unit": "deg",
+     "desc": "zero wheel angle"
+    },
+    "bowl_lift": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "bowl lifted above the platform"
+    },
+    "fill_mm": {
+     "value": 4.395666678974802,
+     "unit": "mm",
+     "desc": "height of the ingredient in the bowl"
+    },
+    "heap_frac": {
+     "value": 0,
+     "unit": "1",
+     "desc": "heap above the rim, fraction of the modelled heap"
+    },
+    "case_vis": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "housing visible"
+    },
+    "glass_vis": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "window visible"
+    },
+    "bowl_vis": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "bowl visible (hidden once it is lifted away)"
+    },
+    "ing_vis": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "ingredient visible"
+    }
+   },
+   "variant": "white"
+  },
+  "montblanc_149": {
+   "t": 3,
+   "readout": {
+    "en": [
+     "The cap is screwed on: the nib is sealed by the inner cap and the pen cannot write.",
+     "Balance point 60 mm from the nib tip, 32.0 g in the hand.",
+     "Ink in the pen: 1.413 ml (piston 18.6 mm back, chamber 1536 ul), about 364 m of line left."
+    ],
+    "es": [
+     "The cap is screwed on: the nib is sealed by the inner cap and the pen cannot write.",
+     "Balance point 60 mm from the nib tip, 32.0 g in the hand.",
+     "Ink in the pen: 1.413 ml (piston 18.6 mm back, chamber 1536 ul), about 364 m of line left."
+    ]
+   },
+   "states": {
+    "warp": {
+     "value": 1,
+     "unit": "x",
+     "desc": "time speed-up"
+    },
+    "cap_tgt": {
+     "value": 0,
+     "unit": "0/1/2",
+     "desc": "where the hand puts the cap: 0 on, 1 off, 2 posted"
+    },
+    "cap_s": {
+     "value": 0,
+     "unit": "0..2",
+     "desc": "cap progress: 0 screwed on, 1 off in front of the nib, 2 posted"
+    },
+    "cap_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "cap travel off the pen along the axis"
+    },
+    "cap_turns": {
+     "value": 0,
+     "unit": "turns",
+     "desc": "thread turns undone (1.25 to free the cap, est)"
+    },
+    "capped": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "cap screwed on: nib sealed"
+    },
+    "posted": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "cap posted on the blind-cap end"
+    },
+    "cap_vis": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "the cap is in its own place (not posted)"
+    },
+    "post_vis": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "the cap is shown posted"
+    },
+    "blind_deg": {
+     "value": 1440,
+     "unit": "deg",
+     "desc": "blind-cap angle"
+    },
+    "piston_mm": {
+     "value": 18.6,
+     "unit": "mm",
+     "desc": "piston retraction from the front stop"
+    },
+    "piston_u": {
+     "value": 68.2,
+     "unit": "mm",
+     "desc": "piston front face, mm from the nib tip"
+    },
+    "vres_ul": {
+     "value": 1536.2006400000005,
+     "unit": "ul",
+     "desc": "chamber volume in front of the piston"
+    },
+    "fill_in_ul": {
+     "value": 0,
+     "unit": "ul",
+     "desc": "ink drawn this step"
+    },
+    "expel_ul": {
+     "value": 0,
+     "unit": "ul",
+     "desc": "volume pushed out this step"
+    },
+    "ink_ul": {
+     "value": 1413.3,
+     "unit": "ul",
+     "desc": "ink in the chamber"
+    },
+    "vres_prev": {
+     "value": 1536.2006400000005,
+     "unit": "ul",
+     "desc": "chamber volume last step"
+    },
+    "ink_ml": {
+     "value": 1.4133,
+     "unit": "ml",
+     "desc": "ink in the chamber"
+    },
+    "air_ul": {
+     "value": 122.90064000000052,
+     "unit": "ul",
+     "desc": "air in the chamber"
+    },
+    "fill_frac": {
+     "value": 0.919996797294104,
+     "unit": "1",
+     "desc": "ink / full-stroke chamber volume"
+    },
+    "col_u": {
+     "value": 66.6959438423356,
+     "unit": "mm",
+     "desc": "rear end of the ink column (nib down)"
+    },
+    "window_ink": {
+     "value": 1,
+     "unit": "1",
+     "desc": "fraction of the window length showing ink"
+    },
+    "window_open": {
+     "value": 1,
+     "unit": "1",
+     "desc": "fraction of the window length in front of the piston"
+    },
+    "lux": {
+     "value": 500,
+     "unit": "lx",
+     "desc": "light on the desk"
+    },
+    "window_lit": {
+     "value": 1,
+     "unit": "1",
+     "desc": "enough light to see through the window"
+    },
+    "level_visible": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "the ink level (meniscus) is inside the window"
+    },
+    "level_readable": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "the level is inside the window and lit"
+    },
+    "ex_prev": {
+     "value": 0.5,
+     "unit": "1",
+     "desc": "trace x last step"
+    },
+    "ey_prev": {
+     "value": 0.5,
+     "unit": "1",
+     "desc": "trace y last step"
+    },
+    "trace_rate": {
+     "value": 0,
+     "unit": "mm/s",
+     "desc": "instant rate of the traced point"
+    },
+    "trace_v": {
+     "value": 0,
+     "unit": "mm/s",
+     "desc": "traced speed (smoothed)"
+    },
+    "force_N": {
+     "value": 0,
+     "unit": "N",
+     "desc": "writing force"
+    },
+    "speed_mm_s": {
+     "value": 0,
+     "unit": "mm/s",
+     "desc": "writing speed"
+    },
+    "angle_deg": {
+     "value": 50.001999999999995,
+     "unit": "deg",
+     "desc": "pen-to-paper angle"
+    },
+    "f_angle": {
+     "value": 1,
+     "unit": "1",
+     "desc": "tipping-contact factor of the angle"
+    },
+    "stroking": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "nib on the paper and moving, cap off"
+    },
+    "dry": {
+     "value": 0,
+     "unit": "1",
+     "desc": "drying of the ink at the slit (0 wet, 1 dried)"
+    },
+    "f_dry": {
+     "value": 1,
+     "unit": "1",
+     "desc": "flow factor of the drying"
+    },
+    "spread_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "tine spread under the writing force"
+    },
+    "writing": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "ink is being laid"
+    },
+    "line_width_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "line width on paper"
+    },
+    "demand_ul_s": {
+     "value": 0,
+     "unit": "ul/s",
+     "desc": "ink flow the line asks for"
+    },
+    "skipping": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "feed cannot follow, or the tip is starved: the line skips"
+    },
+    "flow_ul_s": {
+     "value": 0,
+     "unit": "ul/s",
+     "desc": "ink flow out of the nib"
+    },
+    "line_m": {
+     "value": 0,
+     "unit": "m",
+     "desc": "line written"
+    },
+    "metres_left": {
+     "value": 363.559191233215,
+     "unit": "m",
+     "desc": "line still in the chamber at 1 N"
+    },
+    "mass_g": {
+     "value": 31.999299999999998,
+     "unit": "g",
+     "desc": "pen mass in the hand (cap included when on it)"
+    },
+    "balance_mm": {
+     "value": 60.364101955861116,
+     "unit": "mm",
+     "desc": "balance point, mm from the nib tip"
+    },
+    "clip_deg": {
+     "value": 0,
+     "unit": "deg",
+     "desc": "clip lift angle"
+    },
+    "clip_gap_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "clip tip opening off the cap"
+    },
+    "clip_force_N": {
+     "value": 0,
+     "unit": "N",
+     "desc": "spring force of the clip at that opening"
+    },
+    "sim_s": {
+     "value": 3.0016666666665888,
+     "unit": "s",
+     "desc": "simulated time (with warp)"
+    },
+    "hidden": {
+     "value": 0,
+     "unit": "1",
+     "desc": "always 0: hides the collision proxies"
+    },
+    "emp_0": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "window slice 0 shows the empty chamber"
+    },
+    "emp_1": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "window slice 1 shows the empty chamber"
+    },
+    "emp_2": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "window slice 2 shows the empty chamber"
+    },
+    "emp_3": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "window slice 3 shows the empty chamber"
+    },
+    "emp_4": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "window slice 4 shows the empty chamber"
+    },
+    "emp_5": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "window slice 5 shows the empty chamber"
+    },
+    "emp_6": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "window slice 6 shows the empty chamber"
+    },
+    "emp_7": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "window slice 7 shows the empty chamber"
+    },
+    "emp_8": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "window slice 8 shows the empty chamber"
+    },
+    "emp_9": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "window slice 9 shows the empty chamber"
+    }
+   }
+  }
+ },
+ "console_errors": []
+}

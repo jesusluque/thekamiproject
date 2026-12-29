@@ -1,0 +1,2 @@
+{"objects":[{"package":"salter_kitchen_scale","position":[0,0,0],"yaw":0},{"package":"scotch_c38","position":[0.2,0,0],"yaw":0}],
+ "links":["scotch_c38.weight_mech -> salter_kitchen_scale.pan_mech"],"script":["wait 3"]}

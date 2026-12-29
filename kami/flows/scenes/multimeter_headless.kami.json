@@ -1,0 +1,478 @@
+{
+ "scene": "multimeter_headless.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 0.622,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open fluke_87v",
+   "ok": true
+  },
+  {
+   "step": "fluke_87v: set rotary 2; set v_dc 12.62",
+   "ok": true,
+   "ms": 10,
+   "frames": 10,
+   "readout": {
+    "en": [
+     "Display 0 (SI units; counts 0, range 0, OL 0, message 4), accuracy ±0.",
+     "Switch position 2 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
+     "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 0, autorange 1, HiRes 0.",
+     "Through the meter: 0.000001031 A dc, 0 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
+    ],
+    "es": [
+     "Display 0 (SI units; counts 0, range 0, OL 0, message 4), accuracy ±0.",
+     "Switch position 2 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
+     "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 0, autorange 1, HiRes 0.",
+     "Through the meter: 0.000001031 A dc, 0 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
+    ]
+   },
+   "t": 0.333333333
+  },
+  {
+   "step": "wait 2",
+   "ok": true,
+   "ms": 22,
+   "frames": 60,
+   "readout": {
+    "en": [
+     "Display 12.62 (SI units; counts 1262, range 1, OL 0, message 0), accuracy ±0.01631.",
+     "Switch position 2 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
+     "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 0, autorange 1, HiRes 0.",
+     "Through the meter: 0.000001262 A dc, 0 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
+    ],
+    "es": [
+     "Display 12.62 (SI units; counts 1262, range 1, OL 0, message 0), accuracy ±0.01631.",
+     "Switch position 2 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
+     "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 0, autorange 1, HiRes 0.",
+     "Through the meter: 0.000001262 A dc, 0 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
+    ]
+   },
+   "t": 2.333333333
+  },
+  {
+   "step": "fluke_87v: set rotary 1; set v_ac 230; set f_hz 50",
+   "ok": true,
+   "ms": 7,
+   "frames": 18,
+   "readout": {
+    "en": [
+     "Display 221.42 (SI units; counts 2214, range 3, OL 0, message 0), accuracy ±1.75.",
+     "Switch position 1 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
+     "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 0, autorange 1, HiRes 0.",
+     "Through the meter: 0.000001262 A dc, 0.000023 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
+    ],
+    "es": [
+     "Display 221.42 (SI units; counts 2214, range 3, OL 0, message 0), accuracy ±1.75.",
+     "Switch position 1 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
+     "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 0, autorange 1, HiRes 0.",
+     "Through the meter: 0.000001262 A dc, 0.000023 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
+    ]
+   },
+   "t": 2.933333333
+  },
+  {
+   "step": "wait 2",
+   "ok": true,
+   "ms": 12,
+   "frames": 60,
+   "readout": {
+    "en": [
+     "Display 230 (SI units; counts 2300, range 3, OL 0, message 0), accuracy ±1.81.",
+     "Switch position 1 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
+     "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 0, autorange 1, HiRes 0.",
+     "Through the meter: 0.000001262 A dc, 0.000023 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
+    ],
+    "es": [
+     "Display 230 (SI units; counts 2300, range 3, OL 0, message 0), accuracy ±1.81.",
+     "Switch position 1 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
+     "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 0, autorange 1, HiRes 0.",
+     "Through the meter: 0.000001262 A dc, 0.000023 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
+    ]
+   },
+   "t": 4.933333333
+  },
+  {
+   "step": "fluke_87v: press k_hz",
+   "ok": true,
+   "ms": 4,
+   "frames": 4,
+   "readout": {
+    "en": [
+     "Display 50 (SI units; counts 5000, range 3, OL 0, message 0), accuracy ±0.0125.",
+     "Switch position 1 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
+     "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 1, autorange 1, HiRes 0.",
+     "Through the meter: 0.000001262 A dc, 0.000023 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
+    ],
+    "es": [
+     "Display 50 (SI units; counts 5000, range 3, OL 0, message 0), accuracy ±0.0125.",
+     "Switch position 1 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
+     "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 1, autorange 1, HiRes 0.",
+     "Through the meter: 0.000001262 A dc, 0.000023 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
+    ]
+   },
+   "t": 5.066666667
+  },
+  {
+   "step": "wait 1.5",
+   "ok": true,
+   "ms": 11,
+   "frames": 45,
+   "readout": {
+    "en": [
+     "Display 50 (SI units; counts 5000, range 3, OL 0, message 0), accuracy ±0.0125.",
+     "Switch position 1 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
+     "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 1, autorange 1, HiRes 0.",
+     "Through the meter: 0.000001262 A dc, 0.000023 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
+    ],
+    "es": [
+     "Display 50 (SI units; counts 5000, range 3, OL 0, message 0), accuracy ±0.0125.",
+     "Switch position 1 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
+     "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 1, autorange 1, HiRes 0.",
+     "Through the meter: 0.000001262 A dc, 0.000023 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
+    ]
+   },
+   "t": 6.566666667
+  }
+ ],
+ "links": {
+  "links": []
+ },
+ "objects": {
+  "fluke_87v": {
+   "t": 6.566666667,
+   "readout": {
+    "en": [
+     "Display 50 (SI units; counts 5000, range 3, OL 0, message 0), accuracy ±0.0125.",
+     "Switch position 1 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
+     "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 1, autorange 1, HiRes 0.",
+     "Through the meter: 0.000001262 A dc, 0.000023 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
+    ],
+    "es": [
+     "Display 50 (SI units; counts 5000, range 3, OL 0, message 0), accuracy ±0.0125.",
+     "Switch position 1 (0 OFF, 1 V~, 2 V=, 3 mV, 4 Ohm, 5 diode, 6 mA/A, 7 uA), shifted 0, on 1, auto power-off 0.",
+     "MIN MAX 0 (1 recording, 2 MAX, 3 MIN, 4 AVG): max 0, min 0, avg 0; HOLD 0, REL 0, Hz mode 1, autorange 1, HiRes 0.",
+     "Through the meter: 0.000001262 A dc, 0.000023 A ac; input resistance 10000000 Ohm; fuses 440 mA ok 1, 11 A ok 1; LEAd alert 0.",
+     "Beeper 0; backlight level 0; battery 9.40 V drawing 1.38 mA."
+    ]
+   },
+   "states": {
+    "fn": {
+     "value": 1,
+     "unit": "",
+     "desc": "function: 0 OFF 1 V~ 2 V= 3 mV= 4 Ohm 5 diode 6 mA/A 7 uA (switch position)"
+    },
+    "sub": {
+     "value": 0,
+     "unit": "",
+     "desc": "yellow-key subfunction (LPF / temperature / capacitance / DC)"
+    },
+    "on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "meter powered (switch not OFF, not auto-off, battery ok)"
+    },
+    "disp_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "LCD driven"
+    },
+    "reading": {
+     "value": 50,
+     "unit": "SI",
+     "desc": "displayed value in base units (V, A, Ohm, F, Hz, %, degC/degF)"
+    },
+    "meas": {
+     "value": 50,
+     "unit": "SI",
+     "desc": "measured (filtered) value of the selected function"
+    },
+    "counts": {
+     "value": 5000,
+     "unit": "",
+     "desc": "displayed counts (signed)"
+    },
+    "ol": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "overload OL shown"
+    },
+    "rng": {
+     "value": 3,
+     "unit": "",
+     "desc": "range index of the function"
+    },
+    "fs": {
+     "value": 199.99,
+     "unit": "SI",
+     "desc": "nominal full scale of the range"
+    },
+    "auto": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "autorange"
+    },
+    "hires": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "HiRes 19 999 counts"
+    },
+    "acc_pm": {
+     "value": 0.0125,
+     "unit": "SI",
+     "desc": "accuracy of the reading +/- (% of reading + counts, manual tables)"
+    },
+    "minmax": {
+     "value": 0,
+     "unit": "",
+     "desc": "MIN MAX: 0 off, 1 present, 2 MAX, 3 MIN, 4 AVG"
+    },
+    "mm_max": {
+     "value": 0,
+     "unit": "SI",
+     "desc": "recorded maximum"
+    },
+    "mm_min": {
+     "value": 0,
+     "unit": "SI",
+     "desc": "recorded minimum"
+    },
+    "mm_avg": {
+     "value": 0,
+     "unit": "SI",
+     "desc": "recorded average"
+    },
+    "mm_run": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "MIN MAX recording (not paused)"
+    },
+    "peak": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "Peak MIN MAX (250 us)"
+    },
+    "hold": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "AutoHOLD"
+    },
+    "held": {
+     "value": 0,
+     "unit": "SI",
+     "desc": "held reading"
+    },
+    "rel": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "REL mode"
+    },
+    "rel_ref": {
+     "value": 0,
+     "unit": "SI",
+     "desc": "REL reference"
+    },
+    "hz_mode": {
+     "value": 1,
+     "unit": "",
+     "desc": "0 normal, 1 frequency, 2 duty cycle"
+    },
+    "cont": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "continuity beeper enabled"
+    },
+    "beep": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "piezo beeper sounding"
+    },
+    "beep_hz": {
+     "value": 0,
+     "unit": "Hz",
+     "desc": "beeper tone (0 silent)"
+    },
+    "backlight": {
+     "value": 0,
+     "unit": "",
+     "desc": "backlight level 0 off, 1 on, 2 bright"
+    },
+    "bl_nits": {
+     "value": 0,
+     "unit": "cd/m2",
+     "desc": "LCD backlight luminance"
+    },
+    "idle_s": {
+     "value": 1.6316666666666908,
+     "unit": "s",
+     "desc": "time since the last key / switch action"
+    },
+    "apo_off": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "auto power-off happened"
+    },
+    "poff": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "auto power-off disabled (PoFF power-up option)"
+    },
+    "beeper_off": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "beeper disabled (bEEP power-up option)"
+    },
+    "lead_alert": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "input alert LEAd (lead in a current jack, switch not on current)"
+    },
+    "v_term": {
+     "value": 12.619999936899998,
+     "unit": "V",
+     "desc": "DC voltage across the meter terminals"
+    },
+    "vac_term": {
+     "value": 229.99999885,
+     "unit": "V",
+     "desc": "AC rms voltage across the meter terminals"
+    },
+    "i_meter": {
+     "value": 0.0000012619999936899998,
+     "unit": "A",
+     "desc": "current through the meter (DC part, signed)"
+    },
+    "iac_meter": {
+     "value": 0.000022999999885,
+     "unit": "A",
+     "desc": "current through the meter (AC rms part)"
+    },
+    "r_in": {
+     "value": 10000000,
+     "unit": "ohm",
+     "desc": "input resistance between the red jack in use and COM"
+    },
+    "fuse1_ok": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "F1 440 mA fuse (mA uA jack) intact"
+    },
+    "fuse2_ok": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "F2 11 A fuse (A jack) intact"
+    },
+    "fuse1_heat": {
+     "value": 0,
+     "unit": "",
+     "desc": "F1 thermal load (blows at 1)"
+    },
+    "fuse2_heat": {
+     "value": 0,
+     "unit": "",
+     "desc": "F2 thermal load (blows at 1)"
+    },
+    "batt_V": {
+     "value": 9.399992634175085,
+     "unit": "V",
+     "desc": "9 V alkaline battery voltage"
+    },
+    "batt_mAh": {
+     "value": 0.0025326388888888478,
+     "unit": "mAh",
+     "desc": "charge drawn from the battery"
+    },
+    "supply_mA": {
+     "value": 1.375,
+     "unit": "mA",
+     "desc": "supply current"
+    },
+    "knob_deg": {
+     "value": -30.000000000000043,
+     "unit": "deg",
+     "desc": "knob angle"
+    },
+    "lead_0": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "red test lead in the A jack (logical; the leads are a separate object)"
+    },
+    "lead_1": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "red test lead in the mA uA jack (logical)"
+    },
+    "lead_2": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "black test lead in COM (logical)"
+    },
+    "lead_3": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "red test lead in the V Ohm jack (logical)"
+    },
+    "msg": {
+     "value": 0,
+     "unit": "",
+     "desc": "message shown: 0 number, 1 OL, 2 LEAd, 3 bAtt, 4 87 (power-up), 5 PoFF, 6 bEEP, 7 all, 8 smoothing, 9 diSC"
+    },
+    "tr_k_yellow": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "travel of [k_yellow]"
+    },
+    "tr_k_minmax": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "travel of [MIN MAX]"
+    },
+    "tr_k_range": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "travel of [RANGE]"
+    },
+    "tr_k_hold": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "travel of [AutoHOLD]"
+    },
+    "tr_k_light": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "travel of [k_light]"
+    },
+    "tr_k_beep": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "travel of [k_beep]"
+    },
+    "tr_k_rel": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "travel of [REL]"
+    },
+    "tr_k_hz": {
+     "value": 3.039077009625762e-65,
+     "unit": "mm",
+     "desc": "travel of [Hz %]"
+    }
+   },
+   "variant": "yellow_holster"
+  }
+ },
+ "console_errors": []
+}

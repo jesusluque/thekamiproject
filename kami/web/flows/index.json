@@ -1,0 +1,118 @@
+{
+ "note": "Example flows offered to every visitor (copies of Archetype's examples/; kami web opens them read-only when no Archetype checkout is at hand).",
+ "flows": [
+  {
+   "file": "twin-calculator.arch",
+   "title": "Braun ET66: type a sum",
+   "description": "One calculator, one script: it types a sum and shows the result.",
+   "twins": [
+    "braun_et66"
+   ]
+  },
+  {
+   "file": "twin-hp12c-batch.arch",
+   "title": "HP-12C: RPN arithmetic",
+   "description": "Switch on, then 12 ENTER 3 + 2 \u00d7, in reverse Polish notation.",
+   "twins": [
+    "hp12c"
+   ]
+  },
+  {
+   "file": "twin-gameboy-batch.arch",
+   "title": "Game Boy: play",
+   "description": "Switch on, press Start, walk right, jump, raise the contrast.",
+   "twins": [
+    "gameboy_dmg01"
+   ]
+  },
+  {
+   "file": "twin-walkman-batch.arch",
+   "title": "Walkman: play a tape",
+   "description": "Play, raise the volume, fast-forward, then stop and eject.",
+   "twins": [
+    "walkman_tpsl2"
+   ]
+  },
+  {
+   "file": "twin-eames-finish-batch.arch",
+   "title": "Eames lounge chair: a finish",
+   "description": "The chair in Vitra's cherry and cognac finish.",
+   "twins": [
+    "eames_lounge_670"
+   ]
+  },
+  {
+   "file": "twin-atari-jvc-chain.arch",
+   "title": "Atari 2600 on a JVC TV",
+   "description": "Console, RF adapter and TV linked: the game reaches the screen.",
+   "twins": [
+    "atari_2600",
+    "jvc_c1455",
+    "util_rca_to_f"
+   ]
+  },
+  {
+   "file": "twin-util-nes-power-rf.arch",
+   "title": "NES: mains to TV",
+   "description": "Mains, power supply, NES, TV/GAME switch and TV, linked end to end.",
+   "twins": [
+    "jvc_c1455",
+    "nes_001",
+    "util_mains_120v_60hz",
+    "util_psu_nes",
+    "util_tv_game_switch"
+   ]
+  },
+  {
+   "file": "twin-util-zx-pal-ntsc.arch",
+   "title": "ZX Spectrum on an NTSC TV",
+   "description": "A PAL computer on an NTSC set, through a converter.",
+   "twins": [
+    "jvc_c1455",
+    "util_pal_i_to_ntsc_m",
+    "zx_spectrum"
+   ]
+  },
+  {
+   "file": "twin-util-dx7-tivoli.arch",
+   "title": "Yamaha DX7 into a Tivoli radio",
+   "description": "A synth chord played through a jack adapter into a radio's input.",
+   "twins": [
+    "tivoli_model_one",
+    "util_trs635_to_trs35",
+    "yamaha_dx7"
+   ]
+  },
+  {
+   "file": "twin-util-technics-riaa-tivoli.arch",
+   "title": "Technics turntable into a Tivoli radio",
+   "description": "A record on the SL-1200, a phono preamp, and the radio as speaker.",
+   "twins": [
+    "lp_record_12in",
+    "technics_sl1200mk2",
+    "tivoli_model_one",
+    "util_riaa_preamp"
+   ]
+  },
+  {
+   "file": "twin-util-we500-gpo746.arch",
+   "title": "Two phones on an exchange",
+   "description": "A Western Electric 500 calls a GPO 746 through a phone exchange.",
+   "twins": [
+    "gpo746",
+    "util_pots_exchange",
+    "we500_phone"
+   ]
+  },
+  {
+   "file": "twin-util-mx-mac.arch",
+   "title": "A modern mouse on a Macintosh",
+   "description": "An MX Master on a Mac 128K, through a USB-to-Mac adapter.",
+   "twins": [
+    "mac128k",
+    "mx_master3",
+    "util_usb_hid_to_mac_mouse"
+   ]
+  }
+ ]
+}

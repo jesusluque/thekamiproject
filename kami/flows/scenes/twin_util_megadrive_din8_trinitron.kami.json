@@ -1,0 +1,507 @@
+{
+ "scene": "twin_util_megadrive_din8_trinitron.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 1.934,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open megadrive_1601",
+   "ok": true
+  },
+  {
+   "step": "open util_din8_to_rca",
+   "ok": true
+  },
+  {
+   "step": "open sony_trinitron",
+   "ok": true
+  },
+  {
+   "step": "link megadrive_1601.av_out_din8 -> util_din8_to_rca.av_in_din8",
+   "ok": true
+  },
+  {
+   "step": "link util_din8_to_rca.video_out_rca -> sony_trinitron.video_in_rca",
+   "ok": true
+  },
+  {
+   "step": "sony_trinitron: press power",
+   "ok": true,
+   "ms": 15,
+   "frames": 4,
+   "readout": {
+    "en": [
+     "The TV is on: peak white 1 cd/m², contrast 0.60, drawing 64 W.",
+     "Channel 3, volume 0.30, colour saturation 1.00."
+    ],
+    "es": [
+     "The TV is on: peak white 1 cd/m², contrast 0.60, drawing 64 W.",
+     "Channel 3, volume 0.30, colour saturation 1.00."
+    ]
+   },
+   "t": 0.133333333
+  },
+  {
+   "step": "wait 0.37",
+   "ok": true,
+   "ms": 11,
+   "frames": 11,
+   "readout": {
+    "en": [
+     "The console is off (power slide at 0.00)."
+    ],
+    "es": [
+     "The console is off (power slide at 0.00)."
+    ]
+   },
+   "t": 0.5
+  },
+  {
+   "step": "megadrive_1601: set power 1",
+   "ok": true,
+   "ms": 4,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "The console is off (power slide at 0.00)."
+    ],
+    "es": [
+     "The console is off (power slide at 0.00)."
+    ]
+   },
+   "t": 0.5
+  },
+  {
+   "step": "wait 3.5",
+   "ok": true,
+   "ms": 41,
+   "frames": 105,
+   "readout": {
+    "en": [
+     "Screen 3 (1 black, 2 TMSS licence, 3 PAL pattern, 4 NTSC pattern) at 49.70 Hz; 68000 at 7.600 MHz.",
+     "The cartridge is locked by the arm.",
+     "Headphones: 0.297 V rms per channel, 2.75 mW, about 104 dB SPL."
+    ],
+    "es": [
+     "Screen 3 (1 black, 2 TMSS licence, 3 PAL pattern, 4 NTSC pattern) at 49.70 Hz; 68000 at 7.600 MHz.",
+     "The cartridge is locked by the arm.",
+     "Headphones: 0.297 V rms per channel, 2.75 mW, about 104 dB SPL."
+    ]
+   },
+   "t": 4
+  },
+  {
+   "step": "sony_trinitron: press input_video",
+   "ok": true,
+   "ms": 4,
+   "frames": 4,
+   "readout": {
+    "en": [
+     "The TV is on: peak white 57 cd/m², contrast 0.60, drawing 71 W.",
+     "Channel 3, volume 0.30, colour saturation 1.00."
+    ],
+    "es": [
+     "The TV is on: peak white 57 cd/m², contrast 0.60, drawing 71 W.",
+     "Channel 3, volume 0.30, colour saturation 1.00."
+    ]
+   },
+   "t": 4.133333333
+  },
+  {
+   "step": "wait 1.87",
+   "ok": true,
+   "ms": 20,
+   "frames": 56,
+   "readout": {
+    "en": [
+     "Screen 3 (1 black, 2 TMSS licence, 3 PAL pattern, 4 NTSC pattern) at 49.70 Hz; 68000 at 7.600 MHz.",
+     "The cartridge is locked by the arm.",
+     "Headphones: 0.297 V rms per channel, 2.75 mW, about 104 dB SPL."
+    ],
+    "es": [
+     "Screen 3 (1 black, 2 TMSS licence, 3 PAL pattern, 4 NTSC pattern) at 49.70 Hz; 68000 at 7.600 MHz.",
+     "The cartridge is locked by the arm.",
+     "Headphones: 0.297 V rms per channel, 2.75 mW, about 104 dB SPL."
+    ]
+   },
+   "t": 6
+  },
+  {
+   "step": "util_din8_to_rca: set seated 0",
+   "ok": true,
+   "ms": 3,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "Passing: 1."
+    ],
+    "es": [
+     "Deja pasar la señal: 1."
+    ]
+   },
+   "t": 6
+  },
+  {
+   "step": "wait 2",
+   "ok": true,
+   "ms": 20,
+   "frames": 60,
+   "readout": {
+    "en": [
+     "Screen 3 (1 black, 2 TMSS licence, 3 PAL pattern, 4 NTSC pattern) at 49.70 Hz; 68000 at 7.600 MHz.",
+     "The cartridge is locked by the arm.",
+     "Headphones: 0.297 V rms per channel, 2.75 mW, about 104 dB SPL."
+    ],
+    "es": [
+     "Screen 3 (1 black, 2 TMSS licence, 3 PAL pattern, 4 NTSC pattern) at 49.70 Hz; 68000 at 7.600 MHz.",
+     "The cartridge is locked by the arm.",
+     "Headphones: 0.297 V rms per channel, 2.75 mW, about 104 dB SPL."
+    ]
+   },
+   "t": 8
+  }
+ ],
+ "links": {
+  "links": [
+   {
+    "from": "megadrive_1601.av_out_din8",
+    "to": "util_din8_to_rca.av_in_din8",
+    "kind": "composite",
+    "channel": [
+     "av_in_din8.screen",
+     "av_in_din8.powered",
+     "av_in_din8.frame_rate",
+     "av_in_din8.lines",
+     "av_in_din8.audio_voltage"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "av_in_din8",
+     "kind": "composite",
+     "direction": "in",
+     "linked": [
+      "megadrive_1601.av_out_din8"
+     ],
+     "receiving": true,
+     "payload": {
+      "from": "megadrive_1601.av_out_din8",
+      "kind": "composite",
+      "carrier": {},
+      "active": true,
+      "fields": {
+       "screen": 3,
+       "powered": 1,
+       "frame_rate": 49.7014591857706,
+       "lines": 313,
+       "audio_voltage": 0.49999999999999944
+      }
+     }
+    }
+   },
+   {
+    "from": "util_din8_to_rca.video_out_rca",
+    "to": "sony_trinitron.video_in_rca",
+    "kind": "composite",
+    "channel": [
+     "video_in_rca.screen",
+     "video_in_rca.powered",
+     "video_in_rca.frame_rate",
+     "video_in_rca.lines",
+     "video_in_rca.audio_voltage"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "video_in_rca",
+     "kind": "composite",
+     "direction": "in",
+     "linked": [
+      "util_din8_to_rca.video_out_rca"
+     ],
+     "receiving": false,
+     "why": "util_din8_to_rca.video_out_rca is not passing (passing = 0)"
+    }
+   }
+  ]
+ },
+ "objects": {
+  "megadrive_1601": {
+   "t": 8,
+   "readout": {
+    "en": [
+     "Screen 3 (1 black, 2 TMSS licence, 3 PAL pattern, 4 NTSC pattern) at 49.70 Hz; 68000 at 7.600 MHz.",
+     "The cartridge is locked by the arm.",
+     "Headphones: 0.297 V rms per channel, 2.75 mW, about 104 dB SPL."
+    ],
+    "es": [
+     "Screen 3 (1 black, 2 TMSS licence, 3 PAL pattern, 4 NTSC pattern) at 49.70 Hz; 68000 at 7.600 MHz.",
+     "The cartridge is locked by the arm.",
+     "Headphones: 0.297 V rms per channel, 2.75 mW, about 104 dB SPL."
+    ]
+   },
+   "states": {
+    "cart_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "cartridge height above the seated position"
+    },
+    "sw_pos": {
+     "value": 0.999999999999998,
+     "unit": "",
+     "desc": "power slide position (1 = ON)"
+    },
+    "on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "power switch closed"
+    },
+    "seated": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "cartridge seated on the edge connector"
+    },
+    "locked": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "lock arm engaged in the cartridge notch"
+    },
+    "arm_mm": {
+     "value": 2.999999999999994,
+     "unit": "mm",
+     "desc": "lock arm travel into the slot"
+    },
+    "flap_deg": {
+     "value": 85,
+     "unit": "deg",
+     "desc": "spring flaps opening (pushed down by the cartridge)"
+    },
+    "led": {
+     "value": 0.9999999999999997,
+     "unit": "",
+     "desc": "red POWER LED"
+    },
+    "boot_t": {
+     "value": 7.363333333333671,
+     "unit": "s",
+     "desc": "time since power-on / RESET release"
+    },
+    "mclk_MHz": {
+     "value": 53.203424,
+     "unit": "MHz",
+     "desc": "master clock (15 x colour subcarrier)"
+    },
+    "cpu_MHz": {
+     "value": 7.600489142857143,
+     "unit": "MHz",
+     "desc": "68000 clock = MCLK / 7"
+    },
+    "z80_MHz": {
+     "value": 3.5468949333333333,
+     "unit": "MHz",
+     "desc": "Z80 clock = MCLK / 15"
+    },
+    "lines": {
+     "value": 313,
+     "unit": "",
+     "desc": "scan lines per frame (313 PAL, 262 NTSC)"
+    },
+    "frame_hz": {
+     "value": 49.7014591857706,
+     "unit": "Hz",
+     "desc": "field rate = MCLK / (3420 x lines)"
+    },
+    "tmss_ok": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "TMSS passed (or no TMSS on this board)"
+    },
+    "screen": {
+     "value": 3,
+     "unit": "enum",
+     "desc": "video: 0 no signal, 1 black raster, 2 TMSS licence text, 3 test pattern PAL 50 Hz, 4 test pattern NTSC 60 Hz"
+    },
+    "frames": {
+     "value": 351.1408091474613,
+     "unit": "",
+     "desc": "frames drawn since the pattern started"
+    },
+    "src_vrms": {
+     "value": 0.29999999999999966,
+     "unit": "V",
+     "desc": "test tone from the YM2612/PSG mix at the fader input (per channel)"
+    },
+    "taper": {
+     "value": 0.3296963322466201,
+     "unit": "",
+     "desc": "fader attenuation (audio taper)"
+    },
+    "hp_vrms": {
+     "value": 0.29672669902195775,
+     "unit": "V",
+     "desc": "headphone output voltage per channel (gain-3 stage, clips at 0.98 V)"
+    },
+    "hp_mw": {
+     "value": 2.7514604347646094,
+     "unit": "mW",
+     "desc": "headphone power per channel into 32 ohm (CXA1034: 30 mW max)"
+    },
+    "hp_spl": {
+     "value": 104.39563272158279,
+     "unit": "dB SPL",
+     "desc": "loudness in typical 100 dB/mW headphones"
+    },
+    "av_vrms": {
+     "value": 0.49999999999999944,
+     "unit": "V",
+     "desc": "mono line level at the A/V DIN / RF (the slider does not act on it)"
+    },
+    "power_W": {
+     "value": 8.611005841738951,
+     "unit": "W",
+     "desc": "DC input power (9 V adaptor)"
+    }
+   },
+   "variant": "black"
+  },
+  "util_din8_to_rca": {
+   "t": 8,
+   "readout": {
+    "en": [
+     "Passing: 0."
+    ],
+    "es": [
+     "Deja pasar la señal: 0."
+    ]
+   },
+   "states": {
+    "input_linked": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 while a source is linked into the input"
+    },
+    "signal_present": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 while the source sends"
+    },
+    "seated": {
+     "value": 1.7414600268775777e-9,
+     "unit": "1",
+     "desc": "how far the adapter is plugged in: follows SEATED with a 0.1 s lag (1 in, 0 out)"
+    },
+    "passing": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 while the signal reaches the output (present and SEATED)"
+    },
+    "insertion_loss": {
+     "value": 0.2,
+     "unit": "dB",
+     "desc": "insertion loss of the adapter / cable, est."
+    },
+    "output_level": {
+     "value": -120,
+     "unit": "dB",
+     "desc": "level at the output relative to the source; -120 = nothing"
+    },
+    "powered": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "the indicator: 1 while passing (symbolic LED: the real cable is passive)"
+    }
+   }
+  },
+  "sony_trinitron": {
+   "t": 8,
+   "readout": {
+    "en": [
+     "The TV is on: peak white 71 cd/m², contrast 0.60, drawing 72 W.",
+     "Channel 3, volume 0.30, colour saturation 1.00."
+    ],
+    "es": [
+     "The TV is on: peak white 71 cd/m², contrast 0.60, drawing 72 W.",
+     "Channel 3, volume 0.30, colour saturation 1.00."
+    ]
+   },
+   "states": {
+    "power_state": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "mains on (latched by the POWER button)"
+    },
+    "power_prev": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "previous position of the POWER button (edge detection for the push-on/push-off latch)"
+    },
+    "input_select": {
+     "value": 1,
+     "unit": "",
+     "desc": "0 TV, 1 VIDEO, 2 RGB"
+    },
+    "contrast": {
+     "value": 0.6,
+     "unit": "",
+     "desc": "PICTURE (contrast) level 0..1"
+    },
+    "screen_luminance": {
+     "value": 71.32652580982251,
+     "unit": "cd/m2",
+     "desc": "peak white luminance (CRT warm-up ~3 s; gone ~0.1 s after switch-off)"
+    },
+    "cathode_warm": {
+     "value": 0.9305551399737798,
+     "unit": "-",
+     "desc": "cathode emission 0..1 (warm-up after switch-on)"
+    },
+    "color_saturation": {
+     "value": 1,
+     "unit": "",
+     "desc": "saturation multiplier 0..2"
+    },
+    "hue_shift": {
+     "value": 0,
+     "unit": "",
+     "desc": "hue shift -0.5..0.5 turns (scaled)"
+    },
+    "v_size": {
+     "value": 0.9650000000000001,
+     "unit": "",
+     "desc": "vertical raster size"
+    },
+    "h_offset_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "horizontal raster offset"
+    },
+    "v_roll_hz": {
+     "value": 0,
+     "unit": "Hz",
+     "desc": "picture roll rate when V HOLD is off-lock"
+    },
+    "volume_level": {
+     "value": 0.3,
+     "unit": "",
+     "desc": "volume 0..1"
+    },
+    "channel": {
+     "value": 3,
+     "unit": "",
+     "desc": "channel number 2..125"
+    },
+    "power_draw_w": {
+     "value": 72.3591830971787,
+     "unit": "W",
+     "desc": "mains power (rear plate: 100 W max)"
+    },
+    "temp_c": {
+     "value": 22.17264293815782,
+     "unit": "degC",
+     "desc": "air temperature inside the cabinet"
+    }
+   }
+  }
+ },
+ "console_errors": []
+}

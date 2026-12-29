@@ -1,0 +1,5 @@
+{"objects":[{"package":"util_battery_cr2016","position":[-0.059,0,0],"yaw":0},{"package":"casio_f91w","position":[0.099,0,0],"yaw":0}],
+ "links":["util_battery_cr2016.power_out_cr2016 -> casio_f91w.power_in_cr2016"],
+ "settle":0,
+ "script":["util_battery_cr2016: set load_current 0.000003","wait 6"],
+ "from":"archetype examples/twin-util-casio-cr2016.arch"}

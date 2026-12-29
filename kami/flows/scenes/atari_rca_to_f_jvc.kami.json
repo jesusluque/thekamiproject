@@ -1,0 +1,629 @@
+{
+ "scene": "atari_rca_to_f_jvc.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 1.973,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open atari_2600",
+   "ok": true
+  },
+  {
+   "step": "open util_rca_to_f",
+   "ok": true
+  },
+  {
+   "step": "open jvc_c1455",
+   "ok": true
+  },
+  {
+   "step": "link atari_2600.rf_out_rca -> util_rca_to_f.rf_in_rca",
+   "ok": true
+  },
+  {
+   "step": "link util_rca_to_f.rf_out_f -> jvc_c1455.rf_in_f",
+   "ok": true
+  },
+  {
+   "step": "atari_2600: set cartridge 1 over 1.2",
+   "ok": true,
+   "ms": 55,
+   "frames": 36,
+   "readout": {
+    "en": [
+     "Nothing runs (screen code 0: 0 = dark, 1 = no cartridge).",
+     "The console's switch register SWCHB reads 11.",
+     "The RF output is silent (console off)."
+    ],
+    "es": [
+     "Nothing runs (screen code 0: 0 = dark, 1 = no cartridge).",
+     "The console's switch register SWCHB reads 11.",
+     "The RF output is silent (console off)."
+    ]
+   },
+   "t": 1.2
+  },
+  {
+   "step": "atari_2600: toggle power",
+   "ok": true,
+   "ms": 4,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "Nothing runs (screen code 0: 0 = dark, 1 = no cartridge).",
+     "The console's switch register SWCHB reads 11.",
+     "The RF output is silent (console off)."
+    ],
+    "es": [
+     "Nothing runs (screen code 0: 0 = dark, 1 = no cartridge).",
+     "The console's switch register SWCHB reads 11.",
+     "The RF output is silent (console off)."
+    ]
+   },
+   "t": 1.2
+  },
+  {
+   "step": "jvc_c1455.press_main_power {}",
+   "ok": true,
+   "ms": 23,
+   "frames": 19,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 19 cd/m²; mains power 57 W.",
+     "The tuner is at 195 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 19 cd/m²; mains power 57 W.",
+     "The tuner is at 195 MHz."
+    ]
+   },
+   "t": 1.833333333
+  },
+  {
+   "step": "jvc_c1455.set_band {\"value\": 0, \"over\": 0.3}",
+   "ok": true,
+   "ms": 27,
+   "frames": 24,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 41 cd/m²; mains power 59 W.",
+     "The tuner is at 71 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 41 cd/m²; mains power 59 W.",
+     "The tuner is at 71 MHz."
+    ]
+   },
+   "t": 2.633333333
+  },
+  {
+   "step": "jvc_c1455.set_tuning {\"value\": 0.21324, \"over\": 0.8}",
+   "ok": true,
+   "ms": 50,
+   "frames": 39,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 60 cd/m²; mains power 61 W.",
+     "The tuner is at 61 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 60 cd/m²; mains power 61 W.",
+     "The tuner is at 61 MHz."
+    ]
+   },
+   "t": 3.933333333
+  },
+  {
+   "step": "wait 3",
+   "ok": true,
+   "ms": 91,
+   "frames": 90,
+   "readout": {
+    "en": [
+     "The cartridge runs game 1; the RF output carries screen 2 (2-9 colour, 10-17 black and white).",
+     "The console's switch register SWCHB reads 11.",
+     "338 frames (5.64 s at 59.92 Hz) since power-on or the last RESET.",
+     "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
+    ],
+    "es": [
+     "The cartridge runs game 1; the RF output carries screen 2 (2-9 colour, 10-17 black and white).",
+     "The console's switch register SWCHB reads 11.",
+     "338 frames (5.64 s at 59.92 Hz) since power-on or the last RESET.",
+     "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
+    ]
+   },
+   "t": 6.933333333
+  }
+ ],
+ "links": {
+  "links": [
+   {
+    "from": "atari_2600.rf_out_rca",
+    "to": "util_rca_to_f.rf_in_rca",
+    "kind": "rf_video",
+    "channel": [
+     "rf_in_rca.video",
+     "rf_in_rca.powered",
+     "rf_in_rca.vision_carrier_frequency",
+     "rf_in_rca.screen",
+     "rf_in_rca.game",
+     "rf_in_rca.colour",
+     "rf_in_rca.p0_x",
+     "rf_in_rca.p1_x",
+     "rf_in_rca.p0_single",
+     "rf_in_rca.p1_single",
+     "rf_in_rca.frame",
+     "rf_in_rca.line",
+     "rf_in_rca.audio"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "rf_in_rca",
+     "kind": "rf_video",
+     "direction": "in",
+     "linked": [
+      "atari_2600.rf_out_rca"
+     ],
+     "receiving": true,
+     "payload": {
+      "from": "atari_2600.rf_out_rca",
+      "kind": "rf_video",
+      "carrier": {
+       "band": "VHF",
+       "system": "NTSC-M",
+       "channel": {
+        "state": "rf_mhz",
+        "map": {
+         "55": 2,
+         "61": 3
+        }
+       },
+       "mhz": {
+        "state": "rf_mhz"
+       }
+      },
+      "active": true,
+      "fields": {
+       "video": 1,
+       "powered": 1,
+       "vision_carrier_frequency": 61250000,
+       "screen": 2,
+       "game": 1,
+       "colour": 1,
+       "p0_x": 128.70692326298595,
+       "p1_x": 120.35375797544128,
+       "p0_single": 0,
+       "p1_single": 0,
+       "frame": 338,
+       "line": 121.47208500001423,
+       "audio": 0.5
+      },
+      "layer_set": "atari_2600_test_pattern"
+     }
+    }
+   },
+   {
+    "from": "util_rca_to_f.rf_out_f",
+    "to": "jvc_c1455.rf_in_f",
+    "kind": "rf_video",
+    "channel": [
+     "rf_in_f.video",
+     "rf_in_f.powered"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "rf_in_f",
+     "kind": "rf_video",
+     "direction": "in",
+     "linked": [
+      "util_rca_to_f.rf_out_f"
+     ],
+     "tuned": {
+      "state": "tuned_mhz",
+      "value": 61.25016,
+      "carrier": {
+       "state": "rf_mhz"
+      },
+      "tolerance": 3
+     },
+     "receiving": true,
+     "payload": {
+      "from": "atari_2600.rf_out_rca",
+      "kind": "rf_video",
+      "carrier": {
+       "band": "VHF",
+       "system": "NTSC-M",
+       "channel": {
+        "state": "rf_mhz",
+        "map": {
+         "55": 2,
+         "61": 3
+        }
+       },
+       "mhz": {
+        "state": "rf_mhz"
+       }
+      },
+      "active": true,
+      "fields": {
+       "video": 1,
+       "powered": 1,
+       "vision_carrier_frequency": 61250000,
+       "screen": 2,
+       "game": 1,
+       "colour": 1,
+       "p0_x": 128.70692326298595,
+       "p1_x": 120.35375797544128,
+       "p0_single": 0,
+       "p1_single": 0,
+       "frame": 338,
+       "line": 121.47208500001423,
+       "audio": 0.5
+      },
+      "layer_set": "atari_2600_test_pattern",
+      "origin_active": true,
+      "via": "util_rca_to_f.rf_out_f"
+     }
+    }
+   }
+  ]
+ },
+ "objects": {
+  "atari_2600": {
+   "t": 6.933333333,
+   "readout": {
+    "en": [
+     "The cartridge runs game 1; the RF output carries screen 2 (2-9 colour, 10-17 black and white).",
+     "The console's switch register SWCHB reads 11.",
+     "338 frames (5.64 s at 59.92 Hz) since power-on or the last RESET.",
+     "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
+    ],
+    "es": [
+     "The cartridge runs game 1; the RF output carries screen 2 (2-9 colour, 10-17 black and white).",
+     "The console's switch register SWCHB reads 11.",
+     "338 frames (5.64 s at 59.92 Hz) since power-on or the last RESET.",
+     "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
+    ]
+   },
+   "states": {
+    "lev_power": {
+     "value": 0.999999999999999,
+     "unit": "",
+     "desc": "POWER lever position 0 (down) .. 1 (up)"
+    },
+    "lev_tv": {
+     "value": 1,
+     "unit": "",
+     "desc": "TV TYPE lever 0 (b-w) .. 1 (color)"
+    },
+    "lev_ldiff": {
+     "value": 0,
+     "unit": "",
+     "desc": "LEFT DIFFICULTY lever 0 (B) .. 1 (A)"
+    },
+    "lev_rdiff": {
+     "value": 0,
+     "unit": "",
+     "desc": "RIGHT DIFFICULTY lever 0 (B) .. 1 (A)"
+    },
+    "lev_select": {
+     "value": 0,
+     "unit": "",
+     "desc": "GAME SELECT lever travel 0 (rest) .. 1 (pushed)"
+    },
+    "lev_reset": {
+     "value": 0,
+     "unit": "",
+     "desc": "GAME RESET lever travel 0 .. 1"
+    },
+    "sw_power": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "power switch contact (snaps over centre)"
+    },
+    "sw_select": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "select contact closed"
+    },
+    "sw_reset": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "reset contact closed"
+    },
+    "pb0_reset": {
+     "value": 1,
+     "unit": "bit",
+     "desc": "SWCHB D0 game reset (0 = pressed)"
+    },
+    "pb1_select": {
+     "value": 1,
+     "unit": "bit",
+     "desc": "SWCHB D1 game select (0 = pressed)"
+    },
+    "pb3_color": {
+     "value": 1,
+     "unit": "bit",
+     "desc": "SWCHB D3 colour (1) / B/W (0)"
+    },
+    "pb6_p0diff": {
+     "value": 0,
+     "unit": "bit",
+     "desc": "SWCHB D6 P0 (left) difficulty, 1 = A (pro)"
+    },
+    "pb7_p1diff": {
+     "value": 0,
+     "unit": "bit",
+     "desc": "SWCHB D7 P1 (right) difficulty, 1 = A (pro)"
+    },
+    "swchb": {
+     "value": 11,
+     "unit": "byte",
+     "desc": "RIOT port B byte read at $282 (D5, D4, D2 unused: read 0 here)"
+    },
+    "vcc": {
+     "value": 4.999999999999995,
+     "unit": "V",
+     "desc": "+5 V rail after the 7805 regulator (from the 9 V DC adapter)"
+    },
+    "cart_mm": {
+     "value": 52,
+     "unit": "mm",
+     "desc": "cartridge travel into the slot"
+    },
+    "flap_deg": {
+     "value": 117.41,
+     "unit": "deg",
+     "desc": "slot dust-flap angle (front flap; the rear flap turns in proportion), pushed open by the cartridge"
+    },
+    "door_deg": {
+     "value": 65,
+     "unit": "deg",
+     "desc": "cartridge dust-door angle"
+    },
+    "seated": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "cartridge edge fingers on the socket contacts"
+    },
+    "running": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "CPU executing the cartridge (power, +5 V and a seated cartridge)"
+    },
+    "beam_line": {
+     "value": 121.47208500001423,
+     "unit": "line",
+     "desc": "scan line being drawn, 0..261 (3 VSYNC, 37 VBLANK, 192 picture, 30 overscan)"
+    },
+    "frame": {
+     "value": 338,
+     "unit": "frames",
+     "desc": "frames since power-on or the last RESET (NTSC 59.92 Hz)"
+    },
+    "vblank": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "beam in VSYNC/VBLANK/overscan (not drawing the 192 visible lines)"
+    },
+    "sel_prev": {
+     "value": 1,
+     "unit": "bit",
+     "desc": "SWCHB D1 as read in the previous step (edge detection)"
+    },
+    "game": {
+     "value": 1,
+     "unit": "",
+     "desc": "game number 1..8 chosen with GAME SELECT"
+    },
+    "screen": {
+     "value": 2,
+     "unit": "",
+     "desc": "picture shown: 0 dark, 1 no cartridge (garbage), 2..9 game 1..8 colour, 10..17 game 1..8 B/W"
+    },
+    "video_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "a picture is being sent (screen > 0)"
+    },
+    "rf_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "RF modulator output present (+5 V in tolerance)"
+    },
+    "rf_mhz": {
+     "value": 61.25,
+     "unit": "MHz",
+     "desc": "vision carrier of the RF output: ch 2 = 55.25, ch 3 = 61.25 MHz (US NTSC channel plan)"
+    },
+    "rf_audio": {
+     "value": 0.5,
+     "unit": "",
+     "desc": "programme sound level on the RF sound carrier, 0..1 (TIA audio)"
+    },
+    "p0_x": {
+     "value": 128.70692326298595,
+     "unit": "clk",
+     "desc": "player 0 horizontal position (colour clocks from the start column)"
+    },
+    "p1_x": {
+     "value": 120.35375797544128,
+     "unit": "clk",
+     "desc": "player 1 horizontal position"
+    },
+    "game_time": {
+     "value": 5.640596139087231,
+     "unit": "s",
+     "desc": "game time since power-on / RESET = frame / 59.92"
+    },
+    "power_w": {
+     "value": 4.7999999999999945,
+     "unit": "W",
+     "desc": "electrical power drawn from the adapter (est)"
+    }
+   },
+   "variant": "woodgrain_heavy_sixer"
+  },
+  "util_rca_to_f": {
+   "t": 6.933333333,
+   "readout": {
+    "en": [
+     "Passing the signal: 1.",
+     "Insertion loss 0.3 dB."
+    ],
+    "es": [
+     "Passing the signal: 1.",
+     "Insertion loss 0.3 dB."
+    ]
+   },
+   "states": {
+    "input_linked": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 while an RF source is linked into RF_IN_RCA"
+    },
+    "signal_present": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 while the source sends a picture"
+    },
+    "passing": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 while the signal reaches the F plug (present and SEATED)"
+    },
+    "insertion_loss": {
+     "value": 0.3,
+     "unit": "dB",
+     "desc": "insertion loss of the adapter (+ cord), est."
+    },
+    "output_level": {
+     "value": -0.3,
+     "unit": "dB",
+     "desc": "level at the F plug relative to the source; -120 = nothing"
+    },
+    "powered": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "the indicator: 1 while passing (a symbolic LED: the real adapter is passive)"
+    }
+   }
+  },
+  "jvc_c1455": {
+   "t": 6.933333333,
+   "readout": {
+    "en": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 73 cd/m²; mains power 63 W.",
+     "The tuner is at 61 MHz."
+    ],
+    "es": [
+     "The TV is on, channel 4, volume 0.35 (0.15 W of audio).",
+     "Screen peak white: 73 cd/m²; mains power 63 W.",
+     "The tuner is at 61 MHz."
+    ]
+   },
+   "states": {
+    "mains": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "MAIN POWER latched on"
+    },
+    "standby_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "POWER (stand-by) state; the set remembers ON"
+    },
+    "tv_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "picture and sound on"
+    },
+    "channel": {
+     "value": 4,
+     "unit": "",
+     "desc": "memorised channel number"
+    },
+    "volume_level": {
+     "value": 0.35,
+     "unit": "",
+     "desc": "volume 0..1 (on-screen bar)"
+    },
+    "screen_luminance": {
+     "value": 72.7019178230857,
+     "unit": "cd/m2",
+     "desc": "peak white luminance (quick-start tube: picture in ~5 s; gone ~0.1 s after switch-off)"
+    },
+    "cathode_warm": {
+     "value": 0.9722170660458735,
+     "unit": "-",
+     "desc": "cathode emission 0..1 (warm-up after switch-on)"
+    },
+    "color_saturation": {
+     "value": 1,
+     "unit": "",
+     "desc": "saturation multiplier 0..2"
+    },
+    "hue_shift": {
+     "value": 0,
+     "unit": "",
+     "desc": "hue shift (turns)"
+    },
+    "tuned_mhz": {
+     "value": 61.25016,
+     "unit": "MHz",
+     "desc": "tuner frequency set by band + TUNING VR"
+    },
+    "audio_w": {
+     "value": 0.147,
+     "unit": "W",
+     "desc": "audio output (1.2 W max, manual p.1)"
+    },
+    "power_draw_w": {
+     "value": 62.90023013877028,
+     "unit": "W",
+     "desc": "mains power (87 W max, 60 W avg; rating plate)"
+    },
+    "temp_c": {
+     "value": 22.115278917870434,
+     "unit": "degC",
+     "desc": "air temperature inside the cabinet"
+    },
+    "led_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "LED channel display lit"
+    },
+    "m_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous MAIN POWER state (edge detection)"
+    },
+    "p_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous POWER state"
+    },
+    "cu_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous CHANNEL + state"
+    },
+    "cd_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous CHANNEL - state"
+    }
+   }
+  }
+ },
+ "console_errors": []
+}

@@ -1,0 +1,638 @@
+{
+ "scene": "dx7_chord_held.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 1.696,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open yamaha_dx7",
+   "ok": true
+  },
+  {
+   "step": "yamaha_dx7: 0.3 press key_60 1.5\n0.3 press key_64 1.5\n0.32 press key_67 1.5",
+   "ok": true,
+   "ms": 302,
+   "frames": 56,
+   "readout": {
+    "en": [
+     "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
+     "Last note MIDI 67, velocity 53: pitch 392.53 Hz, operator 1 (carrier) 197.08 Hz at -3.3 dB.",
+     "0 voices held, 3 sounding, 0 stolen so far."
+    ],
+    "es": [
+     "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
+     "Last note MIDI 67, velocity 53: pitch 392.53 Hz, operator 1 (carrier) 197.08 Hz at -3.3 dB.",
+     "0 voices held, 3 sounding, 0 stolen so far."
+    ]
+   },
+   "t": 1.866666667
+  },
+  {
+   "step": "wait 1",
+   "ok": true,
+   "ms": 158,
+   "frames": 30,
+   "readout": {
+    "en": [
+     "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
+     "Last note MIDI 67, velocity 53: pitch 391.14 Hz, operator 1 (carrier) 196.38 Hz at -96.0 dB.",
+     "0 voices held, 0 sounding, 0 stolen so far."
+    ],
+    "es": [
+     "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
+     "Last note MIDI 67, velocity 53: pitch 391.14 Hz, operator 1 (carrier) 196.38 Hz at -96.0 dB.",
+     "0 voices held, 0 sounding, 0 stolen so far."
+    ]
+   },
+   "t": 2.866666667
+  }
+ ],
+ "links": {
+  "links": []
+ },
+ "objects": {
+  "yamaha_dx7": {
+   "t": 2.866666667,
+   "readout": {
+    "en": [
+     "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
+     "Last note MIDI 67, velocity 53: pitch 391.14 Hz, operator 1 (carrier) 196.38 Hz at -96.0 dB.",
+     "0 voices held, 0 sounding, 0 stolen so far."
+    ],
+    "es": [
+     "Voice 1, algorithm 22 (mode 0: 0 play internal, 1 play cartridge, 2 edit, 3 function).",
+     "Last note MIDI 67, velocity 53: pitch 391.14 Hz, operator 1 (carrier) 196.38 Hz at -96.0 dB.",
+     "0 voices held, 0 sounding, 0 stolen so far."
+    ]
+   },
+   "states": {
+    "power": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "the DX7 is switched on (rear POWER rocker)"
+    },
+    "mode": {
+     "value": 0,
+     "unit": "",
+     "desc": "0 play (internal), 1 play (cartridge), 2 edit, 3 function"
+    },
+    "bank": {
+     "value": 0,
+     "unit": "",
+     "desc": "voice memory in play: 0 internal (ROM1A voices), 1 cartridge (ROM1B)"
+    },
+    "voice": {
+     "value": 1,
+     "unit": "",
+     "desc": "selected voice number 1-32 (shown on the LED)"
+    },
+    "param": {
+     "value": 0,
+     "unit": "",
+     "desc": "parameter key selected in edit / function mode (1-32; 0 none)"
+    },
+    "op_sel": {
+     "value": 1,
+     "unit": "",
+     "desc": "operator being edited 1-6 (OPERATOR SELECT)"
+    },
+    "eg_sub": {
+     "value": 1,
+     "unit": "",
+     "desc": "EG rate / level being edited 1-4 (keys 21 / 22 pressed again)"
+    },
+    "cart_in": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "ROM cartridge fully in the slot"
+    },
+    "mp_int": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "memory protect INTERNAL on"
+    },
+    "store_armed": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "STORE pressed: the next voice key stores the edit buffer there"
+    },
+    "poly": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 POLY (16 notes), 0 MONO (1 note, last-note priority)"
+    },
+    "pb_range": {
+     "value": 2,
+     "unit": "semitones",
+     "desc": "pitch bend range 0-12 (function 3; 12 = +-1200 cents)"
+    },
+    "pb_step": {
+     "value": 0,
+     "unit": "semitones",
+     "desc": "pitch bend step 0-12 (function 4; 0 = smooth)"
+    },
+    "mw_range": {
+     "value": 99,
+     "unit": "",
+     "desc": "modulation wheel range 0-99 (function 17)"
+    },
+    "mw_pitch": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "modulation wheel assigned to pitch (LFO vibrato depth, function 18)"
+    },
+    "mw_amp": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "modulation wheel assigned to amplitude (function 19; stored, AM not modelled)"
+    },
+    "mw_egb": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "modulation wheel EG bias (function 20; stored, not modelled)"
+    },
+    "master_tune": {
+     "value": 0,
+     "unit": "cent",
+     "desc": "master tune -75..+75 cents (function 1)"
+    },
+    "algorithm": {
+     "value": 22,
+     "unit": "",
+     "desc": "algorithm 1-32 of the voice in the edit buffer"
+    },
+    "feedback": {
+     "value": 7,
+     "unit": "",
+     "desc": "operator feedback 0-7"
+    },
+    "carriers": {
+     "value": 4,
+     "unit": "",
+     "desc": "number of carrier operators of the algorithm"
+    },
+    "lfo_speed": {
+     "value": 37,
+     "unit": "",
+     "desc": "LFO speed 0-99"
+    },
+    "lfo_wave": {
+     "value": 4,
+     "unit": "",
+     "desc": "LFO wave 0 triangle, 1 saw down, 2 saw up, 3 square, 4 sine, 5 sample & hold"
+    },
+    "lfo_pmd": {
+     "value": 5,
+     "unit": "",
+     "desc": "LFO pitch modulation depth 0-99 of the voice"
+    },
+    "pms": {
+     "value": 3,
+     "unit": "",
+     "desc": "pitch modulation sensitivity 0-7"
+    },
+    "transpose": {
+     "value": 0,
+     "unit": "semitones",
+     "desc": "key transpose of the voice (-24..+24; 0 = middle C is C3)"
+    },
+    "lfo_hz": {
+     "value": 6.12903225235641,
+     "unit": "Hz",
+     "desc": "LFO frequency (S4 law from the speed)"
+    },
+    "lfo_val": {
+     "value": -0.4823455167093915,
+     "unit": "",
+     "desc": "LFO output -1..1"
+    },
+    "lfo_depth": {
+     "value": 0.0784313725490196,
+     "unit": "semitones",
+     "desc": "vibrato depth: max(voice PMD, mod wheel x range) x PMS (S4)"
+    },
+    "pitch_wheel_pos": {
+     "value": 0,
+     "unit": "",
+     "desc": "pitch bend wheel -1 (down) .. +1 (up)"
+    },
+    "mod_wheel_pos": {
+     "value": 0,
+     "unit": "",
+     "desc": "modulation wheel 0..1"
+    },
+    "bend": {
+     "value": 0,
+     "unit": "semitones",
+     "desc": "pitch bend applied = wheel x range, quantised to STEP"
+    },
+    "keys_down": {
+     "value": 0,
+     "unit": "",
+     "desc": "keys whose make contact is closed"
+    },
+    "voices_active": {
+     "value": 0,
+     "unit": "",
+     "desc": "voices with a key (or the sustain pedal) holding them"
+    },
+    "voices_sounding": {
+     "value": 0,
+     "unit": "",
+     "desc": "voices still sounding (held or in their release)"
+    },
+    "steals": {
+     "value": 0,
+     "unit": "",
+     "desc": "voices stolen from a held note because more than 16 (POLY) / 1 (MONO) notes were played"
+    },
+    "stolen_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "MIDI note of the last voice stolen"
+    },
+    "last_note": {
+     "value": 67,
+     "unit": "",
+     "desc": "MIDI note number of the last key-on (C1 = 36 .. C6 = 96)"
+    },
+    "last_vel": {
+     "value": 53,
+     "unit": "",
+     "desc": "velocity 1-127 of the last key-on (from the break -> make contact time)"
+    },
+    "last_touch_ms": {
+     "value": 34.99999999999998,
+     "unit": "ms",
+     "desc": "break -> make contact time of the last key-on (sub-CPU timer, S2)"
+    },
+    "last_slot": {
+     "value": 2,
+     "unit": "",
+     "desc": "voice slot 0-15 given to the last key-on"
+    },
+    "note_hz": {
+     "value": 391.1397806476567,
+     "unit": "Hz",
+     "desc": "pitch of the last note: 440 x 2^((note + transpose - 69)/12), with master tune, bend and LFO"
+    },
+    "carrier_hz": {
+     "value": 196.37684248160093,
+     "unit": "Hz",
+     "desc": "frequency of operator 1 (always a carrier) for the last note: ratio x note frequency, detuned"
+    },
+    "f_op1": {
+     "value": 196.37684248160093,
+     "unit": "Hz",
+     "desc": "operator 1 frequency for the last note"
+    },
+    "f_op2": {
+     "value": 196.37684248160093,
+     "unit": "Hz",
+     "desc": "operator 2 frequency"
+    },
+    "f_op3": {
+     "value": 390.6798844193843,
+     "unit": "Hz",
+     "desc": "operator 3 frequency"
+    },
+    "f_op4": {
+     "value": 391.1397806476567,
+     "unit": "Hz",
+     "desc": "operator 4 frequency"
+    },
+    "f_op5": {
+     "value": 391.3699317378144,
+     "unit": "Hz",
+     "desc": "operator 5 frequency"
+    },
+    "f_op6": {
+     "value": 391.1397806476567,
+     "unit": "Hz",
+     "desc": "operator 6 frequency"
+    },
+    "ratio_op1": {
+     "value": 0.5,
+     "unit": "",
+     "desc": "frequency ratio of operator 1 (coarse x (1 + fine/100); fixed mode: Hz)"
+    },
+    "ratio_op2": {
+     "value": 0.5,
+     "unit": "",
+     "desc": "ratio of operator 2"
+    },
+    "ratio_op3": {
+     "value": 1,
+     "unit": "",
+     "desc": "ratio of operator 3"
+    },
+    "ratio_op4": {
+     "value": 1,
+     "unit": "",
+     "desc": "ratio of operator 4"
+    },
+    "ratio_op5": {
+     "value": 1,
+     "unit": "",
+     "desc": "ratio of operator 5"
+    },
+    "ratio_op6": {
+     "value": 1,
+     "unit": "",
+     "desc": "ratio of operator 6"
+    },
+    "ol_op1": {
+     "value": 98,
+     "unit": "",
+     "desc": "output level 0-99 of operator 1"
+    },
+    "ol_op2": {
+     "value": 86,
+     "unit": "",
+     "desc": "output level of operator 2"
+    },
+    "ol_op3": {
+     "value": 99,
+     "unit": "",
+     "desc": "output level of operator 3"
+    },
+    "ol_op4": {
+     "value": 99,
+     "unit": "",
+     "desc": "output level of operator 4"
+    },
+    "ol_op5": {
+     "value": 98,
+     "unit": "",
+     "desc": "output level of operator 5"
+    },
+    "ol_op6": {
+     "value": 82,
+     "unit": "",
+     "desc": "output level of operator 6"
+    },
+    "db_op1": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "operator 1 level now (EG x output level x velocity) of the last voice, dB re full"
+    },
+    "db_op2": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "operator 2 level now"
+    },
+    "db_op3": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "operator 3 level now"
+    },
+    "db_op4": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "operator 4 level now"
+    },
+    "db_op5": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "operator 5 level now"
+    },
+    "db_op6": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "operator 6 level now"
+    },
+    "eg_op1": {
+     "value": 4,
+     "unit": "",
+     "desc": "EG stage of operator 1 of the last voice: 0-2 attack/decay to L1..L3, 3 sustain / release to L4, 4 done"
+    },
+    "eg_op2": {
+     "value": 4,
+     "unit": "",
+     "desc": "EG stage of operator 2"
+    },
+    "eg_op3": {
+     "value": 4,
+     "unit": "",
+     "desc": "EG stage of operator 3"
+    },
+    "eg_op4": {
+     "value": 4,
+     "unit": "",
+     "desc": "EG stage of operator 4"
+    },
+    "eg_op5": {
+     "value": 4,
+     "unit": "",
+     "desc": "EG stage of operator 5"
+    },
+    "eg_op6": {
+     "value": 4,
+     "unit": "",
+     "desc": "EG stage of operator 6"
+    },
+    "carrier_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "summed carrier level of the last voice (what reaches the DAC for it)"
+    },
+    "out_level": {
+     "value": 0,
+     "unit": "",
+     "desc": "output: summed linear carrier amplitude of all voices x VOLUME (1 = one voice at full)"
+    },
+    "volume_pos": {
+     "value": 0.8,
+     "unit": "",
+     "desc": "VOLUME slider 0 (MIN) .. 1 (MAX)"
+    },
+    "midi_status": {
+     "value": 144,
+     "unit": "",
+     "desc": "last MIDI message sent at MIDI OUT: status byte (144 = note on, channel 1)"
+    },
+    "midi_d1": {
+     "value": 67,
+     "unit": "",
+     "desc": "its first data byte (note number)"
+    },
+    "midi_d2": {
+     "value": 0,
+     "unit": "",
+     "desc": "its second data byte (velocity; 0 = note off)"
+    },
+    "midi_count": {
+     "value": 6,
+     "unit": "",
+     "desc": "MIDI note messages sent"
+    },
+    "sustain_on": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "sustain foot switch down"
+    },
+    "v00_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 0: MIDI note it plays (-1 free)"
+    },
+    "v01_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 1: MIDI note it plays (-1 free)"
+    },
+    "v02_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 2: MIDI note it plays (-1 free)"
+    },
+    "v03_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 3: MIDI note it plays (-1 free)"
+    },
+    "v04_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 4: MIDI note it plays (-1 free)"
+    },
+    "v05_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 5: MIDI note it plays (-1 free)"
+    },
+    "v06_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 6: MIDI note it plays (-1 free)"
+    },
+    "v07_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 7: MIDI note it plays (-1 free)"
+    },
+    "v08_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 8: MIDI note it plays (-1 free)"
+    },
+    "v09_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 9: MIDI note it plays (-1 free)"
+    },
+    "v10_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 10: MIDI note it plays (-1 free)"
+    },
+    "v11_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 11: MIDI note it plays (-1 free)"
+    },
+    "v12_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 12: MIDI note it plays (-1 free)"
+    },
+    "v13_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 13: MIDI note it plays (-1 free)"
+    },
+    "v14_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 14: MIDI note it plays (-1 free)"
+    },
+    "v15_note": {
+     "value": -1,
+     "unit": "",
+     "desc": "voice slot 15: MIDI note it plays (-1 free)"
+    },
+    "v00_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 0: summed carrier level, dB"
+    },
+    "v01_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 1: summed carrier level, dB"
+    },
+    "v02_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 2: summed carrier level, dB"
+    },
+    "v03_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 3: summed carrier level, dB"
+    },
+    "v04_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 4: summed carrier level, dB"
+    },
+    "v05_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 5: summed carrier level, dB"
+    },
+    "v06_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 6: summed carrier level, dB"
+    },
+    "v07_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 7: summed carrier level, dB"
+    },
+    "v08_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 8: summed carrier level, dB"
+    },
+    "v09_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 9: summed carrier level, dB"
+    },
+    "v10_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 10: summed carrier level, dB"
+    },
+    "v11_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 11: summed carrier level, dB"
+    },
+    "v12_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 12: summed carrier level, dB"
+    },
+    "v13_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 13: summed carrier level, dB"
+    },
+    "v14_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 14: summed carrier level, dB"
+    },
+    "v15_db": {
+     "value": -96,
+     "unit": "dB",
+     "desc": "voice slot 15: summed carrier level, dB"
+    }
+   }
+  }
+ },
+ "console_errors": []
+}

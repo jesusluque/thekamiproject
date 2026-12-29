@@ -1,0 +1,780 @@
+{
+ "scene": "twin_util_mx_mac.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 2.876,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open mx_master3",
+   "ok": true
+  },
+  {
+   "step": "open util_usb_hid_to_mac_mouse",
+   "ok": true
+  },
+  {
+   "step": "open mac128k",
+   "ok": true
+  },
+  {
+   "step": "link mx_master3.hid_out_usb_a -> util_usb_hid_to_mac_mouse.hid_in_usb_a",
+   "ok": true
+  },
+  {
+   "step": "link util_usb_hid_to_mac_mouse.mouse_out_de9 -> mac128k.mouse_in_de9",
+   "ok": true
+  },
+  {
+   "step": "mac128k: set power 1",
+   "ok": true,
+   "ms": 24,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "The screen shows the grey memory-test pattern.",
+     "The disk is out (110 mm out of the slot).",
+     "It draws 24 W."
+    ],
+    "es": [
+     "The screen shows the grey memory-test pattern.",
+     "The disk is out (110 mm out of the slot).",
+     "It draws 24 W."
+    ]
+   },
+   "t": 0
+  },
+  {
+   "step": "wait 1",
+   "ok": true,
+   "ms": 28,
+   "frames": 30,
+   "readout": {
+    "en": [
+     "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
+     "The sensor has counted 0 x 0 counts at 1000 dpi: the cursor is at (0, 0) px.",
+     "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
+    ],
+    "es": [
+     "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
+     "The sensor has counted 0 x 0 counts at 1000 dpi: the cursor is at (0, 0) px.",
+     "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
+    ]
+   },
+   "t": 1
+  },
+  {
+   "step": "mx_master3: set move_x 0.75",
+   "ok": true,
+   "ms": 5,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
+     "The sensor has counted 167 x 0 counts at 1000 dpi: the cursor is at (167, 0) px.",
+     "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
+    ],
+    "es": [
+     "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
+     "The sensor has counted 167 x 0 counts at 1000 dpi: the cursor is at (167, 0) px.",
+     "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
+    ]
+   },
+   "t": 1.1
+  },
+  {
+   "step": "wait 0.4",
+   "ok": true,
+   "ms": 15,
+   "frames": 12,
+   "readout": {
+    "en": [
+     "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
+     "The sensor has counted 2116 x 0 counts at 1000 dpi: the cursor is at (2116, 0) px.",
+     "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
+    ],
+    "es": [
+     "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
+     "The sensor has counted 2116 x 0 counts at 1000 dpi: the cursor is at (2116, 0) px.",
+     "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
+    ]
+   },
+   "t": 1.5
+  },
+  {
+   "step": "mx_master3: set move_x 0.5",
+   "ok": true,
+   "ms": 19,
+   "frames": 3,
+   "readout": {
+    "en": [
+     "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
+     "The sensor has counted 2441 x 0 counts at 1000 dpi: the cursor is at (2441, 0) px.",
+     "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
+    ],
+    "es": [
+     "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
+     "The sensor has counted 2441 x 0 counts at 1000 dpi: the cursor is at (2441, 0) px.",
+     "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
+    ]
+   },
+   "t": 1.6
+  },
+  {
+   "step": "wait 3.6",
+   "ok": true,
+   "ms": 58,
+   "frames": 108,
+   "readout": {
+    "en": [
+     "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
+     "The sensor has counted 2461 x 0 counts at 1000 dpi: the cursor is at (2461, 0) px.",
+     "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
+    ],
+    "es": [
+     "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
+     "The sensor has counted 2461 x 0 counts at 1000 dpi: the cursor is at (2461, 0) px.",
+     "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
+    ]
+   },
+   "t": 5.2
+  }
+ ],
+ "links": {
+  "links": [
+   {
+    "from": "mx_master3.hid_out_usb_a",
+    "to": "util_usb_hid_to_mac_mouse.hid_in_usb_a",
+    "kind": "data",
+    "channel": [
+     "hid_in_usb_a.cursor_x",
+     "hid_in_usb_a.cursor_y",
+     "hid_in_usb_a.buttons",
+     "hid_in_usb_a.on"
+    ],
+    "drive": [],
+    "peer": null,
+    "receiver": {
+     "port": "hid_in_usb_a",
+     "kind": "data",
+     "direction": "in",
+     "linked": [
+      "mx_master3.hid_out_usb_a"
+     ],
+     "receiving": true,
+     "payload": {
+      "from": "mx_master3.hid_out_usb_a",
+      "kind": "data",
+      "carrier": {},
+      "active": true,
+      "fields": {
+       "cursor_x": 2461,
+       "cursor_y": 0,
+       "buttons": 0,
+       "lines": 0,
+       "hscroll": 0,
+       "channel": 1,
+       "on": 1
+      }
+     }
+    }
+   },
+   {
+    "from": "util_usb_hid_to_mac_mouse.mouse_out_de9",
+    "to": "mac128k.mouse_in_de9",
+    "kind": "data",
+    "channel": [
+     "mouse_in_de9.cursor_x",
+     "mouse_in_de9.cursor_y",
+     "mouse_in_de9.buttons"
+    ],
+    "drive": [
+     "mouse_x",
+     "mouse_y",
+     "mouse_button"
+    ],
+    "peer": null,
+    "receiver": {
+     "port": "mouse_in_de9",
+     "kind": "data",
+     "direction": "in",
+     "linked": [
+      "util_usb_hid_to_mac_mouse.mouse_out_de9"
+     ],
+     "receiving": true,
+     "payload": {
+      "from": "mx_master3.hid_out_usb_a",
+      "kind": "data",
+      "carrier": {},
+      "active": true,
+      "fields": {
+       "cursor_x": 2461,
+       "cursor_y": 0,
+       "buttons": 0,
+       "lines": 0,
+       "hscroll": 0,
+       "channel": 1,
+       "on": 1
+      },
+      "origin_active": true,
+      "via": "util_usb_hid_to_mac_mouse.mouse_out_de9"
+     }
+    }
+   }
+  ]
+ },
+ "objects": {
+  "mx_master3": {
+   "t": 5.2,
+   "readout": {
+    "en": [
+     "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
+     "The sensor has counted 2461 x 0 counts at 1000 dpi: the cursor is at (2461, 0) px.",
+     "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
+    ],
+    "es": [
+     "The wheel is in ratchet mode: 0 notches, 0 lines scrolled.",
+     "The sensor has counted 2461 x 0 counts at 1000 dpi: the cursor is at (2461, 0) px.",
+     "Easy-Switch channel 1. Battery 85.0 %: 535 h (59.5 days) of use left."
+    ]
+   },
+   "states": {
+    "on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "powered (switch ON and battery > 0)"
+    },
+    "soc": {
+     "value": 84.99977064959678,
+     "unit": "%",
+     "desc": "battery state of charge (500 mAh Li-Po)"
+    },
+    "hours_left": {
+     "value": 535.4985550924597,
+     "unit": "h",
+     "desc": "hours of use left (70 days x 9 h per full charge)"
+    },
+    "days_left": {
+     "value": 59.49983945471775,
+     "unit": "days",
+     "desc": "days of use left (70 per full charge, S1)"
+    },
+    "charging": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "USB-C plugged, VBUS above 4 V and not full"
+    },
+    "usb_att": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "USB-C cable in: the mouse presents Rd on CC (sink)"
+    },
+    "usb_req_v": {
+     "value": 0,
+     "unit": "V",
+     "desc": "voltage the mouse asks of the source: default 5 V USB power, no PD contract"
+    },
+    "usb_pps": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "PPS asked of a USB PD source (never: the mouse takes default 5 V USB power)"
+    },
+    "usb_i": {
+     "value": 0,
+     "unit": "A",
+     "desc": "current drawn from VBUS while charging (est 0.13 A: 500 mAh in ~3.5 h at 3.85 V, 85 % charger IC)"
+    },
+    "usb_p": {
+     "value": 0,
+     "unit": "W",
+     "desc": "power drawn from VBUS"
+    },
+    "bat_green": {
+     "value": 0,
+     "unit": "rel",
+     "desc": "battery LED green drive (pulsing while charging)"
+    },
+    "bat_red": {
+     "value": 0,
+     "unit": "rel",
+     "desc": "battery LED red drive (<= 10 %)"
+    },
+    "led_timer": {
+     "value": 0,
+     "unit": "s",
+     "desc": "status LEDs stay lit a few seconds after power-on / a channel change (est 4 s)"
+    },
+    "power_prev": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "power switch at the previous step (edge detector)"
+    },
+    "power_pos": {
+     "value": 3.4,
+     "unit": "mm",
+     "desc": "on/off slider position (3.4 = ON)"
+    },
+    "free_prev": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "wheel mode at the previous step"
+    },
+    "easy_prev": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "Easy-Switch at the previous step"
+    },
+    "channel": {
+     "value": 1,
+     "unit": "#",
+     "desc": "Easy-Switch channel 1..3 (paired host)"
+    },
+    "ch1_led": {
+     "value": 0,
+     "unit": "rel",
+     "desc": "channel 1 LED"
+    },
+    "ch2_led": {
+     "value": 0,
+     "unit": "rel",
+     "desc": "channel 2 LED"
+    },
+    "ch3_led": {
+     "value": 0,
+     "unit": "rel",
+     "desc": "channel 3 LED"
+    },
+    "mode_prev": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "mode-shift key at the previous step"
+    },
+    "manual_free": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "mode chosen with the mode-shift key: 0 = ratchet, 1 = free spin"
+    },
+    "auto_free": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "SmartShift has released the ratchet (fast flick)"
+    },
+    "free_spin": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "wheel mode in force: 1 = free spin, 0 = ratchet"
+    },
+    "magnet": {
+     "value": 1,
+     "unit": "rel",
+     "desc": "detent magnet engagement 0..1 (switches in ~50 ms, S5)"
+    },
+    "switches": {
+     "value": 0,
+     "unit": "#",
+     "desc": "number of electromagnet polarity pulses (25 V, S5)"
+    },
+    "finger": {
+     "value": 0,
+     "unit": "deg/s",
+     "desc": "wheel speed the finger imposes (smoothed)"
+    },
+    "touch": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "finger driving the wheel"
+    },
+    "wheel_w": {
+     "value": 0,
+     "unit": "deg/s",
+     "desc": "wheel angular speed"
+    },
+    "wheel_deg": {
+     "value": 0,
+     "unit": "deg",
+     "desc": "wheel angle (continuous); + = scroll down"
+    },
+    "notches": {
+     "value": 0,
+     "unit": "#",
+     "desc": "wheel position in ratchet notches (24 / rev, est)"
+    },
+    "lines": {
+     "value": 0,
+     "unit": "lines",
+     "desc": "lines scrolled (3 per notch, + = down)"
+    },
+    "lines_per_s": {
+     "value": 0,
+     "unit": "lines/s",
+     "desc": "scroll rate"
+    },
+    "thumb_w": {
+     "value": 0,
+     "unit": "deg/s",
+     "desc": "thumb wheel speed"
+    },
+    "thumb_deg": {
+     "value": 0,
+     "unit": "deg",
+     "desc": "thumb wheel angle"
+    },
+    "hscroll": {
+     "value": 0,
+     "unit": "steps",
+     "desc": "horizontal scroll steps (+ = right, 1 per 15 deg, est)"
+    },
+    "dpi_val": {
+     "value": 1000,
+     "unit": "dpi",
+     "desc": "sensor resolution (200..4000 in 50 dpi steps, S1)"
+    },
+    "vx": {
+     "value": 1.7376690131892987e-77,
+     "unit": "mm/s",
+     "desc": "mouse velocity x (smoothed)"
+    },
+    "vy": {
+     "value": 0,
+     "unit": "mm/s",
+     "desc": "mouse velocity y"
+    },
+    "counts_x": {
+     "value": 2460.62992125984,
+     "unit": "counts",
+     "desc": "sensor counts x = distance (in) x dpi"
+    },
+    "counts_y": {
+     "value": 0,
+     "unit": "counts",
+     "desc": "sensor counts y"
+    },
+    "cursor_x": {
+     "value": 2461,
+     "unit": "px",
+     "desc": "cursor displacement x (1 count = 1 pixel, no OS acceleration)"
+    },
+    "cursor_y": {
+     "value": 0,
+     "unit": "px",
+     "desc": "cursor displacement y (+ = down)"
+    },
+    "left_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "left button front-edge travel"
+    },
+    "right_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "right button travel"
+    },
+    "middle_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "wheel click travel"
+    },
+    "back_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "back key travel"
+    },
+    "forward_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "forward key travel"
+    },
+    "gesture_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "gesture key travel"
+    },
+    "mode_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "mode key travel"
+    },
+    "easy_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "Easy-Switch key travel"
+    },
+    "hid_buttons": {
+     "value": 0,
+     "unit": "bits",
+     "desc": "HID button byte: bit0 left, 1 right, 2 middle, 3 back, 4 forward"
+    },
+    "gesture_on": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "gesture button held (vendor HID++ event)"
+    },
+    "left_prev": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "left contact at the previous step"
+    },
+    "left_clicks": {
+     "value": 0,
+     "unit": "#",
+     "desc": "left clicks sent"
+    },
+    "right_prev": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "right contact at the previous step"
+    },
+    "right_clicks": {
+     "value": 0,
+     "unit": "#",
+     "desc": "right clicks sent"
+    },
+    "events": {
+     "value": 0,
+     "unit": "#",
+     "desc": "button press events sent (all buttons)"
+    },
+    "btn_prev": {
+     "value": 0,
+     "unit": "bits",
+     "desc": "hid_buttons + 32 x gesture at the previous step"
+    },
+    "mass_g": {
+     "value": 141,
+     "unit": "g",
+     "desc": "mass of the mouse (141 g, S1), for scales and shelves through the weight port"
+    }
+   }
+  },
+  "util_usb_hid_to_mac_mouse": {
+   "t": 5.2,
+   "readout": {
+    "en": [
+     "Passing: 1."
+    ],
+    "es": [
+     "Deja pasar la señal: 1."
+    ]
+   },
+   "states": {
+    "input_linked": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 while a source is linked into the input"
+    },
+    "signal_present": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 while the source sends"
+    },
+    "seated": {
+     "value": 1,
+     "unit": "1",
+     "desc": "how far the adapter is plugged in: follows SEATED with a 0.1 s lag (1 in, 0 out)"
+    },
+    "passing": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 while the signal reaches the output (present and SEATED)"
+    },
+    "insertion_loss": {
+     "value": 0,
+     "unit": "dB",
+     "desc": "insertion loss of the adapter / cable, est."
+    },
+    "output_level": {
+     "value": 0,
+     "unit": "dB",
+     "desc": "level at the output relative to the source; -120 = nothing"
+    },
+    "powered": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "the indicator: 1 while passing (symbolic LED: the real cable is passive)"
+    }
+   }
+  },
+  "mac128k": {
+   "t": 5.2,
+   "readout": {
+    "en": [
+     "The screen shows the disk icon with a blinking '?' (waiting for a system disk).",
+     "The disk is out (110 mm out of the slot).",
+     "It draws 41 W."
+    ],
+    "es": [
+     "The screen shows the disk icon with a blinking '?' (waiting for a system disk).",
+     "The disk is out (110 mm out of the slot).",
+     "It draws 41 W."
+    ]
+   },
+   "states": {
+    "power_state": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "mains on"
+    },
+    "hv": {
+     "value": 0.9999999999999973,
+     "unit": "",
+     "desc": "CRT EHT / sweep (rises and collapses in ~0.1 s)"
+    },
+    "cathode": {
+     "value": 0.9984996897116009,
+     "unit": "",
+     "desc": "CRT cathode emission (heater warm-up)"
+    },
+    "screen_luminance": {
+     "value": 97.49999999999974,
+     "unit": "cd/m2",
+     "desc": "white-pixel luminance of the P4 raster"
+    },
+    "uptime": {
+     "value": 5.201666666666666,
+     "unit": "s",
+     "desc": "time since power-on (0 when off)"
+    },
+    "chime": {
+     "value": 1.1236689395049605e-9,
+     "unit": "",
+     "desc": "boot beep amplitude from the speaker (0..1)"
+    },
+    "blink": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "blink phase of the '?' on the disk icon (1 Hz)"
+    },
+    "eject_cmd": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "eject command this step (pin or File > Eject)"
+    },
+    "eject_prev": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "eject pin, previous step"
+    },
+    "disk_in": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "disk seated and clamped in the drive"
+    },
+    "armed": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "the disk is in the hand (can be inserted)"
+    },
+    "disk_mm": {
+     "value": 110,
+     "unit": "mm",
+     "desc": "disk position out of the slot (0 seated)"
+    },
+    "boot": {
+     "value": 0,
+     "unit": "",
+     "desc": "boot progress from the system disk (0..1, Finder at 1)"
+    },
+    "cursor_x": {
+     "value": 477.28371856743695,
+     "unit": "px",
+     "desc": "cursor hot spot x on the 512 x 342 screen"
+    },
+    "cursor_y": {
+     "value": 171,
+     "unit": "px",
+     "desc": "cursor hot spot y (0 = top)"
+    },
+    "mx_prev": {
+     "value": 0.8125476250952501,
+     "unit": "",
+     "desc": "mouse x, previous step"
+    },
+    "my_prev": {
+     "value": 0.5,
+     "unit": "",
+     "desc": "mouse y, previous step"
+    },
+    "mouse_seen": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "mouse read once (no jump on the first step)"
+    },
+    "title": {
+     "value": 0,
+     "unit": "",
+     "desc": "menu title under the cursor (0 none, 1 Apple, 2 File, 3 Edit, 4 View, 5 Special)"
+    },
+    "tracking": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "button went down in the menu bar and is held (menu tracking)"
+    },
+    "menu": {
+     "value": 0,
+     "unit": "",
+     "desc": "menu pulled down (0 none, 1 Apple .. 5 Special)"
+    },
+    "eject_hl": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "File > Eject highlighted under the cursor"
+    },
+    "sel": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "System Disk icon selected"
+    },
+    "btn_prev": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "mouse button, previous step"
+    },
+    "screen": {
+     "value": 2,
+     "unit": "",
+     "desc": "frame shown: 0 dark, 1 grey, 2/3 disk '?' blink, 4 Happy Mac, 5 Welcome, 6 Finder, 7 disk selected, 8 disk ejected, 9-13 menus Apple/File/Edit/View/Special, 14 File (disk selected), 15 File with Eject highlighted"
+    },
+    "cur_dx": {
+     "value": 76.86063545847085,
+     "unit": "mm",
+     "desc": "cursor point on the raster sphere, x from its centre"
+    },
+    "cur_dz": {
+     "value": 81.49779999999998,
+     "unit": "mm",
+     "desc": "cursor point on the raster sphere, z from its centre"
+    },
+    "cur_dy": {
+     "value": -690.9779673130541,
+     "unit": "mm",
+     "desc": "cursor point on the raster sphere, y from its centre (front = negative)"
+    },
+    "cur_yaw": {
+     "value": 6.303744178519425,
+     "unit": "deg",
+     "desc": "cursor gimbal angle about screen-up"
+    },
+    "cur_pitch": {
+     "value": 0.015170955321105397,
+     "unit": "deg",
+     "desc": "cursor gimbal angle about screen-right"
+    },
+    "drive_rpm": {
+     "value": 0,
+     "unit": "rpm",
+     "desc": "spindle speed (variable 394-590 rpm by track zone)"
+    },
+    "power_draw_w": {
+     "value": 40.87491904753565,
+     "unit": "W",
+     "desc": "mains power (60 W max)"
+    },
+    "temp_c": {
+     "value": 22.060034410680245,
+     "unit": "degC",
+     "desc": "air inside the case (convection chimney, no fan)"
+    }
+   }
+  }
+ },
+ "console_errors": []
+}

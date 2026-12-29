@@ -1,0 +1,2 @@
+{"objects":[{"package":"atari_2600","position":[-0.3,0,0],"yaw":0},{"package":"jvc_c1455","position":[0.25,0,0],"yaw":0}],
+ "links":["atari_2600.rf_out_rca -> jvc_c1455.rf_in_f"],"script":["wait 1"]}

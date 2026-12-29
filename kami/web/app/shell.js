@@ -1,0 +1,170 @@
+// The page's frame: a top bar, the centre (the 3D scene, or a module that takes the centre such as the flow editor),
+// and three docks (left, right, bottom) holding modules. A module is a small panel with its own code
+// (web/app/modules/*.js): create(app) -> {id, title, dock, mount(body), update(what, data), point?, hit?, ...}.
+// The person shows, hides, folds and moves modules and resizes the docks; the layout is kept in the browser.
+// URL: ?modules=a,b shows only those; ?layout=reset forgets the saved layout.
+const KEY = "kami.layout.v1";
+const DOCKS = ["left", "right", "bottom"];
+const MOVE = { left: "◧", right: "◨", bottom: "⬓" };
+
+export class Shell {
+  constructor(app, factories, Q) {
+    this.app = app;
+    this.mods = new Map();
+    for (const f of factories) { const m = f(app); this.mods.set(m.id, m); }
+    const saved = Q.get("layout") === "reset" ? null : load();
+    const only = (Q.get("modules") || "").split(",").filter(Boolean);
+    this.L = { docks: { left: [], right: [], bottom: [] }, hidden: [], folded: [], size: { left: 300, right: 360, bottom: 210 }, ...(saved || {}) };
+    // every module has a place: the saved one, else its own dock (new modules appear where they belong)
+    const placed = new Set(DOCKS.flatMap((d) => this.L.docks[d] || []));
+    for (const d of DOCKS) this.L.docks[d] = (this.L.docks[d] || []).filter((id) => this.mods.has(id));
+    for (const m of this.mods.values()) if (!placed.has(m.id) && m.dock !== "center") this.L.docks[m.dock].push(m.id);
+    if (only.length) this.L.hidden = [...this.mods.keys()].filter((id) => !only.includes(id));
+    this.el = { top: document.getElementById("top"), center: document.getElementById("center") };
+    for (const d of DOCKS) this.el[d] = document.getElementById(`dock-${d}`);
+    this.bodies = new Map();
+    this.buildTop();
+    this.render();
+    for (const d of DOCKS) this.splitter(d);
+  }
+
+  /** Tell every visible module that something changed: world, select, busy, call, tick, frame, view, log. */
+  emit(what, data) {
+    for (const [id, m] of this.mods) if (this.bodies.has(id) && !this.L.folded.includes(id)) { try { m.update?.(what, data); } catch (e) { console.error(`module ${id}:`, e); } }
+  }
+  /** The first module that answers fn(...args) with something truthy. */
+  ask(fn, ...args) {
+    for (const [id, m] of this.mods) if (this.bodies.has(id) && m[fn]) { const r = m[fn](...args); if (r) return r; }
+    return null;
+  }
+  show(id, on = true) {
+    this.L.hidden = this.L.hidden.filter((x) => x !== id);
+    if (!on) this.L.hidden.push(id);
+    this.L.folded = this.L.folded.filter((x) => x !== id);
+    this.save(); this.render();
+  }
+
+  buildTop() {
+    const top = this.el.top;
+    top.innerHTML = `<span class="logo">kami</span><span class="sub">gives USD objects a soul</span>
+      <nav class="tabs"></nav><span class="grow"></span>
+      <button class="btn" data-focus title="Hide the docks to give the centre the whole page (again to bring them back)">Focus</button>
+      <div class="menu"><button class="btn" data-menu>Panels ▾</button><div class="drop" hidden></div></div>`;
+    const drop = top.querySelector(".drop");
+    top.addEventListener("click", (e) => {
+      if (e.target.closest("[data-focus]")) { this.setFocus(!document.body.classList.contains("focus")); return; }
+      if (e.target.closest("[data-menu]")) { drop.hidden = !drop.hidden; this.renderMenu(); return; }
+      const t = e.target.closest("[data-tab]");
+      if (t) { this.setCenter(t.dataset.tab); return; }
+      if (e.target.closest("[data-reset]")) { localStorage.removeItem(KEY); location.search = location.search.replace(/[?&]?layout=reset/, "") + (location.search ? "&" : "?") + "layout=reset"; }
+    });
+    drop.addEventListener("change", (e) => { const id = e.target.dataset.mod; if (id) this.show(id, e.target.checked); });
+    addEventListener("pointerdown", (e) => { if (!e.target.closest(".menu")) drop.hidden = true; });
+    this.center = "scene";
+    this.renderTabs();
+  }
+  renderMenu() {
+    const drop = this.el.top.querySelector(".drop");
+    drop.innerHTML = [...this.mods.values()].filter((m) => m.dock !== "center").map((m) =>
+      `<label><input type="checkbox" data-mod="${m.id}" ${this.L.hidden.includes(m.id) ? "" : "checked"}> ${m.title}</label>`).join("")
+      + `<button class="btn" data-reset>Reset the layout</button>`;
+  }
+  /** Focus: the docks out of the way, the centre takes the page. */
+  setFocus(on) {
+    document.body.classList.toggle("focus", on);
+    this.el.top.querySelector("[data-focus]").classList.toggle("on", on);
+    this.app.emit("layout");
+  }
+  /** The centre: the scene, or a module made for it (dock "center"). */
+  renderTabs() {
+    const cs = [...this.mods.values()].filter((m) => m.dock === "center");
+    this.el.top.querySelector(".tabs").innerHTML = cs.length ? [{ id: "scene", title: "Scene" }, ...cs].map((m) =>
+      `<button class="tab ${this.center === m.id ? "on" : ""}" data-tab="${m.id}">${m.title}</button>`).join("") : "";
+  }
+  setCenter(id) {
+    if (this.center === id) return;
+    const prev = this.center;
+    this.center = id;
+    document.getElementById("stage").hidden = id !== "scene";
+    for (const m of this.mods.values()) {
+      if (m.dock !== "center") continue;
+      let box = this.el.center.querySelector(`.centre[data-mod="${m.id}"]`);
+      if (m.id === id && !box) {
+        box = document.createElement("div"); box.className = "centre"; box.dataset.mod = m.id;
+        this.el.center.append(box); m.mount(box); this.bodies.set(m.id, box);
+      }
+      if (box) box.hidden = m.id !== id;
+    }
+    this.renderTabs();
+    if (id !== "scene") document.getElementById("picker").hidden = true;
+    this.app.emit("center", { id, prev });
+  }
+
+  render() {
+    for (const d of DOCKS) {
+      const host = this.el[d], ids = this.L.docks[d].filter((id) => !this.L.hidden.includes(id));
+      for (const sec of [...host.querySelectorAll(":scope > .mod")]) if (!ids.includes(sec.dataset.mod)) { sec.remove(); this.bodies.delete(sec.dataset.mod); this.mods.get(sec.dataset.mod)?.unmount?.(); }
+      for (const id of ids) {
+        const m = this.mods.get(id);
+        let sec = host.querySelector(`:scope > .mod[data-mod="${id}"]`);
+        if (!sec) {
+          sec = document.createElement("section");
+          sec.className = "mod"; sec.dataset.mod = id;
+          sec.innerHTML = `<header><button class="title" data-fold>${m.title}</button><span class="acts">${DOCKS.filter((x) => x !== d).map((x) =>
+            `<button data-move="${x}" title="Move to the ${x}">${MOVE[x]}</button>`).join("")}<button data-hide title="Hide (Panels menu brings it back)">✕</button></span></header><div class="body"></div>`;
+          sec.querySelector("header").addEventListener("click", (e) => this.onHeader(e, id));
+          const body = sec.querySelector(".body");
+          m.mount(body);
+          this.bodies.set(id, body);
+        }
+        sec.classList.toggle("folded", this.L.folded.includes(id));
+        host.append(sec);            // keeps the order
+      }
+      host.hidden = !ids.length;
+      if (this.splits?.[d]) this.splits[d].hidden = !ids.length;
+      document.body.style.setProperty(`--${d}`, ids.length ? `${this.L.size[d]}px` : "0px");
+    }
+    this.app.emit("layout");
+  }
+  onHeader(e, id) {
+    const b = e.target.closest("button"); if (!b) return;
+    if ("fold" in b.dataset) {
+      const f = this.L.folded;
+      this.L.folded = f.includes(id) ? f.filter((x) => x !== id) : [...f, id];
+      this.save(); this.render();
+      if (!this.L.folded.includes(id)) this.mods.get(id).update?.("select");
+      return;
+    }
+    if ("hide" in b.dataset) { this.show(id, false); return; }
+    if (b.dataset.move) {
+      for (const d of DOCKS) this.L.docks[d] = this.L.docks[d].filter((x) => x !== id);
+      this.L.docks[b.dataset.move].push(id);
+      const sec = document.querySelector(`.mod[data-mod="${id}"]`); sec?.remove(); this.bodies.delete(id);
+      this.save(); this.render();
+      this.mods.get(id).update?.("select");
+    }
+  }
+  /** Drag the inner edge of a dock to resize it. */
+  splitter(d) {
+    const h = document.createElement("div");
+    h.className = `split split-${d}`;
+    document.body.append(h);
+    this.splits ||= {}; this.splits[d] = h;
+    h.hidden = this.el[d].hidden;
+    h.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); h.setPointerCapture(e.pointerId);
+      const x0 = e.clientX, y0 = e.clientY, s0 = this.L.size[d];
+      const mv = (ev) => {
+        const v = d === "left" ? s0 + ev.clientX - x0 : d === "right" ? s0 - (ev.clientX - x0) : s0 - (ev.clientY - y0);
+        this.L.size[d] = Math.round(Math.min(Math.max(v, d === "bottom" ? 90 : 200), d === "bottom" ? innerHeight * 0.7 : innerWidth * 0.5));
+        document.body.style.setProperty(`--${d}`, `${this.L.size[d]}px`);
+      };
+      const up = () => { h.removeEventListener("pointermove", mv); this.save(); };
+      h.addEventListener("pointermove", mv);
+      h.addEventListener("pointerup", up, { once: true });
+    });
+  }
+  save() { try { localStorage.setItem(KEY, JSON.stringify(this.L)); } catch { /* private mode */ } }
+}
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } }

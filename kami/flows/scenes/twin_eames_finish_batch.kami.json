@@ -1,0 +1,251 @@
+{
+ "scene": "twin_eames_finish_batch.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 1.625,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open eames_lounge_670",
+   "ok": true
+  },
+  {
+   "step": "eames_lounge_670.set_variant vitra_cherry_cognac",
+   "ok": true
+  },
+  {
+   "step": "wait 1",
+   "ok": true,
+   "ms": 48,
+   "frames": 30,
+   "readout": {
+    "en": [
+     "Stands: the centre of mass is 206 mm inside the base; a pull of 103 N at the top would tip it."
+    ],
+    "es": [
+     "Stands: the centre of mass is 206 mm inside the base; a pull of 103 N at the top would tip it."
+    ]
+   },
+   "t": 1
+  }
+ ],
+ "links": {
+  "links": []
+ },
+ "objects": {
+  "eames_lounge_670": {
+   "t": 1,
+   "readout": {
+    "en": [
+     "Stands: the centre of mass is 206 mm inside the base; a pull of 103 N at the top would tip it."
+    ],
+    "es": [
+     "Stands: the centre of mass is 206 mm inside the base; a pull of 103 N at the top would tip it."
+    ]
+   },
+   "states": {
+    "m_seat_kg": {
+     "value": 0,
+     "unit": "kg",
+     "desc": "mass carried by the chair: 0.838 x sitter + the object"
+    },
+    "F_seat_N": {
+     "value": 0,
+     "unit": "N",
+     "desc": "load on the seat cushion (75 % of the sitter's carried weight + the object)"
+    },
+    "sink_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "seat cushion compression at the sitting point (foam + down, 173 mm thick there)"
+    },
+    "cushion_scale": {
+     "value": 1,
+     "unit": "",
+     "desc": "vertical scale of the seat cushion crown (drives the scale effect; 1 = unloaded)"
+    },
+    "seat_h_mm": {
+     "value": 383.711,
+     "unit": "mm",
+     "desc": "seat height: cushion top on the centre line above the swivel (S2: 380 mm; 250 mm under the EN 1335-1 load), lowered by the sink"
+    },
+    "sit_h_mm": {
+     "value": 383.711,
+     "unit": "mm",
+     "desc": "the same seen as the sitter's sitting height (out-port 'seat_mech')"
+    },
+    "trunk_deg": {
+     "value": 12,
+     "unit": "deg",
+     "desc": "sitter's trunk angle from vertical (12 sitting up .. the back's angle - 4 when leaning)"
+    },
+    "back_load_N": {
+     "value": 0,
+     "unit": "N",
+     "desc": "force of the leaning trunk (and the BACK PULL) on the back"
+    },
+    "back_Nm": {
+     "value": 0,
+     "unit": "N m",
+     "desc": "moment on the rear arm shock mounts"
+    },
+    "back_flex_deg": {
+     "value": 0,
+     "unit": "deg",
+     "desc": "back flexing on the rubber mounts (joint j_back; + = reclines further)"
+    },
+    "back_deg": {
+     "value": 31.908,
+     "unit": "deg",
+     "desc": "back shell angle from vertical (31.9 deg unloaded, traced)"
+    },
+    "tilt_deg": {
+     "value": 12.5576,
+     "unit": "deg",
+     "desc": "seat pan tilt, front up (12.56 deg fixed by the spider; + a little rubber give of the seat mounts under load)"
+    },
+    "tilted": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "1 = the seat pan leans back more than 1 deg (always: fixed tilt)"
+    },
+    "mount_N": {
+     "value": 73.16298,
+     "unit": "N",
+     "desc": "shear force on each rear arm shock mount"
+    },
+    "mount_MPa": {
+     "value": 0.05822111344537815,
+     "unit": "MPa",
+     "desc": "bond shear stress in that mount"
+    },
+    "mount_sf": {
+     "value": 25.76384942220779,
+     "unit": "",
+     "desc": "bond strength / stress of the rear arm mounts (capped at 99): the known weak point of the chair"
+    },
+    "omega_dps": {
+     "value": 0,
+     "unit": "deg/s",
+     "desc": "swivel speed"
+    },
+    "swivel_deg": {
+     "value": 0,
+     "unit": "deg",
+     "desc": "swivel angle (unwrapped, + counter-clockwise from above)"
+    },
+    "swivel_view_deg": {
+     "value": 0,
+     "unit": "deg",
+     "desc": "swivel angle wrapped to -180..180 (drives j_swivel)"
+    },
+    "friction_Nm": {
+     "value": 1.4054496600000002,
+     "unit": "N m",
+     "desc": "swivel bearing friction torque"
+    },
+    "I_kgm2": {
+     "value": 3.3953,
+     "unit": "kg m2",
+     "desc": "rotational inertia of everything that swivels (chair + sitter)"
+    },
+    "com_back_mm": {
+     "value": 69.41216846414673,
+     "unit": "mm",
+     "desc": "centre of mass of chair + sitter + object, behind the swivel axis along the seat's axis"
+    },
+    "com_z_mm": {
+     "value": 355.499360797993,
+     "unit": "mm",
+     "desc": "height of that centre of mass"
+    },
+    "reach_mm": {
+     "value": 275.066,
+     "unit": "mm",
+     "desc": "distance from the axis to the support pentagon's edge in the direction the chair faces away (an edge behind at 0 deg: a leg points forward)"
+    },
+    "margin_back_mm": {
+     "value": 205.65383153585324,
+     "unit": "mm",
+     "desc": "centre of mass inside the support edge behind the sitter; below 0 it tips backwards"
+    },
+    "tips_over": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 = the chair tips over backwards"
+    },
+    "tip_push_N": {
+     "value": 103.48654088436426,
+     "unit": "N",
+     "desc": "horizontal pull at the headrest top (840 mm) that tips it backwards"
+    },
+    "tip_kg": {
+     "value": 999,
+     "unit": "kg",
+     "desc": "sitter mass that tips it when leaning back fully, at this swivel angle (999 = never)"
+    },
+    "R_max_N": {
+     "value": 119.05664661571765,
+     "unit": "N",
+     "desc": "highest glide reaction"
+    },
+    "leg_MPa": {
+     "value": 4.65114632778737,
+     "unit": "MPa",
+     "desc": "bending stress at the root of the most loaded base leg"
+    },
+    "post_MPa": {
+     "value": 9.768422036662496,
+     "unit": "MPa",
+     "desc": "bending + compression stress in the d 38 x 4 swivel post"
+    },
+    "safety_factor": {
+     "value": 24.057109645550355,
+     "unit": "",
+     "desc": "yield / stress of the governing part (post, leg or rear arm mount), capped at 99"
+    },
+    "safe_kg": {
+     "value": 133.202,
+     "unit": "kg",
+     "desc": "sitter mass the chair carries in this pose with a design factor 2 (est)"
+    },
+    "rated_kg": {
+     "value": 136.08,
+     "unit": "kg",
+     "desc": "Herman Miller rated capacity (300 lb, S1)"
+    },
+    "overloaded": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 = a stress reaches its strength"
+    },
+    "m_tot_kg": {
+     "value": 43.0913,
+     "unit": "kg",
+     "desc": "chair + the object on the seat"
+    },
+    "mass_g": {
+     "value": 43091.299999999996,
+     "unit": "g",
+     "desc": "the same in grams (out-port 'mass_mech')"
+    },
+    "mass_com_z_mm": {
+     "value": 355.4729610849522,
+     "unit": "mm",
+     "desc": "centre-of-mass height of chair + object"
+    },
+    "task_lux": {
+     "value": 0,
+     "unit": "lx",
+     "desc": "illuminance on the sitter's book from the lamp"
+    },
+    "light_ok": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "1 = at least 500 lx (EN 12464-1, reading)"
+    }
+   },
+   "variant": "vitra_cherry_cognac"
+  }
+ },
+ "console_errors": []
+}

@@ -1,0 +1,314 @@
+{
+ "scene": "atari_game.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 1.043,
+ "ok": true,
+ "steps": [
+  {
+   "step": "open atari_2600",
+   "ok": true
+  },
+  {
+   "step": "atari_2600: set cartridge 1 over 1.2",
+   "ok": true,
+   "ms": 34,
+   "frames": 36,
+   "readout": {
+    "en": [
+     "Nothing runs (screen code 0: 0 = dark, 1 = no cartridge).",
+     "The console's switch register SWCHB reads 11.",
+     "The RF output is silent (console off)."
+    ],
+    "es": [
+     "Nothing runs (screen code 0: 0 = dark, 1 = no cartridge).",
+     "The console's switch register SWCHB reads 11.",
+     "The RF output is silent (console off)."
+    ]
+   },
+   "t": 1.2
+  },
+  {
+   "step": "atari_2600: toggle power",
+   "ok": true,
+   "ms": 2,
+   "frames": 0,
+   "readout": {
+    "en": [
+     "Nothing runs (screen code 0: 0 = dark, 1 = no cartridge).",
+     "The console's switch register SWCHB reads 11.",
+     "The RF output is silent (console off)."
+    ],
+    "es": [
+     "Nothing runs (screen code 0: 0 = dark, 1 = no cartridge).",
+     "The console's switch register SWCHB reads 11.",
+     "The RF output is silent (console off)."
+    ]
+   },
+   "t": 1.2
+  },
+  {
+   "step": "wait 1.5",
+   "ok": true,
+   "ms": 29,
+   "frames": 45,
+   "readout": {
+    "en": [
+     "The cartridge runs game 1; the RF output carries screen 2 (2-9 colour, 10-17 black and white).",
+     "The console's switch register SWCHB reads 11.",
+     "84 frames (1.40 s at 59.92 Hz) since power-on or the last RESET.",
+     "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
+    ],
+    "es": [
+     "The cartridge runs game 1; the RF output carries screen 2 (2-9 colour, 10-17 black and white).",
+     "The console's switch register SWCHB reads 11.",
+     "84 frames (1.40 s at 59.92 Hz) since power-on or the last RESET.",
+     "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
+    ]
+   },
+   "t": 2.7
+  },
+  {
+   "step": "atari_2600: press game_select",
+   "ok": true,
+   "ms": 4,
+   "frames": 4,
+   "readout": {
+    "en": [
+     "The cartridge runs game 2; the RF output carries screen 3 (2-9 colour, 10-17 black and white).",
+     "The console's switch register SWCHB reads 9.",
+     "92 frames (1.54 s at 59.92 Hz) since power-on or the last RESET.",
+     "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
+    ],
+    "es": [
+     "The cartridge runs game 2; the RF output carries screen 3 (2-9 colour, 10-17 black and white).",
+     "The console's switch register SWCHB reads 9.",
+     "92 frames (1.54 s at 59.92 Hz) since power-on or the last RESET.",
+     "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
+    ]
+   },
+   "t": 2.833333333
+  },
+  {
+   "step": "wait 1",
+   "ok": true,
+   "ms": 18,
+   "frames": 30,
+   "readout": {
+    "en": [
+     "The cartridge runs game 2; the RF output carries screen 3 (2-9 colour, 10-17 black and white).",
+     "The console's switch register SWCHB reads 11.",
+     "152 frames (2.54 s at 59.92 Hz) since power-on or the last RESET.",
+     "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
+    ],
+    "es": [
+     "The cartridge runs game 2; the RF output carries screen 3 (2-9 colour, 10-17 black and white).",
+     "The console's switch register SWCHB reads 11.",
+     "152 frames (2.54 s at 59.92 Hz) since power-on or the last RESET.",
+     "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
+    ]
+   },
+   "t": 3.833333333
+  }
+ ],
+ "links": {
+  "links": []
+ },
+ "objects": {
+  "atari_2600": {
+   "t": 3.833333333,
+   "readout": {
+    "en": [
+     "The cartridge runs game 2; the RF output carries screen 3 (2-9 colour, 10-17 black and white).",
+     "The console's switch register SWCHB reads 11.",
+     "152 frames (2.54 s at 59.92 Hz) since power-on or the last RESET.",
+     "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
+    ],
+    "es": [
+     "The cartridge runs game 2; the RF output carries screen 3 (2-9 colour, 10-17 black and white).",
+     "The console's switch register SWCHB reads 11.",
+     "152 frames (2.54 s at 59.92 Hz) since power-on or the last RESET.",
+     "The RF modulator sends 61.25 MHz (channel 2 = 55.25, channel 3 = 61.25)."
+    ]
+   },
+   "states": {
+    "lev_power": {
+     "value": 0.999999999999999,
+     "unit": "",
+     "desc": "POWER lever position 0 (down) .. 1 (up)"
+    },
+    "lev_tv": {
+     "value": 1,
+     "unit": "",
+     "desc": "TV TYPE lever 0 (b-w) .. 1 (color)"
+    },
+    "lev_ldiff": {
+     "value": 0,
+     "unit": "",
+     "desc": "LEFT DIFFICULTY lever 0 (B) .. 1 (A)"
+    },
+    "lev_rdiff": {
+     "value": 0,
+     "unit": "",
+     "desc": "RIGHT DIFFICULTY lever 0 (B) .. 1 (A)"
+    },
+    "lev_select": {
+     "value": 6.111424866530994e-15,
+     "unit": "",
+     "desc": "GAME SELECT lever travel 0 (rest) .. 1 (pushed)"
+    },
+    "lev_reset": {
+     "value": 0,
+     "unit": "",
+     "desc": "GAME RESET lever travel 0 .. 1"
+    },
+    "sw_power": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "power switch contact (snaps over centre)"
+    },
+    "sw_select": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "select contact closed"
+    },
+    "sw_reset": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "reset contact closed"
+    },
+    "pb0_reset": {
+     "value": 1,
+     "unit": "bit",
+     "desc": "SWCHB D0 game reset (0 = pressed)"
+    },
+    "pb1_select": {
+     "value": 1,
+     "unit": "bit",
+     "desc": "SWCHB D1 game select (0 = pressed)"
+    },
+    "pb3_color": {
+     "value": 1,
+     "unit": "bit",
+     "desc": "SWCHB D3 colour (1) / B/W (0)"
+    },
+    "pb6_p0diff": {
+     "value": 0,
+     "unit": "bit",
+     "desc": "SWCHB D6 P0 (left) difficulty, 1 = A (pro)"
+    },
+    "pb7_p1diff": {
+     "value": 0,
+     "unit": "bit",
+     "desc": "SWCHB D7 P1 (right) difficulty, 1 = A (pro)"
+    },
+    "swchb": {
+     "value": 11,
+     "unit": "byte",
+     "desc": "RIOT port B byte read at $282 (D5, D4, D2 unused: read 0 here)"
+    },
+    "vcc": {
+     "value": 4.999999999999995,
+     "unit": "V",
+     "desc": "+5 V rail after the 7805 regulator (from the 9 V DC adapter)"
+    },
+    "cart_mm": {
+     "value": 52,
+     "unit": "mm",
+     "desc": "cartridge travel into the slot"
+    },
+    "flap_deg": {
+     "value": 117.41,
+     "unit": "deg",
+     "desc": "slot dust-flap angle (front flap; the rear flap turns in proportion), pushed open by the cartridge"
+    },
+    "door_deg": {
+     "value": 65,
+     "unit": "deg",
+     "desc": "cartridge dust-door angle"
+    },
+    "seated": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "cartridge edge fingers on the socket contacts"
+    },
+    "running": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "CPU executing the cartridge (power, +5 V and a seated cartridge)"
+    },
+    "beam_line": {
+     "value": 184.21918500000643,
+     "unit": "line",
+     "desc": "scan line being drawn, 0..261 (3 VSYNC, 37 VBLANK, 192 picture, 30 overscan)"
+    },
+    "frame": {
+     "value": 152,
+     "unit": "frames",
+     "desc": "frames since power-on or the last RESET (NTSC 59.92 Hz)"
+    },
+    "vblank": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "beam in VSYNC/VBLANK/overscan (not drawing the 192 visible lines)"
+    },
+    "sel_prev": {
+     "value": 1,
+     "unit": "bit",
+     "desc": "SWCHB D1 as read in the previous step (edge detection)"
+    },
+    "game": {
+     "value": 2,
+     "unit": "",
+     "desc": "game number 1..8 chosen with GAME SELECT"
+    },
+    "screen": {
+     "value": 3,
+     "unit": "",
+     "desc": "picture shown: 0 dark, 1 no cartridge (garbage), 2..9 game 1..8 colour, 10..17 game 1..8 B/W"
+    },
+    "video_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "a picture is being sent (screen > 0)"
+    },
+    "rf_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "RF modulator output present (+5 V in tolerance)"
+    },
+    "rf_mhz": {
+     "value": 61.25,
+     "unit": "MHz",
+     "desc": "vision carrier of the RF output: ch 2 = 55.25, ch 3 = 61.25 MHz (US NTSC channel plan)"
+    },
+    "rf_audio": {
+     "value": 0.5,
+     "unit": "",
+     "desc": "programme sound level on the RF sound carrier, 0..1 (TIA audio)"
+    },
+    "p0_x": {
+     "value": 116.83915256548465,
+     "unit": "clk",
+     "desc": "player 0 horizontal position (colour clocks from the start column)"
+    },
+    "p1_x": {
+     "value": 109.1434881895133,
+     "unit": "clk",
+     "desc": "player 1 horizontal position"
+    },
+    "game_time": {
+     "value": 2.5365994471634883,
+     "unit": "s",
+     "desc": "game time since power-on / RESET = frame / 59.92"
+    },
+    "power_w": {
+     "value": 4.7999999999999945,
+     "unit": "W",
+     "desc": "electrical power drawn from the adapter (est)"
+    }
+   },
+   "variant": "woodgrain_heavy_sixer"
+  }
+ },
+ "console_errors": []
+}

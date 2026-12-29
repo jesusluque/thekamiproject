@@ -1,0 +1,8 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[1,1],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+%% Eames Lounge Chair 670 in one of its factory finishes (kami engine SPEC 0.8.1 colorway): Vitra cherry with cognac leather.
+%% Finish is visual only: the run is the same in every finish; the layers it writes select the variant.
+flowchart LR
+  n1["Eames 670<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin":"archetype.aofx.twinfunction","name":"Eames 670","inputs":1,"params":{"twin":{"v":"/Volumes/extern/luc/flexo/package/eames_lounge_670/eames_lounge_670.usda"},"finish":{"v":"vitra_cherry_cognac"},"output":{"v":"~/archetype-twins/eames"},"runtime":{"v":0},"python":{"v":"/Volumes/extern/luc/flexo/fab/.venv/bin/python"},"duration":{"v":1.0},"frames":{"v":1}},"pos":[0,0]}

@@ -1,0 +1,342 @@
+{
+ "scene": "atari_direct_jvc_refused.json",
+ "engine": "kami web (three.js + MuJoCo wasm)",
+ "seconds": 1.823,
+ "ok": false,
+ "steps": [
+  {
+   "step": "open atari_2600",
+   "ok": true
+  },
+  {
+   "step": "open jvc_c1455",
+   "ok": true
+  },
+  {
+   "step": "link atari_2600.rf_out_rca -> jvc_c1455.rf_in_f",
+   "ok": false,
+   "error": "atari_2600.rf_out_rca cannot feed jvc_c1455.rf_in_f: rca_plug does not mate f_jack; ntsc_m_rf; reads ['powered', 'video']. Put a utility twin between them (e.g. util_rca_to_f: docs/SPEC.md 8.3)"
+  },
+  {
+   "step": "wait 1",
+   "ok": true,
+   "ms": 31,
+   "frames": 30,
+   "readout": {
+    "en": [
+     "Nothing runs (screen code 0: 0 = dark, 1 = no cartridge).",
+     "The console's switch register SWCHB reads 11.",
+     "The RF output is silent (console off)."
+    ],
+    "es": [
+     "Nothing runs (screen code 0: 0 = dark, 1 = no cartridge).",
+     "The console's switch register SWCHB reads 11.",
+     "The RF output is silent (console off)."
+    ]
+   },
+   "t": 1
+  }
+ ],
+ "links": {
+  "links": []
+ },
+ "objects": {
+  "atari_2600": {
+   "t": 1,
+   "readout": {
+    "en": [
+     "Nothing runs (screen code 0: 0 = dark, 1 = no cartridge).",
+     "The console's switch register SWCHB reads 11.",
+     "The RF output is silent (console off)."
+    ],
+    "es": [
+     "Nothing runs (screen code 0: 0 = dark, 1 = no cartridge).",
+     "The console's switch register SWCHB reads 11.",
+     "The RF output is silent (console off)."
+    ]
+   },
+   "states": {
+    "lev_power": {
+     "value": 0,
+     "unit": "",
+     "desc": "POWER lever position 0 (down) .. 1 (up)"
+    },
+    "lev_tv": {
+     "value": 1,
+     "unit": "",
+     "desc": "TV TYPE lever 0 (b-w) .. 1 (color)"
+    },
+    "lev_ldiff": {
+     "value": 0,
+     "unit": "",
+     "desc": "LEFT DIFFICULTY lever 0 (B) .. 1 (A)"
+    },
+    "lev_rdiff": {
+     "value": 0,
+     "unit": "",
+     "desc": "RIGHT DIFFICULTY lever 0 (B) .. 1 (A)"
+    },
+    "lev_select": {
+     "value": 0,
+     "unit": "",
+     "desc": "GAME SELECT lever travel 0 (rest) .. 1 (pushed)"
+    },
+    "lev_reset": {
+     "value": 0,
+     "unit": "",
+     "desc": "GAME RESET lever travel 0 .. 1"
+    },
+    "sw_power": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "power switch contact (snaps over centre)"
+    },
+    "sw_select": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "select contact closed"
+    },
+    "sw_reset": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "reset contact closed"
+    },
+    "pb0_reset": {
+     "value": 1,
+     "unit": "bit",
+     "desc": "SWCHB D0 game reset (0 = pressed)"
+    },
+    "pb1_select": {
+     "value": 1,
+     "unit": "bit",
+     "desc": "SWCHB D1 game select (0 = pressed)"
+    },
+    "pb3_color": {
+     "value": 1,
+     "unit": "bit",
+     "desc": "SWCHB D3 colour (1) / B/W (0)"
+    },
+    "pb6_p0diff": {
+     "value": 0,
+     "unit": "bit",
+     "desc": "SWCHB D6 P0 (left) difficulty, 1 = A (pro)"
+    },
+    "pb7_p1diff": {
+     "value": 0,
+     "unit": "bit",
+     "desc": "SWCHB D7 P1 (right) difficulty, 1 = A (pro)"
+    },
+    "swchb": {
+     "value": 11,
+     "unit": "byte",
+     "desc": "RIOT port B byte read at $282 (D5, D4, D2 unused: read 0 here)"
+    },
+    "vcc": {
+     "value": 0,
+     "unit": "V",
+     "desc": "+5 V rail after the 7805 regulator (from the 9 V DC adapter)"
+    },
+    "cart_mm": {
+     "value": 0,
+     "unit": "mm",
+     "desc": "cartridge travel into the slot"
+    },
+    "flap_deg": {
+     "value": 0,
+     "unit": "deg",
+     "desc": "slot dust-flap angle (front flap; the rear flap turns in proportion), pushed open by the cartridge"
+    },
+    "door_deg": {
+     "value": 0,
+     "unit": "deg",
+     "desc": "cartridge dust-door angle"
+    },
+    "seated": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "cartridge edge fingers on the socket contacts"
+    },
+    "running": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "CPU executing the cartridge (power, +5 V and a seated cartridge)"
+    },
+    "beam_line": {
+     "value": 0,
+     "unit": "line",
+     "desc": "scan line being drawn, 0..261 (3 VSYNC, 37 VBLANK, 192 picture, 30 overscan)"
+    },
+    "frame": {
+     "value": 0,
+     "unit": "frames",
+     "desc": "frames since power-on or the last RESET (NTSC 59.92 Hz)"
+    },
+    "vblank": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "beam in VSYNC/VBLANK/overscan (not drawing the 192 visible lines)"
+    },
+    "sel_prev": {
+     "value": 1,
+     "unit": "bit",
+     "desc": "SWCHB D1 as read in the previous step (edge detection)"
+    },
+    "game": {
+     "value": 1,
+     "unit": "",
+     "desc": "game number 1..8 chosen with GAME SELECT"
+    },
+    "screen": {
+     "value": 0,
+     "unit": "",
+     "desc": "picture shown: 0 dark, 1 no cartridge (garbage), 2..9 game 1..8 colour, 10..17 game 1..8 B/W"
+    },
+    "video_on": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "a picture is being sent (screen > 0)"
+    },
+    "rf_on": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "RF modulator output present (+5 V in tolerance)"
+    },
+    "rf_mhz": {
+     "value": 61.25,
+     "unit": "MHz",
+     "desc": "vision carrier of the RF output: ch 2 = 55.25, ch 3 = 61.25 MHz (US NTSC channel plan)"
+    },
+    "rf_audio": {
+     "value": 0,
+     "unit": "",
+     "desc": "programme sound level on the RF sound carrier, 0..1 (TIA audio)"
+    },
+    "p0_x": {
+     "value": 0,
+     "unit": "clk",
+     "desc": "player 0 horizontal position (colour clocks from the start column)"
+    },
+    "p1_x": {
+     "value": 140,
+     "unit": "clk",
+     "desc": "player 1 horizontal position"
+    },
+    "game_time": {
+     "value": 0,
+     "unit": "s",
+     "desc": "game time since power-on / RESET = frame / 59.92"
+    },
+    "power_w": {
+     "value": 0,
+     "unit": "W",
+     "desc": "electrical power drawn from the adapter (est)"
+    }
+   },
+   "variant": "woodgrain_heavy_sixer"
+  },
+  "jvc_c1455": {
+   "t": 1,
+   "readout": {
+    "en": [
+     "The TV is off (mains switch = 0, stand-by power = 1); it draws 0 W."
+    ],
+    "es": [
+     "The TV is off (mains switch = 0, stand-by power = 1); it draws 0 W."
+    ]
+   },
+   "states": {
+    "mains": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "MAIN POWER latched on"
+    },
+    "standby_on": {
+     "value": 1,
+     "unit": "bool",
+     "desc": "POWER (stand-by) state; the set remembers ON"
+    },
+    "tv_on": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "picture and sound on"
+    },
+    "channel": {
+     "value": 4,
+     "unit": "",
+     "desc": "memorised channel number"
+    },
+    "volume_level": {
+     "value": 0.35,
+     "unit": "",
+     "desc": "volume 0..1 (on-screen bar)"
+    },
+    "screen_luminance": {
+     "value": 0,
+     "unit": "cd/m2",
+     "desc": "peak white luminance (quick-start tube: picture in ~5 s; gone ~0.1 s after switch-off)"
+    },
+    "cathode_warm": {
+     "value": 0,
+     "unit": "-",
+     "desc": "cathode emission 0..1 (warm-up after switch-on)"
+    },
+    "color_saturation": {
+     "value": 1,
+     "unit": "",
+     "desc": "saturation multiplier 0..2"
+    },
+    "hue_shift": {
+     "value": 0,
+     "unit": "",
+     "desc": "hue shift (turns)"
+    },
+    "tuned_mhz": {
+     "value": 195,
+     "unit": "MHz",
+     "desc": "tuner frequency set by band + TUNING VR"
+    },
+    "audio_w": {
+     "value": 0,
+     "unit": "W",
+     "desc": "audio output (1.2 W max, manual p.1)"
+    },
+    "power_draw_w": {
+     "value": 0,
+     "unit": "W",
+     "desc": "mains power (87 W max, 60 W avg; rating plate)"
+    },
+    "temp_c": {
+     "value": 22,
+     "unit": "degC",
+     "desc": "air temperature inside the cabinet"
+    },
+    "led_on": {
+     "value": 0,
+     "unit": "bool",
+     "desc": "LED channel display lit"
+    },
+    "m_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous MAIN POWER state (edge detection)"
+    },
+    "p_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous POWER state"
+    },
+    "cu_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous CHANNEL + state"
+    },
+    "cd_prev": {
+     "value": 0,
+     "unit": "",
+     "desc": "previous CHANNEL - state"
+    }
+   }
+  }
+ },
+ "console_errors": []
+}

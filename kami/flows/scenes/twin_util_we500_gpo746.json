@@ -1,0 +1,5 @@
+{"objects":[{"package":"we500_phone","position":[-0.275,0,0],"yaw":0},{"package":"util_pots_exchange","position":[-0.025,0,0],"yaw":0},{"package":"gpo746","position":[0.25,0,0],"yaw":0}],
+ "links":["we500_phone.line_out_rj11 -> util_pots_exchange.line_in_rj11","util_pots_exchange.line_out_bs6312 -> gpo746.line_in_bs6312"],
+ "settle":0,
+ "script":["we500_phone: set handset 1 over 1","wait 1","we500_phone: set dial 0.727273 over 0.4","we500_phone: set dial 0 over 0.05","wait 1.34","we500_phone: set dial 0.454545 over 0.4","we500_phone: set dial 0 over 0.05","wait 1","we500_phone: set dial 0.636364 over 0.4","we500_phone: set dial 0 over 0.05","wait 3.74","we500_phone: set handset 0 over 1","wait 0.64"],
+ "from":"archetype examples/twin-util-we500-gpo746.arch"}
