@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>kami · objetos USD con alma</title>
-<meta name="description" content="kami: gemelos digitales ejecutables de objetos reales en USD, con su propia lógica, puertos estándar y herramientas MCP.">
+<title>kami · USD objects with a soul</title>
+<meta name="description" content="kami: executable digital twins of real objects in USD, with their own logic, standard ports and MCP tools.">
 <style>
   :root { --bg:#f6f4ef; --ink:#1c1c1a; --mute:#5d5b55; --line:#dcd8ce; --accent:#c8321e; --card:#fff; }
   @media (prefers-color-scheme: dark) { :root { --bg:#141413; --ink:#ecebe6; --mute:#a3a19a; --line:#33322e; --card:#1d1d1b; } }
@@ -33,112 +33,112 @@
 <body>
 <header>
   <h1>kami<span>.</span></h1>
-  <p class="lead">Da alma a los objetos USD. Gemelos digitales ejecutables de productos reales: su forma al milímetro, sus
-  materiales, su física <strong>y lo que hacen</strong>, todo en un único fichero USD que personas y agentes de IA
-  pueden encender, enlazar y verificar.</p>
-  <figure><img src="img/hero_et66_gameboy.jpg" alt="Calculadora Braun ET66 mostrando 15 y Game Boy arrancando">
-  <figcaption>Braun ET66 tras pulsar 12+3= y una Game Boy arrancando, ejecutadas con la lógica de su propio USD.</figcaption></figure>
+  <p class="lead">Gives USD objects a soul. Executable digital twins of real products: their shape to the millimetre, their
+  materials, their physics <strong>and what they do</strong>, all in a single USD file that people and AI agents can
+  switch on, link and verify.</p>
+  <figure><img src="img/hero_et66_gameboy.jpg" alt="Braun ET66 calculator showing 15 and a Game Boy booting">
+  <figcaption>Braun ET66 after pressing 12+3= and a Game Boy booting, run with the logic in their own USD.</figcaption></figure>
   <div class="stats">
-    <div class="stat"><b>290</b><small>paquetes USD: 253 productos reales, 4 cartuchos y 33 adaptadores</small></div>
-    <div class="stat"><b>7.748</b><small>herramientas MCP generadas solo desde el USD</small></div>
-    <div class="stat"><b>±1 mm</b><small>frente a las dimensiones oficiales</small></div>
-    <div class="stat"><b>Python = JS</b><small>la misma lógica, los mismos números en cada reproductor</small></div>
+    <div class="stat"><b>290</b><small>USD packages: 253 real products, 4 cartridges and 33 adapters</small></div>
+    <div class="stat"><b>7.748</b><small>MCP tools generated from the USD alone</small></div>
+    <div class="stat"><b>±1 mm</b><small>against the official dimensions</small></div>
+    <div class="stat"><b>Python = JS</b><small>the same logic, the same numbers in every player</small></div>
   </div>
 </header>
 
 <section>
-  <h2>La lógica de un objeto</h2>
-  <p>USD describe <em>qué es</em> una cosa. kami añade un prim <code>Function</code> que describe <em>qué hace</em>,
-  siempre con la misma cadena:</p>
+  <h2>The logic of an object</h2>
+  <p>USD describes <em>what</em> a thing is. kami adds a <code>Function</code> prim that describes <em>what it
+  does</em>, always with the same chain:</p>
   <div class="chain"><div>Controls</div><i>→</i><div>State</div><i>→</i><div>Behaviors</div><i>→</i><div>Effects</div><i>⇄</i><div>Ports</div></div>
   <pre class="mermaid">
 flowchart LR
-  U(["Persona o agente MCP"]) -->|pulsa, gira| C["Controls"]
-  P(["Otro objeto"]) -->|puerto de entrada| S
+  U(["Person or MCP agent"]) -->|press, turn| C["Controls"]
+  P(["Another object"]) -->|input port| S
   C --> S["State"]
   S -->|"step(state, controls, t, dt)"| S
   S --> B["Behaviors: set · lag · ode"]
-  B --> E["Effects: articulaciones, luz, pantalla, sonido"]
-  S -->|puerto de salida| O(["Otro objeto"])
+  B --> E["Effects: joints, light, screen, sound"]
+  S -->|output port| O(["Another object"])
   </pre>
   <ol>
-    <li><strong>Controls</strong>: lo que se puede tocar del objeto real, con su rango y su rótulo.</li>
-    <li><strong>State</strong>: lo que el objeto sabe en cada instante, con unidad.</li>
-    <li><strong>Step</strong>: una función pura a 30 fps × 20 subpasos, en Python y JavaScript con resultados idénticos.</li>
-    <li><strong>Effects</strong>: el estado convertido en movimiento, luz, imagen y sonido.</li>
-    <li><strong>Ports</strong>: los conectores reales (RCA, jack, pilas, ranura de cartucho). Los objetos cooperan por enlaces y nunca se anidan.</li>
+    <li><strong>Controls</strong>: what you can touch on the real object, with its range and label.</li>
+    <li><strong>State</strong>: what the object knows at every instant, with units.</li>
+    <li><strong>Step</strong>: a pure function at 30 fps × 20 substeps, in Python and JavaScript with identical results.</li>
+    <li><strong>Effects</strong>: the state turned into motion, light, picture and sound.</li>
+    <li><strong>Ports</strong>: the real connectors (RCA, jack, batteries, cartridge slot). Objects cooperate through links and are never nested.</li>
   </ol>
-  <p>La lógica viaja dentro del USD con su huella <code>sha256</code>: todos los reproductores ejecutan el mismo código.
-  <a href="SPEC.html">Especificación completa</a> · <a href="CATALOG.html">Catálogo de los 322 objetos</a>.</p>
+  <p>The logic travels inside the USD with its <code>sha256</code> fingerprint: every player runs the same code.
+  <a href="SPEC.html">Full specification</a> · <a href="CATALOG.html">Catalogue of the 322 objects</a>.</p>
 </section>
 
 <section>
-  <h2>La Game Boy arranca cuando le meten un cartucho</h2>
+  <h2>The Game Boy boots when a cartridge goes in</h2>
   <div class="grid">
-    <figure><img src="img/gameboy_cart.jpg" alt="Gemelo de la Game Boy con un cartucho insertado"><figcaption>La consola y el cartucho son dos paquetes distintos, enlazados por el conector real de 32 contactos.</figcaption></figure>
-    <figure><img src="img/tobu_tobu_girl.jpg" alt="Tobu Tobu Girl en la pantalla del gemelo"><figcaption>Tobu Tobu Girl (ROM libre) corriendo en el SoC emulado del gemelo.</figcaption></figure>
+    <figure><img src="img/gameboy_cart.jpg" alt="Game Boy twin with a cartridge inserted"><figcaption>The console and the cartridge are two separate packages, linked through the real 32-contact connector.</figcaption></figure>
+    <figure><img src="img/tobu_tobu_girl.jpg" alt="Tobu Tobu Girl on the twin's screen"><figcaption>Tobu Tobu Girl (a free ROM) running on the twin's emulated SoC.</figcaption></figure>
   </div>
   <pre class="mermaid">
 stateDiagram-v2
   direction LR
-  [*] --> Apagada
-  Apagada --> BootROM: ON y pilas ≥ 3,7 V
+  [*] --> Off
+  Off --> BootROM: ON and cells ≥ 3.7 V
   BootROM --> Logo: 64 ms
-  Logo --> Pausa: logo al centro, ding
-  Pausa --> Juego: 5,59 s con cartucho
-  Pausa --> Bloqueada: sin cartucho
-  Juego --> Colgada: sacar el cartucho
+  Logo --> Pause: logo to the centre, ding
+  Pause --> Game: 5.59 s with a cartridge
+  Pause --> Locked: no cartridge
+  Game --> Crashed: cartridge pulled
   </pre>
   <ol>
-    <li>El cartucho entra por <code>rom_out_gb_cart_edge_32 → rom_in_gb_cart_slot_32</code>; a medio meter, bloquea el interruptor como en la consola real.</li>
-    <li>Con el interruptor en ON y las cuatro pilas por encima de 3,6 V, la consola se enciende y el LED se ilumina según su tensión.</li>
-    <li>La ROM de arranque desliza el logo 4,2 s y suena el «ding».</li>
-    <li>A los 5,59 s comprueba el logo del cartucho: si está, entrega el control al programa; si no, se queda bloqueada.</li>
-    <li>Un SoC emulado ejecuta la ROM a 59,7275 Hz; la imagen de 160 × 144 aparece en la pantalla y el audio en su altavoz.</li>
+    <li>The cartridge goes in through <code>rom_out_gb_cart_edge_32 → rom_in_gb_cart_slot_32</code>; part-way in, it blocks the switch as on the real console.</li>
+    <li>With the switch ON and the four cells above 3.6 V, the console powers up and the LED glows according to their voltage.</li>
+    <li>The boot ROM scrolls the logo for 4.2 s and plays the "ding".</li>
+    <li>At 5.59 s it checks the cartridge logo: if present it hands over to the program; if not, it locks up.</li>
+    <li>An emulated SoC runs the ROM at 59.7275 Hz; the 160 × 144 picture appears on the screen and the audio on its speaker.</li>
   </ol>
 </section>
 
 <section>
-  <h2>El reloj de estación suizo</h2>
+  <h2>The Swiss railway clock</h2>
   <div class="grid">
-    <figure><img src="img/swiss_clock_hero.jpg" alt="Reloj de estación suizo"><figcaption>Esfera de Hans Hilfiker (1944) con el segundero rojo de disco (1953).</figcaption></figure>
+    <figure><img src="img/swiss_clock_hero.jpg" alt="Swiss railway clock"><figcaption>Hans Hilfiker's dial (1944) with the red disc second hand (1953).</figcaption></figure>
     <div>
-      <p>Su segundero da la vuelta en unos <strong>58,5 s</strong>, se <strong>para en las 12</strong> y espera el
-      impulso de minuto del reloj maestro. Cuando llega, el minutero salta y el segundero vuelve a arrancar.</p>
-      <p>Si se corta la línea de impulsos, el reloj <strong>cuenta los que pierde</strong> y, al volver la línea, los
-      recupera uno por segundo hasta ponerse en hora. Su base de tiempos tiene su propia deriva en ppm.</p>
-      <p>Controls: hora, minutos, segundos, aceleración, línea de impulsos, deriva y modo cuarzo. Ports:
-      <code>reference_in_data</code> (el reloj maestro) y <code>time_out_data</code> (la hora que muestra).</p>
-      <p>El mismo fichero que cualquier herramienta abre como un reloj bien modelado, en kami <em>funciona como el reloj
-      de la estación</em>, y un agente puede preguntarle la hora o cortarle la línea por MCP.</p>
+      <p>Its second hand goes round in about <strong>58.5 s</strong>, <strong>stops at 12</strong> and waits for the
+      master clock's minute impulse. When it arrives, the minute hand jumps and the second hand starts again.</p>
+      <p>If the impulse line is cut, the clock <strong>counts the impulses it misses</strong> and, when the line comes
+      back, catches up one per second until it shows the right time. Its time base has its own drift in ppm.</p>
+      <p>Controls: hour, minute, second, time warp, impulse line, drift and quartz mode. Ports:
+      <code>reference_in_data</code> (the master clock) and <code>time_out_data</code> (the time it shows).</p>
+      <p>The same file that any tool opens as a well-modelled clock <em>works like the station clock</em> in kami, and
+      an agent can ask it the time or cut its line over MCP.</p>
     </div>
   </div>
   <pre class="mermaid">
 flowchart LR
-  M["Reloj maestro"] -->|cruza un minuto| B{"línea ON?"}
-  B -->|sí| P["impulso"]
-  B -->|no| OW["impulsos pendientes + 1"]
-  OW -->|vuelve la línea, 1 por segundo| P
-  P --> MIN["el minutero salta"]
-  P --> SW["se suelta el segundero"]
-  SW -->|58,5 s| W["espera en las 12"]
+  M["Master clock"] -->|passes a minute| B{"line ON?"}
+  B -->|yes| P["impulse"]
+  B -->|no| OW["impulses owed + 1"]
+  OW -->|line back, 1 per second| P
+  P --> MIN["minute hand jumps"]
+  P --> SW["second hand released"]
+  SW -->|58.5 s| W["waits at 12"]
   W --> B
   </pre>
 </section>
 
 <section>
-  <h2>Objetos enlazados por sus conectores reales</h2>
+  <h2>Objects linked through their real connectors</h2>
   <div class="grid">
-    <figure><img src="img/spectrum_jvc.jpg" alt="ZX Spectrum conectado a un televisor JVC por RF"><figcaption>ZX Spectrum → adaptador RCA a F → televisor JVC sintonizado a 591,25 MHz (PAL‑I).</figcaption></figure>
-    <figure><img src="img/scale.jpg" alt="Báscula de cocina Salter"><figcaption>Medir sin imagen: la báscula pesa lo que le llega por su puerto mecánico, con su muelle y su amortiguación.</figcaption></figure>
+    <figure><img src="img/spectrum_jvc.jpg" alt="ZX Spectrum connected to a JVC TV over RF"><figcaption>ZX Spectrum → RCA-to-F adapter → JVC TV tuned to 591.25 MHz (PAL‑I).</figcaption></figure>
+    <figure><img src="img/scale.jpg" alt="Salter kitchen scale"><figcaption>Measuring without a picture: the scale weighs what arrives at its mechanical port, with its spring and damping.</figcaption></figure>
   </div>
 </section>
 
 <section>
-  <h2>Un paquete, muchos reproductores</h2>
+  <h2>One package, many players</h2>
   <div class="grid">
-    <figure><img src="img/kami_web_ui.jpg" alt="Visor web de kami"><figcaption>Visor web: escena, controles, línea de tiempo, gráficas, registro y herramientas MCP alrededor del objeto en vivo.</figcaption></figure>
-    <figure><img src="img/pipeline.jpg" alt="Pipeline de construcción"><figcaption>Construcción medida: generador, física, render, comprobación de dimensiones, pruebas, documentación, MCP y auditorías.</figcaption></figure>
+    <figure><img src="img/kami_web_ui.jpg" alt="kami web viewer"><figcaption>Web viewer: scene, controls, timeline, plots, log and MCP tools around the live object.</figcaption></figure>
+    <figure><img src="img/pipeline.jpg" alt="Build pipeline"><figcaption>Measured build: generator, physics, render, dimension check, tests, documentation, MCP and audits.</figcaption></figure>
   </div>
 </section>
 

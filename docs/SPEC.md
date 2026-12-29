@@ -1,125 +1,125 @@
-# Especificación de un objeto kami
+# kami object specification
 
-Versión de referencia: SPEC 0.8 (paquetes versionados con semver por objeto).
+Reference version: SPEC 0.8 (packages are versioned per object with semver).
 
-Un objeto kami es **un paquete USD válido**. Cualquier herramienta USD que no sepa nada de kami lo abre y obtiene
-geometría, materiales, física y acabados correctos. kami solo **añade** atributos con espacio de nombres (`twin:*`,
-`fab:*`) que los lectores que no los conocen ignoran. Nada de lo que USD ya define se redefine.
+A kami object is **a valid USD package**. Any USD tool that knows nothing about kami opens it and gets correct
+geometry, materials, physics and finishes. kami only **adds** namespaced attributes (`twin:*`, `fab:*`) that readers
+who don't know them ignore. Nothing USD already defines is redefined.
 
 ```mermaid
 flowchart TB
-    A["Núcleo OpenUSD<br/><small>prims, layers, composición, variants · usda / usdc / usdz</small>"]
-    B["Schemas estándar<br/><small>UsdGeom · UsdShade + MaterialX (OpenPBR) · UsdPhysics · UsdLux</small>"]
-    C["Perfil kami<br/><small>Z-up, metros, defaultPrim · Looks / Bodies / Joints / Function · variantSet colorway</small>"]
-    D["Extensión kami<br/><small>twin:* en Function (lógica, docs, MCP, ports, sonido) · fab:* (muelles, rozamiento, cables)</small>"]
-    E["Reproductores<br/><small>visor web kami · compositor de nodos · renderer de GPU: leen el paquete tal cual</small>"]
+    A["OpenUSD core<br/><small>prims, layers, composition, variants · usda / usdc / usdz</small>"]
+    B["Standard schemas<br/><small>UsdGeom · UsdShade + MaterialX (OpenPBR) · UsdPhysics · UsdLux</small>"]
+    C["kami profile<br/><small>Z-up, metres, defaultPrim · Looks / Bodies / Joints / Function · colorway variantSet</small>"]
+    D["kami extension<br/><small>twin:* on Function (logic, docs, MCP, ports, sound) · fab:* (springs, friction, cables)</small>"]
+    E["Players<br/><small>kami web viewer · node compositor · GPU renderer: read the package as is</small>"]
     A --> B --> C --> D --> E
 ```
 
-## 1. Anatomía del paquete
+## 1. Package layout
 
 ```
 package/<id>/
-  <id>.usda          capa raíz (Z-up, metros, frente hacia −Y)
-  <id>.usdz          comprimido con texturas
+  <id>.usda          root layer (Z-up, metres, front faces −Y)
+  <id>.usdz          zipped with textures
   materials.mtlx     OpenPBR / MaterialX
-  mcp.json           configuración lista para un cliente MCP
-  spec.json          especificación de origen y escenario de demostración
-  renders/           fotos de referencia frente a renders del gemelo
+  mcp.json           ready-to-use MCP client config
+  spec.json          source specification and demo scenario
+  renders/           reference photos against renders of the twin
 ```
 
-Dentro del USD, bajo el prim raíz `/<Obj>`:
+Inside the USD, under the root prim `/<Obj>`:
 
-| Prim | Contenido |
+| Prim | Contents |
 |---|---|
-| `Looks` | materiales; los acabados alternativos son un variant set `colorway` |
-| `Bodies/<body>` | cuerpos rígidos (`RigidBodyAPI`, `MassAPI`) con sus piezas |
-| `Joints` | articulaciones: revolute, prismatic, screw, ball, fixed |
-| `Cables`, `PhysicsScene` | cables grabados (como sublayer) y escena física |
-| `Function` | **el comportamiento**: controls, states, behaviors, effects, ports, documentación y manifiesto MCP |
+| `Looks` | materials; alternative finishes are a `colorway` variant set |
+| `Bodies/<body>` | rigid bodies (`RigidBodyAPI`, `MassAPI`) with their parts |
+| `Joints` | revolute, prismatic, screw, ball, fixed |
+| `Cables`, `PhysicsScene` | recorded cables (as a sublayer) and the physics scene |
+| `Function` | **the behaviour**: controls, states, behaviors, effects, ports, documentation and MCP manifest |
 
-## 2. El prim Function
+## 2. The Function prim
 
-| Atributo | Qué lleva |
+| Attribute | What it holds |
 |---|---|
-| `twin:script:python`, `twin:script:js` | la lógica, en los dos lenguajes |
-| `twin:script:sha256` | huella de la lógica, para verificar que todos ejecutan el mismo código |
-| `twin:api` | versión del contrato (1) |
-| `twin:doc:*` | resumen, cómo se usa, states, leyes con fuentes citadas, límites, alias |
-| `twin:examples` | al menos 3 ejemplos comprobados en los dos lenguajes |
-| `twin:port:<id>` | cada conector real del objeto |
-| `twin:sound` | síntesis de su propio sonido |
-| `twin:compat` | predicados y acciones compatibles con simuladores de robótica (encendido, abierto, temperatura…) |
-| `twin:mcp:manifest` | las herramientas MCP del objeto (formato 1.2), generadas desde el propio USD |
-| `twin:version`, `twin:version_date`, `twin:content_sha256` | versión semver y huella del contenido |
-| `twin:emulator` | (opcional) núcleo emulado que ejecuta software de terceros, con su procedencia |
+| `twin:script:python`, `twin:script:js` | the logic, in both languages |
+| `twin:script:sha256` | fingerprint of the logic, to check every player runs the same code |
+| `twin:api` | contract version (1) |
+| `twin:doc:*` | summary, how-to, states, laws with cited sources, limits, aliases |
+| `twin:examples` | at least 3 examples checked in both languages |
+| `twin:port:<id>` | each real connector of the object |
+| `twin:sound` | synthesis of its own sound |
+| `twin:compat` | predicates and actions compatible with robotics simulators (on, open, temperature…) |
+| `twin:mcp:manifest` | the object's MCP tools (format 1.2), generated from the USD itself |
+| `twin:version`, `twin:version_date`, `twin:content_sha256` | semver version and content fingerprint |
+| `twin:emulator` | (optional) emulated core that runs third-party software, with its provenance |
 
 ### 2.1 Controls → State → Behaviors → Effects
 
-- **Controls**: lo que se puede accionar (botón, interruptor, rueda, deslizador), con rango, valor por defecto,
-  rótulo y la articulación que mueve.
-- **State**: variables internas con unidad y rango.
-- **Behaviors**: una ley por estado: `set` (asignación), `lag` (retardo de primer orden con constante de tiempo) u
-  `ode` (derivada temporal).
+- **Controls**: what can be operated (button, switch, wheel, slider), with range, default, label and the joint it
+  moves.
+- **State**: internal variables with unit and range.
+- **Behaviors**: one law per state: `set` (assignment), `lag` (first-order lag with a time constant) or `ode` (time
+  derivative).
 - **Effects**: `emissive`, `material_param`, `visibility`, `joint`, `light`, `scale`, `polyline`, `cable`,
   `emulator_framebuffer`.
 
-### 2.2 Contrato de ejecución
+### 2.2 Execution contract
 
 ```
-init()                         → estado inicial
-step(state, controls, t, dt)   → estado siguiente
-effects(state, controls, t)    → efectos visibles y audibles
+init()                         → initial state
+step(state, controls, t, dt)   → next state
+effects(state, controls, t)    → visible and audible effects
 ```
 
-- Se ejecuta a **30 fps × 20 subpasos** (1/600 s).
-- **Python = JS**: error relativo ≤ 1e‑9; los objetos sensibles al historial son idénticos bit a bit (solo se usan
-  `+ − × ÷ sqrt floor`, matemática estilo fdlibm).
-- **Sandbox**: lista blanca de sintaxis: sin imports, sin acceso a atributos, sin dunders, builtins vacíos. Un script
-  hostil se rechaza.
-- **Frame 0**: un guion que empieza en t = 0 recalcula el frame 0 con los controls de t = 0.
+- Runs at **30 fps × 20 substeps** (1/600 s).
+- **Python = JS**: relative error ≤ 1e‑9; history-sensitive objects are bit-identical (only `+ − × ÷ sqrt floor`,
+  fdlibm-style maths).
+- **Sandbox**: syntax whitelist: no imports, no attribute access, no dunders, empty builtins. A hostile script is
+  rejected.
+- **Frame 0**: a script starting at t = 0 recomputes frame 0 with the controls at t = 0.
 
-## 3. Ports y enlaces
+## 3. Ports and links
 
-Un port es **el conector real en el punto de unión**, con su género.
+A port is **the real connector at the point of connection**, with its gender.
 
-| Campo | Qué es | Ejemplos |
+| Field | What it is | Examples |
 |---|---|---|
-| Interface | conector normalizado | RCA (IEC 60130‑9), F (IEC 61169‑24), jack 3,5/6,35 mm, XLR, DIN, SCART, USB, IEC 60320, enchufes, pilas (IEC 60086) |
-| Signal | el estándar que transporta | `ntsc_m_rf`, `pal_i_rf`, `cvbs_pal`, `line_consumer`, `midi_1_0`, `mains_230v_50hz`, DC con voltios y polaridad |
-| Fields | magnitudes ISO 80000 en unidades canónicas | `mass` (kg), `illuminance` (lx), `sound_pressure_level` (dB re 20 µPa), `dc_voltage` (V) |
+| Interface | standard connector | RCA (IEC 60130‑9), F (IEC 61169‑24), 3.5/6.35 mm jack, XLR, DIN, SCART, USB, IEC 60320, plugs, batteries (IEC 60086) |
+| Signal | the standard it carries | `ntsc_m_rf`, `pal_i_rf`, `cvbs_pal`, `line_consumer`, `midi_1_0`, `mains_230v_50hz`, DC with volts and polarity |
+| Fields | ISO 80000 quantities in canonical units | `mass` (kg), `illuminance` (lx), `sound_pressure_level` (dB re 20 µPa), `dc_voltage` (V) |
 
-- Los ids se leen como un esquema de cableado: `<función>_<conector>`, p. ej. `rf_out_rca`, `power_in_nema1_15`,
+- Ids read like a wiring diagram: `<function>_<connector>`, e.g. `rf_out_rca`, `power_in_nema1_15`,
   `rom_in_gb_cart_slot_32`.
-- **Reglas de unión**: macho con hembra. Lo demás necesita un *utility twin* (adaptador real: `util_rca_to_f`,
-  `util_psu_nes`, pilas…). Una señal no aceptada se rechaza con un error JSON‑RPC −32602 que **nombra el adaptador**
-  necesario.
-- **Enlaces**: los valores se copian en cada subpaso (un subpaso de latencia, independiente del orden). Los objetos
-  cooperan por enlaces, **nunca se anidan**.
-- **Alimentación**: cada objeto alimentado declara `power_in_<conector>` con un suministro supuesto, así funciona
-  solo; si se enlaza un suministro real (red, fuente, pilas), uno inadecuado lo apaga.
+- **Mating rules**: plug into jack. Anything else needs a *utility twin* (a real adapter: `util_rca_to_f`,
+  `util_psu_nes`, batteries…). A signal that isn't accepted is rejected with JSON‑RPC error −32602, which **names the
+  adapter** needed.
+- **Links**: values are copied on every substep (one substep of latency, independent of order). Objects cooperate
+  through links and **are never nested**.
+- **Power**: every powered object declares `power_in_<connector>` with an assumed supply, so it works alone; if a real
+  supply (mains, power pack, batteries) is linked, an unsuitable one switches it off.
 
-## 4. Objetos que ejecutan software (SPEC 0.8)
+## 4. Objects that run software (SPEC 0.8)
 
-Un objeto que ejecuta software de terceros declara `twin:emulator` (núcleo con licencia libre, con su procedencia),
-que aporta el runtime y **nunca va embebido**. La lógica en lista blanca sigue gobernando alimentación, arranque y
-pilas, y mueve el núcleo con `emu_run`, `emu_epoch` y `emu_frames`. La imagen y el sonido cumplen *apagado significa
-apagado*. El software llega por un port desde un objeto aparte (por ejemplo, un cartucho).
+An object that runs third-party software declares `twin:emulator` (a freely licensed core, with its provenance), which
+provides the runtime and **is never embedded**. The whitelisted logic still governs power, boot and batteries, and
+drives the core through `emu_run`, `emu_epoch` and `emu_frames`. Picture and sound obey *off means off*. The software
+arrives through a port from a separate object (for example, a cartridge).
 
-## 5. Sonido
+## 5. Sound
 
-`twin:sound` describe fuentes `sine`, `square`, `saw`, `noise` o `sample`, con parciales, envolvente ADSR, posición y
-directividad. El reproductor lo sintetiza en vivo, a nivel absoluto (94 dB SPL = −18 dBFS).
+`twin:sound` describes `sine`, `square`, `saw`, `noise` or `sample` sources, with partials, ADSR envelope, position and
+directivity. The player synthesises it live at an absolute level (94 dB SPL = −18 dBFS).
 
-## 6. Agentes (MCP)
+## 6. Agents (MCP)
 
-Cada objeto es un servidor MCP. Sus herramientas salen del manifiesto del USD (`press_*`, `set_*`, `toggle_*`,
-`get_state`, `describe`…). El visor web añade herramientas de mundo (`list_objects`, `operate`, `advance`,
-`run_script`, `twin_connect`, `twin_view`…) y de flujos.
+Every object is an MCP server. Its tools come from the USD manifest (`press_*`, `set_*`, `toggle_*`, `get_state`,
+`describe`…). The web viewer adds world tools (`list_objects`, `operate`, `advance`, `run_script`, `twin_connect`,
+`twin_view`…) and flow tools.
 
-## 7. Escenas
+## 7. Scenes
 
-Una escena es un JSON portable entre reproductores:
+A scene is a JSON file portable between players:
 
 ```json
 {
@@ -137,16 +137,15 @@ Una escena es un JSON portable entre reproductores:
 }
 ```
 
-Pasos: `<id>.<tool> {json}` llama a una herramienta; `<id>: <script>` usa la gramática del runtime; `wait <s>` avanza
-el mundo.
+Steps: `<id>.<tool> {json}` calls a tool; `<id>: <script>` uses the runtime grammar; `wait <s>` advances the world.
 
-## 8. Calidad y verificación
+## 8. Quality and verification
 
-| Comprobación | Qué garantiza |
+| Check | What it guarantees |
 |---|---|
-| dimcheck | ±1 mm frente a las dimensiones oficiales |
-| física | sin penetraciones en reposo, sin colisiones al barrer cada articulación, sin vuelcos |
-| twin_test | Python = JS, repetición del escenario de demostración, lista blanca, sonido |
-| twin:examples | ejemplos ejecutados en todos los reproductores |
-| paridad | el mismo guion da los mismos estados finales (1e‑6 relativo) en todos los reproductores |
-| links_check | los enlaces permanentes funcionan en vivo en Python y JS |
+| dimcheck | ±1 mm against the official dimensions |
+| physics | no penetration at rest, no collisions when sweeping each joint, no tipping |
+| twin_test | Python = JS, replay of the demo scenario, whitelist, sound |
+| twin:examples | examples run in every player |
+| parity | the same script gives the same final states (1e‑6 relative) in every player |
+| links_check | permanent links work live in Python and JS |
