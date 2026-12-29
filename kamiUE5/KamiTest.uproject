@@ -1,0 +1,12 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "",
+	"Category": "",
+	"Description": "Test project for the KamiTwins plugin (kami for Unreal).",
+	"Modules": [
+		{ "Name": "KamiTest", "Type": "Runtime", "LoadingPhase": "Default" }
+	],
+	"Plugins": [
+		{ "Name": "KamiTwins", "Enabled": true }
+	]
+}

@@ -1,0 +1,16 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[1,1],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+%% A ZX Spectrum (UK PAL-I) on a US NTSC set through a standards converter. zx_spectrum's RF (PAL System I, UHF 36)
+%% -> util_pal_i_to_ntsc_m (NTSC-M, VHF channel 3) -> jvc_c1455 tuned to channel 3. At 7 s the converter is switched
+%% off.
+%% Utility twins (util_*) are workflow nodes, not products (docs/SPEC.md 8.3; fab/handmade/_utility).
+flowchart LR
+  n1["ZX Spectrum 48K<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "ZX Spectrum 48K", "inputs": 0, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/zx_spectrum/zx_spectrum.usda"}, "script": {"v": "0.5 set power 1"}, "output": {"v": "~/archetype-twins/util/zx-pal-ntsc/n1"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 10}}, "pos": [0, 0]}
+  n2["PAL-I to NTSC-M<br/><small>twinfunction</small>"]
+  %%@node n2 {"plugin": "archetype.aofx.twinfunction", "name": "PAL-I to NTSC-M", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/util_pal_i_to_ntsc_m/util_pal_i_to_ntsc_m.usda"}, "script": {"v": "# port rf_in_rca <- ~/archetype-twins/util/zx-pal-ntsc/n1 rf_out_rca\n7.0 set power 0"}, "output": {"v": "~/archetype-twins/util/zx-pal-ntsc/n2"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 10}}, "pos": [240, 0]}
+  n3["JVC C-1455<br/><small>twinfunction</small>"]
+  %%@node n3 {"plugin": "archetype.aofx.twinfunction", "name": "JVC C-1455", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/jvc_c1455/jvc_c1455.usda"}, "script": {"v": "# port rf_in_f <- ~/archetype-twins/util/zx-pal-ntsc/n2 rf_out_f\n0.0 press main_power\n0.2 set band 0\n0.2 set tuning 0.21324 over 0.2"}, "output": {"v": "~/archetype-twins/util/zx-pal-ntsc/n3"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 10}}, "pos": [480, 0]}
+  n1 -->|0| n2
+  n2 -->|0| n3

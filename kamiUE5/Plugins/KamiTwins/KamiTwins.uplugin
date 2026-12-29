@@ -1,0 +1,21 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "kami twins",
+	"Description": "kami for Unreal: flexo's executable USD twins come alive in the level. Each runs its own logic (twin:script:js) on one clock, shows its effects, and serves its MCP tools.",
+	"Category": "Simulation",
+	"CreatedBy": "jesus luque",
+	"CanContainContent": true,
+	"IsBetaVersion": true,
+	"Installed": false,
+	"Modules": [
+		{ "Name": "KamiTwin", "Type": "Runtime", "LoadingPhase": "Default", "PlatformAllowList": [ "Win64" ] },
+		{ "Name": "KamiTwinEditor", "Type": "Editor", "LoadingPhase": "Default", "PlatformAllowList": [ "Win64" ] }
+	],
+	"Plugins": [
+		{ "Name": "USDCore", "Enabled": true },
+		{ "Name": "ProceduralMeshComponent", "Enabled": true },
+		{ "Name": "LevelSequenceEditor", "Enabled": true }
+	]
+}

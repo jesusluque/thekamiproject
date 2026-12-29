@@ -1,0 +1,17 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[1,1],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+%% Twin ports across nodes (flexo SPEC 0.6.0 §8): an Atari 2600's RF modulator (RCA plug) cannot go into the JVC's F
+%% antenna jack, so the workflow puts the utility twin util_rca_to_f between them. Each node writes ports_out.json;
+%% the "# port" line of the next node's script feeds it (mating checked), and the JVC writes ports_in.json: it
+%% receives from 1.3 s (console on, channel 3), loses it at 6 s (console switched to channel 2) and at 8 s (adapter
+%% pulled off, SEATED 0), and gets it back each time. See docs/twins.md, "Ports between nodes".
+flowchart LR
+  n1["Atari 2600<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "Atari 2600", "inputs": 0, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/atari_2600/atari_2600.usda"}, "script": {"v": "0.0 set cartridge 1 over 1\n1.2 set power 1\n6.0 set channel_switch 0\n7.0 set channel_switch 1"}, "output": {"v": "~/archetype-twins/chain/atari"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 10}}, "pos": [0, 0]}
+  n2["RCA to F (utility)<br/><small>twinfunction</small>"]
+  %%@node n2 {"plugin": "archetype.aofx.twinfunction", "name": "RCA to F (utility)", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/util_rca_to_f/util_rca_to_f.usda"}, "script": {"v": "# port rf_in_rca <- ~/archetype-twins/chain/atari rf_out_rca\n8.0 set seated 0\n8.7 set seated 1"}, "output": {"v": "~/archetype-twins/chain/util"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 10}}, "pos": [240, 0]}
+  n3["JVC C-1455<br/><small>twinfunction</small>"]
+  %%@node n3 {"plugin": "archetype.aofx.twinfunction", "name": "JVC C-1455", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/jvc_c1455/jvc_c1455.usda"}, "script": {"v": "# port rf_in_f <- ~/archetype-twins/chain/util rf_out_f\n0.0 press main_power\n0.2 set band 0\n0.2 set tuning 0.21324 over 0.2"}, "output": {"v": "~/archetype-twins/chain/jvc"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 10}}, "pos": [480, 0]}
+  n1 -->|0| n2
+  n2 -->|0| n3
