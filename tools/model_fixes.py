@@ -15,7 +15,7 @@ What it writes in <out>/<id>/ (<id>.usda, <id>.usdz, spec.json when it changes; 
 import hashlib, json, math, os, re, sys, tempfile, zipfile
 sys.dont_write_bytecode = True
 import numpy as np
-from pxr import Gf, Sdf, Vt
+from pxr import Gf, Sdf, Usd, UsdGeom, Vt
 FLEXO = os.environ.get("KAMI_FLEXO", "/Volumes/extern/luc/flexo")
 sys.path.insert(0, os.path.join(FLEXO, "tools"))
 import twin_version as TV
@@ -90,8 +90,10 @@ def bodies(L, root): return {c.name: c for c in L.GetPrimAtPath(f"/{root}/Bodies
 
 def filtered(L, root, facts, log):
     B = bodies(L, root); par = facts.get("parent", {}); weld = facts.get("fixed", {}); by = {}
-    for a, b in facts.get("excluded", []):
+    jam = {tuple(sorted(x)) for x in facts.get("jam", [])}      # seen sinking into each other along the demo, a joint between them or not
+    for a, b in [*facts.get("excluded", []), *jam]:
         if a not in B or b not in B: continue
+        if tuple(sorted((a, b))) in jam: by.setdefault(min(a, b), set()).add(max(a, b)); continue
         if par.get(a) == b or par.get(b) == a or weld.get(a) == b or weld.get(b) == a: continue   # a joint already keeps them apart
         by.setdefault(min(a, b), set()).add(max(a, b))
     for a, S in by.items():
@@ -116,6 +118,10 @@ def limits(L, root, facts, spec, log):
 
 # slips in the logic itself: (text in the js, text in the python, its replacement), each exactly once
 SCRIPT = {"yamaha_dx7": [(f"r[{k}] = {q}34.0 * clamp", f"r[{k}] = {q}26.0 * clamp") for k in ("FX_VOL", "FX_DE") for q in ("",)]}   # the faders' slots are 26 mm
+
+
+# whose motion the logic solves by itself: twin:physics tells the players so
+PHYSICS = {"anglepoise1227": {"mode": "kinematic", "why": "The lamp's own function solves the balance of its springs, friction and hands and drives the kin_* joints. The rig's physics joints (fork_yaw, lower_pivot, ...) are a separate description that nothing drives: simulating them drops the arms and leaves the visible lamp still."}}
 
 
 def script(L, root, id, log):
@@ -238,6 +244,45 @@ def soft(L, root, K, spec, log):
                 if ch.get(m.name) == "0": m.active = False
 
 
+# a cable that is one loose mesh: (metres along it, the body it goes with there), blended in between; `ring`: points per ring
+CABLE = {"anglepoise1227": dict(mesh="Cable/Tube", ring=8, rings=1400, along=[
+    (0.06, "shade"), (0.25, "upper_arm"), (0.55, "upper_arm"), (0.70, "lower_arm"), (0.86, "lower_arm"), (1.24, "base")])}
+
+
+def cable(L, root, K, log):
+    """Like soft(), read off the composed stage (a layered package) and written as overs in the root layer."""
+    st = Usd.Stage.Open(L); m = st.GetPrimAtPath(f"/{root}/{K['mesh']}"); V = Sdf.ValueTypeNames; U = Sdf.VariabilityUniform
+    at = lambda p, t=Usd.TimeCode.Default(): UsdGeom.Xformable(p).ComputeLocalToWorldTransform(t)
+    P = np.array(m.GetAttribute("points").Get(), float); G = np.array(at(m)); P = P @ G[:3, :3] + G[3, :3]
+    C = P[:K["ring"] * K["rings"]].reshape(-1, K["ring"], 3).mean(1); D = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
+    used = list(dict.fromkeys(b for _, b in K["along"])); idx, wt = [], []
+    for k in range(0, len(P), 2000):
+        for d in D[((P[k:k + 2000, None] - C[None]) ** 2).sum(2).argmin(1)]:
+            A = K["along"]; j = next((i for i, (x, _) in enumerate(A) if d <= x), len(A))
+            a, b = A[max(j - 1, 0)], A[min(j, len(A) - 1)]; w = ss(a[0], b[0], d) if b[0] > a[0] else 0
+            if a[1] == b[1]: w = 0
+            idx += [used.index(a[1]), used.index(b[1]), 0, 0]; wt += [1 - w, w, 0, 0]
+    B = [st.GetPrimAtPath(f"/{root}/Bodies/{n}") for n in used]; bind = [Gf.Matrix4d(at(b)) for b in B]
+    frames = sorted({t for b in B for o in UsdGeom.Xformable(b).GetOrderedXformOps() for t in o.GetTimeSamples()})
+    pose = [[Gf.Matrix4d(at(b, f)) for b in B] for f in frames]
+    R = L.GetPrimAtPath(f"/{root}"); R.typeName = "SkelRoot"
+    S = Sdf.PrimSpec(R, "Soft", Sdf.SpecifierDef, "Scope"); S.documentation = "The cable, skinned to the bodies it runs along. A player with live logic poses the skeleton from kami:skel:bodies; the animation is the recorded demo."
+    sk = Sdf.PrimSpec(S, "Skeleton", Sdf.SpecifierDef, "Skeleton"); an = Sdf.PrimSpec(S, "Demo", Sdf.SpecifierDef, "SkelAnimation")
+    attr(sk, "joints", V.TokenArray, Vt.TokenArray(used), var=U)
+    for n in ("bindTransforms", "restTransforms"): attr(sk, n, V.Matrix4dArray, Vt.Matrix4dArray(bind), var=U)
+    rel(sk, "kami:skel:bodies", [b.GetPath() for b in B], True); api(sk, "SkelBindingAPI"); rel(sk, "skel:animationSource", [an.path])
+    attr(an, "joints", V.TokenArray, Vt.TokenArray(used), var=U); attr(an, "scales", V.Half3Array, Vt.Vec3hArray([Gf.Vec3h(1)] * len(used)))
+    t, r = attr(an, "translations", V.Float3Array), attr(an, "rotations", V.QuatfArray)
+    T = lambda M: (Vt.Vec3fArray([Gf.Vec3f(g.ExtractTranslation()) for g in M]), Vt.QuatfArray([Gf.Quatf(g.RemoveScaleShear().ExtractRotationQuat()) for g in M]))
+    t.default, r.default = T(bind)
+    for f, M in zip(frames, pose):
+        a, b = T(M); L.SetTimeSample(t.path, f, a); L.SetTimeSample(r.path, f, b)
+    o = L.GetPrimAtPath(m.GetPath()) or Sdf.CreatePrimInLayer(L, m.GetPath()); api(o, "SkelBindingAPI")
+    for n, ty, v in (("primvars:skel:jointIndices", V.IntArray, Vt.IntArray(idx)), ("primvars:skel:jointWeights", V.FloatArray, Vt.FloatArray(wt))):
+        a = attr(o, n, ty, v); a.SetInfo("interpolation", "vertex"); a.SetInfo("elementSize", 4)
+    attr(o, "primvars:skel:geomBindTransform", V.Matrix4d, Gf.Matrix4d(G.tolist())); rel(o, "skel:skeleton", [sk.path]); log["cable"] = f"{len(P)} points, {len(frames)} frames"
+
+
 def demo_visibility(L, root, B, ch, frames, log):
     look = {m.name: m for b in B.values() for m in b.nameChildren}
     def shown(m, f):
@@ -259,8 +304,11 @@ def demo_visibility(L, root, B, ch, frames, log):
 
 def edit(L, id, facts, spec, log):
     root = L.defaultPrim
+    if id in PHYSICS:
+        fn = L.GetPrimAtPath(f"/{root}/Function"); attr(fn, "twin:physics", Sdf.ValueTypeNames.String, json.dumps(PHYSICS[id]), custom=True); log["physics"] = "kinematic"
     if id in SCRIPT: script(L, root, id, log); facts = {**facts, "over": {}}
     filtered(L, root, facts, log); limits(L, root, facts, spec, log); labels(L, root, log)
+    if id in CABLE: cable(L, root, CABLE[id], log)
     if id in SOFT: soft(L, root, SOFT[id], spec, log)
 
 

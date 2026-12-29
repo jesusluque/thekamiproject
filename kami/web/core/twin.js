@@ -403,7 +403,7 @@ export class Twin {
     { const b = new THREE.Box3(), shy = new Set(B.effects.filter((e) => e.kind === "visibility").map((e) => this.byPath.get(e.target)));
       const walk = (o) => { if (!o.visible || shy.has(o)) return; if (o.isMesh) { o.geometry.boundingBox || o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } o.children.forEach(walk); };
       group.children.forEach(walk); if (!b.isEmpty()) group.userData.reach = b; }
-    bindSkin(this, L.specs, bodyMatrices);        // cloth and the like, bound to moving parts by the package (UsdSkel)
+    bindSkin(this, bodyMatrices);        // cloth and the like, bound to moving parts by the package (UsdSkel)
     this.S = this.fn.init(); this.t = 0;
     this.cv = Object.fromEntries(B.controls.map((c) => [c.id, c.default]));
     this.ev = this.fn.effects(this.S, this.cv, 0);

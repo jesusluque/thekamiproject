@@ -338,6 +338,11 @@ export class Layer {
     if (s.length >= 2 && s[0] === s[s.length - 1] && (s[0] === '"' || s[0] === "'")) { s = s.slice(1, -1); }
     return s;
   }
+  /** Every target of a relationship. three's text parser gives a list as paths, as one string in targetPaths or as the default. */
+  rels(p, name) {
+    const f = this.attrs.get(p)?.get(name), t = f && (f.targetPaths?.length ? f.targetPaths : f.default);
+    return t ? [t].flat().join(" ").match(/\/[^\s<>,\[\]]+/g) || [] : [];
+  }
   rel(p, name) {
     const f = this.attrs.get(p)?.get(name);
     const t = f && (f.targetPaths || f.default);

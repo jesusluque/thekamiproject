@@ -3,14 +3,13 @@
 // those bodies, so they follow wherever the logic, the physics or the hand takes them.
 import * as THREE from "three";
 
-/** Bind the soft parts of a twin; `specs` is its composed layer. The number of meshes bound. */
-export function bindSkin(tw, specs, bodyMatrices) {
+/** Bind the soft parts of a twin. The number of meshes bound. */
+export function bindSkin(tw, bodyMatrices) {
   const meshes = [];
   tw.group.traverse((m) => { if (m.isSkinnedMesh) meshes.push(m); });
   if (!meshes.length) return 0;
-  const key = Object.keys(specs).find((k) => /[. ]kami:skel:bodies$/.test(k));
-  const F = key && specs[key].fields, to = F?.targetPaths?.length ? F.targetPaths : String(F?.default ?? "").match(/<[^>]+>/g) || [];   // three's text parser leaves a custom rel's targets as one string
-  const bones = to.map((p) => tw.byPath.get(String(p).replace(/[<>]/g, "")));
+  const at = [...tw.L.attrs.keys()].find((p) => tw.L.attrs.get(p).has("kami:skel:bodies"));
+  const bones = at ? tw.L.rels(at, "kami:skel:bodies").map((p) => tw.byPath.get(p)) : [];
   if (!bones.length || bones.some((b) => !b)) { console.warn(`${tw.id}: its skeleton names no bodies (kami:skel:bodies); soft parts stay as modelled`); return 0; }
   // every body at the pose the package is modelled in: there the weights leave each vertex where it is
   const B = tw.B, T = bodyMatrices(B, Object.fromEntries(B.joints.map((j) => [j.id, j.rest ?? 0])));

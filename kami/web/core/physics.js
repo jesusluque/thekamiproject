@@ -31,7 +31,7 @@ export class PhysicsError extends Error {}
 
 // ---- compiled models, cached in the browser (IndexedDB): a key names the package version, the declaration and this
 // builder, so any change rebuilds. Bump BUILDER when the model construction changes.
-const BUILDER = 3;
+const BUILDER = 4;
 const idb = () => new Promise((ok, ko) => {
   const r = indexedDB.open("kami-physics", 1);
   r.onupgradeneeded = () => r.result.createObjectStore("models");
@@ -272,6 +272,12 @@ export class Physics {
     }
     C0.delete?.();
     this.posedOverlaps(m0, d0, pairs, bname);
+    // the pairs the package itself declares (PhysicsFilteredPairsAPI)
+    const bodies = new Set(B.bodies), at = `${B.root}/Bodies/`;
+    for (const a of B.bodies) for (const t of tw.L.rels(at + a, "physics:filteredPairs")) {
+      const b = t.startsWith(at) ? t.slice(at.length) : "";
+      if (bodies.has(b) && b !== a) pairs.add([a, b].sort().join("\u0000"));
+    }
     d0.delete(); m0.delete();
     this.excluded = [...pairs].sort().map((p) => p.split("\u0000"));
     T.contacts = performance.now() - tA; tA = performance.now();
@@ -447,7 +453,7 @@ export class Physics {
   }
 
   /** Joints a control moves by hand (jv: where the controls say). The servo takes them there; one that jams on the way
-   *  (friction, hulls that touch: 6 frames without getting nearer, or not there 8 frames after the control stopped) is led the rest of it, and from then on it goes
+   *  (friction, hulls that touch: 6 frames without getting nearer, or, the control still, not there after 8 or going away again) is led the rest of it, and from then on it goes
    *  where its control says: the twin's logic already counts it there. Returns the led joints. */
   lead(jv) {
     const q = this.d.qpos, go = {};
@@ -457,12 +463,12 @@ export class Physics {
       const x = Math.min(Math.max((v - ji.rest) / ji.k, ji.lim[0]), ji.lim[1]), e = Math.abs(x - q[ji.qadr]) * Math.abs(ji.k);
       const range = Math.abs(ji.lim[1] - ji.lim[0]) * Math.abs(ji.k), tol = Math.min(0.5, 0.01 * range || 0.5);
       const w = (this.stall[jn] ||= { x, best: e, n: 0, still: 0, led: false });
-      if (w.led) { const y = e < tol ? x : q[ji.qadr] + (x - q[ji.qadr]) * 0.35; go[jn] = y * ji.k + ji.rest; continue; }
+      if (w.led) { w.at += (x - w.at) * (Math.abs(x - w.at) * Math.abs(ji.k) < tol ? 1 : 0.35); go[jn] = w.at * ji.k + ji.rest; continue; }   // from its own last place: the physics may shake it in between
       w.still = Math.abs(x - w.x) * Math.abs(ji.k) > 1e-6 ? 0 : w.still + 1;
       if (Math.abs(x - w.x) * Math.abs(ji.k) > tol) { w.best = Math.max(w.best, e); if (e > w.best * 0.9) w.n = Math.max(w.n - 1, 0); }
       w.x = x;
       if (e <= tol) { w.best = e; w.n = 0; } else if (e < 0.95 * w.best) { w.best = e; w.n = 0; } else w.n++;
-      if (w.n >= 6 || (e > tol && w.still >= 8)) w.led = true;
+      if (w.n >= 6 || (e > tol && w.still >= 8) || (w.still && e > w.best + 3 * tol)) { w.led = true; w.at = q[ji.qadr]; }
     }
     const list = Object.keys(go);
     if (list.length) this.snap(go, list);
