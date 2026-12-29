@@ -12,11 +12,11 @@ export const HDRIS = ["interior", "studio", "room"];   // interior = flexo's ren
 const PLAIN = new THREE.Color(0x1b1e24);
 
 export class Stage {
-  /** view: {bg, blur, bgi, ao, aoi, aor, hdri, env}; orbitDeg: the film's camera swing. */
-  constructor(host, W, H, view, orbitDeg = 14) {
+  /** view: {bg, blur, bgi, ao, aoi, aor, hdri, env}; orbitDeg: the film's camera swing; pixelRatio: 1 for films (exact size). */
+  constructor(host, W, H, view, orbitDeg = 14, pixelRatio = 1) {
     this.W = W; this.H = H; this.V = view; this.orbitDeg = orbitDeg;
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }));
-    r.setPixelRatio(1); r.setSize(W, H);
+    r.setPixelRatio(pixelRatio); r.setSize(W, H);
     r.toneMapping = THREE.NeutralToneMapping;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
     host.prepend(r.domElement);

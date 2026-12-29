@@ -35,7 +35,8 @@ let [W, H] = size();
 
 const stage = new Stage(host, W, H, {
   hdri: Q.get("hdri") || "interior", env: num("env", 1), bg: Q.get("bg") === "1", blur: num("blur", 0.25), bgi: num("bgi", 0.6),
-  ao: Q.get("ao") === "1", aoi: num("aoi", 1), aor: num("aor", 0.25) }, num("orbit", 14));
+  ao: Q.get("ao") === "1", aoi: num("aoi", 1), aor: num("aor", 0.25) }, num("orbit", 14),
+  UI ? Math.min(window.devicePixelRatio || 1, 2) : 1);      // sharp on Retina screens and phones
 await stage.setHdri(stage.V.hdri);
 
 const world = new World();

@@ -43,11 +43,13 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
 const ram = new Map(), RAM_MAX = (+process.env.KAMI_RAM_MB || 1500) * 1e6;
 let ramBytes = 0;
 const THUMBS = path.join(ROOT, "cache", "thumbs");
+const shot = (id) => path.join(ROOT, "..", "deploy", "kami", "thumbs", `${id}.jpg`);   // made with the viewer, for packages without a hero render
 
 // thumbnails: one sips at a time (flexo's disk is the bottleneck), remade when the render changes
 let thumbQueue = Promise.resolve();
 function thumb(id) {
   const src = path.join(PKG, id, "renders", "hero.png"), dst = path.join(THUMBS, `${id}.jpg`);
+  if (!fs.existsSync(src) && fs.existsSync(shot(id))) return Promise.resolve(shot(id));
   const job = thumbQueue.then(async () => {
     const s = await fs.promises.stat(src);
     const d = await fs.promises.stat(dst).catch(() => null);
@@ -89,7 +91,7 @@ async function send(res, file) {
 function twins() {
   return fs.readdirSync(PKG).filter((d) => !SKIP.has(d) && fs.existsSync(path.join(PKG, d, d + ".usda"))).sort().map((id) => ({
     id, usda_mb: +(fs.statSync(path.join(PKG, id, id + ".usda")).size / 1e6).toFixed(1),
-    hero: fs.existsSync(path.join(PKG, id, "renders", "hero.png")) }));
+    hero: fs.existsSync(path.join(PKG, id, "renders", "hero.png")) || fs.existsSync(shot(id)) }));
 }
 
 // ------------------------------------------------------------------ Archetype flows

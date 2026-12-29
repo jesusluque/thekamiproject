@@ -31,16 +31,20 @@ def front_y(tris, x, z):
     return y.min()                       # the face looking at -y
 NX, NZ, LIFT = 12, 16, 0.00002            # 20 µm over the surface: printed on it, no z-fighting
 out, done = s, 0
+jobs = []                                 # every piece of every legend ("+/-" has three), each a hair above the one before
 for m in re.finditer(r'def Xform "(\w+)_cap_labels"', s):
-    key = m.group(1); tris = cap_tris(key)
-    b0 = m.start(); b1 = s.index('def Material', b0); blk = s[b0:b1]
+    x1 = s.find('def Xform "', m.end()); x1 = len(s) if x1 < 0 else x1
+    jobs += [(m.group(1), m.start() + p.start(), n) for n, p in enumerate(re.finditer(r'def Mesh "lg_', s[m.start():x1]))]
+for key, b0, n in jobs:
+    tris = cap_tris(key); lift = LIFT + n * 0.00001
+    b1 = s.index('def Material', b0); blk = s[b0:b1]
     pts = nums(re.search(r'point3f\[\] points = \[(.*?)\]\n', blk, re.S).group(1))
     x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts); z0, z1 = min(p[2] for p in pts), max(p[2] for p in pts)
     G = np.zeros((NZ + 1, NX + 1, 3)); UV = []
     for j in range(NZ + 1):
         for i in range(NX + 1):
             x = x0 + (x1 - x0) * i / NX; z = z0 + (z1 - z0) * j / NZ
-            y = front_y(tris, x, z); y = (pts[0][1] if y is None else y) - LIFT
+            y = front_y(tris, x, z); y = (pts[0][1] if y is None else y) - lift
             G[j, i] = (x, y, z); UV.append((i / NX, j / NZ))
     # normals from the grid
     gx = np.gradient(G, axis=1); gz = np.gradient(G, axis=0); N = np.cross(gx, gz)

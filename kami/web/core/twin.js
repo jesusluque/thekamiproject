@@ -324,6 +324,17 @@ export class Twin {
         if (m.transmission > 0 || m.opacity < 0.5) { m.transparent = true; m.depthWrite = false; }
       }
     });
+    // printed legends (fab:labelKind) are blended over their surface: cut at the alpha threshold they look jagged, and
+    // thin gaps (the "=" of a small key) fill in
+    for (const [p, o] of this.byPath) {
+      if (!o.isMesh || !this.L.get(p, "fab:labelKind")) { continue; }
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (!m.map || !(m.alphaTest > 0)) { continue; }
+        m.userData.label = true;
+        m.transparent = true; m.depthWrite = false; m.alphaTest = 0.004;
+        m.map.anisotropy = 8; m.map.needsUpdate = true; m.needsUpdate = true;
+      }
+    }
     // what the stage itself hides (visibility = invisible), and the scene parts the viewer replaces
     for (const [p, o] of this.byPath) {
       if (this.L.get(p, "visibility") === "invisible") { o.visible = false; }
@@ -451,7 +462,7 @@ export class Twin {
         } else if (e.kind === "material_param") {
           const p = e.param || "roughness";
           if (p === "roughness") { m.roughness = v; } else if (p === "metallic") { m.metalness = v; }
-          else if (p === "opacity") { m.opacity = v; m.transparent = v < 1; }
+          else if (p === "opacity") { m.opacity = v; m.transparent = v < 1 || !!m.userData.label; }
           else if (p === "coat") { m.clearcoat = v; } else if (p === "transmission") { m.transmission = v; }
         }
       }
