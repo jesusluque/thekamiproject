@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kami · objetos USD con alma</title>
+<meta name="description" content="kami: gemelos digitales ejecutables de objetos reales en USD, con su propia lógica, puertos estándar y herramientas MCP.">
+<style>
+  :root { --bg:#f6f4ef; --ink:#1c1c1a; --mute:#5d5b55; --line:#dcd8ce; --accent:#c8321e; --card:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141413; --ink:#ecebe6; --mute:#a3a19a; --line:#33322e; --card:#1d1d1b; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 -apple-system, "Segoe UI", Inter, system-ui, sans-serif; }
+  header { padding:72px 24px 32px; max-width:1100px; margin:auto }
+  h1 { font-size:clamp(44px,8vw,88px); line-height:1; margin:0 0 16px; letter-spacing:-.03em }
+  h1 span { color:var(--accent) }
+  h2 { font-size:30px; letter-spacing:-.01em; margin:0 0 12px }
+  .lead { font-size:21px; max-width:760px; color:var(--mute) }
+  section { max-width:1100px; margin:auto; padding:48px 24px; border-top:1px solid var(--line) }
+  img { width:100%; border-radius:10px; display:block }
+  figure { margin:0 } figcaption { color:var(--mute); font-size:14px; margin-top:8px }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:16px; margin-top:28px }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px }
+  .stat b { font-size:30px; display:block } .stat small { color:var(--mute) }
+  .chain { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:20px 0 }
+  .chain div { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 14px }
+  .chain i { color:var(--accent); font-style:normal; font-weight:700 }
+  ol li { margin-bottom:8px } code { font-size:15px; background:var(--card); border:1px solid var(--line); border-radius:4px; padding:1px 5px }
+  .mermaid { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin:20px 0 }
+  a { color:var(--accent) } footer { max-width:1100px; margin:auto; padding:32px 24px 64px; color:var(--mute); font-size:14px }
+</style>
+</head>
+<body>
+<header>
+  <h1>kami<span>.</span></h1>
+  <p class="lead">Da alma a los objetos USD. Gemelos digitales ejecutables de productos reales: su forma al milímetro, sus
+  materiales, su física <strong>y lo que hacen</strong>, todo en un único fichero USD que personas y agentes de IA
+  pueden encender, enlazar y verificar.</p>
+  <figure><img src="img/hero_et66_gameboy.jpg" alt="Calculadora Braun ET66 mostrando 15 y Game Boy arrancando">
+  <figcaption>Braun ET66 tras pulsar 12+3= y una Game Boy arrancando, ejecutadas con la lógica de su propio USD.</figcaption></figure>
+  <div class="stats">
+    <div class="stat"><b>290</b><small>paquetes USD: 253 productos reales, 4 cartuchos y 33 adaptadores</small></div>
+    <div class="stat"><b>7.748</b><small>herramientas MCP generadas solo desde el USD</small></div>
+    <div class="stat"><b>±1 mm</b><small>frente a las dimensiones oficiales</small></div>
+    <div class="stat"><b>Python = JS</b><small>la misma lógica, los mismos números en cada reproductor</small></div>
+  </div>
+</header>
+
+<section>
+  <h2>La lógica de un objeto</h2>
+  <p>USD describe <em>qué es</em> una cosa. kami añade un prim <code>Function</code> que describe <em>qué hace</em>,
+  siempre con la misma cadena:</p>
+  <div class="chain"><div>Controls</div><i>→</i><div>State</div><i>→</i><div>Behaviors</div><i>→</i><div>Effects</div><i>⇄</i><div>Ports</div></div>
+  <pre class="mermaid">
+flowchart LR
+  U(["Persona o agente MCP"]) -->|pulsa, gira| C["Controls"]
+  P(["Otro objeto"]) -->|puerto de entrada| S
+  C --> S["State"]
+  S -->|"step(state, controls, t, dt)"| S
+  S --> B["Behaviors: set · lag · ode"]
+  B --> E["Effects: articulaciones, luz, pantalla, sonido"]
+  S -->|puerto de salida| O(["Otro objeto"])
+  </pre>
+  <ol>
+    <li><strong>Controls</strong>: lo que se puede tocar del objeto real, con su rango y su rótulo.</li>
+    <li><strong>State</strong>: lo que el objeto sabe en cada instante, con unidad.</li>
+    <li><strong>Step</strong>: una función pura a 30 fps × 20 subpasos, en Python y JavaScript con resultados idénticos.</li>
+    <li><strong>Effects</strong>: el estado convertido en movimiento, luz, imagen y sonido.</li>
+    <li><strong>Ports</strong>: los conectores reales (RCA, jack, pilas, ranura de cartucho). Los objetos cooperan por enlaces y nunca se anidan.</li>
+  </ol>
+  <p>La lógica viaja dentro del USD con su huella <code>sha256</code>: todos los reproductores ejecutan el mismo código.
+  <a href="https://github.com/jesusluque/thekamiproject/blob/main/docs/SPEC.md">Especificación completa</a>.</p>
+</section>
+
+<section>
+  <h2>La Game Boy arranca cuando le meten un cartucho</h2>
+  <div class="grid">
+    <figure><img src="img/gameboy_cart.jpg" alt="Gemelo de la Game Boy con un cartucho insertado"><figcaption>La consola y el cartucho son dos paquetes distintos, enlazados por el conector real de 32 contactos.</figcaption></figure>
+    <figure><img src="img/tobu_tobu_girl.jpg" alt="Tobu Tobu Girl en la pantalla del gemelo"><figcaption>Tobu Tobu Girl (ROM libre) corriendo en el SoC emulado del gemelo.</figcaption></figure>
+  </div>
+  <pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> Apagada
+  Apagada --> BootROM: ON y pilas ≥ 3,7 V
+  BootROM --> Logo: 64 ms
+  Logo --> Pausa: logo al centro, ding
+  Pausa --> Juego: 5,59 s con cartucho
+  Pausa --> Bloqueada: sin cartucho
+  Juego --> Colgada: sacar el cartucho
+  </pre>
+  <ol>
+    <li>El cartucho entra por <code>rom_out_gb_cart_edge_32 → rom_in_gb_cart_slot_32</code>; a medio meter, bloquea el interruptor como en la consola real.</li>
+    <li>Con el interruptor en ON y las cuatro pilas por encima de 3,6 V, la consola se enciende y el LED se ilumina según su tensión.</li>
+    <li>La ROM de arranque desliza el logo 4,2 s y suena el «ding».</li>
+    <li>A los 5,59 s comprueba el logo del cartucho: si está, entrega el control al programa; si no, se queda bloqueada.</li>
+    <li>Un SoC emulado ejecuta la ROM a 59,7275 Hz; la imagen de 160 × 144 aparece en la pantalla y el audio en su altavoz.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>El reloj de estación suizo</h2>
+  <div class="grid">
+    <figure><img src="img/swiss_clock_hero.jpg" alt="Reloj de estación suizo"><figcaption>Esfera de Hans Hilfiker (1944) con el segundero rojo de disco (1953).</figcaption></figure>
+    <div>
+      <p>Su segundero da la vuelta en unos <strong>58,5 s</strong>, se <strong>para en las 12</strong> y espera el
+      impulso de minuto del reloj maestro. Cuando llega, el minutero salta y el segundero vuelve a arrancar.</p>
+      <p>Si se corta la línea de impulsos, el reloj <strong>cuenta los que pierde</strong> y, al volver la línea, los
+      recupera uno por segundo hasta ponerse en hora. Su base de tiempos tiene su propia deriva en ppm.</p>
+      <p>Controls: hora, minutos, segundos, aceleración, línea de impulsos, deriva y modo cuarzo. Ports:
+      <code>reference_in_data</code> (el reloj maestro) y <code>time_out_data</code> (la hora que muestra).</p>
+      <p>El mismo fichero que cualquier herramienta abre como un reloj bien modelado, en kami <em>funciona como el reloj
+      de la estación</em>, y un agente puede preguntarle la hora o cortarle la línea por MCP.</p>
+    </div>
+  </div>
+  <pre class="mermaid">
+flowchart LR
+  M["Reloj maestro"] -->|cruza un minuto| B{"línea ON?"}
+  B -->|sí| P["impulso"]
+  B -->|no| OW["impulsos pendientes + 1"]
+  OW -->|vuelve la línea, 1 por segundo| P
+  P --> MIN["el minutero salta"]
+  P --> SW["se suelta el segundero"]
+  SW -->|58,5 s| W["espera en las 12"]
+  W --> B
+  </pre>
+</section>
+
+<section>
+  <h2>Objetos enlazados por sus conectores reales</h2>
+  <div class="grid">
+    <figure><img src="img/spectrum_jvc.jpg" alt="ZX Spectrum conectado a un televisor JVC por RF"><figcaption>ZX Spectrum → adaptador RCA a F → televisor JVC sintonizado a 591,25 MHz (PAL‑I).</figcaption></figure>
+    <figure><img src="img/scale.jpg" alt="Báscula de cocina Salter"><figcaption>Medir sin imagen: la báscula pesa lo que le llega por su puerto mecánico, con su muelle y su amortiguación.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Un paquete, muchos reproductores</h2>
+  <div class="grid">
+    <figure><img src="img/kami_web_ui.jpg" alt="Visor web de kami"><figcaption>Visor web: escena, controles, línea de tiempo, gráficas, registro y herramientas MCP alrededor del objeto en vivo.</figcaption></figure>
+    <figure><img src="img/pipeline.jpg" alt="Pipeline de construcción"><figcaption>Construcción medida: generador, física, render, comprobación de dimensiones, pruebas, documentación, MCP y auditorías.</figcaption></figure>
+  </div>
+</section>
+
+<footer>kami · thekamiproject · jesus luque</footer>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "neutral" });
+</script>
+</body>
+</html>
