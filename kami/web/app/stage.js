@@ -87,29 +87,57 @@ export class Stage {
   layout(groups) {
     let x = 0, prev = 0;
     const all = new THREE.Box3();
+    // films (this.wide; the live camera backs away by itself): the frame also holds the pose the object was modelled in (g.userData.reach): one that starts folded opens in view
+    const reach = (g) => { const b = box(g); if (this.wide && g.userData.reach) b.union(g.userData.reach.clone().applyMatrix4(new THREE.Matrix4().makeTranslation(g.position.x, g.position.y, g.position.z))); return b; };
+    let ground = Infinity;
     const box = (g) => { const b = new THREE.Box3(); g.traverseVisible((o) => { if (o.isMesh) b.expandByObject(o); }); return b; };
     for (const g of groups) {
       g.position.set(0, 0, 0); g.updateMatrixWorld(true);
-      const b = box(g), size = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+      const rest = box(g), b = reach(g); b.min.y = rest.min.y;
+      const size = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
       if (groups.length > 1) {
         if (prev) x += 0.25 * Math.max(size.x, prev);
         g.position.set(x - b.min.x, -b.min.y, -c.z);
         x += size.x; prev = size.x;
       } else g.position.set(-c.x, -b.min.y, -c.z);
       g.updateMatrixWorld(true);
-      all.union(box(g));
+      all.union(reach(g)); ground = Math.min(ground, box(g).min.y);
     }
     if (all.isEmpty()) return;
     const sph = all.getBoundingSphere(new THREE.Sphere()), r = sph.radius;
     this.ctr.copy(sph.center); this.radius = r;
     this.dist = r / Math.sin(THREE.MathUtils.degToRad(this.camera.fov) / 2) * 0.95;
     this.camera.near = this.dist / 100; this.camera.far = this.dist * 30; this.camera.updateProjectionMatrix();
-    this.floor.scale.setScalar(r * 6); this.floor.position.set(this.ctr.x, all.min.y - r * 0.002, this.ctr.z);
+    this.floor.scale.setScalar(r * 6); this.floor.position.set(this.ctr.x, ground - r * 0.002, this.ctr.z);
     this.key.position.copy(this.ctr).add(new THREE.Vector3(r * 1.5, r * 3.5, r * 2.5)); this.key.target.position.copy(this.ctr);
     const sc = this.key.shadow.camera;
     sc.left = sc.bottom = -r * 1.6; sc.right = sc.top = r * 1.6; sc.near = r * 0.3; sc.far = r * 10; sc.updateProjectionMatrix();
     this.applyView();
     this.place(0.5);
+  }
+
+  /** Where the visible parts are now: out = how far they reach in the picture (1 = its edge, more = outside: a lid
+   *  lifted, a disc thrown), ctr and dist = where the camera would look, and from how far, to hold them all. Specks
+   *  (carriers of a joint chain, under 3 % of the object) don't count. */
+  spill(groups) {
+    const v = new THREE.Vector3(), all = new THREE.Box3(), b = new THREE.Box3(); let out = 0;
+    this.camera.updateMatrixWorld();
+    for (const g of groups) g.updateMatrixWorld();
+    for (const g of groups) g.traverseVisible((o) => {
+      if (!o.isMesh || o.isSkinnedMesh || !o.geometry.attributes.position?.count) return;
+      const q = o.geometry.boundingBox || (o.geometry.computeBoundingBox(), o.geometry.boundingBox);
+      b.copy(q).applyMatrix4(o.matrixWorld);
+      if (b.isEmpty() || !Number.isFinite(b.min.x + b.max.x) || b.getSize(v).length() < 0.03 * this.radius) return;
+      all.union(b);
+      for (let i = 0; i < 8; i++) {
+        v.set(i & 1 ? q.max.x : q.min.x, i & 2 ? q.max.y : q.min.y, i & 4 ? q.max.z : q.min.z).applyMatrix4(o.matrixWorld);
+        if (v.clone().applyMatrix4(this.camera.matrixWorldInverse).z > -this.camera.near) { out = Math.max(out, 9); continue; }   // behind the camera
+        v.project(this.camera); out = Math.max(out, Math.abs(v.x), Math.abs(v.y));
+      }
+    });
+    if (all.isEmpty()) return { out: 0 };
+    const s = all.getBoundingSphere(new THREE.Sphere());
+    return { out, ctr: s.center, dist: Math.max(this.dist, s.radius / Math.sin(THREE.MathUtils.degToRad(this.camera.fov) / 2) * Math.max(1, 1 / this.camera.aspect)) };
   }
 
   /** Camera on its swing (u 0..1); f > 0 blends towards `close` ({pos, look}) with a smoothstep. */

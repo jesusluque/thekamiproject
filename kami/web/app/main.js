@@ -37,6 +37,7 @@ const stage = new Stage(host, W, H, {
   hdri: Q.get("hdri") || "interior", env: num("env", 1), bg: Q.get("bg") === "1", blur: num("blur", 0.25), bgi: num("bgi", 0.6),
   ao: Q.get("ao") === "1", aoi: num("aoi", 1), aor: num("aor", 0.25) }, num("orbit", 14),
   UI ? Math.min(window.devicePixelRatio || 1, 2) : 1);      // sharp on Retina screens and phones
+stage.wide = !UI;
 await stage.setHdri(stage.V.hdri);
 
 const world = new World();
@@ -73,7 +74,7 @@ const app = {
       s.title = objectTitle(s, title);
       if (select || !app.selected) app.selected = id;
       stage.layout([...world.sessions.values()].map((x) => x.tw.group));
-      if (orbit) { orbit.target.copy(stage.ctr); orbit.update(); }
+      if (orbit) { orbit.target.copy(stage.ctr); orbit.update(); app.framed(); }
       status.hide();
       app.readouts();
       app.refresh("world");
@@ -243,9 +244,31 @@ if (UI) {
   if (Q.get("center")) shell.setCenter(Q.get("center"));
   orbit = new OrbitControls(stage.camera, stage.renderer.domElement);
   orbit.enableDamping = true;
+  // until the person takes the camera, it goes after parts that move out of the picture and backs away to hold them all
+  let mine = false, aim = null, at = 0, lock = null;      // lock: a thing that flies off; the camera travels with it until it stops
+  orbit.addEventListener("start", () => { mine = true; });
+  app.framed = () => { mine = false; aim = lock = null; };
+  const follow = (now) => {
+    if (mine || !world.sessions.size) return false;
+    if (lock || now - at > (aim ? 30 : 100)) {
+      at = now;
+      const s = stage.spill([...world.sessions.values()].map((x) => x.tw.group));
+      if (s.out > 0.98 || (lock && s.ctr)) aim = s;
+    }
+    if (!aim) return false;
+    const cam = stage.camera, off = cam.position.clone().sub(orbit.target), d = off.length(), to = Math.max(aim.dist, d), away = orbit.target.distanceTo(aim.ctr);
+    if (away > 0.5 * to && !lock) lock = { p: aim.ctr.clone(), still: 0 };
+    if (lock) { lock.still = lock.p.distanceTo(aim.ctr) < 0.002 * to ? lock.still + 1 : 0; lock.p.copy(aim.ctr); if (lock.still > 20) lock = null; }
+    if (away + (to - d) < 0.004 * to && !lock) { aim = null; return false; }
+    const k = lock ? 1 : 0.12;
+    orbit.target.lerp(aim.ctr, k);
+    cam.position.copy(orbit.target).addScaledVector(off, (d + (to - d) * 0.12) / d);
+    if (cam.far < d * 6) { cam.far = d * 12; cam.updateProjectionMatrix(); }
+    return true;
+  };
   clock.reset();
   const loop = (now) => {
-    const moved = orbit.update(), stepped = clock.tick(now);
+    const stepped = clock.tick(now), moved = follow(now) | orbit.update();     // the camera after the world: it looks at this frame, not the last
     if (stepped && now - clock.uiAt > 100) {
       clock.uiAt = now;
       renderHud($("#hud"), world, app.act, app.live ? app.rate : null);

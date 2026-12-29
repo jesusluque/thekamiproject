@@ -147,6 +147,40 @@ export function composeLayers(layers) {
   return out;
 }
 
+/** Internal references ("prepend references = </root/Bodies/a/part>": a part repeated without its points) resolved in
+ *  place: the prim gets the fields, properties and children of its target as the weaker opinion, with the paths under
+ *  the target renamed. three's composer only follows references to other files, and left those parts empty. */
+export function resolveInternalRefs(specs) {
+  const inner = (s) => { const r = s.fields?.references; if (!r) return []; return [...JSON.stringify(r).replace(/@[^@]*@(?:<[^>]*>)?/g, "").matchAll(/<(\/[^>]+)>/g)].map((m) => m[1]); };
+  const from = Object.keys(specs).filter((k) => inner(specs[k]).length);
+  if (!from.length) return specs;
+  const under = new Map();                    // prim path -> the specs at it and below it
+  const keys = Object.keys(specs), subtree = (p) => { if (!under.has(p)) under.set(p, keys.filter((k) => k === p || k.startsWith(p + "/") || k.startsWith(p + "."))); return under.get(p); };
+  const done = new Set(), out = { ...specs };
+  const resolve = (k, trail) => {
+    if (done.has(k) || trail.includes(k)) return;
+    for (const to of inner(specs[k])) {
+      if (!specs[to] || k === to || k.startsWith(to + "/")) continue;
+      for (const q of subtree(to)) if (q !== k && inner(specs[q]).length) resolve(q, [...trail, k]);
+      const re = (v) => typeof v === "string" && (v === to || v.startsWith(to + "/") || v.startsWith(to + ".")) ? k + v.slice(to.length) : Array.isArray(v) && typeof v[0] === "string" ? v.map(re) : v;
+      const weak = {};
+      for (const q of Object.keys(out)) if (q === to || q.startsWith(to + "/") || q.startsWith(to + ".")) {
+        const F = {};
+        for (const [f, v] of Object.entries(out[q].fields)) if (f !== "references") F[f] = re(v);
+        weak[k + q.slice(to.length)] = { specType: out[q].specType, fields: F };
+      }
+      const mine = {};
+      for (const q of subtree(k)) mine[q] = out[q];
+      Object.assign(out, composeLayers([mine, weak]));
+    }
+    done.add(k);
+    const { references, ...rest } = out[k].fields;
+    out[k] = { specType: out[k].specType, fields: rest };
+  };
+  for (const k of from) resolve(k, []);
+  return out;
+}
+
 // ------------------------------------------------------------------ variantSets (docs/SPEC.md 0.8.1 §4.1: colorway)
 // three's parser mis-reads a variantSet block (and loses the prims after it), so each block is cut out of the text
 // here and every variant's body kept as its own small layer; the selected variant is composed over the layer as the
@@ -222,7 +256,7 @@ export function parseUsda(text, more = [], opts = {}) {
     sel.push(variantLayer(s.prim, s.bodies[pick]));
     vs.push({ ...s, names, default: meta && meta in s.bodies ? meta : names[0], current: pick });
   }
-  const specsByPath = sel.length ? composeLayers([...sel, base]) : base;
+  const specsByPath = resolveInternalRefs(sel.length ? composeLayers([...sel, base]) : base);
   const L = new Layer(specsByPath);
   L.variantSets = vs;
   L.baseSpecs = sel.length ? base : null;
@@ -353,6 +387,7 @@ export function readTwin(L) {
   for (const p of L.children(root + "/Joints")) {
     const typ = L.str(p, "fab:type");
     const b0 = L.rel(p, "physics:body0"), b1 = L.rel(p, "physics:body1");
+    if (typ === "fixed" && b0 && b1) (B.welds ||= {})[b1.split("/").pop()] = b0.split("/").pop();   // no joint of its own: it goes with its parent
     if (!typ || typ === "fixed" || !b0 || !b1) { continue; }
     const q = L.num(p, "physics:localRot0", null);      // three's USDAParser gives quatf as (x, y, z, w)
     const [x, y, z, w] = Array.isArray(q) ? q : [0, 0, 0, 1];

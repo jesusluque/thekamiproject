@@ -3,7 +3,7 @@
 // (web/app/modules/*.js): create(app) -> {id, title, dock, mount(body), update(what, data), point?, hit?, ...}.
 // The person shows, hides, folds and moves modules and resizes the docks; the layout is kept in the browser.
 // URL: ?modules=a,b shows only those; ?layout=reset forgets the saved layout.
-import { packObject, shareUrl } from "/core/share.js";
+import { creditOf, packObject, shareUrl } from "/core/share.js";
 import { esc } from "./hud.js";
 
 const KEY = "kami.layout.v1";
@@ -34,6 +34,7 @@ export class Shell {
 
   /** Tell every visible module that something changed: world, select, busy, call, tick, frame, view, log. */
   emit(what, data) {
+    if (what === "select" || what === "world") this.renderCredit();
     for (const [id, m] of this.mods) if (this.bodies.has(id) && !this.L.folded.includes(id)) { try { m.update?.(what, data); } catch (e) { console.error(`module ${id}:`, e); } }
   }
   /** The first module that answers fn(...args) with something truthy. */
@@ -72,12 +73,22 @@ export class Shell {
     this.center = "scene";
     this.renderTabs();
   }
+  credit(s = this.app.world.sessions.get(this.app.selected)) { return s?.tw ? creditOf(s.tw.L, s.tw.B.root) : null; }
+  creditHtml(c) {
+    return [c.attribution && esc(c.attribution), c.license && esc(c.license), c.url && `<a href="${esc(c.url)}" target="_blank" rel="noopener">source</a>`].filter(Boolean).join(" · ");
+  }
+  /** Under the scene: whose model the selected object is, when it comes from someone else's. */
+  renderCredit() {
+    let p = this.el.center.querySelector("#credit"); const c = this.credit();
+    if (!p) { p = document.createElement("p"); p.id = "credit"; p.className = "legal"; this.el.center.append(p); }
+    p.hidden = !c; p.innerHTML = c ? this.creditHtml(c) : "";
+  }
   /** Share: the selected object alone, by its address or as a ZIP. */
   renderShare(note = "") {
     const s = this.app.world.sessions.get(this.app.selected), box = this.el.top.querySelector(".drop.share");
     box.innerHTML = s ? `<b>${esc(s.title || s.id)}</b><input readonly value="${esc(shareUrl(s.id))}" aria-label="Link to this object">
       <button class="btn" data-copy>Copy link</button><button class="btn" data-zip ${this.packing ? "disabled" : ""}>Download package (ZIP)</button>
-      <span class="legal" role="status">${esc(note || "The product belongs to its own brand; the ZIP includes the licence and this notice.")}</span>`
+      ${this.credit(s) ? `<span class="legal">${this.creditHtml(this.credit(s))}</span>` : ""}<span class="legal" role="status">${esc(note || "The product belongs to its own brand; the ZIP includes the licence and this notice.")}</span>`
       : `<span class="legal">Open an object first.</span>`;
   }
   async copyLink() {
@@ -91,7 +102,7 @@ export class Shell {
     this.packing = true; this.renderShare("Downloading…");
     let note;
     try {
-      const r = await packObject(s.id, s.title || s.id, (m) => { const n = this.el.top.querySelector(".drop.share [role=status]"); if (n) n.textContent = m; });
+      const r = await packObject(s.id, s.title || s.id, (m) => { const n = this.el.top.querySelector(".drop.share [role=status]"); if (n) n.textContent = m; }, this.credit(s));
       const a = document.createElement("a"), u = URL.createObjectURL(r.blob);
       a.href = u; a.download = r.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
       note = `${r.name} ready (${(r.blob.size / 1e6).toFixed(1)} MB).`;

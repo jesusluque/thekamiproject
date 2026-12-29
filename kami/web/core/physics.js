@@ -31,7 +31,7 @@ export class PhysicsError extends Error {}
 
 // ---- compiled models, cached in the browser (IndexedDB): a key names the package version, the declaration and this
 // builder, so any change rebuilds. Bump BUILDER when the model construction changes.
-const BUILDER = 2;
+const BUILDER = 3;
 const idb = () => new Promise((ok, ko) => {
   const r = indexedDB.open("kami-physics", 1);
   r.onupgradeneeded = () => r.result.createObjectStore("models");
@@ -270,7 +270,9 @@ export class Physics {
       const pi = m0.body_parentid[bi];
       if (m0.body_jntnum[bi] === 0 && pi > 0) pairs.add([mj.mj_id2name(m0, mj.mjtObj.mjOBJ_BODY.value, bi), mj.mj_id2name(m0, mj.mjtObj.mjOBJ_BODY.value, pi)].sort().join("\u0000"));
     }
-    C0.delete?.(); d0.delete(); m0.delete();
+    C0.delete?.();
+    this.posedOverlaps(m0, d0, pairs, bname);
+    d0.delete(); m0.delete();
     this.excluded = [...pairs].sort().map((p) => p.split("\u0000"));
     T.contacts = performance.now() - tA; tA = performance.now();
     this.m = compile(xml(this.excluded));
@@ -311,6 +313,41 @@ export class Physics {
     this.finish();
   }
 
+  /** Bodies the twin's own logic brings together (a cartridge in its slot, a folded frame) never collide: the start pose
+   *  and each control's two ends are tried on the model; pairs that sink into each other there are left out. Only
+   *  between driven parts and the fixed ones: what hangs loose (a passive joint) keeps all its contacts. */
+  posedOverlaps(m, d, pairs, bname) {
+    const mj = this.mj, tw = this.tw, B = tw.B, adr = {};
+    for (const [jn, ji] of Object.entries(this.jinfo)) {
+      const j = mj.mj_name2id(m, mj.mjtObj.mjOBJ_JOINT.value, jn), k = ji.unit === "deg" ? 180 / Math.PI : 1000;
+      adr[jn] = { q: m.jnt_qposadr[j], k, rest: ji.rest, lim: m.jnt_limited[j] ? [m.jnt_range[2 * j], m.jnt_range[2 * j + 1]] : [-1e9, 1e9] };
+    }
+    const loose = new Set(Object.entries(this.jinfo).filter(([jn]) => !this.servo[jn]).map(([, ji]) => ji.body));
+    const S0 = tw.fn.init(), cv0 = Object.fromEntries(B.controls.map((c) => [c.id, c.default]));
+    const S1 = tw.fn.step(S0, cv0, 0, 1 / (B.fps * B.substeps)), base = tw.jointTargets(cv0, tw.fn.effects(S1, cv0, 0));
+    const seen = new Set(), depth = 3e-4;
+    const pose = (jv) => {
+      const key = JSON.stringify(jv); if (seen.has(key)) return; seen.add(key);
+      const q = d.qpos;
+      for (const jn in jv) { const a = adr[jn]; if (a && this.servo[jn] && Number.isFinite(jv[jn])) q[a.q] = Math.min(Math.max((jv[jn] - a.rest) / a.k, a.lim[0]), a.lim[1]); }
+      mj.mj_forward(m, d);
+      const C = d.contact, n = d.ncon;
+      for (let i = 0; i < n; i++) {
+        const c = C.get(i);
+        if (c.dist < -depth) { const x = bname(m, c.geom1), y = bname(m, c.geom2); if (!loose.has(x) && !loose.has(y)) pairs.add([x, y].sort().join("\u0000")); }
+        c.delete?.();
+      }
+      C.delete?.();
+    };
+    pose(base);
+    for (const c of B.controls) {
+      if (!c.joint || !this.servo[c.joint]) continue;
+      for (const v of c.range) if (v !== c.default) pose({ ...base, ...this.only(c, v, cv0) });
+    }
+  }
+  /** The target of one control's joint at value v. */
+  only(c, v, cv0) { const jv = this.tw.jointTargets({ ...cv0, [c.id]: v }, null); return { [c.joint]: jv[c.joint] }; }
+
   /** Model ids, once: joint addresses, actuators, geom -> body. */
   index() {
     const mj = this.mj, id = (obj, name) => mj.mj_name2id(this.m, mj.mjtObj[obj].value, name);
@@ -334,6 +371,12 @@ export class Physics {
     const js = tw.B.js || "";
     this.feedsJoints = js.includes("phys.");
     this.feedsContacts = js.includes("contact_N");
+    // A joint an effect drives is where the logic says, frame by frame (it already carries the mechanism's own timing): a
+    // servo would trail it, and jam where hulls touch. The servos stay for what a hand moves, for joints released by
+    // servo_when, and for scripts that read the physics back.
+    const led = new Set(tw.B.effects.filter((e) => e.kind === "joint" && e.target).map((e) => e.target.split("/").pop()));
+    this.exact = this.feedsJoints || this.feedsContacts ? [] : [...led].filter((j) => this.servo[j] && !this.when[j]);
+    this.hand = this.feedsJoints || this.feedsContacts ? [] : Object.keys(this.servo).filter((j) => !led.has(j) && !this.when[j]);
     this.f6 = new mj.DoubleBuffer(6);   // kept for the life of the model
     this.reset();
   }
@@ -389,6 +432,41 @@ export class Physics {
       ctrl[s.aid] = Math.min(Math.max(q, ji.lim[0]), ji.lim[1]);
       this.target[jn] = jv[jn];
     }
+  }
+
+  /** Put joints exactly where jv says (all the driven ones, or just `list`), at rest. */
+  snap(jv, list = Object.keys(this.servo)) {
+    const q = this.d.qpos, qd = this.d.qvel, ctrl = this.d.ctrl; let any = false;
+    for (const jn of list) {
+      const ji = this.jinfo[jn], s = this.servo[jn], v = jv[jn];
+      if (!s || !s.engaged || !Number.isFinite(v)) continue;
+      const x = Math.min(Math.max((v - ji.rest) / ji.k, ji.lim[0]), ji.lim[1]);
+      q[ji.qadr] = x; qd[ji.dof] = 0; ctrl[s.aid] = x; this.target[jn] = v; any = true;
+    }
+    if (any) this.mj.mj_forward(this.m, this.d);
+  }
+
+  /** Joints a control moves by hand (jv: where the controls say). The servo takes them there; one that jams on the way
+   *  (friction, hulls that touch: 6 frames without getting nearer, or not there 8 frames after the control stopped) is led the rest of it, and from then on it goes
+   *  where its control says: the twin's logic already counts it there. Returns the led joints. */
+  lead(jv) {
+    const q = this.d.qpos, go = {};
+    for (const jn of this.hand) {
+      const s = this.servo[jn], ji = this.jinfo[jn], v = jv[jn];
+      if (!s.engaged || !Number.isFinite(v)) continue;
+      const x = Math.min(Math.max((v - ji.rest) / ji.k, ji.lim[0]), ji.lim[1]), e = Math.abs(x - q[ji.qadr]) * Math.abs(ji.k);
+      const range = Math.abs(ji.lim[1] - ji.lim[0]) * Math.abs(ji.k), tol = Math.min(0.5, 0.01 * range || 0.5);
+      const w = (this.stall[jn] ||= { x, best: e, n: 0, still: 0, led: false });
+      if (w.led) { const y = e < tol ? x : q[ji.qadr] + (x - q[ji.qadr]) * 0.35; go[jn] = y * ji.k + ji.rest; continue; }
+      w.still = Math.abs(x - w.x) * Math.abs(ji.k) > 1e-6 ? 0 : w.still + 1;
+      if (Math.abs(x - w.x) * Math.abs(ji.k) > tol) { w.best = Math.max(w.best, e); if (e > w.best * 0.9) w.n = Math.max(w.n - 1, 0); }
+      w.x = x;
+      if (e <= tol) { w.best = e; w.n = 0; } else if (e < 0.95 * w.best) { w.best = e; w.n = 0; } else w.n++;
+      if (w.n >= 6 || (e > tol && w.still >= 8)) w.led = true;
+    }
+    const list = Object.keys(go);
+    if (list.length) this.snap(go, list);
+    return list;
   }
 
   step() { for (let i = 0; i < this.nsub; i++) this.mj.mj_step(this.m, this.d); }
@@ -537,7 +615,7 @@ export class Physics {
   reset() {
     this.mj.mj_resetData(this.m, this.d);
     this.mj.mj_forward(this.m, this.d);
-    this.target = {};
+    this.target = {}; this.stall = {};
     for (const s of Object.values(this.servo)) if (!s.engaged) this.gains(s, true);
   }
 }

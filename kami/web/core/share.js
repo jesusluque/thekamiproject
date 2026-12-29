@@ -43,7 +43,40 @@ export function shareFiles(files, usda) {
   return files.filter((f) => !/^(renders\/|mcp\.json$|twin_test\.json$)|\.usdz$/.test(f) && (!f.startsWith("data/") || usda.includes(f)));
 }
 
-export function licenceText(id, name, url) {
+/** Whose model it is when it was made from someone else's: {attribution, license, url} from the USD (twin:attribution,
+ *  twin:license, twin:source:url, on the root or its Function), or null: kami's own work. */
+export function creditOf(L, root) {
+  const v = (n) => (L.str(root, n) || L.str(`${root}/Function`, n) || "").trim(), url = v("twin:source:url");
+  const c = { attribution: v("twin:attribution"), license: v("twin:license"), url: /^https?:\/\//i.test(url) ? url : "" };
+  return c.attribution || c.license || c.url ? c : null;
+}
+
+function creditText(id, name, url, c) {
+  return `${name} (${id})
+${url}
+
+THIS MODEL IS BASED ON WORK BY OTHERS
+Attribution: ${c.attribution || "see the source"}
+Licence:     ${c.license || "see the source"}
+Source:      ${c.url || "see README_EN.txt"}
+Changes: converted to a kami object (joints, physics, logic and documentation added). Keep this attribution, the
+licence and this note of the changes when you share it.
+
+kami is an independent project, not affiliated with, sponsored by or endorsed by the authors of the source or the
+brands portrayed. No rights over any trademark, logo, trade dress, registered design or patent are granted.
+
+kami's own additions (physics data, documentation): CC BY 4.0, "${name}" from kami (thekamiproject) by jesus luque
+  https://creativecommons.org/licenses/by/4.0/
+Logic scripts inside the USD (twin:script:*): MIT, copyright (c) 2026 jesus luque
+  https://opensource.org/license/mit
+Full text: ${new URL("/license.html", url).href}
+
+Provided as is, without warranty.
+`;
+}
+
+export function licenceText(id, name, url, credit = null) {
+  if (credit) return creditText(id, name, url, credit);
   return `${name} (${id})
 ${url}
 
@@ -67,7 +100,7 @@ Provided as is, without warranty.
 }
 
 /** The object's package as {blob, name}. `say` hears the progress. */
-export async function packObject(id, name, say = () => {}) {
+export async function packObject(id, name, say = () => {}, credit = null) {
   const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return new Uint8Array(await r.arrayBuffer()); };
   const r = await fetch(`/api/files?id=${encodeURIComponent(id)}`);
   if (!r.ok) throw new Error(`no package ${id}`);
@@ -84,7 +117,7 @@ export async function packObject(id, name, say = () => {}) {
   // a physics declaration that flexo keeps outside the USD: without it the object would lose it
   const ph = await fetch(`/flexo/physics/${id}.json`).then((x) => (x.ok ? x.text() : "")).catch(() => "");
   if (ph.trim() && ph.trim() !== "{}") out.push({ name: `${id}/twin_physics.json`, data: new TextEncoder().encode(ph) });
-  out.push({ name: `${id}/LICENSE.txt`, data: new TextEncoder().encode(licenceText(id, name, shareUrl(id))) });
+  out.push({ name: `${id}/LICENSE.txt`, data: new TextEncoder().encode(licenceText(id, name, shareUrl(id), credit)) });
   say("Making the ZIP…");
   return { blob: await zip(out), name: `${id}.zip`, files: out.length };
 }

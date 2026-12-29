@@ -5,6 +5,7 @@ import { USDComposer } from "three/addons/loaders/usd/USDComposer.js";
 import * as RT from "/flexo/twin_runtime.mjs";
 import { parseUsda, parseUsdaLayer, parseUsdcLayer, isUsdc, subLayersOf, variantLooks } from "./usda.js";
 import { Physics, readDecl } from "./physics.js";
+import { bindSkin } from "./skins.js";
 
 // --- every material the composer builds remembers its USD path (the composer makes one per mesh)
 const _apply = USDComposer.prototype._applyMaterial;
@@ -67,7 +68,7 @@ function bodyMatrices(B, jv) {
   const get = (b, depth = 0) => {
     if (T[b]) { return T[b]; }
     const j = byChild[b];
-    T[b] = !j || depth > 64 ? new THREE.Matrix4()
+    T[b] = !j && B.welds?.[b] && depth <= 64 ? get(B.welds[b], depth + 1).clone() : !j || depth > 64 ? new THREE.Matrix4()
       : get(j.parent, depth + 1).clone().multiply(jointMatrix(j, jv[j.id] ?? j.rest));
     return T[b];
   };
@@ -397,6 +398,12 @@ export class Twin {
       }
     }
     this.jmap = Object.fromEntries(B.joints.map((j) => [j.id, j]));
+    // the box of the modelled pose (every joint at rest), for the camera
+    group.updateMatrixWorld(true);
+    { const b = new THREE.Box3(), shy = new Set(B.effects.filter((e) => e.kind === "visibility").map((e) => this.byPath.get(e.target)));
+      const walk = (o) => { if (!o.visible || shy.has(o)) return; if (o.isMesh) { o.geometry.boundingBox || o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } o.children.forEach(walk); };
+      group.children.forEach(walk); if (!b.isEmpty()) group.userData.reach = b; }
+    bindSkin(this, L.specs, bodyMatrices);        // cloth and the like, bound to moving parts by the package (UsdSkel)
     this.S = this.fn.init(); this.t = 0;
     this.cv = Object.fromEntries(B.controls.map((c) => [c.id, c.default]));
     this.ev = this.fn.effects(this.S, this.cv, 0);
@@ -430,7 +437,7 @@ export class Twin {
       const tgt = e.target;
       if (!tgt) { continue; }
       if (e.kind === "joint") { if (!(this.phys && this.JV)) jv[tgt.split("/").pop()] = v; continue; }
-      if (e.kind === "visibility") { const o = this.byPath.get(tgt); if (o) { o.visible = v > 0.5; } continue; }
+      if (e.kind === "visibility") { const o = this.byPath.get(tgt); if (o) { o.visible = v > 0.5; const lb = this.byPath.get(tgt + "_labels"); if (lb) lb.visible = o.visible; } continue; }   // its lettering goes with it
       if (e.kind === "light") {
         const o = this.byPath.get(tgt);
         if (o && o.isLight) { o.intensity = (o.userData.baseIntensity || 1) * Math.max(v, 0); }

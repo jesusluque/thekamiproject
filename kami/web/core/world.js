@@ -27,7 +27,7 @@ export class World {
     tw.t = this.t;
     this.resetPhysics(s);
     this.stepAll([s], 0, 1 / (this.fps * this.substeps));   // its frame 0 = one step
-    this.finishFrame([s]);
+    this.finishFrame([s], true);
     tw.apply();
     this.paintScreens();
     return s;
@@ -66,7 +66,7 @@ export class World {
     }
     this.copyLinks();
     this.stepAll(all, 0, 1 / (this.fps * this.substeps));
-    this.finishFrame(all);
+    this.finishFrame(all, true);
   }
 
   /** The link whose source really sends the values: through utility twins' passthrough out-ports (SPEC 8.3), as
@@ -132,7 +132,8 @@ export class World {
     }
   }
 
-  finishFrame(list) {
+  /** start: frame 0, where the driven parts begin in the pose the logic starts in (not at the joints' zero). */
+  finishFrame(list, start = false) {
     for (const s of list) {
       s.tw.t = this.t;
       s.tw.cv = s.controls(this.t);
@@ -141,6 +142,11 @@ export class World {
       if (ph) {          // joint effects: drive targets, refreshed once per frame; the pose comes from MuJoCo
         s.tw.jeff = {};
         for (const e of s.tw.B.effects) if (e.kind === "joint" && e.target) s.tw.jeff[e.target.split("/").pop()] = Number(s.tw.ev[e.name] ?? 0);
+        if (start) { ph.snap({ ...s.tw.jointTargets(s.tw.cv, null), ...s.tw.jeff }); Object.assign(s.channel, ph.feedback()); }
+        else {
+          if (ph.exact.length) ph.snap(s.tw.jeff, ph.exact);
+          if (ph.hand.length) ph.lead(s.tw.jointTargets(s.tw.cv, null));
+        }
         s.tw.JV = ph.jointValues();
       }
     }
