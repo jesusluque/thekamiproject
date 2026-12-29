@@ -1,11 +1,12 @@
 // Copyright (c) 2026 jesus luque.
-// The editor's way in: Tools > Kami > "Add kami twin..." (a package's <id>.usda, placed in front of the camera) and
-// "Kami console", a tab that runs kami scene lines on the twins of the editor (or PIE) world:
+// The editor's way in: the Kami button of the toolbar and Tools > Kami > "Kami panel" (KamiPanel.cpp), "Add kami
+// twin..." (a package's <id>.usda, placed in front of the camera) and "Kami console", a tab that runs kami scene lines on the twins of the editor (or PIE) world:
 //   ph5: switch on, +2 wait          (kami's script, run_script)
 //   ph5.get_state {}                 (one of the twin's MCP tools, JSON arguments)
 //   wait 3                           (advance the clock)
-// And three MCP tools on the plugin's server, to show the editor at work without a screen (-RenderOffscreen):
+// And MCP tools on the plugin's server, to show the editor at work without a screen (-RenderOffscreen):
 //   editor_setup    the Kami console beside the viewport, a twin selected (its Details) and framed
+//   editor_panel    the Kami panel: its page, an object added or chosen, a flow played
 //   editor_console  a line typed into the Kami console and run there
 //   editor_capture  the editor's main window as it is drawn (Slate), with the Kami console over it, as a PNG
 #include "AssetCompilingManager.h"
@@ -24,6 +25,7 @@
 #include "IImageWrapper.h"
 #include "IImageWrapperModule.h"
 #include "KamiMcpTools.h"
+#include "KamiPanel.h"
 #include "Misc/Base64.h"
 #include "RenderingThread.h"
 #include "Serialization/JsonReader.h"
@@ -65,18 +67,7 @@ namespace
 {
 const FName ConsoleTab(TEXT("KamiConsole"));
 
-UWorld* TwinWorld()
-{
-	if (!GEditor) return nullptr;
-	if (GEditor->PlayWorld) return GEditor->PlayWorld;
-	return GEditor->GetEditorWorldContext().World();
-}
-
-UKamiTwinSubsystem* Twins()
-{
-	UWorld* World = TwinWorld();
-	return World ? World->GetSubsystem<UKamiTwinSubsystem>() : nullptr;
-}
+using KamiPanel::Twins;
 
 void AddTwin()
 {
@@ -90,25 +81,7 @@ void AddTwin()
 	{
 		return;
 	}
-	FVector Location = FVector::ZeroVector;
-	float Yaw = 0.f;
-	if (GCurrentLevelEditingViewportClient)
-	{
-		const FVector Eye = GCurrentLevelEditingViewportClient->GetViewLocation();
-		const FRotator View = GCurrentLevelEditingViewportClient->GetViewRotation();
-		Location = Eye + View.Vector() * 150.0;
-		// The twin faces the camera: its front (+y in Unreal) towards the eye.
-		Yaw = View.Yaw + 90.f;
-	}
-	FString Error;
-	AKamiTwinActor* Actor = S->SpawnTwin(Files[0], Location, Yaw, Error);
-	if (!Actor)
-	{
-		UE_LOG(LogTemp, Error, TEXT("kami: %s"), *Error);
-		return;
-	}
-	GEditor->SelectNone(true, true);
-	GEditor->SelectActor(Actor, true, true);
+	KamiPanel::Add(Files[0]);
 }
 
 class SKamiConsole : public SCompoundWidget
@@ -328,7 +301,9 @@ FString EditorSetup(const FString& ArgsJson, FString& Error)
 		Root->MoveWindowTo(FVector2D(0, 0));
 		Root->Resize(FVector2D(W, H));
 	}
-	FGlobalTabmanager::Get()->TryInvokeTab(ConsoleTab);
+	bool bConsole = true;
+	A->TryGetBoolField(TEXT("console"), bConsole);
+	if (bConsole) FGlobalTabmanager::Get()->TryInvokeTab(ConsoleTab);
 	if (const TSharedPtr<SWindow> Win = ConsoleWindow(); Win.IsValid() && Win != Root)
 	{
 		Win->Resize(FVector2D(W * 0.32, H * 0.36));
@@ -631,6 +606,8 @@ FString EditorCapture(const FString& ArgsJson, FString& Error)
 }
 }
 
+FString KamiPanel::Sequence(const FString& ArgumentsJson, FString& Error) { return EditorSequence(ArgumentsJson, Error); }
+
 class FKamiTwinEditorModule : public IModuleInterface
 {
 public:
@@ -642,9 +619,10 @@ public:
 		}))
 			.SetDisplayName(LOCTEXT("ConsoleTitle", "Kami console"))
 			.SetMenuType(ETabSpawnerMenuType::Hidden);
+		KamiPanel::Register(FSimpleDelegate::CreateLambda([] { FGlobalTabmanager::Get()->TryInvokeTab(ConsoleTab); }));
 		UToolMenus::RegisterStartupCallback(FSimpleMulticastDelegate::FDelegate::CreateRaw(this, &FKamiTwinEditorModule::Menus));
 		KamiMcpTools::Add(TEXT("editor_setup"), TEXT("The editor ready to be shown: its main window at width x height, the Kami console beside the viewport, a twin selected (Details: Kami|Now) and framed by the viewport camera. The world's clock is held."),
-			TEXT("{\"type\":\"object\",\"properties\":{\"object\":{\"type\":\"string\"},\"width\":{\"type\":\"integer\",\"default\":1920},\"height\":{\"type\":\"integer\",\"default\":1080},\"distance\":{\"type\":\"number\",\"default\":2.4,\"description\":\"camera distance in object radii\"}}}"),
+			TEXT("{\"type\":\"object\",\"properties\":{\"object\":{\"type\":\"string\"},\"width\":{\"type\":\"integer\",\"default\":1920},\"height\":{\"type\":\"integer\",\"default\":1080},\"distance\":{\"type\":\"number\",\"default\":2.4,\"description\":\"camera distance in object radii\"},\"console\":{\"type\":\"boolean\",\"default\":true}}}"),
 			&EditorSetup);
 		KamiMcpTools::Add(TEXT("editor_console"), TEXT("Type a line into the Kami console and run it there (it shows in the console's log): 'neon_clock_kami: set rate 120', 'wait 2', 'neon_clock_kami.get_state {}'."),
 			TEXT("{\"type\":\"object\",\"properties\":{\"line\":{\"type\":\"string\"}},\"required\":[\"line\"]}"), &EditorConsole);
@@ -652,6 +630,9 @@ public:
 			TEXT("{\"type\":\"object\",\"properties\":{\"gamma\":{\"type\":\"boolean\",\"default\":true},\"showflags\":{\"type\":\"string\",\"description\":\"e.g. Translucency=0,LensFlares=0\"}}}"), &EditorCapture);
 		KamiMcpTools::Add(TEXT("editor_sequence"), TEXT("A LevelSequence with a 'Kami Twin' track on a twin: with keys, made (or remade) at path, the twin bound, a channel per control and these keys ({control: [[seconds, value, 'constant'|'linear'|'auto'], ...]}, toggles and buttons 0/1); then opened in Sequencer and put at a frame (display rate). Answers the twins' frames there."),
 			TEXT("{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"default\":\"/Game/Kami/KamiSequence\"},\"object\":{\"type\":\"string\"},\"seconds\":{\"type\":\"number\",\"default\":24},\"fps\":{\"type\":\"number\",\"default\":30},\"keys\":{\"type\":\"object\"},\"open\":{\"type\":\"boolean\",\"default\":true},\"frame\":{\"type\":\"integer\"}}}"), &EditorSequence);
+		KamiMcpTools::Add(TEXT("editor_panel"), TEXT("The Kami panel as a person uses it: open it on a page, search the library, add an object to the level, choose one, play a flow live, ask which control a part works (its USD path), run a script line on the chosen object."),
+			TEXT("{\"type\":\"object\",\"properties\":{\"page\":{\"type\":\"string\",\"enum\":[\"objects\",\"library\",\"flows\"]},\"search\":{\"type\":\"string\"},\"add\":{\"type\":\"string\"},\"object\":{\"type\":\"string\"},\"flow\":{\"type\":\"string\"},\"part\":{\"type\":\"string\"},\"act\":{\"type\":\"string\"},\"frame\":{\"type\":\"boolean\"}}}"),
+			[](const FString& A, FString& Error) { const FString Out = KamiPanel::Drive(A, Error); return Error.IsEmpty() ? Answer({TextItem(Out)}) : FString(); });
 		KamiMcpTools::Add(TEXT("editor_inspect"), TEXT("Every drawn part of a twin in the editor world: visible, material, its base material and blend mode, bounds."),
 			TEXT("{\"type\":\"object\",\"properties\":{\"object\":{\"type\":\"string\"}}}"), &EditorInspect);
 	}
@@ -659,7 +640,8 @@ public:
 	virtual void ShutdownModule() override
 	{
 		if (ISequencerModule* Sequencer = FModuleManager::GetModulePtr<ISequencerModule>("Sequencer")) Sequencer->UnRegisterTrackEditor(TrackEditor);
-		for (const TCHAR* N : {TEXT("editor_setup"), TEXT("editor_console"), TEXT("editor_capture"), TEXT("editor_inspect"), TEXT("editor_sequence")}) KamiMcpTools::Remove(N);
+		for (const TCHAR* N : {TEXT("editor_setup"), TEXT("editor_console"), TEXT("editor_capture"), TEXT("editor_inspect"), TEXT("editor_sequence"), TEXT("editor_panel")}) KamiMcpTools::Remove(N);
+		KamiPanel::Unregister();
 		if (UObjectInitialized())
 		{
 			UToolMenus::UnRegisterStartupCallback(this);
@@ -674,6 +656,13 @@ private:
 		FToolMenuOwnerScoped Owner(this);
 		UToolMenu* Menu = UToolMenus::Get()->ExtendMenu(TEXT("LevelEditor.MainMenu.Tools"));
 		FToolMenuSection& Section = Menu->AddSection(TEXT("Kami"), LOCTEXT("Kami", "Kami"));
+		const FSlateIcon Icon(TEXT("KamiTwinsStyle"), "Kami.Icon");
+		Section.AddMenuEntry(TEXT("KamiPanel"), LOCTEXT("Panel", "Kami panel"),
+			LOCTEXT("PanelTip", "The kamis of this level and their controls, the library and the flows."), Icon, FUIAction(FExecuteAction::CreateStatic(&KamiPanel::Open)));
+		FToolMenuEntry Button = FToolMenuEntry::InitToolBarButton(TEXT("KamiPanelButton"), FUIAction(FExecuteAction::CreateStatic(&KamiPanel::Open)),
+			LOCTEXT("PanelButton", "Kami"), LOCTEXT("PanelButtonTip", "Kami: objects that work"), Icon);
+		Button.StyleNameOverride = "CalloutToolbar";   // with its name
+		UToolMenus::Get()->ExtendMenu(TEXT("LevelEditor.LevelEditorToolBar.User"))->FindOrAddSection(TEXT("Kami")).AddEntry(Button);
 		Section.AddMenuEntry(TEXT("KamiAddTwin"), LOCTEXT("AddTwin", "Add kami twin..."),
 			LOCTEXT("AddTwinTip", "Place a flexo twin package (<id>.usda) in front of the camera."), FSlateIcon(),
 			FUIAction(FExecuteAction::CreateStatic(&AddTwin)));

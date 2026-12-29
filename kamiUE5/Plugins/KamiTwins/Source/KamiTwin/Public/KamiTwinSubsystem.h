@@ -8,6 +8,7 @@
 #include "KamiTwinSubsystem.generated.h"
 
 class AKamiTwinActor;
+class USceneComponent;
 namespace kami { struct Player; struct Twin; }
 
 /**
@@ -45,6 +46,16 @@ public:
 	/** Spawns an actor for a package, at a place and yaw (degrees), and opens it. */
 	UFUNCTION(BlueprintCallable, Category = "Kami")
 	AKamiTwinActor* SpawnTwin(const FString& File, FVector Location, float Yaw, FString& Error);
+	/** Plays an Archetype flow (`.arch`) live, as kami web's Flow tab does: its objects in a row at `Origin` (one that is
+	 *  open already stays where it is), linked as its scripts say, every script on the one clock, from t = 0. */
+	UFUNCTION(BlueprintCallable, Category = "Kami")
+	bool PlayFlow(const FString& File, FVector Origin, FString& Error);
+	/** The packages a flow needs that are not in the packages folder; empty when it can play. */
+	TArray<FString> FlowMissing(const FString& File) const;
+	/** A package's root layer in the packages folder (Project Settings > Plugins > Kami Twins). */
+	static FString PackageFile(const FString& Id);
+	/** The control worked by a component of a twin (its key, its knob), and the twin; empty if it has none. */
+	FString ControlOf(const USceneComponent* Part, FString& Id) const;
 	/** The world at a sequence's time (the "Kami Twin" track): twin `Id` at `Seconds` with its controls keyed
 	 *  (KeysJson, {control: [[t, v], ...]}); every twin keyed in the sequence together. While a sequence drives it,
 	 *  live mode waits. */

@@ -139,7 +139,7 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 			Floor->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
 			Floor->GetStaticMeshComponent()->SetStaticMesh(Plane);
 			Floor->SetActorScale3D(FVector(FMath::Max(Radius * 8.0, (Center.Z - Ground) * 6.0) / 100.0));
-			UMaterialInstanceDynamic* Grey = UMaterialInstanceDynamic::Create(KamiMaterials::Base(false), Floor);
+			UMaterialInstanceDynamic* Grey = UMaterialInstanceDynamic::Create(KamiMaterials::Base(KamiMaterials::Opaque), Floor);
 			Grey->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.35f, 0.35f, 0.35f));
 			Grey->SetScalarParameterValue(TEXT("Roughness"), 0.85f);
 			Floor->GetStaticMeshComponent()->SetMaterial(0, Grey);

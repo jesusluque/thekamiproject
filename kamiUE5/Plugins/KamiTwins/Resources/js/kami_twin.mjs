@@ -12,7 +12,8 @@ import { World } from "./kami/world.js";
 import { COMPAT_ACTIONS } from "./kami/session.js";
 import { compileExpr } from "./kami/expr.js";
 import { soundFrame } from "./flexo/twin_sound.mjs";
-import { flowScene } from "./kami/flowscene.js";
+import { flowPlan, flowScene } from "./kami/flowscene.js";
+import { mates } from "./kami/ports.js";
 import { EmuCore, palette, colourise } from "./flexo/twin_emu.mjs";
 
 /** A twin's physics as kami's world asks for it, answered by the engine's MuJoCo (kamiPhysics). `P` is the
@@ -117,6 +118,27 @@ function base64(b) {
 
 let world = newWorld();
 let selected = null;
+
+// ---- a flow played live: each action enters at its own time while the clock runs (kami web's Flow tab does the same)
+let flow = null;   // {objects, links, acts: [[t, pkg, action]], end (s), i, act, done}
+function runWorld(n) {
+  if (!flow || flow.done) { world.run(n); return; }
+  const fr = (t) => Math.round(t * world.fps), end = fr(flow.end);
+  for (let left = n; ;) {
+    let did = false;
+    for (; flow.i < flow.acts.length && fr(flow.acts[flow.i][0]) <= world.frame; flow.i++) {
+      const [, pkg, a] = flow.acts[flow.i];
+      world.get(pkg).schedule(`+0 ${a}`);
+      flow.act = `${pkg}: ${a}`; did = true;
+    }
+    if (did && world.frame === 0) world.reset(true);   // frame 0 under the actions at t = 0, as a script alone does
+    if (world.frame >= end) { flow.done = true; flow.i = flow.acts.length; }
+    if (left <= 0) return;
+    const next = flow.done ? Infinity : Math.min(end, flow.i < flow.acts.length ? fr(flow.acts[flow.i][0]) : end);
+    const k = Math.min(left, next - world.frame);
+    world.run(k); left -= k;
+  }
+}
 
 /** kami's readTwin block from what the engine read of the stage, and the few attribute reads its Session makes. */
 function twinOf(P) {
@@ -300,12 +322,13 @@ const METHODS = {
     selected = s.id;
     return frameOf(s);
   },
-  close_all() { world = newWorld(); selected = null; return {}; },
+  close_all() { world = newWorld(); selected = null; flow = null; return {}; },
   /** Takes one twin out of the world (kami's World.remove): its links go with it; the engine frees its physics
    *  and its place on the stage. The selection passes to the last twin left. */
   close_object(a) {
     const id = world.remove(String(a.object ?? selected)).id;
     const left = [...world.sessions.keys()];
+    if (flow && flow.objects.includes(id)) flow = null;
     if (selected === id) selected = left.length ? left[left.length - 1] : null;
     return { closed: id, objects: left, selected, t: world.t, frame: world.frame };
   },
@@ -313,7 +336,7 @@ const METHODS = {
   select_object(a) { selected = world.get(a.id).id; return { selected }; },
   /** One of the twin's MCP tools, by its manifest's name or a fixed one (advance, run_script, type_keys, get_state,
    *  reset, describe, list_controls, a compat action), as kami's session answers it. */
-  tool(a) { return session(a).call(String(a.name), a.arguments || {}); },
+  tool(a) { if (a.name === "reset") flow = null; return session(a).call(String(a.name), a.arguments || {}); },
   /** kami's `operate`: a control by id. */
   operate(a) {
     const s = session(a);
@@ -395,6 +418,7 @@ const METHODS = {
     const target = framesFor(Math.max(Number(a.t) || 0, 0), world.fps);
     const physics = [...world.sessions.values()].some((s) => s.tw.phys);
     let replayed = false;
+    flow = null;          // the sequence holds the clock
     if (!seq || seq.sig !== sig) {
       world.reset(false);
       for (const [id, ck] of Object.entries(keys)) {
@@ -428,8 +452,58 @@ const METHODS = {
   step(a) {
     const n = a.frames !== undefined ? Math.max(Math.round(Number(a.frames)), 0)
       : Math.max(Math.round(Number(a.seconds ?? 1 / world.fps) * world.fps), 0);
-    world.run(n);
+    runWorld(n);
     return { t: world.t, frame: world.frame };
+  },
+  /** A flow's nodes (as flow_scene takes them; their objects open) made ready to play: from t = 0, finishes and links
+   *  set. `step` then plays it. */
+  flow_start(a) {
+    const p = flowPlan(a.nodes || []), objects = (a.nodes || []).map((n) => n.pkg);
+    for (const id of objects) world.get(id);
+    flow = null;
+    world.reset();
+    for (const [id, name] of Object.entries(p.variants)) world.get(id).call("set_variant", { name });
+    for (const l of p.links) {
+      const [from, to] = l.split("->").map((x) => x.trim());
+      if (world.links.some((x) => `${x.dst.id}.${x.dport.name}` === to)) world.disconnect(to);
+      world.connect(from, to);
+    }
+    flow = { objects, links: p.links, acts: p.acts, end: p.end, i: 0, act: "", done: false };
+    runWorld(0);
+    return { objects, links: p.links, actions: p.acts.length, seconds: p.end };
+  },
+  flow_stop() { flow = null; return {}; },
+  /** What a panel shows of an object that does not change while it runs. */
+  card(a) {
+    const s = session(a), B = s.tw.B, V = B.variants;
+    return { object: s.id, title: s.manifest.title || "", physics: s.tw.physicsMode,
+      controls: B.controls.map((c) => ({ id: c.id, kind: c.kind, label: c.label || c.id, desc: c.desc || "", range: c.range })),
+      states: B.states.map((x) => ({ id: x.id, unit: x.unit || "", desc: x.desc || "" })),
+      examples: s.examples.map((e) => ({ title: e.title || e.name || e.desc || e.script || "", script: String(e.script || "") })),
+      variants: V ? V.variants.map((v) => ({ slug: v.slug, name: v.name || v.label || v.slug })) : [] };
+  },
+  /** What a panel shows of an object now, and the flow that plays. */
+  panel(a) {
+    const s = session(a), read = s.readoutBoth(), X = s.states();
+    return { object: s.id, t: world.t, variant: s.tw.variant, readout: read.en || read, controls: { ...s.tw.cv }, driven: [...world.driven(s)],
+      states: Object.fromEntries(s.tw.B.states.map((x) => [x.id, Number(X[x.id] ?? NaN)]).map(([k, v]) => [k, Number.isFinite(v) ? v : null])),
+      flow: flow ? { t: world.t, end: flow.end, act: flow.act, done: flow.done, objects: flow.objects } : null };
+  },
+  /** An object's sockets: each in-port with what feeds it, or the open objects' ports that fit it; each out-port with
+   *  whom it feeds. */
+  sockets(a) {
+    const s = session(a), name = (x, p) => `${x.id}.${p.name}`, out = [];
+    for (const p of Object.values(s.ports)) {
+      const one = { name: p.name, direction: p.direction, kind: p.kind, desc: p.desc || "" };
+      if (p.direction === "in") {
+        const l = world.links.find((x) => x.dst === s && x.dport.name === p.name);
+        one.from = l ? name(l.src, l.sport) : null;
+        one.options = l ? [] : [...world.sessions.values()].filter((d) => d !== s).flatMap((d) => Object.values(d.ports)
+          .filter((q) => q.direction === "out" && q.kind === p.kind && mates(q, p, null)[0]).map((q) => name(d, q)));
+      } else one.to = world.links.filter((x) => x.src === s && x.sport.name === p.name).map((x) => name(x.dst, x.dport));
+      out.push(one);
+    }
+    return { object: s.id, sockets: out };
   },
   twin_ports(a) { return world.portsInfo(a.object); },
   twin_connect(a) { return world.connect(String(a.from), String(a.to)); },
@@ -467,7 +541,7 @@ const METHODS = {
 
 /** What leaves the world as it is: the sequence's cache stays good. */
 const READS = new Set(["sequence", "frame", "framebuffer", "list_objects", "select_object", "manifest", "resource", "sound",
-  "twin_ports", "twin_links", "compat_actions", "flow_scene"]);
+  "twin_ports", "twin_links", "compat_actions", "flow_scene", "card", "panel", "sockets"]);
 
 globalThis.kamiTwin = (method, argumentsJson) => {
   const m = METHODS[method];

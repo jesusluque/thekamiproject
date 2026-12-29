@@ -5,6 +5,7 @@
 #include "KamiStage.h"
 #include "KamiTwinLog.h"
 #include "Engine/Texture2D.h"
+#include "TextureResource.h"
 #include "KamiTwinSubsystem.h"
 #include "Components/SceneComponent.h"
 #include "Components/PrimitiveComponent.h"
@@ -60,6 +61,13 @@ USceneComponent* AKamiTwinActor::ComponentOf(const FString& Path) const
 {
 	const int32* I = IndexOf.Find(Path);
 	return I ? PrimComponents[*I].Get() : nullptr;
+}
+
+FString AKamiTwinActor::PathOf(const USceneComponent* Component) const
+{
+	for (const TPair<FString, int32>& P : IndexOf)
+		if (PrimComponents[P.Value].Get() == Component) return P.Key;
+	return FString();
 }
 
 void AKamiTwinActor::ClearComponents()
@@ -129,19 +137,20 @@ void AKamiTwinActor::Build(const FKamiStageData& Stage)
 	MetersPerUnit = Stage.MetersPerUnit;
 	for (const FKamiMaterialData& M : Stage.Materials)
 	{
-		UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(KamiMaterials::Base(M.Opacity < 0.999f), this);
+		UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(KamiMaterials::Base(!M.OpacityTexture.IsEmpty() ? KamiMaterials::Masked : M.Opacity < 0.999f ? KamiMaterials::Translucent : KamiMaterials::Opaque), this);
 		Mid->SetVectorParameterValue(TEXT("BaseColor"), M.BaseColor);
 		Mid->SetVectorParameterValue(TEXT("Emissive"), M.Emissive * EmissiveScale);
 		Mid->SetScalarParameterValue(TEXT("Metallic"), M.Metallic);
 		Mid->SetScalarParameterValue(TEXT("Roughness"), M.Roughness);
 		Mid->SetScalarParameterValue(TEXT("Opacity"), M.Opacity);
 		if (UTexture2D* T = KamiMaterials::Texture(M.BaseColorTexture)) Mid->SetTextureParameterValue(TEXT("BaseColorTex"), T);
+		if (UTexture2D* T = KamiMaterials::Texture(M.OpacityTexture)) Mid->SetTextureParameterValue(TEXT("OpacityTex"), T);
 		if (UTexture2D* T = KamiMaterials::Texture(M.EmissiveTexture)) Mid->SetTextureParameterValue(TEXT("EmissiveTex"), T);
 		const int32 Index = Materials.Add(Mid);
 		MaterialOf.Add(M.Path, Index);
 		if (!M.PreviewShader.IsEmpty()) MaterialOf.Add(M.PreviewShader, Index);
 	}
-	UMaterialInterface* Plain = KamiMaterials::Base(false);
+	UMaterialInterface* Plain = KamiMaterials::Base(KamiMaterials::Opaque);
 	for (const FKamiPrimData& P : Stage.Prims)
 	{
 		USceneComponent* Parent = P.Parent == INDEX_NONE ? GetRootComponent() : PrimComponents[P.Parent].Get();
@@ -393,7 +402,7 @@ void AKamiTwinActor::ApplyFramebuffer(const FString& Json)
 	{
 		// A reflective STN LCD (no backlight): the picture as its colour, with a little of it emitted so that it
 		// reads in a dim room.
-		FramebufferMaterial = UMaterialInstanceDynamic::Create(KamiMaterials::Base(false), this);
+		FramebufferMaterial = UMaterialInstanceDynamic::Create(KamiMaterials::Base(KamiMaterials::Opaque), this);
 		FramebufferMaterial->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor::White);
 		FramebufferMaterial->SetVectorParameterValue(TEXT("Emissive"), FLinearColor(0.35f, 0.35f, 0.35f) * EmissiveScale);
 		FramebufferMaterial->SetScalarParameterValue(TEXT("Metallic"), 0.f);

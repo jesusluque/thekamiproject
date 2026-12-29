@@ -192,6 +192,15 @@ const app = {
     }
   },
 };
+/** n frames on, played in real time (or not, `still`); `act`: what the person sees as the action being done. */
+app.advance = async (n, act = null, still = false) => {
+  if (app.busy) return;
+  app.toNow();
+  app.busy = true; app.emit("busy");
+  const f0 = world.history.length;
+  try { world.run(n); if (act) app.act = act; if (!still) await play(Math.max(0, f0 - 1)); }
+  finally { app.busy = false; app.readouts(); app.render(); app.emit("busy"); app.emit("call"); }
+};
 const links = () => ({ links: world.links.map((l) => ({ ...world.describeLink(l), receiver: world.inView(l.dst, l.dport) })) });
 
 /** The frames a call added, in real time; the scene ends at the present. */
@@ -371,8 +380,8 @@ window.kami = {
   },
 
   /** Archetype flows: the same model the Flow tab edits (web/app/modules/flow.js); the page shows every change. */
-  flow: Object.fromEntries(["list", "open", "create", "summary", "addNode", "connect", "disconnect", "setParam", "setPos", "rename", "remove", "text", "save", "validate", "describe", "runTwin", "select", "checkScript", "compareTwin", "runFlow"]
-    .map((k) => [k, wrap(async (...a) => { if (UI && shell.center !== "flow" && k !== "runTwin" && k !== "compareTwin" && k !== "runFlow") shell.setCenter("flow"); return app.flow[k](...a); })])),
+  flow: Object.fromEntries(["list", "open", "create", "summary", "addNode", "connect", "disconnect", "setParam", "setPos", "rename", "remove", "text", "save", "validate", "describe", "runTwin", "select", "checkScript", "compareTwin", "runFlow", "startFlow", "stepFlow"]
+    .map((k) => [k, wrap(async (...a) => { if (UI && shell.center !== "flow" && k !== "runTwin" && k !== "compareTwin" && !/^(run|start|step)Flow$/.test(k)) shell.setCenter("flow"); return app.flow[k](...a); })])),
 
   /** One of the agents' flow tools (web/app/flowtools.js: kami-mcp's flow_*, the chat). */
   flowTool: wrap((name, args) => runFlowTool(app, name, args || {})),

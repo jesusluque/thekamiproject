@@ -1,0 +1,11 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[1,1],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+%% The pen's weight rests on the Salter scale's platform. The pointer swings and settles at 32 g; a tap on the pan
+%% makes it swing again.
+flowchart LR
+  n1["Montblanc 149<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "Montblanc 149", "inputs": 0, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/montblanc_149/montblanc_149.usda"}, "script": {"v": ""}, "output": {"v": "~/archetype-twins/kami/pen-scale/n1"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 5}}, "pos": [0, 0]}
+  n2["Salter scale<br/><small>twinfunction</small>"]
+  %%@node n2 {"plugin": "archetype.aofx.twinfunction", "name": "Salter scale", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/salter_kitchen_scale/salter_kitchen_scale.usda"}, "script": {"v": "# port pan_mech <- ~/archetype-twins/kami/pen-scale/n1 weight_mech\n3 press tap"}, "output": {"v": "~/archetype-twins/kami/pen-scale/n2"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 5}}, "pos": [240, 0]}
+  n1 -->|0| n2

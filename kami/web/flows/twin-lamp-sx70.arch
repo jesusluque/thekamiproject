@@ -1,0 +1,11 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[1,1],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+%% In a dim room the SX-70's electric eye asks for more than 5 s. The Kaiser Idell lamp is switched on, the exposure
+%% drops to about a tenth of a second, and the shutter takes the photo: the print comes out of the front.
+flowchart LR
+  n1["Kaiser Idell 6631<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "Kaiser Idell 6631", "inputs": 0, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/kaiser_idell_6631/kaiser_idell_6631.usda"}, "script": {"v": "2 press switch"}, "output": {"v": "~/archetype-twins/kami/lamp-sx70/n1"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 9}}, "pos": [0, 0]}
+  n2["Polaroid SX-70<br/><small>twinfunction</small>"]
+  %%@node n2 {"plugin": "archetype.aofx.twinfunction", "name": "Polaroid SX-70", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/polaroid_sx70/polaroid_sx70.usda"}, "script": {"v": "# port lamp_light_in_optical <- ~/archetype-twins/kami/lamp-sx70/n1 light_out_optical\n4 press shutter"}, "output": {"v": "~/archetype-twins/kami/lamp-sx70/n2"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 9}}, "pos": [240, 0]}
+  n1 -->|0| n2

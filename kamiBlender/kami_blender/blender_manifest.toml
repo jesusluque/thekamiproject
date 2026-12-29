@@ -1,0 +1,17 @@
+schema_version = "1.0.0"
+
+id = "kami_blender"
+version = "1.0.0"
+name = "kami"
+tagline = "Working digital twins and their flows, inside Blender"
+maintainer = "jesus luque"
+type = "add-on"
+website = "https://jesusluque.github.io/thekamiproject/"
+tags = ["Import-Export", "Animation", "Node"]
+blender_version_min = "5.2.0"
+license = ["SPDX:MIT"]
+copyright = ["2026 jesus luque"]
+
+[permissions]
+files = "Reads kami packages, reads and writes .arch flows"
+network = "Optional MCP server on this computer (127.0.0.1)"

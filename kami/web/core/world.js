@@ -12,6 +12,18 @@ import { Session } from "./session.js";
 
 /** A port field's value: the source state x scale + offset (port_api 1.2, SPEC 8.2), as flexo's twin_mcp.field_value. */
 const fieldValue = (S, d, missing = 0) => { const v = S[d.state]; return v === undefined ? missing : Number(v) * (d.scale ?? 1) + (d.offset ?? 0); };
+/** A carrier value: a constant, or {state[, map]}: the state's own value, or what the map gives for it (the exact key,
+ * its rounded integer, else the nearest within 0.5), as flexo's twin_mcp.out_payload. */
+const carrierValue = (v, S) => {
+  if (!v || typeof v !== "object" || !("state" in v)) return v;
+  const x = Number(S[v.state] ?? 0), m = v.map;
+  if (!m) return x;
+  for (const k of [String(+x.toPrecision(7)), String(Math.round(x))]) if (k in m) return m[k];
+  let best, bd = 0.5;
+  for (const [k, y] of Object.entries(m)) { const d = Math.abs(+k - x); if (d <= bd) { best = y; bd = d; } }
+  return best === undefined ? x : best;
+};
+
 export class World {
   constructor() { this.sessions = new Map(); this.links = []; this.t = 0; this.frame = 0; this.fps = 30; this.substeps = 20; this.history = []; }
 
@@ -99,6 +111,10 @@ export class World {
       pl.origin_active = pl.active;
       if (o.blocked.length) pl.blocked_by = o.blocked;
       pl.via = `${l.src.id}.${l.sport.name}`;
+      // the carrier a hop sends on is its own where it says so (a converter's output channel), the nearest hop last
+      const hops = [];
+      for (let h = l; h && h.src !== o.src; h = this.links.find((x) => x.dst === h.src && x.dport.name === h.sport.passthrough)) hops.unshift(h);
+      for (const h of hops) if (h.sport.carrier) pl.carrier = { ...pl.carrier, ...this.payload(h.src, h.sport).carrier };
     }
     if (!o.active) pl.active = false;
     return pl;
@@ -338,7 +354,7 @@ export class World {
 
   payload(src, port) {
     const S = src.tw.S;
-    const pl = { from: `${src.id}.${port.name}`, kind: port.kind, carrier: port.carrier || {},
+    const pl = { from: `${src.id}.${port.name}`, kind: port.kind, carrier: Object.fromEntries(Object.entries(port.carrier || {}).map(([k, v]) => [k, carrierValue(v, S)])),
       active: port.active ? Number(S[port.active]) > 0.5 : true,
       fields: Object.fromEntries(Object.entries(port.fields || {}).map(([f, d]) => [f, fieldValue(S, d, NaN)])) };
     if (port.layer_set) pl.layer_set = port.layer_set;

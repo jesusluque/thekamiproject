@@ -1,6 +1,8 @@
-// An Archetype flow of Twin Function nodes as a kami scene: the objects, the links between them, and every node's
-// timed script on one clock. Shared by bin/kami-arch-scene.mjs (scene files, run by kami web and Archetype alike) and
-// the Flow tab's "Run the whole flow" (web/app/modules/flow.js), so both play a flow the same way.
+// An Archetype flow of Twin Function nodes: the objects, the links between them, and every node's timed script.
+//   - flowPlan: each action at its own time on one clock, overlapping where the scripts do. The Flow tab's "Run flow"
+//     (web/app/modules/flow.js) and bin/kami-flows-run.mjs play this.
+//   - flowScene: the same as a scene file's lines, one after another (bin/kami-arch-scene.mjs; run by kami web and
+//     Archetype alike). An action there waits for the one before it to end, so overlapping scripts come out later.
 //   nodes: [{pkg, out, script, dur, finish}] (a node's flexo package, its output folder, its script, duration, finish)
 //   -> {links: ["a.out -> b.in"], script: ["wait 0.3334", "pkg: press k1", …], variants: {pkg: slug}}
 // The clock counts frames as both engines do (kami engine's frames_for: floor(seconds * fps)): an action runs
@@ -45,15 +47,21 @@ export function timed(script) {
   return out;
 }
 
-export function flowScene(nodes) {
+/** A node script's "# port <in> <- <upstream output> <out>" lines. */
+export const portLines = (script) => String(script || "").split("\n").map((l) => /^# port (\w+) <- (\S+) (\w+)$/.exec(l.trim()))
+  .filter(Boolean).map(([, to, out, from]) => ({ to, out, from }));
+
+/** {links: ["a.out -> b.in"], variants: {pkg: finish}, acts: [[t, pkg, action]] by time, end: seconds}. */
+export function flowPlan(nodes) {
   const byOut = Object.fromEntries(nodes.map((n) => [n.out, n.pkg]));
-  const links = [], acts = [];
-  for (const n of nodes) for (const raw of n.script.split("\n")) {
-    const m = /^# port (\w+) <- (\S+) (\w+)$/.exec(raw.trim());
-    if (m) links.push(`${byOut[m[2]]}.${m[3]} -> ${n.pkg}.${m[1]}`);
-  }
-  for (const n of nodes) for (const [t, a] of timed(n.script)) acts.push([t, n.pkg, a]);
-  acts.sort((a, b) => a[0] - b[0]);
+  const links = nodes.flatMap((n) => portLines(n.script).map((p) => `${byOut[p.out]}.${p.from} -> ${n.pkg}.${p.to}`));
+  const acts = nodes.flatMap((n) => timed(n.script).map(([t, a]) => [t, n.pkg, a])).sort((a, b) => a[0] - b[0]);
+  const variants = Object.fromEntries(nodes.filter((n) => n.finish).map((n) => [n.pkg, n.finish]));
+  return { links, variants, acts, end: Math.max(...nodes.map((n) => n.dur)) };
+}
+
+export function flowScene(nodes) {
+  const { links, variants, acts, end: last } = flowPlan(nodes);
   const script = [];
   let f = 0;
   for (const [at, pkg, a] of acts) {
@@ -63,8 +71,7 @@ export function flowScene(nodes) {
     const over = /\bover\s+([\d.]+)/.exec(a);
     f += ff(over ? +over[1] : a.startsWith("press") ? PRESS : typeLength(a));
   }
-  const end = Math.round(Math.max(...nodes.map((n) => n.dur)) * FPS);
+  const end = Math.round(last * FPS);
   if (end > f) script.push(waitFor(end - f));
-  const variants = Object.fromEntries(nodes.filter((n) => n.finish).map((n) => [n.pkg, n.finish]));
   return { links, script, variants };
 }

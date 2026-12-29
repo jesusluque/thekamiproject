@@ -12,6 +12,18 @@ import { Session } from "./session.js";
 
 /** A port field's value: the source state x scale + offset (port_api 1.2, SPEC 8.2), as flexo's twin_mcp.field_value. */
 const fieldValue = (S, d, missing = 0) => { const v = S[d.state]; return v === undefined ? missing : Number(v) * (d.scale ?? 1) + (d.offset ?? 0); };
+/** A carrier value: a constant, or {state[, map]}: the state's own value, or what the map gives for it (the exact key,
+ * its rounded integer, else the nearest within 0.5), as flexo's twin_mcp.out_payload. */
+const carrierValue = (v, S) => {
+  if (!v || typeof v !== "object" || !("state" in v)) return v;
+  const x = Number(S[v.state] ?? 0), m = v.map;
+  if (!m) return x;
+  for (const k of [String(+x.toPrecision(7)), String(Math.round(x))]) if (k in m) return m[k];
+  let best, bd = 0.5;
+  for (const [k, y] of Object.entries(m)) { const d = Math.abs(+k - x); if (d <= bd) { best = y; bd = d; } }
+  return best === undefined ? x : best;
+};
+
 export class World {
   constructor() { this.sessions = new Map(); this.links = []; this.t = 0; this.frame = 0; this.fps = 30; this.substeps = 20; this.history = []; }
 
@@ -27,7 +39,7 @@ export class World {
     tw.t = this.t;
     this.resetPhysics(s);
     this.stepAll([s], 0, 1 / (this.fps * this.substeps));   // its frame 0 = one step
-    this.finishFrame([s]);
+    this.finishFrame([s], true);
     tw.apply();
     this.paintScreens();
     return s;
@@ -66,7 +78,7 @@ export class World {
     }
     this.copyLinks();
     this.stepAll(all, 0, 1 / (this.fps * this.substeps));
-    this.finishFrame(all);
+    this.finishFrame(all, true);
   }
 
   /** The link whose source really sends the values: through utility twins' passthrough out-ports (SPEC 8.3), as
@@ -99,6 +111,10 @@ export class World {
       pl.origin_active = pl.active;
       if (o.blocked.length) pl.blocked_by = o.blocked;
       pl.via = `${l.src.id}.${l.sport.name}`;
+      // the carrier a hop sends on is its own where it says so (a converter's output channel), the nearest hop last
+      const hops = [];
+      for (let h = l; h && h.src !== o.src; h = this.links.find((x) => x.dst === h.src && x.dport.name === h.sport.passthrough)) hops.unshift(h);
+      for (const h of hops) if (h.sport.carrier) pl.carrier = { ...pl.carrier, ...this.payload(h.src, h.sport).carrier };
     }
     if (!o.active) pl.active = false;
     return pl;
@@ -132,7 +148,8 @@ export class World {
     }
   }
 
-  finishFrame(list) {
+  /** start: frame 0, where the driven parts begin in the pose the logic starts in (not at the joints' zero). */
+  finishFrame(list, start = false) {
     for (const s of list) {
       s.tw.t = this.t;
       s.tw.cv = s.controls(this.t);
@@ -141,6 +158,11 @@ export class World {
       if (ph) {          // joint effects: drive targets, refreshed once per frame; the pose comes from MuJoCo
         s.tw.jeff = {};
         for (const e of s.tw.B.effects) if (e.kind === "joint" && e.target) s.tw.jeff[e.target.split("/").pop()] = Number(s.tw.ev[e.name] ?? 0);
+        if (start) { ph.snap({ ...s.tw.jointTargets(s.tw.cv, null), ...s.tw.jeff }); Object.assign(s.channel, ph.feedback()); }
+        else {
+          if (ph.exact.length) ph.snap(s.tw.jeff, ph.exact);
+          if (ph.hand.length) ph.lead(s.tw.jointTargets(s.tw.cv, null));
+        }
         s.tw.JV = ph.jointValues();
       }
     }
@@ -332,7 +354,7 @@ export class World {
 
   payload(src, port) {
     const S = src.tw.S;
-    const pl = { from: `${src.id}.${port.name}`, kind: port.kind, carrier: port.carrier || {},
+    const pl = { from: `${src.id}.${port.name}`, kind: port.kind, carrier: Object.fromEntries(Object.entries(port.carrier || {}).map(([k, v]) => [k, carrierValue(v, S)])),
       active: port.active ? Number(S[port.active]) > 0.5 : true,
       fields: Object.fromEntries(Object.entries(port.fields || {}).map(([f, d]) => [f, fieldValue(S, d, NaN)])) };
     if (port.layer_set) pl.layer_set = port.layer_set;

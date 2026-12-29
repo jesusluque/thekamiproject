@@ -188,7 +188,7 @@ ol.log li.read { color: var(--link); } ol.log li.err { color: var(--err); }
 .node.bad rect { stroke: var(--err); } .node.twin rect { fill: #262217; }
 .node { cursor: move; }
 .pin { fill: #555e70; stroke: var(--panel); stroke-width: 1.5; cursor: crosshair; } .pin:hover { fill: var(--acc); } .pin.out { fill: #7f9cc7; }
-.edge { fill: none; stroke: #7f9cc7; stroke-width: 1.8; cursor: pointer; } .edge.on { stroke: var(--acc); stroke-width: 2.6; } .edge.temp { stroke: var(--acc); stroke-dasharray: 4 3; pointer-events: none; }
+.edge { fill: none; stroke: #7f9cc7; stroke-width: 1.8; cursor: pointer; } .edge.on { stroke: var(--acc); stroke-width: 2.6; } .edge.order { stroke-dasharray: 2 5; opacity: .55; } .plug { fill: none; stroke: #c7a15f; stroke-width: 1.8; } .edge.temp { stroke: var(--acc); stroke-dasharray: 4 3; pointer-events: none; }
 .fl-props { border-left: 1px solid var(--line); background: var(--panel); overflow: auto; padding: 10px 12px; }
 .fl-props h3 { margin: 0 0 4px; } .fl-props h3 input { width: 100%; font: 600 14px var(--sans); }
 .fl-props .f.col { grid-template-columns: 1fr; }

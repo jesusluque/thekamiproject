@@ -17,11 +17,27 @@ in kami web: the examples and the kami scenes were checked against kami's own re
 
 ## Install
 
-Copy `KamiTwins` into your project's `Plugins/` folder (or into the engine's `Plugins/Marketplace`), then open the
-project. Set the folder that holds the packages in **Project Settings > Plugins > kami twins > Packages Dir**, or with
+Download `KamiTwins-0.2.0-UE5.8-Win64.zip` or `KamiTwins-0.2.0-UE5.9-Win64.zip` from the repository's **Releases** (already built;
+to build it yourself, take this folder), and copy `KamiTwins` into your project's `Plugins/` folder (or into the engine's `Plugins/Marketplace`), then open the
+project. Choose the folder that holds the packages in the panel's **Library**, in **Project Settings > Plugins > kami twins > Packages Dir**, or with
 the `KAMI_PACKAGES` environment variable.
 
 ## In the editor
+
+![The Kami panel](../../../docs/img/unreal_objects.jpg)
+
+**Step by step: the [Unreal tutorial](../../../docs/UNREAL.md).**
+
+The **Kami** button of the toolbar (or **Tools > Kami > Kami panel**) opens the panel beside the Details:
+
+- **Objects**: the kamis of the level. For the one chosen: what it shows, in words; every key, switch and knob; its
+  finishes; its own examples; its sockets, each with what fits it; its states with their units. The clock: pause, speed,
+  steps, reset. *Frame*, *Animate* (a new Level Sequence with its Kami Twin track) and *Remove*.
+- **Library**: every object of the packages folder, with its picture and a search. A double click adds it to the level.
+- **Flows**: the example flows, and any `.arch` of yours, played live.
+- *Click works parts*: a click on a key or a switch in the viewport works it.
+
+Besides the panel:
 
 - **Tools > Kami > Add kami twin...** asks for a `<id>.usda` and places the twin in front of the camera.
 - A **Kami Twin Actor** can also be dragged in directly: set its *Package*, and the twin opens.
@@ -56,7 +72,8 @@ On top of these:
 - `load_scene` places a kami scene (its objects, positions, links and script);
 - `list_flows` and `load_flow` play an Archetype flow (`.arch`) as kami web's Flow tab does: its Twin Function nodes
   become objects in a row, linked by their `# port` lines, every script on one clock (kami web's `flowscene.js`). The
-  plugin ships kami web's twelve example flows;
+  plugin ships kami web's 28 example flows;
+- `editor_panel` works the Kami panel (only in the editor): add an object, choose one, play a flow live;
 - `live` switches the clock between live and stepped;
 - `twin_view` returns a PNG of the twins as they are now. It needs a renderer, so it does not work under `-nullrhi`.
   `object` frames one twin, `focus` frames only the meshes under some of its USD prims (a comma list; the rest still
@@ -78,11 +95,13 @@ UnrealEditor-Cmd <project> -run=KamiMaterials
 - **KamiExamples** runs each twin's `twin:examples`, as kami's `check_examples` does.
 - **KamiScene** plays kami scenes (`<name>.json`) and compares every state with kami web's own record (`<name>.kami.json`).
 - **KamiFlow** writes Archetype flows as kami scenes, as kami web's `bin/kami-arch-scene.mjs` does.
-- **KamiMaterials** rewrites the plugin's two surfaces (`Content/M_KamiTwin*.uasset`) with the running engine.
+- **KamiMaterials** makes the plugin's three surfaces (`Content/M_KamiTwin*.uasset`) with the running engine; one that
+  is there already is kept (delete it to make it again).
 
 ## What differs from kami web
 
-- **Physics is kinematic.** Bodies follow their joints and the twin's logic, but there is no MuJoCo; a twin's state
+- **Physics is kinematic.** Bodies follow their joints and the twin's logic, but there is no MuJoCo, and soft parts
+  (an umbrella's canopy, a chain) stay at rest; a twin's state
   says so in `physicsNote`.
 - **Only the emulated screen is drawn.** The Game Boy's LCD shows the ROM its emulated SoC runs. Pictures that arrive
   through a port (a console on a TV) are reported in the twin's state but not drawn.
@@ -93,7 +112,11 @@ UnrealEditor-Cmd <project> -run=KamiMaterials
 
 ## Results
 
-Checked on 16 December 2026 against kami web's own results (Win64):
+Version 0.2.0, 29 December 2026, with the released ZIPs in an empty project of UE 5.8 and of UE 5.9: the panel adds an
+object, works it, tells which control a part works, plays a flow live and shows a Sequencer track; 31/31 examples of four
+objects pass. The full checks below are version 0.1.0's and were not repeated.
+
+Version 0.1.0, checked on 16 December 2026 against kami web's own results (Win64):
 
 | check | UE 5.8 | UE 5.9 |
 |---|---|---|
@@ -114,7 +137,7 @@ in 15 minutes.
   - the USD reader (the engine's OpenUSD);
   - the QuickJS host and kami's door, `Resources/js/kami_twin.mjs`;
   - the actor, the world subsystem, the MCP server, the commandlets.
-- `Source/KamiTwinEditor`: the menu and the console.
+- `Source/KamiTwinEditor`: the panel (`KamiPanel.cpp`), the menu, the console and the Sequencer track.
 - `Source/ThirdParty/KamiQuickJS`: quickjs-ng 0.18.0 (MIT), prebuilt for Win64.
 - `Resources/js`: flexo's and kami's modules, unchanged (see `SOURCES.txt` for where each comes from).
 

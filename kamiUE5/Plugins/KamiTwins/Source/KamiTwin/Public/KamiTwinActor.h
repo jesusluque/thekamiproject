@@ -79,6 +79,8 @@ public:
 
 	/** A prim's component, by its USD path. */
 	USceneComponent* ComponentOf(const FString& Path) const;
+	/** The USD path of one of its components; empty if it is not one. */
+	FString PathOf(const USceneComponent* Component) const;
 
 	virtual void PostRegisterAllComponents() override;
 	virtual void Destroyed() override;

@@ -15,6 +15,7 @@ struct FKamiMaterialData
 	FLinearColor Emissive = FLinearColor::Black;
 	float Metallic = 0.f, Roughness = 0.5f, Opacity = 1.f;
 	FString BaseColorTexture;           ///< resolved file, or empty
+	FString OpacityTexture;             ///< the file whose alpha is its opacity (a printed label), or empty
 	FString EmissiveTexture;            ///< resolved file, or empty
 };
 

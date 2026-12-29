@@ -12,7 +12,7 @@ such rights, for example to sell a product or suggest a link with a brand, ask t
 
 ## Code: MIT
 
-The code of kami, including the web viewer, the Unreal plugin, the tools and the logic scripts inside the models
+The code of kami, including the web viewer, the Blender add-on, the Unreal plugin, the tools and the logic scripts inside the models
 (`twin:script:*`), is under the [MIT licence](https://opensource.org/license/mit), copyright (c) 2026 jesus luque.
 
 ## Models: CC BY 4.0
@@ -34,7 +34,7 @@ Some models carry material by others, which keeps its own terms:
   `README_EN.txt` lists its sources, so check it before you redistribute a model.
 - **Game Boy cartridges** (`gb_cart_*`): the ROMs and their art keep their authors' licences, in each package's `rom/`
   folder (Tobu Tobu Girl: MIT code and CC BY 4.0 art; dmg-acid2: MIT; Libbet and the Magic Floor and 2048-gb: zlib).
-- **Third-party software**: three.js, MuJoCo, quickjs-ng, nlohmann/json and gboy.ts, each under its own licence, and
+- **Third-party software**: three.js, MuJoCo, Node.js (inside the Blender add-on), quickjs-ng, nlohmann/json and gboy.ts, each under its own licence, and
   the Poly Haven HDRIs (CC0).
 
 Everything is provided as is, without warranty. The models are measured and simulated approximations: do not use them

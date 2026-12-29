@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[1,1],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+%% The mains feeds the TV and the console. The TV is set to its VIDEO input; the PlayStation boots, checks the disc
+%% and starts it at about 9 s (its screen state goes 1, 2, 3).
+flowchart LR
+  n1["Mains 120 V 60 Hz<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "Mains 120 V 60 Hz", "inputs": 0, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/util_mains_120v_60hz/util_mains_120v_60hz.usda"}, "script": {"v": ""}, "output": {"v": "~/archetype-twins/kami/ps1-trinitron/n1"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 14}}, "pos": [0, 0]}
+  n2["PlayStation<br/><small>twinfunction</small>"]
+  %%@node n2 {"plugin": "archetype.aofx.twinfunction", "name": "PlayStation", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/ps1_scph1001/ps1_scph1001.usda"}, "script": {"v": "# port power_in_nema1_15 <- ~/archetype-twins/kami/ps1-trinitron/n1 power_out_nema5_15\n1.5 set power 1"}, "output": {"v": "~/archetype-twins/kami/ps1-trinitron/n2"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 14}}, "pos": [240, 0]}
+  n3["Sony Trinitron<br/><small>twinfunction</small>"]
+  %%@node n3 {"plugin": "archetype.aofx.twinfunction", "name": "Sony Trinitron", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/sony_trinitron/sony_trinitron.usda"}, "script": {"v": "# port power_in_nema1_15 <- ~/archetype-twins/kami/ps1-trinitron/n1 power_out_nema5_15\n# port video_in_rca <- ~/archetype-twins/kami/ps1-trinitron/n2 av_out_rca\n0.3 press power\n1.0 press input_video"}, "output": {"v": "~/archetype-twins/kami/ps1-trinitron/n3"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 14}}, "pos": [480, 0]}
+  n1 -->|0| n2
+  n2 -->|0| n3

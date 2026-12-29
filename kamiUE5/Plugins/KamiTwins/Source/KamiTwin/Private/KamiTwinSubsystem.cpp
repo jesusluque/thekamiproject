@@ -5,9 +5,13 @@
 #include "KamiTwinActor.h"
 #include "KamiTwinLog.h"
 #include "KamiTwinModule.h"
+#include "KamiTwinSettings.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "KamiView.h"
 #include "AssetCompilingManager.h"
 #include "ShaderCompiler.h"
+#include "Components/SceneComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Camera/PlayerCameraManager.h"
@@ -55,7 +59,8 @@ bool UKamiTwinSubsystem::Call(const FString& Method, const FString& ArgumentsJso
 	const kami::Result<std::string> R = Player->call(Utf8(Method), Utf8(ArgumentsJson.IsEmpty() ? TEXT("{}") : ArgumentsJson));
 	Result = R ? Tstr(R.value) : Tstr(R.error);
 	// What moved the clock or a control shows at once.
-	if (R && Method != TEXT("frame") && Method != TEXT("list_objects") && Method != TEXT("manifest") && Method != TEXT("resource"))
+	static const TSet<FString> Reads = {TEXT("card"), TEXT("panel"), TEXT("sockets"), TEXT("twin_ports"), TEXT("twin_links")};
+	if (R && !Reads.Contains(Method) && Method != TEXT("frame") && Method != TEXT("list_objects") && Method != TEXT("manifest") && Method != TEXT("resource"))
 	{
 		RefreshAll();
 	}
@@ -144,6 +149,92 @@ AKamiTwinActor* UKamiTwinSubsystem::SpawnTwin(const FString& File, FVector Locat
 	Actor->SetActorLabel(Actor->TwinId);
 #endif
 	return Actor;
+}
+
+FString UKamiTwinSubsystem::PackageFile(const FString& Id)
+{
+	return GetDefault<UKamiTwinSettings>()->Packages() / Id / (Id + TEXT(".usda"));
+}
+
+TArray<FString> UKamiTwinSubsystem::FlowMissing(const FString& File) const
+{
+	TArray<FString> Missing;
+	FString Text;
+	if (!FFileHelper::LoadFileToString(Text, *File)) return Missing;
+	const kami::Result<std::string> Nodes = kami::flowNodes(Utf8(Text));
+	if (!Nodes) return Missing;
+	for (const nlohmann::json& N : nlohmann::json::parse(Nodes.value))
+	{
+		const FString Id = Tstr(N["pkg"].get<std::string>());
+		if (!FPaths::FileExists(PackageFile(Id))) Missing.AddUnique(Id);
+	}
+	return Missing;
+}
+
+bool UKamiTwinSubsystem::PlayFlow(const FString& File, FVector Origin, FString& Error)
+{
+	FString Text;
+	if (!FFileHelper::LoadFileToString(Text, *File))
+	{
+		Error = TEXT("cannot read ") + File;
+		return false;
+	}
+	const TArray<FString> Missing = FlowMissing(File);
+	if (Missing.Num())
+	{
+		Error = TEXT("not in the packages folder: ") + FString::Join(Missing, TEXT(", "));
+		return false;
+	}
+	if (!Player)
+	{
+		Player = MakeUnique<kami::Player>();
+		Player->scriptDir = Utf8(FKamiTwinModule::ScriptDir());
+	}
+	const kami::Result<std::string> Nodes = kami::flowNodes(Utf8(Text));
+	const kami::Result<std::string> Scene = Nodes
+		? kami::flowScene(*Player, Utf8(Text), Utf8(FPaths::GetCleanFilename(File)), Utf8(GetDefault<UKamiTwinSettings>()->Packages())) : Nodes;
+	if (!Scene)
+	{
+		Error = Tstr(Scene.error);
+		return false;
+	}
+	const nlohmann::json Placed = nlohmann::json::parse(Scene.value);
+	for (const nlohmann::json& O : Placed["objects"])
+	{
+		const FString Id = Tstr(O["package"].get<std::string>());
+		if (ActorOf(Id)) continue;
+		const nlohmann::json& P = O["position"];
+		if (!SpawnTwin(PackageFile(Id), Origin + FVector(P[0].get<double>() * 100.0, -P[1].get<double>() * 100.0, P[2].get<double>() * 100.0), 0.f, Error)) return false;
+	}
+	if (!Call(TEXT("flow_start"), Tstr("{\"nodes\":" + Nodes.value + "}"), Error)) return false;
+	Error.Reset();
+	Accum = 0.0;
+	bLive = true;
+	return true;
+}
+
+FString UKamiTwinSubsystem::ControlOf(const USceneComponent* Part, FString& Id) const
+{
+	const AKamiTwinActor* Actor = Part ? Cast<AKamiTwinActor>(Part->GetOwner()) : nullptr;
+	const kami::Twin* Twin = Actor ? TwinOf(Actor->TwinId) : nullptr;
+	if (!Twin) return FString();
+	Id = Actor->TwinId;
+	const std::string Path = Utf8(Actor->PathOf(Part)), Bodies = Twin->root + "/Bodies/";
+	if (Path.rfind(Bodies, 0) != 0) return FString();
+	const auto BodyOf = [&Bodies](const std::string& P) {
+		return P.rfind(Bodies, 0) == 0 ? P.substr(Bodies.size(), P.find('/', Bodies.size()) - Bodies.size()) : std::string();
+	};
+	const std::string Body = BodyOf(Path);
+	// The part itself, or what hangs from it, first; then whatever its body carries.
+	for (const kami::Control& C : Twin->controls)
+		if (!C.part.empty() && (Path == C.part || Path.rfind(C.part + "/", 0) == 0)) return Tstr(C.id);
+	for (const kami::Control& C : Twin->controls)
+	{
+		if (BodyOf(C.part) == Body) return Tstr(C.id);
+		for (const kami::Joint& J : Twin->joints)
+			if (!C.joint.empty() && C.joint.size() > J.name.size() && C.joint.substr(C.joint.rfind('/') + 1) == J.name && BodyOf(J.body1) == Body) return Tstr(C.id);
+	}
+	return FString();
 }
 
 void UKamiTwinSubsystem::Show(AKamiTwinActor* Actor, const FString& Id, const std::string& FrameJson)

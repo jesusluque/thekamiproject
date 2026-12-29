@@ -5,7 +5,7 @@
 // The same model is driven by automation (window.kami.flow, kami-mcp's flow_* tools, the chat).
 import { ArchDoc } from "/core/arch.js";
 import { parseActions } from "/core/script.js";
-import { flowScene, packageOf } from "/core/flowscene.js";
+import { flowPlan, packageOf, portLines } from "/core/flowscene.js";
 import { esc } from "../hud.js";
 
 const NW = 156, NH = 42;                         // a node's box
@@ -133,25 +133,40 @@ export default (app) => {
         .map((n) => ({ pkg: packageOf(n.params.twin.v), out: n.params.output?.v, script: String(n.params.script?.v || ""),
           dur: +(n.params.duration?.v ?? 6), finish: String(n.params.finish?.v || "") }));
     },
-    /** Run the whole flow in the scene, as bin/kami-arch-scene.mjs + kami-scene do: every twin node's object, linked as
-     *  the scripts' "# port" lines say, in its finish, every script on one clock. The scene is emptied first. */
-    async runFlow() {
+    /** Every twin node's object in an emptied scene, in its finish, linked as the scripts' "# port" lines say, at t = 0. */
+    async startFlow() {
       const nodes = F.twinNodes();
       if (!nodes.length) throw new Error("this flow has no twin nodes to run");
-      const sc = flowScene(nodes);
+      const p = flowPlan(nodes);
       app.shell?.setCenter("scene");
       for (const id of [...app.world.sessions.keys()]) app.close(id);
       if (app.live) app.setLive(false);              // the flow's own clock, not the wall's
       for (const n of nodes) await app.open(n.pkg, true);
-      for (const [pkg, name] of Object.entries(sc.variants)) await app.call(pkg, "set_variant", { name }, true);
-      for (const l of sc.links) { const [from, to] = l.split("->").map((x) => x.trim()); await app.call(from.split(".")[0], "twin_connect", { from, to }, true); }
-      for (const line of sc.script) {
-        const w = /^wait\s+([\d.]+)/.exec(line);
-        if (w) { await app.call(nodes[0].pkg, "advance", { seconds: +w[1] }); continue; }
-        const [, pkg, a] = /^([\w-]+):\s*([\s\S]+)$/.exec(line);
-        await app.call(pkg, "run_script", { script: /^[+\d]/.test(a) ? a : `+0 ${a}`, settle: 0 });
+      app.world.reset();
+      for (const [pkg, name] of Object.entries(p.variants)) await app.call(pkg, "set_variant", { name }, true);
+      for (const l of p.links) { const [from, to] = l.split("->").map((x) => x.trim()); await app.call(from.split(".")[0], "twin_connect", { from, to }, true); }
+      F.run = { ...p, i: 0 };
+      return { objects: nodes.map((n) => n.pkg), links: p.links, actions: p.acts.length, seconds: p.end };
+    },
+    /** The actions that are due now, then the world on to the next one (at most `max` frames): {t, done}. */
+    async stepFlow(max = 30, still = false) {
+      const r = F.run, w = app.world, fr = (t) => Math.round(t * w.fps), end = fr(r.end);
+      let act = null;
+      for (; r.i < r.acts.length && fr(r.acts[r.i][0]) <= w.frame; r.i++) {
+        const [, pkg, a] = r.acts[r.i];
+        w.get(pkg).schedule(`+0 ${a}`);
+        act = `${pkg}: ${a}`; app.note({ id: pkg, kind: "call", t: w.t, text: a });
       }
-      return { objects: nodes.map((n) => n.pkg), links: sc.links, steps: sc.script.length };
+      if (act && w.frame === 0) w.reset(true);       // frame 0 under the script's t = 0 controls, as a script alone does
+      const next = r.i < r.acts.length ? fr(r.acts[r.i][0]) : end;
+      await app.advance(Math.max(0, Math.min(next, end, w.frame + max) - w.frame), act, still);
+      return { t: w.t, done: w.frame >= end };
+    },
+    /** Run the whole flow in the scene: every script on one clock, each action at its own time. */
+    async runFlow() {
+      const s = await F.startFlow();
+      while (!(await F.stepFlow()).done);
+      return s;
     },
     /** The flexo package a twin node names ({id} or null): Twin Function by its `twin`, Rig Physics by its rig's file. */
     async twinOf(id) {
@@ -335,14 +350,24 @@ export default (app) => {
     const pinOut = lr ? [NW, NH / 2] : [NW / 2, NH];
     const at = (n, [px, py]) => [n.pos[0] - NW / 2 + px, n.pos[1] - NH / 2 + py];
     const known = F.plugins.length ? new Set(F.plugins.map((p) => p.id)) : null;    // the types this Archetype build loads
+    // the ports the scripts link: a wire between two nodes gives the order they run in, a "# port" line what is plugged in
+    const out = new Map(nodes.filter((n) => n.params.output?.v).map((n) => [n.params.output.v, n]));
+    const plugs = nodes.flatMap((b) => portLines(b.params.script?.v).filter((p) => out.has(p.out)).map((p) => ({ a: out.get(p.out), b, p })));
+    const wires = d.edgesOf(F.level), wired = (a, b) => wires.some((e) => e.from === a.id && e.to === b.id);
     let h = "";
-    for (const e of d.edgesOf(F.level)) {
+    for (const { a, b, p } of plugs) {
+      if (wired(a, b)) continue;
+      const [x1, y1] = [a.pos[0], a.pos[1] + (lr ? NH / 2 : 0)], [x2, y2] = [b.pos[0], b.pos[1] + (lr ? NH / 2 : 0)], k = 24 + 0.16 * Math.hypot(x2 - x1, y2 - y1);
+      h += `<path class="plug" d="${lr ? `M${x1},${y1} C${x1},${y1 + k} ${x2},${y2 + k} ${x2},${y2}` : `M${x1 + NW / 2},${y1} C${x1 + NW / 2 + k},${y1} ${x2 + NW / 2 + k},${y2} ${x2 + NW / 2},${y2}`}"><title>${esc(`${a.name} ${p.from} → ${b.name} ${p.to}`)}</title></path>`;
+    }
+    for (const e of wires) {
       const a = by.get(e.from), b = by.get(e.to); if (!a || !b) continue;
       const [x1, y1] = at(a, pinOut), [x2, y2] = at(b, pinIn(b, e.input));
       const on = F.selEdge && F.selEdge.to === e.to && F.selEdge.input === e.input;
       const c = lr ? Math.max(40, Math.abs(x2 - x1) / 2) : Math.max(40, Math.abs(y2 - y1) / 2);
       const dpath = lr ? `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}` : `M${x1},${y1} C${x1},${y1 + c} ${x2},${y2 - c} ${x2},${y2}`;
-      h += `<path class="edge${on ? " on" : ""}" data-edge="${e.to}:${e.input}" d="${dpath}"/>`;
+      const via = plugs.filter((q) => q.a === a && q.b === b), order = plugs.length && !via.length;
+      h += `<path class="edge${on ? " on" : ""}${order ? " order" : ""}" data-edge="${e.to}:${e.input}" d="${dpath}"><title>${esc(via.map((q) => `${a.name} ${q.p.from} → ${b.name} ${q.p.to}`).join("\n") || `${a.name} runs before ${b.name}`)}</title></path>`;
     }
     for (const n of nodes) {
       const tv = String(n.params.twin?.v || ""), pm = /\/package\/([^/]+)\/\1\.usd[acz]?$/.exec(tv);

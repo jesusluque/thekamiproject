@@ -1,0 +1,11 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[1,1],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+%% The Walkman's headphone jack feeds the Porta Pro: silent until PLAY, louder when both volume sliders go up, silent
+%% again at STOP.
+flowchart LR
+  n1["Walkman TPS-L2<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "Walkman TPS-L2", "inputs": 0, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/walkman_tpsl2/walkman_tpsl2.usda"}, "script": {"v": "0.5 press play\n3 set vol_l 0.8 over 1\n4 set vol_r 0.8 over 0.5\n7 set stop_eject 0.5 over 0.2\n+0.3 set stop_eject 0 over 0.2"}, "output": {"v": "~/archetype-twins/kami/walkman-koss/n1"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 10}}, "pos": [0, 0]}
+  n2["Koss Porta Pro<br/><small>twinfunction</small>"]
+  %%@node n2 {"plugin": "archetype.aofx.twinfunction", "name": "Koss Porta Pro", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/koss_portapro/koss_portapro.usda"}, "script": {"v": "# port phones_in_trs35 <- ~/archetype-twins/kami/walkman-koss/n1 phones_out_trs35"}, "output": {"v": "~/archetype-twins/kami/walkman-koss/n2"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 10}}, "pos": [240, 0]}
+  n1 -->|0| n2

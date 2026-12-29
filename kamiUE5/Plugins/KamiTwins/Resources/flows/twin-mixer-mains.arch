@@ -1,0 +1,11 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[1,1],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+%% The mains feeds the mixer: stir, a faster speed, a heavy dough that raises its power. At 8 s the socket goes off
+%% and the beater stops; at 10 s it is back and the mixer carries on at its lever's speed.
+flowchart LR
+  n1["Mains 120 V 60 Hz<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "Mains 120 V 60 Hz", "inputs": 0, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/util_mains_120v_60hz/util_mains_120v_60hz.usda"}, "script": {"v": "8 set switch 0\n10 set switch 1"}, "output": {"v": "~/archetype-twins/kami/mixer-mains/n1"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 13}}, "pos": [0, 0]}
+  n2["KitchenAid Artisan<br/><small>twinfunction</small>"]
+  %%@node n2 {"plugin": "archetype.aofx.twinfunction", "name": "KitchenAid Artisan", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/kitchenaid_artisan/kitchenaid_artisan.usda"}, "script": {"v": "# port power_in_nema5_15 <- ~/archetype-twins/kami/mixer-mains/n1 power_out_nema5_15\n1 set speed 0.348 over 0.3\n3 set speed 0.6 over 0.5\n4 set load 0.7 over 1"}, "output": {"v": "~/archetype-twins/kami/mixer-mains/n2"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 13}}, "pos": [240, 0]}
+  n1 -->|0| n2

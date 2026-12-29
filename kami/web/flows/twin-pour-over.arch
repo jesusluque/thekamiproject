@@ -1,0 +1,11 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[1,1],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+%% The hob boils the Alessi kettle and is switched off; two tilts pour the water into the dripper, a short one for the
+%% bloom and a longer one, and the coffee runs through the bed.
+flowchart LR
+  n1["Alessi 9093 kettle<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "Alessi 9093 kettle", "inputs": 0, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/alessi_9093/alessi_9093.usda"}, "script": {"v": "0 set hob 1\n8.5 set hob 0\n9 set tilt 0.45 over 0.5\n9.6 set tilt 0 over 0.3\n12 set tilt 0.45 over 0.5\n13.5 set tilt 0 over 0.3"}, "output": {"v": "~/archetype-twins/kami/pour-over/n1"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 22}}, "pos": [0, 0]}
+  n2["Hario V60<br/><small>twinfunction</small>"]
+  %%@node n2 {"plugin": "archetype.aofx.twinfunction", "name": "Hario V60", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/hario_v60_02/hario_v60_02.usda"}, "script": {"v": "# port water_fluid_in <- ~/archetype-twins/kami/pour-over/n1 water_fluid"}, "output": {"v": "~/archetype-twins/kami/pour-over/n2"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 22}}, "pos": [240, 0]}
+  n1 -->|0| n2

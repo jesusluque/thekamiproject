@@ -119,7 +119,7 @@ Result<std::string> sceneLine(Player& player, const std::string& firstId, const 
 
 namespace kami
 {
-Result<std::string> flowScene(Player& player, const std::string& archText, const std::string& archFileName, const std::string& packagesDir)
+Result<std::string> flowNodes(const std::string& archText)
 {
 	using R = Result<std::string>;
 	using nlohmann::json;
@@ -153,6 +153,16 @@ Result<std::string> flowScene(Player& player, const std::string& archText, const
 		nodes.push_back(n);
 	}
 	if (nodes.empty()) return R::Fail("flow: no Twin Function node (a node whose params name a twin)");
+	return R::Ok(nodes.dump());
+}
+
+Result<std::string> flowScene(Player& player, const std::string& archText, const std::string& archFileName, const std::string& packagesDir)
+{
+	using R = Result<std::string>;
+	using nlohmann::json;
+	const R read = flowNodes(archText);
+	if (!read) return read;
+	const json nodes = json::parse(read.value);
 	if (!player.host)
 	{
 		auto made = Host::create(player.scriptDir);

@@ -13,12 +13,16 @@ operated both by people (in a web viewer) and by AI agents (every object is an M
 - Licence and trademarks: [docs/LICENSES.md](docs/LICENSES.md)
 - Share one object: `https://kami.lucab.co.uk/o/<id>` opens it on its own; the viewer's **Share** button copies that link
   or downloads its package as a ZIP with the licence inside
+- **Tutorials**: [Blender](docs/BLENDER.md) · [Unreal Engine](docs/UNREAL.md) · [Kami Flow](docs/FLOWS.md)
+- **Downloads** ([Releases](https://github.com/jesusluque/thekamiproject/releases)): the Blender add-on for Windows, Mac and
+  Linux, and the Unreal plugin for Windows
 - Runnable example scenes: [examples/scenes](examples/scenes) (`node kami/bin/kami-scene.mjs <scene>.json`)
 
 | Folder | What it is |
 |---|---|
 | `kami/` | Web viewer: three.js reads the USD as is and runs the twin's logic live with MuJoCo physics (WASM); driven by MCP tools and a chat |
-| `kamiUE5/` | The Unreal Engine 5 side |
+| `kamiBlender/` | The Blender add-on: objects and flows inside Blender, animated on its timeline ([README](kamiBlender/README.md)) |
+| `kamiUE5/` | The Unreal Engine 5 plugin, with its panel, flows and Sequencer track ([README](kamiUE5/Plugins/KamiTwins/README.md)) |
 | `deploy/kami/`, `deploy/kamiusd/` | Cloudflare Workers for kami.lucab.co.uk and kamiusd.lucab.co.uk |
 | `docs/` | Project site (GitHub Pages), specification and catalogue |
 | `examples/scenes/` | Portable scenes (objects, links and script) with their `.kami.json` result |

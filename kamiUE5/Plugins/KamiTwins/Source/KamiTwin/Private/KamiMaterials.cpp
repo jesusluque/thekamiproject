@@ -26,13 +26,15 @@
 namespace
 {
 	TMap<FString, TWeakObjectPtr<UTexture2D>> GTextures;
-	TWeakObjectPtr<UMaterialInterface> GBase[2];
+	TWeakObjectPtr<UMaterialInterface> GBase[3];
+	const TCHAR* const Names[3] = {TEXT("M_KamiTwin"), TEXT("M_KamiTwin_Translucent"), TEXT("M_KamiTwin_Masked")};
 
 #if WITH_EDITOR
-	UMaterial* Make(bool bTranslucent, UObject* Outer, FName Name, EObjectFlags Flags)
+	UMaterial* Make(KamiMaterials::EKind Kind, UObject* Outer, FName Name, EObjectFlags Flags)
 	{
 		UMaterial* M = NewObject<UMaterial>(Outer, Name, Flags);
-		M->BlendMode = bTranslucent ? BLEND_Translucent : BLEND_Opaque;
+		M->BlendMode = Kind == KamiMaterials::Translucent ? BLEND_Translucent : Kind == KamiMaterials::Masked ? BLEND_Masked : BLEND_Opaque;
+		M->DitherOpacityMask = Kind == KamiMaterials::Masked;   // the soft edge of a printed letter
 		M->TwoSided = true;
 		UTexture* White = LoadObject<UTexture>(nullptr, TEXT("/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"));
 		auto Vector = [&](const TCHAR* Param, FLinearColor Default, int32 Y) {
@@ -65,7 +67,11 @@ namespace
 		UMaterialEditingLibrary::ConnectMaterialProperty(Scalar(TEXT("Roughness"), 0.5f, 500), TEXT(""), MP_Roughness);
 		UMaterialExpression* Emissive = Mul(Vector(TEXT("Emissive"), FLinearColor::Black, 600), TEXT(""), Tex(TEXT("EmissiveTex"), 800), TEXT("RGB"), 600);
 		UMaterialEditingLibrary::ConnectMaterialProperty(Emissive, TEXT(""), MP_EmissiveColor);
-		if (bTranslucent)
+		if (Kind == KamiMaterials::Masked)
+		{
+			UMaterialEditingLibrary::ConnectMaterialProperty(Mul(Tex(TEXT("OpacityTex"), 1200), TEXT("A"), Scalar(TEXT("Opacity"), 1.f, 1000), TEXT(""), 1000), TEXT(""), MP_OpacityMask);
+		}
+		if (Kind == KamiMaterials::Translucent)
 		{
 			UMaterialEditingLibrary::ConnectMaterialProperty(Scalar(TEXT("Opacity"), 1.f, 1000), TEXT(""), MP_Opacity);
 		}
@@ -75,15 +81,15 @@ namespace
 #endif
 }
 
-UMaterialInterface* KamiMaterials::Base(bool bTranslucent)
+UMaterialInterface* KamiMaterials::Base(EKind Kind)
 {
-	TWeakObjectPtr<UMaterialInterface>& Slot = GBase[bTranslucent ? 1 : 0];
+	TWeakObjectPtr<UMaterialInterface>& Slot = GBase[Kind];
 	if (Slot.IsValid()) return Slot.Get();
-	UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, bTranslucent ? TEXT("/KamiTwins/M_KamiTwin_Translucent.M_KamiTwin_Translucent") : TEXT("/KamiTwins/M_KamiTwin.M_KamiTwin"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/KamiTwins/%s.%s"), Names[Kind], Names[Kind]), nullptr, LOAD_NoWarn | LOAD_Quiet);
 #if WITH_EDITOR
 	if (!M && GIsEditor)
 	{
-		M = Make(bTranslucent, GetTransientPackage(), bTranslucent ? TEXT("M_KamiTwin_Translucent_Transient") : TEXT("M_KamiTwin_Transient"), RF_Transient | RF_Public);
+		M = Make(Kind, GetTransientPackage(), FName(*(FString(Names[Kind]) + TEXT("_Transient"))), RF_Transient | RF_Public);
 	}
 #endif
 	if (!M) M = UMaterial::GetDefaultMaterial(MD_Surface);
@@ -95,12 +101,17 @@ UMaterialInterface* KamiMaterials::Base(bool bTranslucent)
 #if WITH_EDITOR
 bool KamiMaterials::SaveAssets(FString& Report)
 {
-	for (const bool bTranslucent : {false, true})
+	for (const EKind Kind : {Opaque, Translucent, Masked})
 	{
-		const FString Name = bTranslucent ? TEXT("M_KamiTwin_Translucent") : TEXT("M_KamiTwin");
+		const FString Name = Names[Kind];
 		const FString PackagePath = TEXT("/KamiTwins/") + Name;
+		if (FPackageName::DoesPackageExist(PackagePath))   // a package in use cannot be written over: delete the file to make it again
+		{
+			Report += Name + TEXT(" is there already\n");
+			continue;
+		}
 		UPackage* Package = CreatePackage(*PackagePath);
-		UMaterial* M = Make(bTranslucent, Package, FName(*Name), RF_Public | RF_Standalone);
+		UMaterial* M = Make(Kind, Package, FName(*Name), RF_Public | RF_Standalone);
 		FAssetRegistryModule::AssetCreated(M);
 		Package->MarkPackageDirty();
 		const FString File = FPackageName::LongPackageNameToFilename(PackagePath, FPackageName::GetAssetPackageExtension());

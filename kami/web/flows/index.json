@@ -1,5 +1,5 @@
 {
- "note": "Example flows offered to every visitor (copies of Archetype's examples/; kami web opens them read-only when no Archetype checkout is at hand).",
+ "note": "Example flows offered to every visitor, opened read-only when no Archetype checkout is at hand: twelve from Archetype's examples/ (four of them changed here) and kami's own. bin/kami-flows-run.mjs plays them all and checks each flow's \"expect\".",
  "flows": [
   {
    "file": "twin-calculator.arch",
@@ -7,22 +7,36 @@
    "description": "One calculator, one script: it types a sum and shows the result.",
    "twins": [
     "braun_et66"
+   ],
+   "expect": [
+    "0.4 braun_et66.on = 0",
+    "end braun_et66.X = 15"
    ]
   },
   {
    "file": "twin-hp12c-batch.arch",
    "title": "HP-12C: RPN arithmetic",
-   "description": "Switch on, then 12 ENTER 3 + 2 \u00d7, in reverse Polish notation.",
+   "description": "Switch on, then 12 ENTER 3 + 2 ×, in reverse Polish notation.",
    "twins": [
     "hp12c"
+   ],
+   "expect": [
+    "end hp12c.X = 30"
    ]
   },
   {
    "file": "twin-gameboy-batch.arch",
-   "title": "Game Boy: play",
-   "description": "Switch on, press Start, walk right, jump, raise the contrast.",
+   "title": "Game Boy: play 2048",
+   "description": "The 2048 Game Pak goes in, the power goes on, and the D-pad moves the tiles.",
    "twins": [
-    "gameboy_dmg01"
+    "gameboy_dmg01",
+    "gb_cart_2048"
+   ],
+   "expect": [
+    "0.4 gameboy_dmg01.on = 0",
+    "1 gb_cart_2048.seated = 1",
+    "end gameboy_dmg01.emu_run = 1",
+    "end gameboy_dmg01.cart_in = 1"
    ]
   },
   {
@@ -31,6 +45,12 @@
    "description": "Play, raise the volume, fast-forward, then stop and eject.",
    "twins": [
     "walkman_tpsl2"
+   ],
+   "expect": [
+    "0.4 walkman_tpsl2.playing = 0",
+    "2.5 walkman_tpsl2.playing = 1",
+    "4.5 walkman_tpsl2.out_L_mW > 9",
+    "end walkman_tpsl2.playing = 0"
    ]
   },
   {
@@ -39,16 +59,26 @@
    "description": "The chair in Vitra's cherry and cognac finish.",
    "twins": [
     "eames_lounge_670"
-   ]
+   ],
+   "expect": []
   },
   {
    "file": "twin-atari-jvc-chain.arch",
    "title": "Atari 2600 on a JVC TV",
-   "description": "Console, RF adapter and TV linked: the game reaches the screen.",
+   "description": "Console, RF adapter and TV linked: the signal comes and goes with the channel switch and the plug.",
    "twins": [
     "atari_2600",
     "jvc_c1455",
     "util_rca_to_f"
+   ],
+   "expect": [
+    "1 jvc_c1455.rf_in_f silent",
+    "5.5 jvc_c1455.rf_in_f receives",
+    "6.8 jvc_c1455.rf_in_f silent",
+    "7.8 jvc_c1455.rf_in_f receives",
+    "8.6 jvc_c1455.rf_in_f silent",
+    "end jvc_c1455.rf_in_f receives",
+    "end jvc_c1455.channel = 3"
    ]
   },
   {
@@ -61,6 +91,15 @@
     "util_mains_120v_60hz",
     "util_psu_nes",
     "util_tv_game_switch"
+   ],
+   "expect": [
+    "5.5 jvc_c1455.rf_in_f silent",
+    "7.5 jvc_c1455.rf_in_f receives",
+    "8.8 jvc_c1455.rf_in_f silent",
+    "10.5 jvc_c1455.rf_in_f receives",
+    "end nes_001.on = 0",
+    "end jvc_c1455.rf_in_f silent",
+    "end jvc_c1455.channel = 3"
    ]
   },
   {
@@ -71,6 +110,12 @@
     "jvc_c1455",
     "util_pal_i_to_ntsc_m",
     "zx_spectrum"
+   ],
+   "expect": [
+    "0.4 util_pal_i_to_ntsc_m.rf_in_rca silent",
+    "6.8 jvc_c1455.rf_in_f receives",
+    "end jvc_c1455.rf_in_f silent",
+    "end jvc_c1455.channel = 3"
    ]
   },
   {
@@ -81,6 +126,10 @@
     "tivoli_model_one",
     "util_trs635_to_trs35",
     "yamaha_dx7"
+   ],
+   "expect": [
+    "1.5 tivoli_model_one.spl_db > 70",
+    "end tivoli_model_one.spl_db < 1"
    ]
   },
   {
@@ -92,6 +141,11 @@
     "technics_sl1200mk2",
     "tivoli_model_one",
     "util_riaa_preamp"
+   ],
+   "expect": [
+    "1 tivoli_model_one.spl_db < 1",
+    "end technics_sl1200mk2.quartz_lock = 1",
+    "end tivoli_model_one.spl_db > 70"
    ]
   },
   {
@@ -102,6 +156,13 @@
     "gpo746",
     "util_pots_exchange",
     "we500_phone"
+   ],
+   "expect": [
+    "1.5 gpo746.ring_V = 0",
+    "8.5 util_pots_exchange.routed_number = 746",
+    "8.5 util_pots_exchange.ringing = 1",
+    "end util_pots_exchange.ringing = 0",
+    "end gpo746.ring_V = 0"
    ]
   },
   {
@@ -112,6 +173,274 @@
     "mac128k",
     "mx_master3",
     "util_usb_hid_to_mac_mouse"
+   ],
+   "expect": [
+    "end mac128k.mouse_in_de9 receives",
+    "end mac128k.cursor_x > 400"
+   ]
+  },
+  {
+   "file": "twin-gameboy-tobu.arch",
+   "title": "Game Boy: a cartridge, batteries and headphones",
+   "description": "Four AA cells, the Tobu Tobu Girl Game Pak and a Koss Porta Pro on a Game Boy.",
+   "twins": [
+    "gameboy_dmg01",
+    "gb_cart_tobu_tobu_girl",
+    "koss_portapro",
+    "util_battery_lr6"
+   ],
+   "expect": [
+    "0.9 gameboy_dmg01.on = 0",
+    "1.5 gb_cart_tobu_tobu_girl.seated = 1",
+    "5.5 koss_portapro.spl_dB > 90",
+    "end gameboy_dmg01.emu_run = 1"
+   ]
+  },
+  {
+   "file": "twin-ps1-trinitron.arch",
+   "title": "PlayStation on a Trinitron",
+   "description": "A console and a TV on the same mains, joined by the A/V cable.",
+   "twins": [
+    "ps1_scph1001",
+    "sony_trinitron",
+    "util_mains_120v_60hz"
+   ],
+   "expect": [
+    "1.2 sony_trinitron.video_in_rca silent",
+    "5 sony_trinitron.input_select = 1",
+    "5 sony_trinitron.video_in_rca receives",
+    "end ps1_scph1001.screen = 3",
+    "end ps1_scph1001.disc_rpm > 100",
+    "end sony_trinitron.screen_luminance > 60"
+   ]
+  },
+  {
+   "file": "twin-c64-basic.arch",
+   "title": "Commodore 64: a sum in BASIC",
+   "description": "PRINT2+3 typed on a C64, linked to a TV tuned to its channel.",
+   "twins": [
+    "commodore_c64",
+    "jvc_c1455",
+    "util_rca_to_f"
+   ],
+   "expect": [
+    "0.9 jvc_c1455.rf_in_f silent",
+    "3.9 commodore_c64.ready = 1",
+    "3.9 jvc_c1455.rf_in_f receives",
+    "end commodore_c64.last_num = 5",
+    "end jvc_c1455.channel = 3"
+   ]
+  },
+  {
+   "file": "twin-espresso-lever.arch",
+   "title": "Espresso: grind, pull, weigh",
+   "description": "A hand mill, a lever machine and a scale: 45 g in the cup.",
+   "twins": [
+    "la_pavoni",
+    "salter_kitchen_scale",
+    "zassenhaus_brasilia"
+   ],
+   "expect": [
+    "11.5 zassenhaus_brasilia.grounds_g > 12",
+    "11.5 salter_kitchen_scale.reading_g < 1",
+    "end la_pavoni.shot_g > 40",
+    "end la_pavoni.shot_g < 50",
+    "end salter_kitchen_scale.reading_g > 40"
+   ]
+  },
+  {
+   "file": "twin-pour-over.arch",
+   "title": "Pour-over coffee",
+   "description": "A kettle boils and is poured into a Hario V60.",
+   "twins": [
+    "alessi_9093",
+    "hario_v60_02"
+   ],
+   "expect": [
+    "8.5 alessi_9093.water_C > 95",
+    "end hario_v60_02.coffee_ml > 150",
+    "end hario_v60_02.poured_ml < 400",
+    "end hario_v60_02.ey_pct > 15"
+   ]
+  },
+  {
+   "file": "twin-walkman-koss.arch",
+   "title": "Walkman and headphones",
+   "description": "A tape played into a pair of Koss Porta Pro, louder, then stopped.",
+   "twins": [
+    "koss_portapro",
+    "walkman_tpsl2"
+   ],
+   "expect": [
+    "0.4 koss_portapro.phones_in_trs35 silent",
+    "2.5 koss_portapro.spl_dB > 100",
+    "2.5 koss_portapro.spl_dB < 105",
+    "6 koss_portapro.spl_dB > 107",
+    "end koss_portapro.phones_in_trs35 silent"
+   ]
+  },
+  {
+   "file": "twin-ipod-tivoli-mic.arch",
+   "title": "iPod, radio, microphone",
+   "description": "A song from an iPod through a Tivoli radio, picked up by a Shure 55SH.",
+   "twins": [
+    "ipod_classic1",
+    "shure_55sh",
+    "tivoli_model_one"
+   ],
+   "expect": [
+    "0.4 tivoli_model_one.spl_db < 1",
+    "5 tivoli_model_one.spl_db > 70",
+    "5 shure_55sh.output_mV > 0.1",
+    "end tivoli_model_one.spl_db < 1",
+    "end shure_55sh.output_mV < 0.05"
+   ]
+  },
+  {
+   "file": "twin-tr808-metronome.arch",
+   "title": "TR-808: a beat and a metronome",
+   "description": "A bass-drum pattern through a radio, with a metronome that follows its tempo.",
+   "twins": [
+    "roland_tr808",
+    "tivoli_model_one",
+    "util_trs635_to_trs35",
+    "wittner_taktell"
+   ],
+   "expect": [
+    "7.5 roland_tr808.running = 1",
+    "7.5 tivoli_model_one.spl_db > 70",
+    "7.5 wittner_taktell.bpm > 117",
+    "7.5 wittner_taktell.bpm < 123",
+    "13 wittner_taktell.bpm > 155",
+    "end tivoli_model_one.spl_db < 1"
+   ]
+  },
+  {
+   "file": "twin-torch-runs-flat.arch",
+   "title": "A torch until its cells run flat",
+   "description": "Two D cells light a Maglite; their drain is sped up until it goes out.",
+   "twins": [
+    "maglite_2d",
+    "util_battery_lr20"
+   ],
+   "expect": [
+    "3.5 maglite_2d.lamp_on = 1",
+    "3.5 maglite_2d.lumens > 20",
+    "end util_battery_lr20.flat = 1",
+    "end maglite_2d.lamp_on = 0"
+   ]
+  },
+  {
+   "file": "twin-mixer-mains.arch",
+   "title": "A mixer loses the mains",
+   "description": "A KitchenAid kneads, the socket is switched off, then on again.",
+   "twins": [
+    "kitchenaid_artisan",
+    "util_mains_120v_60hz"
+   ],
+   "expect": [
+    "2.8 kitchenaid_artisan.rpm > 50",
+    "2.8 kitchenaid_artisan.power_W < 100",
+    "7.5 kitchenaid_artisan.power_W > 180",
+    "9.8 kitchenaid_artisan.motor_on = 0",
+    "9.8 kitchenaid_artisan.power_W < 1",
+    "end kitchenaid_artisan.rpm > 80"
+   ]
+  },
+  {
+   "file": "twin-lighter-thermometer.arch",
+   "title": "Taking a Zippo’s temperature",
+   "description": "A thermocouple on the chimney of a lit lighter, read on a Fluke 87V.",
+   "twins": [
+    "fluke_87v",
+    "zippo_classic"
+   ],
+   "expect": [
+    "1.9 fluke_87v.reading < 25",
+    "5 zippo_classic.lit = 1",
+    "10 fluke_87v.reading > 70",
+    "end zippo_classic.lit = 0",
+    "end fluke_87v.reading < 90"
+   ]
+  },
+  {
+   "file": "twin-lamp-sx70.arch",
+   "title": "A lamp for a Polaroid",
+   "description": "Too dark for the SX-70: a desk lamp shortens the exposure, then the photo.",
+   "twins": [
+    "kaiser_idell_6631",
+    "polaroid_sx70"
+   ],
+   "expect": [
+    "1.5 polaroid_sx70.shutter_s > 4",
+    "3.8 polaroid_sx70.shutter_s < 0.2",
+    "3.8 polaroid_sx70.frames_left = 10",
+    "end polaroid_sx70.frames_left = 9",
+    "end polaroid_sx70.print_out_mm > 100"
+   ]
+  },
+  {
+   "file": "twin-lamp-iphone.arch",
+   "title": "An iPhone’s automatic brightness",
+   "description": "An unlocked iPhone brightens its screen when a desk lamp comes on.",
+   "twins": [
+    "anglepoise1227",
+    "iphone_2g"
+   ],
+   "expect": [
+    "10.8 iphone_2g.mode = 4",
+    "10.8 iphone_2g.ambient_optical silent",
+    "10.8 iphone_2g.screen_lum < 125",
+    "14.8 iphone_2g.screen_lum > 150",
+    "end iphone_2g.screen_lum < 140"
+   ]
+  },
+  {
+   "file": "twin-megadrive-phones.arch",
+   "title": "Mega Drive: TV and headphones",
+   "description": "Picture to a Trinitron by its A/V cable, sound to a Koss Porta Pro.",
+   "twins": [
+    "koss_portapro",
+    "megadrive_1601",
+    "sony_trinitron",
+    "util_din8_to_rca"
+   ],
+   "expect": [
+    "0.9 sony_trinitron.video_in_rca silent",
+    "8.5 megadrive_1601.screen = 4",
+    "8.5 sony_trinitron.video_in_rca receives",
+    "8.5 koss_portapro.spl_dB > 95",
+    "end koss_portapro.spl_dB < 92"
+   ]
+  },
+  {
+   "file": "twin-nokia-battery.arch",
+   "title": "Testing a Nokia’s battery",
+   "description": "A multimeter on the battery of a Nokia 3310, before and after switching it on.",
+   "twins": [
+    "fluke_87v",
+    "nokia_3310"
+   ],
+   "expect": [
+    "2.8 fluke_87v.reading > 3.5",
+    "2.8 fluke_87v.reading < 4.3",
+    "end nokia_3310.on = 1",
+    "end fluke_87v.reading > 3.5"
+   ]
+  },
+  {
+   "file": "twin-pen-scale.arch",
+   "title": "Weighing a Montblanc",
+   "description": "A fountain pen lies on a kitchen scale: 32 g.",
+   "twins": [
+    "montblanc_149",
+    "salter_kitchen_scale"
+   ],
+   "expect": [
+    "2.8 salter_kitchen_scale.reading_g > 31",
+    "2.8 salter_kitchen_scale.reading_g < 33",
+    "end salter_kitchen_scale.reading_g > 31",
+    "end salter_kitchen_scale.reading_g < 33"
    ]
   }
  ]

@@ -1,0 +1,11 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[1,1],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+%% The multimeter reads its thermocouple on the Zippo's chimney: room temperature, then a steady rise once the flame
+%% is lit, and cooling when the lid closes.
+flowchart LR
+  n1["Zippo<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "Zippo", "inputs": 0, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/zippo_classic/zippo_classic.usda"}, "script": {"v": "2 set lid 1 over 0.1\n2.5 set strike 1 over 0.05\n10 set lid 0 over 0.1"}, "output": {"v": "~/archetype-twins/kami/lighter-thermometer/n1"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 16}}, "pos": [0, 0]}
+  n2["Fluke 87V<br/><small>twinfunction</small>"]
+  %%@node n2 {"plugin": "archetype.aofx.twinfunction", "name": "Fluke 87V", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/fluke_87v/fluke_87v.usda"}, "script": {"v": "# port test_leads_probe <- ~/archetype-twins/kami/lighter-thermometer/n1 thermocouple_probe\n0 set rotary 3 over 0.3\n0.6 press k_yellow"}, "output": {"v": "~/archetype-twins/kami/lighter-thermometer/n2"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 16}}, "pos": [240, 0]}
+  n1 -->|0| n2

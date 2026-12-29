@@ -86,6 +86,27 @@ namespace
 		return Str(Resolved);
 	}
 
+	/// The primvar a material's textures are laid out by (its UsdPrimvarReader_float2's varname): "st" but for a few,
+	/// such as a TV's picture, on "st_screen".
+	TfToken LayoutOf(const UsdPrim& Prim)
+	{
+		const UsdShadeMaterial Material = UsdShadeMaterialBindingAPI(Prim).ComputeBoundMaterial();
+		if (Material)
+		{
+			for (const UsdPrim& Child : Material.GetPrim().GetChildren())
+			{
+				const UsdShadeShader S(Child);
+				TfToken Id;
+				if (!S || !S.GetShaderId(&Id) || Id != TfToken("UsdPrimvarReader_float2")) continue;
+				TfToken Name;
+				if (Input(S, "varname", Name) && !Name.IsEmpty()) return Name;
+				std::string Text;
+				if (Input(S, "varname", Text) && !Text.empty()) return TfToken(Text);
+			}
+		}
+		return TfToken("st");
+	}
+
 	int32 MaterialFor(const UsdPrim& Prim, FKamiStageData& Out)
 	{
 		UsdShadeMaterialBindingAPI Binding(Prim);
@@ -117,6 +138,7 @@ namespace
 			if (Input(Surface, "opacity", F)) M.Opacity = F;
 			M.BaseColorTexture = TextureOf(Surface, "diffuseColor");
 			M.EmissiveTexture = TextureOf(Surface, "emissiveColor");
+			M.OpacityTexture = TextureOf(Surface, "opacity");   // printed labels: its alpha is the ink
 			if (!M.BaseColorTexture.IsEmpty()) M.BaseColor = FLinearColor::White;
 		}
 		const int32 Index = Out.Materials.Add(M);
@@ -148,7 +170,7 @@ namespace
 			Primvar(Mesh, TfToken("normals"), Normals, NormalInterp);
 		VtArray<GfVec2f> St;
 		TfToken StInterp;
-		if (!Primvar(Mesh, TfToken("st"), St, StInterp)) St.clear();
+		if (!Primvar(Mesh, LayoutOf(Mesh.GetPrim()), St, StInterp) && !Primvar(Mesh, TfToken("st"), St, StInterp)) St.clear();
 		VtArray<GfVec3f> Colours;
 		TfToken ColourInterp;
 		if (Primvar(Mesh, TfToken("displayColor"), Colours, ColourInterp) && Colours.size() > 0)
