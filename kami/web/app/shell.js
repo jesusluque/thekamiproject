@@ -48,6 +48,7 @@ export class Shell {
     const top = this.el.top;
     top.innerHTML = `<span class="logo">kami</span><span class="sub">gives USD objects a soul</span>
       <nav class="tabs"></nav><span class="grow"></span>
+      <a class="legal" href="/license.html" target="_blank" rel="noopener" title="The products belong to their own brands">Licence &amp; trademarks</a>
       <button class="btn" data-focus title="Hide the docks to give the centre the whole page (again to bring them back)">Focus</button>
       <div class="menu"><button class="btn" data-menu>Panels ▾</button><div class="drop" hidden></div></div>`;
     const drop = top.querySelector(".drop");

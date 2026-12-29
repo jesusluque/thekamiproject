@@ -39,8 +39,8 @@
   <figure><img src="img/hero_et66_gameboy.jpg" alt="Braun ET66 calculator showing 15 and a Game Boy booting">
   <figcaption>Braun ET66 after pressing 12+3= and a Game Boy booting, run with the logic in their own USD.</figcaption></figure>
   <div class="stats">
-    <div class="stat"><b>290</b><small>USD packages: 253 real products, 4 cartridges and 33 adapters</small></div>
-    <div class="stat"><b>7.748</b><small>MCP tools generated from the USD alone</small></div>
+    <div class="stat"><b>322</b><small>USD packages: 284 products, 4 cartridges, 33 adapters and a test piece</small></div>
+    <div class="stat"><b>8,629</b><small>MCP tools generated from the USD alone</small></div>
     <div class="stat"><b>±1 mm</b><small>against the official dimensions</small></div>
     <div class="stat"><b>Python = JS</b><small>the same logic, the same numbers in every player</small></div>
   </div>
@@ -69,7 +69,7 @@ flowchart LR
     <li><strong>Ports</strong>: the real connectors (RCA, jack, batteries, cartridge slot). Objects cooperate through links and are never nested.</li>
   </ol>
   <p>The logic travels inside the USD with its <code>sha256</code> fingerprint: every player runs the same code.
-  <a href="SPEC.html">Full specification</a> · <a href="CATALOG.html">Catalogue of the 320 objects</a>.</p>
+  <a href="SPEC.html">Full specification</a> · <a href="CATALOG.html">Catalogue</a>.</p>
 </section>
 
 <section>
@@ -91,10 +91,10 @@ stateDiagram-v2
   </pre>
   <ol>
     <li>The cartridge goes in through <code>rom_out_gb_cart_edge_32 → rom_in_gb_cart_slot_32</code>; part-way in, it blocks the switch as on the real console.</li>
-    <li>With the switch ON and the four cells above 3.6 V, the console powers up and the LED glows according to their voltage.</li>
+    <li>With the switch ON and the four cells at 3.7 V or more, the console powers up; it goes off below 3.6 V. The LED glows according to their voltage.</li>
     <li>The boot ROM scrolls the logo for 4.2 s and plays the "ding".</li>
     <li>At 5.59 s it checks the cartridge logo: if present it hands over to the program; if not, it locks up.</li>
-    <li>An emulated SoC runs the ROM at 59.7275 Hz; the 160 × 144 picture appears on the screen and the audio on its speaker.</li>
+    <li>An emulated SoC runs the ROM at 59.7275 Hz in the players that provide it: today the Unreal plugin, which draws the 160 × 144 picture on the screen, without sound. The web viewer runs the console's logic, not the ROM yet.</li>
   </ol>
 </section>
 
@@ -142,7 +142,12 @@ flowchart LR
   </div>
 </section>
 
-<footer>kami · thekamiproject · jesus luque</footer>
+<footer>
+  <p><strong>The products belong to their own brands.</strong> The models portray real products; their names, logos and
+  designs belong to their respective owners. kami is independent and not affiliated with or endorsed by any of them.</p>
+  <p>Code: MIT. Models: CC BY 4.0, except third-party material. <a href="LICENSES.html">Licence and trademarks</a></p>
+  <p>kami · thekamiproject · jesus luque</p>
+</footer>
 <script type="module">
   import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
   mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "neutral" });

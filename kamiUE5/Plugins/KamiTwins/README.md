@@ -84,11 +84,12 @@ UnrealEditor-Cmd <project> -run=KamiMaterials
 
 - **Physics is kinematic.** Bodies follow their joints and the twin's logic, but there is no MuJoCo; a twin's state
   says so in `physicsNote`.
-- **Screens are not drawn.** Twins with screens (TVs, the Game Boy, the Mac 128K) run and report their state, but the
-  picture on the screen is not rendered yet.
+- **Only the emulated screen is drawn.** The Game Boy's LCD shows the ROM its emulated SoC runs. Pictures that arrive
+  through a port (a console on a TV) are reported in the twin's state but not drawn.
 - **Sound is not played.** The sound tools answer, but nothing is heard.
 - **Lighting.** If the level has no light of its own, a key and fill light are added (transient, never saved).
-  Emission strength is scaled by the actor's *Emissive Scale*.
+  Emission strength is scaled by the actor's *Emissive Scale*. The twins' own lamps are Unreal lights in lumens, scaled
+  by *Light Scale*.
 
 ## Results
 
@@ -117,4 +118,7 @@ in 15 minutes.
 - `Source/ThirdParty/KamiQuickJS`: quickjs-ng 0.18.0 (MIT), prebuilt for Win64.
 - `Resources/js`: flexo's and kami's modules, unchanged (see `SOURCES.txt` for where each comes from).
 
-Copyright (c) 2026 jesus luque.
+## Licence
+
+MIT (`LICENSE`), copyright (c) 2026 jesus luque. quickjs-ng, nlohmann/json and gboy.ts keep their own licences. The twins
+portray real products: names, logos and designs belong to their respective owners, with no affiliation or endorsement.

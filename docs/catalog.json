@@ -79,7 +79,7 @@
  {
   "id": "anglepoise1227",
   "name": "Anglepoise Original 1227 desk lamp",
-  "category": "lighting (layered physical rig: root + MaterialX looks + UsdPhysics rig + geometry payload)",
+  "category": "lighting",
   "size_mm": null,
   "mass_kg": 3.034,
   "controls": 8,

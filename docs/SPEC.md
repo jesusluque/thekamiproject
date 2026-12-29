@@ -1,6 +1,6 @@
 # kami object specification
 
-Reference version: SPEC 0.8 (packages are versioned per object with semver).
+Reference version: SPEC 0.9.0 (packages are versioned per object with semver).
 
 A kami object is **a valid USD package**. Any USD tool that knows nothing about kami opens it and gets correct
 geometry, materials, physics and finishes. kami only **adds** namespaced attributes (`twin:*`, `fab:*`) that readers
@@ -79,6 +79,12 @@ effects(state, controls, t)    → visible and audible effects
   rejected.
 - **Frame 0**: a script starting at t = 0 recomputes frame 0 with the controls at t = 0.
 
+### 2.3 Lights (SPEC 0.9)
+
+Every light driven by a `light` effect carries its photometry, so a player can show it in real units:
+`twin:light:lumens_per_unit`, `twin:light:lumens_rated`, `twin:light:kelvin` and `twin:light:source`. A luminaire may also
+bind an IES profile that travels in the package.
+
 ## 3. Ports and links
 
 A port is **the real connector at the point of connection**, with its gender.
@@ -99,7 +105,7 @@ A port is **the real connector at the point of connection**, with its gender.
 - **Power**: every powered object declares `power_in_<connector>` with an assumed supply, so it works alone; if a real
   supply (mains, power pack, batteries) is linked, an unsuitable one switches it off.
 
-## 4. Objects that run software (SPEC 0.8)
+## 4. Objects that run software (since SPEC 0.8)
 
 An object that runs third-party software declares `twin:emulator` (a freely licensed core, with its provenance), which
 provides the runtime and **is never embedded**. The whitelisted logic still governs power, boot and batteries, and
@@ -108,8 +114,9 @@ arrives through a port from a separate object (for example, a cartridge).
 
 ## 5. Sound
 
-`twin:sound` describes `sine`, `square`, `saw`, `noise` or `sample` sources, with partials, ADSR envelope, position and
-directivity. The player synthesises it live at an absolute level (94 dB SPL = −18 dBFS).
+`twin:sound` describes `sine`, `square`, `saw`, `triangle`, `noise`, `pink`, `sample` or `stream` sources, with partials, ADSR envelope, position and
+directivity. A player synthesises it at an absolute level (94 dB SPL = −18 dBFS). The web viewer and the
+Unreal plugin do not play sound yet.
 
 ## 6. Agents (MCP)
 
@@ -149,3 +156,17 @@ Steps: `<id>.<tool> {json}` calls a tool; `<id>: <script>` uses the runtime gram
 | twin:examples | examples run in every player |
 | parity | the same script gives the same final states (1e‑6 relative) in every player |
 | links_check | permanent links work live in Python and JS |
+
+## 9. Licence and trademarks
+
+The products portrayed belong to their own brands. See [Licence and trademarks](LICENSES.md).
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  const blocks = [...document.querySelectorAll("code.language-mermaid")].map((c) => {
+    const d = document.createElement("div"); d.textContent = c.textContent;
+    (c.closest("div.language-mermaid") || c.closest("pre")).replaceWith(d); return d;
+  });
+  mermaid.initialize({ startOnLoad: false, theme: "neutral" });
+  mermaid.run({ nodes: blocks });
+</script>
