@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+SKIP = {"cash_register_kami", "cash_register_real", "neon_clock_kami", "tricorder_real"}  # not part of the project
 
 
 def first(rx: str, text: str, default: str = "") -> str:
@@ -49,7 +50,7 @@ def entry(pkg: Path) -> dict | None:
 
 
 def main(src: Path) -> None:
-    items = [e for p in sorted(src.iterdir()) if p.is_dir() and (e := entry(p))]
+    items = [e for p in sorted(src.iterdir()) if p.is_dir() and p.name not in SKIP and (e := entry(p))]
     (ROOT / "docs" / "catalog.json").write_text(json.dumps(items, indent=1, ensure_ascii=False) + "\n")
     cats: dict[str, list[dict]] = {}
     for e in items:

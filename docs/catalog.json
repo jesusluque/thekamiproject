@@ -727,22 +727,6 @@
   "cartridge": false
  },
  {
-  "id": "cash_register_kami",
-  "name": "Mechanical counter register",
-  "category": "mechanical",
-  "size_mm": [
-   368.2,
-   363.8,
-   357.0
-  ],
-  "mass_kg": 38.096,
-  "controls": 42,
-  "ports": [],
-  "version": "1.0.0",
-  "utility": false,
-  "cartridge": false
- },
- {
   "id": "casio_ca53w",
   "name": "Casio CA-53W calculator watch (module 3208)",
   "category": "electronics",
@@ -3414,22 +3398,6 @@
    "weight_mech"
   ],
   "version": "2.0.0",
-  "utility": false,
-  "cartridge": false
- },
- {
-  "id": "neon_clock_kami",
-  "name": "Pink neon diner clock",
-  "category": "mechanical",
-  "size_mm": [
-   623.2,
-   125.8,
-   616.2
-  ],
-  "mass_kg": 21.072,
-  "controls": 8,
-  "ports": [],
-  "version": "1.0.0",
   "utility": false,
   "cartridge": false
  },
