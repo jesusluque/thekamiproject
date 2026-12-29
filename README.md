@@ -106,6 +106,13 @@ stateDiagram-v2
    alimentación no hay imagen ni sonido.
 6. **Si se saca el cartucho en marcha**, la consola se cuelga (fase 6), como la real.
 
+Comprobado en kami con las escenas de [`examples/scenes`](examples/scenes):
+
+| Escena | Resultado al final |
+|---|---|
+| [`gameboy_cartridge_boot`](examples/scenes/gameboy_cartridge_boot.json): pilas + cartucho metido + ON | `cart_depth` 60 mm, `cart_in` 1, `phase` 5 (juego), `emu_run` 1, 279 fotogramas emulados a los 10,3 s |
+| [`gameboy_no_cartridge`](examples/scenes/gameboy_no_cartridge.json): ON sin cartucho | `cart_in` 0, `phase` 4 (bloqueada), `emu_run` 0 |
+
 Cuatro ROMs libres con su licencia (Tobu Tobu Girl, Libbet and the Magic Floor, 2048‑gb, dmg‑acid2) vienen como
 gemelos de cartucho; cada una tiene *hashes* dorados del framebuffer que las pruebas repiten en Python y JavaScript.
 
