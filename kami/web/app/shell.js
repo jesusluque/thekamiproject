@@ -3,6 +3,9 @@
 // (web/app/modules/*.js): create(app) -> {id, title, dock, mount(body), update(what, data), point?, hit?, ...}.
 // The person shows, hides, folds and moves modules and resizes the docks; the layout is kept in the browser.
 // URL: ?modules=a,b shows only those; ?layout=reset forgets the saved layout.
+import { packObject, shareUrl } from "/core/share.js";
+import { esc } from "./hud.js";
+
 const KEY = "kami.layout.v1";
 const DOCKS = ["left", "right", "bottom"];
 const MOVE = { left: "◧", right: "◨", bottom: "⬓" };
@@ -19,6 +22,7 @@ export class Shell {
     const placed = new Set(DOCKS.flatMap((d) => this.L.docks[d] || []));
     for (const d of DOCKS) this.L.docks[d] = (this.L.docks[d] || []).filter((id) => this.mods.has(id));
     for (const m of this.mods.values()) if (!placed.has(m.id) && m.dock !== "center") this.L.docks[m.dock].push(m.id);
+    this.keep = !only.length;            // a page asked for some modules only does not change the saved layout
     if (only.length) this.L.hidden = [...this.mods.keys()].filter((id) => !only.includes(id));
     this.el = { top: document.getElementById("top"), center: document.getElementById("center") };
     for (const d of DOCKS) this.el[d] = document.getElementById(`dock-${d}`);
@@ -46,26 +50,56 @@ export class Shell {
 
   buildTop() {
     const top = this.el.top;
-    top.innerHTML = `<span class="logo">kami</span><span class="sub">gives USD objects a soul</span>
+    top.innerHTML = `<a class="logo" href="/" title="Every object">kami</a><span class="sub">gives USD objects a soul</span>
       <nav class="tabs"></nav><span class="grow"></span>
       <a class="legal" href="/license.html" target="_blank" rel="noopener" title="The products belong to their own brands">Licence &amp; trademarks</a>
+      <div class="menu"><button class="btn" data-share title="Share this object: its own link, or its package as a ZIP">Share</button><div class="drop share" hidden></div></div>
       <button class="btn" data-focus title="Hide the docks to give the centre the whole page (again to bring them back)">Focus</button>
-      <div class="menu"><button class="btn" data-menu>Panels ▾</button><div class="drop" hidden></div></div>`;
-    const drop = top.querySelector(".drop");
+      <div class="menu"><button class="btn" data-menu>Panels ▾</button><div class="drop panels" hidden></div></div>`;
+    const drop = top.querySelector(".drop.panels"), share = top.querySelector(".drop.share");
     top.addEventListener("click", (e) => {
       if (e.target.closest("[data-focus]")) { this.setFocus(!document.body.classList.contains("focus")); return; }
+      if (e.target.closest("[data-share]")) { share.hidden = !share.hidden; this.renderShare(); return; }
+      if (e.target.closest("[data-copy]")) { this.copyLink(); return; }
+      if (e.target.closest("[data-zip]")) { this.downloadZip(); return; }
       if (e.target.closest("[data-menu]")) { drop.hidden = !drop.hidden; this.renderMenu(); return; }
       const t = e.target.closest("[data-tab]");
       if (t) { this.setCenter(t.dataset.tab); return; }
       if (e.target.closest("[data-reset]")) { localStorage.removeItem(KEY); location.search = location.search.replace(/[?&]?layout=reset/, "") + (location.search ? "&" : "?") + "layout=reset"; }
     });
     drop.addEventListener("change", (e) => { const id = e.target.dataset.mod; if (id) this.show(id, e.target.checked); });
-    addEventListener("pointerdown", (e) => { if (!e.target.closest(".menu")) drop.hidden = true; });
+    addEventListener("pointerdown", (e) => { if (!drop.parentNode.contains(e.target)) drop.hidden = true; if (!share.parentNode.contains(e.target)) share.hidden = true; });
     this.center = "scene";
     this.renderTabs();
   }
+  /** Share: the selected object alone, by its address or as a ZIP. */
+  renderShare(note = "") {
+    const s = this.app.world.sessions.get(this.app.selected), box = this.el.top.querySelector(".drop.share");
+    box.innerHTML = s ? `<b>${esc(s.title || s.id)}</b><input readonly value="${esc(shareUrl(s.id))}" aria-label="Link to this object">
+      <button class="btn" data-copy>Copy link</button><button class="btn" data-zip ${this.packing ? "disabled" : ""}>Download package (ZIP)</button>
+      <span class="legal" role="status">${esc(note || "The product belongs to its own brand; the ZIP includes the licence and this notice.")}</span>`
+      : `<span class="legal">Open an object first.</span>`;
+  }
+  async copyLink() {
+    const i = this.el.top.querySelector(".drop.share input");
+    try { await navigator.clipboard.writeText(i.value); this.renderShare("Link copied."); }
+    catch { i.select(); this.el.top.querySelector(".drop.share [role=status]").textContent = "Press Ctrl+C or ⌘C to copy the link."; }
+  }
+  async downloadZip() {
+    const s = this.app.world.sessions.get(this.app.selected);
+    if (!s || this.packing) return;
+    this.packing = true; this.renderShare("Downloading…");
+    let note;
+    try {
+      const r = await packObject(s.id, s.title || s.id, (m) => { const n = this.el.top.querySelector(".drop.share [role=status]"); if (n) n.textContent = m; });
+      const a = document.createElement("a"), u = URL.createObjectURL(r.blob);
+      a.href = u; a.download = r.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+      note = `${r.name} ready (${(r.blob.size / 1e6).toFixed(1)} MB).`;
+    } catch (e) { note = `Could not make the ZIP: ${e.message || e}`; }
+    this.packing = false; this.renderShare(note);
+  }
   renderMenu() {
-    const drop = this.el.top.querySelector(".drop");
+    const drop = this.el.top.querySelector(".drop.panels");
     drop.innerHTML = [...this.mods.values()].filter((m) => m.dock !== "center").map((m) =>
       `<label><input type="checkbox" data-mod="${m.id}" ${this.L.hidden.includes(m.id) ? "" : "checked"}> ${m.title}</label>`).join("")
       + `<button class="btn" data-reset>Reset the layout</button>`;
@@ -165,7 +199,7 @@ export class Shell {
       h.addEventListener("pointerup", up, { once: true });
     });
   }
-  save() { try { localStorage.setItem(KEY, JSON.stringify(this.L)); } catch { /* private mode */ } }
+  save() { if (this.keep) try { localStorage.setItem(KEY, JSON.stringify(this.L)); } catch { /* private mode */ } }
 }
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } }

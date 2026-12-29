@@ -20,6 +20,8 @@ import { runFlowTool } from "./flowtools.js";
 import { objectTitle, controlName, callText } from "./names.js";
 
 const Q = new URLSearchParams(location.search);
+const shared = /^\/o\/([\w-]+)\/?$/.exec(location.pathname)?.[1];      // /o/<id>: one object on its own, with its controls
+if (shared) { Q.set("ids", shared); if (!Q.has("modules")) Q.set("modules", "controls"); }
 const UI = !Q.has("headless");
 const $ = (s) => document.querySelector(s);
 const fmt = (v) => { if (Math.abs(v) < 1e-9) v = 0; const a = Math.abs(v); return a >= 1e6 || (a > 0 && a < 0.001) ? v.toExponential(2) : String(Math.round(v * 1000) / 1000); };

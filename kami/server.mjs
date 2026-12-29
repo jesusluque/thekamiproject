@@ -2,6 +2,7 @@
 //   node server.mjs            (KAMI_PORT, KAMI_FLEXO)
 //
 //   /                         the app (?ids=a,b opens objects; see README)
+//   /o/<id>                   one object on its own, to share; /api/files?id= its package's files (for the ZIP)
 //   /world.html, /twin.html   old addresses, redirected to /
 //   /api/twins                [{id, usda_mb, hero}]
 //   /thumb/<id>.jpg           a small JPEG of the package's renders/hero.png (made once with sips, kept in cache/)
@@ -223,6 +224,17 @@ export function start(port = PORT) {
       if (!fs.existsSync(f)) { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-cache" }); return res.end("{}"); }   // no declaration: defaults
       return send(res, f);
     }
+    if (p === "/api/files") {              // a package's files (not its renders or .usdz), for the ZIP of Share
+      const id = u.searchParams.get("id") || "";
+      if (!/^[\w-]+$/.test(id) || SKIP.has(id)) return json(res, { error: "not found" }, 404);
+      const dir = path.join(PKG, id);
+      try {
+        const es = await fs.promises.readdir(dir, { recursive: true, withFileTypes: true });
+        return json(res, { files: es.filter((e) => e.isFile() && !e.name.startsWith(".")).map((e) => path.relative(dir, path.join(e.parentPath, e.name)).split(path.sep).join("/"))
+          .filter((f) => !f.startsWith("renders/") && !f.endsWith(".usdz")).sort() });
+      } catch { return json(res, { error: "not found" }, 404); }
+    }
+    if (p.startsWith("/o/")) return send(res, path.join(WEB, "index.html"));      // one object on its own (web/app/main.js)
     if (p.startsWith("/out/")) return send(res, inside(OUT, p.slice(5)));
     return send(res, inside(WEB, p === "/" ? "index.html" : p.slice(1)));
   });

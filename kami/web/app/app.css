@@ -228,5 +228,7 @@ body.focus .dock, body.focus .split { display: none; }
 .finish { display: flex; gap: 8px; align-items: center; margin: 6px 0; } .finish select { flex: 1; min-width: 0; }
 .chipx { display: inline-flex; align-items: center; } .chipx .x { background: none; border: 0; color: var(--dim); cursor: pointer; padding: 0 4px; font-size: 14px; line-height: 1; } .chipx .x:hover { color: var(--acc); }
 /* ---- licence and trademarks */
-.legal, .legal a { color: var(--dim); font-size: 12px; } #top .legal { white-space: nowrap; }
+.legal, .legal a { color: var(--dim); font-size: 12px; } #top > .legal { white-space: nowrap; }
+#top a.logo { text-decoration: none; }
+.drop.share { width: 290px; } .drop.share[hidden] { display: none; } .drop.share input { width: 100%; box-sizing: border-box; font-size: 12px; padding: 5px 8px; color: inherit; background: #0f1218; border: 1px solid var(--line); border-radius: 6px; }
 #picker .legal { margin: 0; padding: 10px 18px; border-top: 1px solid var(--line); }
