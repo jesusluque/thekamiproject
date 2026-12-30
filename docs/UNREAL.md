@@ -6,8 +6,8 @@ Objects that work, inside an Unreal level: press their keys, link them, play flo
 
 ## 1. Install (Windows)
 
-1. Download from the repository's **Releases** the ZIP of your engine: `KamiTwins-0.2.0-UE5.8-Win64.zip` or
-   `KamiTwins-0.2.0-UE5.9-Win64.zip`. They are already built: no Visual Studio needed.
+1. Download from the repository's **Releases** the ZIP of your engine: `KamiTwins-0.3.0-UE5.8-Win64.zip` or
+   `KamiTwins-0.3.0-UE5.9-Win64.zip`. They are already built: no Visual Studio needed.
 2. Close Unreal. Unpack it inside the `Plugins` folder of your project (create it if there is none), so that
    `YourProject/Plugins/KamiTwins/KamiTwins.uplugin` exists.
 3. Open the project and press **Kami** on the toolbar. The panel opens beside the Details.
@@ -41,15 +41,21 @@ fits it. A control that a cable moves says *(linked)* and stops answering to you
 
 ![A flow playing](img/unreal_flow.jpg)
 
-**Flows** lists the example scenes (28 in 0.2.0) with several objects; the ones you have the objects for come first. **Play** adds what is
-missing to the level, leaves what is there where it is, plugs everything and plays the scripts live. The progress and
+**Flows** lists the 35 example scenes with several objects; the ones you have the objects for come first. **Play** adds what is
+missing to the level, leaves what is there where it is, stands one object on another when the flow says so (the pan on its hob), plugs everything and plays the scripts live. The progress and
 the action of the moment show under the clock. **Open…** plays a `.arch` of your own ([how to write one](FLOWS.html)).
+
+![A console's game on the television it is plugged into](img/unreal_tv.jpg)
+
+- **Televisions** show what reaches their input: the picture of the computer or console, a cartridge's game, snow with an aerial.
+- **Smoke and steam** move: out of the pan, the kettle's spout, the barbecue's vent. Turn it off with **Moving Smoke** in
+  the actor's Details; the object then shows its own fixed shapes.
 
 ## 6. Animate in Sequencer
 
 1. Choose the object and press **Animate**: a new Level Sequence opens in `/Game/Kami/`, with a *Kami Twin* track that has a
    channel for each control.
-2. Add keys to the channels. The object works out the rest at every frame, also when you go back.
+2. Add keys to the channels. The object works out the rest at every frame, also when you go back: the smoke of a frame is the same every time.
 3. Render with Movie Render Queue as usual.
 
 ## 7. Agents
@@ -66,7 +72,8 @@ It can be turned off in *Project Settings > Plugins > Kami Twins*.
 
 - Objects are not simulated with physics: parts follow their joints and the object's logic. Cloth and chains therefore stay
   at rest (in kami web and Blender they move).
-- No sound, and a picture that arrives by cable at a TV is not drawn. The Game Boy's own screen is.
+- No sound.
+- Smoke does not go round other objects, as it does in kami web and Blender, and flames keep their fixed shape.
 - Windows only.
 
 ## If something fails

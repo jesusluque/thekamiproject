@@ -9,7 +9,7 @@ Unreal and Archetype.
 - **Blender**: **Kami Flow > Examples > Run flow** ([tutorial](BLENDER.html)).
 - **Unreal**: **Kami** panel > **Flows > Play** ([tutorial](UNREAL.html)).
 
-There are 35 examples (28 in the published Unreal 0.2.0 plugin): a Game Boy with its batteries, cartridge and headphones; a Commodore 64 running a program; a turntable
+There are 35 examples: a Game Boy with its batteries, cartridge and headphones; a Commodore 64 running a program; a turntable
 through its RIAA stage into a radio; a torch that drains its batteries; a coffee poured on a scale;
 a pan that burns its oil until the smoke alarm sounds; a guitar through a pedal into an amplifier…
 

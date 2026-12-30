@@ -17,7 +17,7 @@ in kami web: the examples and the kami scenes were checked against kami's own re
 
 ## Install
 
-Download `KamiTwins-0.2.0-UE5.8-Win64.zip` or `KamiTwins-0.2.0-UE5.9-Win64.zip` from the repository's **Releases** (already built;
+Download `KamiTwins-0.3.0-UE5.8-Win64.zip` or `KamiTwins-0.3.0-UE5.9-Win64.zip` from the repository's **Releases** (already built;
 to build it yourself, take this folder), and copy `KamiTwins` into your project's `Plugins/` folder (or into the engine's `Plugins/Marketplace`), then open the
 project. Choose the folder that holds the packages in the panel's **Library**, in **Project Settings > Plugins > kami twins > Packages Dir**, or with
 the `KAMI_PACKAGES` environment variable.
@@ -71,8 +71,8 @@ On top of these:
 
 - `load_scene` places a kami scene (its objects, positions, links and script);
 - `list_flows` and `load_flow` play an Archetype flow (`.arch`) as kami web's Flow tab does: its Twin Function nodes
-  become objects in a row, linked by their `# port` lines, every script on one clock (kami web's `flowscene.js`). The
-  plugin ships kami web's 35 example flows (28 in the 0.2.0 release);
+  become objects in a row, or one on another where a flow played from the panel says `# stand on`, linked by their `# port` lines, every script on one clock (kami web's `flowscene.js`). The
+  plugin ships kami web's 35 example flows;
 - `editor_panel` works the Kami panel (only in the editor): add an object, choose one, play a flow live;
 - `live` switches the clock between live and stepped;
 - `twin_view` returns a PNG of the twins as they are now. It needs a renderer, so it does not work under `-nullrhi`.
@@ -95,7 +95,7 @@ UnrealEditor-Cmd <project> -run=KamiMaterials
 - **KamiExamples** runs each twin's `twin:examples`, as kami's `check_examples` does.
 - **KamiScene** plays kami scenes (`<name>.json`) and compares every state with kami web's own record (`<name>.kami.json`).
 - **KamiFlow** writes Archetype flows as kami scenes, as kami web's `bin/kami-arch-scene.mjs` does.
-- **KamiMaterials** makes the plugin's three surfaces (`Content/M_KamiTwin*.uasset`) with the running engine; one that
+- **KamiMaterials** makes the plugin's surfaces (`Content/M_KamiTwin*.uasset`) with the running engine; one that
   is there already is kept (delete it to make it again).
 
 ## What differs from kami web
@@ -103,14 +103,20 @@ UnrealEditor-Cmd <project> -run=KamiMaterials
 - **Physics is kinematic.** Bodies follow their joints and the twin's logic, but there is no MuJoCo, and soft parts
   (an umbrella's canopy, a chain) stay at rest; a twin's state
   says so in `physicsNote`.
-- **Only the emulated screen is drawn.** The Game Boy's LCD shows the ROM its emulated SoC runs. Pictures that arrive
-  through a port (a console on a TV) are reported in the twin's state but not drawn.
+- **Smoke and steam are puffs, not a fluid.** They come from the same places, as strongly, as in kami web
+  (`core/plume_sources.js`), and are a function of the twin's clock: a sequence shows the same smoke at the same frame.
+  They do not go round obstacles. Flames keep the package's fixed shapes. *Moving Smoke* on the actor turns them off.
 - **Sound is not played.** The sound tools answer, but nothing is heard.
 - **Lighting.** If the level has no light of its own, a key and fill light are added (transient, never saved).
   Emission strength is scaled by the actor's *Emissive Scale*. The twins' own lamps are Unreal lights in lumens, scaled
   by *Light Scale*.
 
 ## Results
+
+Version 0.3.0, 30 December 2026, UE 5.8 on Windows: the C64 on its 1702 monitor and a PlayStation on a Trinitron show their
+picture, 2048 runs on the Game Boy, the pan stands on its hob and smokes under the detector, the kettle and the barbecue
+steam and smoke; a sequence taken to a frame, back and there again gives the same picture, pixel by pixel. 27/27 examples of
+four objects pass. The older checks below were not repeated.
 
 Version 0.2.0, 29 December 2026, with the released ZIPs in an empty project of UE 5.8 and of UE 5.9: the panel adds an
 object, works it, tells which control a part works, plays a flow live and shows a Sequencer track; 31/31 examples of four

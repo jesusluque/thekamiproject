@@ -73,8 +73,8 @@ struct Host::Impl {
 
     /// A module's name as the loader takes it: relative to the scripts'
     /// folder. kami's modules name flexo's by the address its server gives
-    /// them (/flexo/...), and its pictures over ports are three.js's, which
-    /// this engine's own stand in for.
+    /// them (/flexo/...), and what is three.js's this engine's own
+    /// modules stand in for.
     static char* nameModule(JSContext* ctx, const char* base, const char* name, void*) {
         std::string path = name;
         if (path.rfind("/flexo/", 0) == 0) {
