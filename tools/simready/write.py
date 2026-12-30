@@ -135,6 +135,12 @@ def run(tid, din, dgeo, dout, flexo):
                 p = stage.OverridePrim(f"{root}/Joints/{j['id']}")
                 p.CreateAttribute("physics:lowerLimit", T.Float, custom=True).Set(-1e9)
                 p.CreateAttribute("physics:upperLimit", T.Float, custom=True).Set(1e9)
+        for cid, e in m.C.items():                        # stops that leave the modelled pose outside: opened to it
+            j = e["j"]
+            if j and j["id"] not in free and cid not in m.retype and any(x["target"] == j["id"] for x in m.eff) and (e["lo"] > 0 or e["hi"] < 0):
+                q, k = stage.OverridePrim(f"{root}/Joints/{j['id']}"), 1.0 if e["rev"] else 0.001
+                q.CreateAttribute("physics:lowerLimit", T.Float, custom=True).Set(min(e["lo"], 0.0) * k)
+                q.CreateAttribute("physics:upperLimit", T.Float, custom=True).Set(max(e["hi"], 0.0) * k)
         for cid, r in m.retype.items():
             p = stage.OverridePrim(f"{root}/Joints/{m.C[cid]['j']['id']}")
             p.CreateAttribute("fab:type", T.String, custom=True).Set(r["type"])

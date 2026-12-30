@@ -403,7 +403,7 @@ class Mech:
 
     def gauge(s, c, frac, desc, tau=0.25, lim=None):
         e = s.C[c]
-        far = lim if lim is not None else (-240.0 if e["turns"] else e["far"])
+        far = lim if lim is not None else ((240.0 if e["lo"] > -1 else -240.0) if e["turns"] else e["far"])
         return s.place(c, f"{n(far)} * min(max({frac}, 0), 1)", desc, tau)
 
     def reading(s, c, label=None, top=100, u="%", lim=None):

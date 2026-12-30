@@ -270,6 +270,8 @@ body.focus .dock, body.focus .split { display: none; }
   #center { position: sticky; top: 0; z-index: 6; flex: none; height: 52vh; height: 52svh; border-bottom: 1px solid var(--line); }
   body.ui.focus #center { height: calc(100svh - 48px); }
   .dock, #dock-left, #dock-right, #dock-bottom { overflow: visible; border: 0; }
+  #top, #center { order: -2; } #dock-right { order: -1; }                /* the scene first, then its controls */
+  .touch-card { bottom: 8px; max-height: 60%; }
   #dock-bottom { display: block; } #dock-bottom > .mod { min-width: 0; border-right: 0; }
   .dock[hidden], body.focus .dock { display: none; }
   .split { display: none !important; }
