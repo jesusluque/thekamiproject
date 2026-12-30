@@ -115,8 +115,10 @@ arrives through a port from a separate object (for example, a cartridge).
 ## 5. Sound
 
 `twin:sound` describes `sine`, `square`, `saw`, `triangle`, `noise`, `pink`, `sample` or `stream` sources, with partials, ADSR envelope, position and
-directivity. A player synthesises it at an absolute level (94 dB SPL = −18 dBFS). The web viewer and the
-Unreal plugin do not play sound yet.
+directivity. A player synthesises it at an absolute level (94 dB SPL = −18 dBFS). The web viewer
+plays it (`kami/web/core/sound.js`, from the first touch, placed where the object is seen; quiet sounds are raised so that
+a watch can be heard next to a drum machine), including the samples of an emulated console. 107 objects declare it. The
+Blender add-on and the Unreal plugin do not play sound yet.
 
 ## 6. Agents (MCP)
 

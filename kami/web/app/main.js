@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Twin } from "/core/twin.js";
 import { World } from "/core/world.js";
+import { Sound } from "/core/sound.js";
 import { InputError } from "/core/script.js";
 import { Stage } from "./stage.js";
 import { renderHud } from "./hud.js";
@@ -155,7 +156,7 @@ const app = {
     app.emit("frame", { now: true });
     app.emit("tick");
   },
-  setPaused(on) { app.paused = !!on; clock.reset(); app.emit("paused"); },
+  setPaused(on) { app.paused = !!on; clock.reset(); app.sound.quiet(); app.emit("paused"); },
   /** Live: a control takes the value now (a hand on it); the clock carries it on. */
   setControl(id, cid, v) {
     const s = world.get(id), c = s.ctl[cid];
@@ -169,7 +170,7 @@ const app = {
     if (last && last.kind === "live" && last.cid === cid && last.id === id && world.t - last.t < 2) { last.text = text; app.emit("log"); }
     else app.note({ id, kind: "live", cid, text });
   },
-  setLive(on) { app.live = !!on; app.toNow(); clock.reset(); app.emit("live"); },
+  setLive(on) { app.live = !!on; app.toNow(); clock.reset(); app.sound.quiet(); app.emit("live"); },
   setView(o) {
     const hdri = o.hdri; delete o.hdri;
     Object.assign(stage.V, o);
@@ -238,6 +239,19 @@ async function play(f0) {
 // Every display frame the world catches up with the wall clock (whole twin frames, at most MAX_CATCHUP at once: if
 // the machine cannot keep up, time slows down instead of piling up). The HUD and the panel's values refresh at 10 Hz.
 const MAX_CATCHUP = 4, KEEP = 30 * 120;
+// ------------------------------------------------------------------ sound: heard from where the camera is
+const ear = new THREE.Vector3();
+app.sound = new Sound(world, (s, pos) => {
+  const o = (pos && s.tw.byPath.get(`${s.tw.B.root}/${pos}`)) || s.tw.group;
+  o.getWorldPosition(ear);
+  const d = ear.distanceTo(stage.camera.position); ear.project(stage.camera);
+  return { pan: Math.max(-0.8, Math.min(0.8, ear.x * 0.7)) || 0, near: Math.min(Math.max(stage.dist / Math.max(d, 1e-3), 0.3), 1.6) || 1 };
+});
+if (UI) {
+  try { const v = JSON.parse(localStorage.getItem("kami.sound.v1") || "null"); if (v) { app.sound.on = v.on !== false; app.sound.volume = v.volume ?? 0.8; } } catch { /* private mode */ }
+  for (const e of ["pointerdown", "pointerup", "keydown"]) addEventListener(e, () => app.sound.start(), { capture: true, passive: true });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) app.sound.quiet(); });
+}
 const clock = {
   acc: 0, last: 0, win: [], uiAt: 0,
   reset() { this.acc = 0; this.last = performance.now(); this.win = []; },
@@ -252,7 +266,9 @@ const clock = {
     this.win.push([now, n / world.fps, wall]);
     while (this.win.length && now - this.win[0][0] > 1000) this.win.shift();
     if (!n) return false;
+    app.sound.live = true; app.sound.speed = app.speed;
     world.run(n);
+    app.sound.live = false;
     if (world.history.length > 2 * KEEP) world.history.splice(0, world.history.length - KEEP);
     const sim = this.win.reduce((a, w) => a + w[1], 0), wl = this.win.reduce((a, w) => a + w[2], 0);
     app.rate = wl > 0.3 ? sim / wl / app.speed : 1;
@@ -299,6 +315,7 @@ if (UI) {
       app.readouts();
       app.emit("tick");
     }
+    if (!stepped) app.sound.idle();
     if (moved || stepped) stage.draw();
     requestAnimationFrame(loop);
   };

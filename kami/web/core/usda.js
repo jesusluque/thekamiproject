@@ -364,6 +364,8 @@ export function readTwin(L) {
   const sid = {};
   const core = L.str(fn, "twin:emulator", "");
   if (core) try { B.emulator = { core, sync: JSON.parse(L.str(fn, "twin:emulator:sync", "") || "{}") }; } catch { /* no emulator: its script's own stand-in runs */ }
+  const snd = L.str(fn, "twin:sound", "");
+  if (snd) try { B.sound = JSON.parse(snd); } catch { /* unreadable: a silent object */ }
   for (const p of L.children(fn + "/State")) {
     const id = L.str(p, "twin:id", p.split("/").pop());
     sid[p] = id;
