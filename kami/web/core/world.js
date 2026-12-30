@@ -171,6 +171,7 @@ export class World {
       }
     }
     this.record();
+    if (!start) this.onFrame?.(list);       // its sound (core/sound.js)
   }
 
   /** A console's processor (twin:emulator), after its script's step: the seated Game Pak's program, up to now. */

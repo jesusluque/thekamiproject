@@ -33,7 +33,7 @@ export class Emulated {
   step(rom, S, C) {
     if ((rom?.id ?? null) !== (this.rom?.id ?? null)) { this.keep(); this.rom = rom; this.emu = null; this.sram = null; this.epoch = null; }
     const y = this.sync;
-    if (!this.rom || !(Number(S[y.run]) > 0.5)) { if (this.picture) this.keep(); this.picture = null; this.level = 0; return; }
+    if (!this.rom || !(Number(S[y.run]) > 0.5)) { if (this.picture) this.keep(); this.picture = null; this.level = 0; this.audio = null; return; }
     const ep = Number(S[y.epoch]);
     if (!this.emu || ep !== this.epoch) { this.epoch = ep; this.powerOn(); }
     let bits = 0; BITS.forEach((n, b) => { if (Number(C[y.joypad?.[n]]) > 0.5) bits |= 1 << b; });
@@ -41,7 +41,8 @@ export class Emulated {
     this.joy = bits;
     const to = Math.floor(Number(S[y.frames])); let ran = 0;
     while (this.done < to) { this.emu.runFrame(); this.done++; ran++; }
-    const a = this.emu.consumeAudioSamples(); let q = 0; for (let i = 0; i < a.length; i++) q += a[i] * a[i];
+    const a = this.audio = this.emu.consumeAudioSamples(); let q = 0;      // the samples of this frame (core/sound.js plays them)
+    this.rate = this.emu.getAudioSampleRate(); for (let i = 0; i < a.length; i++) q += a[i] * a[i];
     this.level = Math.min(1, 4 * (a.length ? Math.sqrt(q / a.length) : 0));
     if (ran || !this.picture) this.picture = pack(this.emu.getFramebuffer());
   }

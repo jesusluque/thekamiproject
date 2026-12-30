@@ -58,12 +58,14 @@ export class Shell {
     const top = this.el.top;
     top.innerHTML = `<a class="logo" href="/" title="Every object">kami<i>.</i></a><span class="sub">gives USD objects a soul</span>
       <nav class="tabs"></nav><span class="grow"></span>
+      <div class="snd"><button class="btn" data-sound></button><input type="range" min="0" max="1" step="0.01" aria-label="Volume" title="Volume"></div>
       <a class="legal" href="/license.html" target="_blank" rel="noopener" title="The products belong to their own brands">Licence &amp; trademarks</a>
       <div class="menu"><button class="btn" data-share title="Share this object: its own link, or its package as a ZIP">Share</button><div class="drop share" hidden></div></div>
       <button class="btn" data-focus title="Hide the docks to give the centre the whole page (again to bring them back)">Focus</button>
       <div class="menu"><button class="btn" data-menu>Panels ▾</button><div class="drop panels" hidden></div></div>`;
     const drop = top.querySelector(".drop.panels"), share = top.querySelector(".drop.share");
     top.addEventListener("click", (e) => {
+      if (e.target.closest("[data-sound]")) { this.app.sound.setOn(!this.app.sound.on); this.renderSound(true); return; }
       if (e.target.closest("[data-focus]")) { this.setFocus(!document.body.classList.contains("focus")); return; }
       if (e.target.closest("[data-share]")) { share.hidden = !share.hidden; this.renderShare(); return; }
       if (e.target.closest("[data-copy]")) { this.copyLink(); return; }
@@ -75,8 +77,18 @@ export class Shell {
     });
     drop.addEventListener("change", (e) => { const id = e.target.dataset.mod; if (id) this.show(id, e.target.checked); });
     addEventListener("pointerdown", (e) => { if (!drop.parentNode.contains(e.target)) drop.hidden = true; if (!share.parentNode.contains(e.target)) share.hidden = true; });
+    const vol = top.querySelector(".snd input"); vol.value = this.app.sound.volume;
+    vol.addEventListener("input", () => { this.app.sound.setVolume(+vol.value); if (!this.app.sound.on && +vol.value > 0) this.app.sound.setOn(true); this.renderSound(true); });
+    this.renderSound();
     this.center = "scene";
     this.renderTabs();
+  }
+  /** The speaker: whether the objects are heard (kept in the browser). */
+  renderSound(save = false) {
+    const s = this.app.sound, b = this.el.top.querySelector("[data-sound]");
+    b.innerHTML = `<svg viewBox="0 0 20 16" width="20" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M1 5.5h3L8 2v12l-4-3.5H1z"/>${s.on ? `<path d="M11.5 5.2a4 4 0 0 1 0 5.6M14 2.8a7.4 7.4 0 0 1 0 10.4"/>` : `<path d="M12 5.5l5 5M17 5.5l-5 5"/>`}</svg>`;
+    b.title = s.on ? "Sound on: click to mute" : "Muted: click to hear the objects"; b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", String(s.on));
+    if (save) try { localStorage.setItem("kami.sound.v1", JSON.stringify({ on: s.on, volume: s.volume })); } catch { /* private mode */ }
   }
   credit(s = this.app.world.sessions.get(this.app.selected)) { return s?.tw ? creditOf(s.tw.L, s.tw.B.root) : null; }
   creditHtml(c) {
