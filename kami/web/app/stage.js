@@ -10,6 +10,8 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 export const HDRIS = ["interior", "studio", "room"];   // interior = flexo's renders (Poly Haven hotel_room, CC0); room = three's RoomEnvironment
 const PLAIN = new THREE.Color(0x1b1e24);
+// With the passes the tone mapping goes over the background too: this is the colour it turns into PLAIN (three's Neutral, undone).
+const PLAIN_BEFORE = (() => { const c = PLAIN.clone(), m = Math.min(c.r, c.g, c.b), d = Math.sqrt(m / 6.25) - m; return c.setRGB(c.r + d, c.g + d, c.b + d, THREE.LinearSRGBColorSpace); })();
 
 export class Stage {
   /** view: {bg, blur, bgi, ao, aoi, aor, hdri, env}; orbitDeg: the film's camera swing; pixelRatio: 1 for films (exact size). */
@@ -34,6 +36,7 @@ export class Stage {
     this.floor.rotation.x = -Math.PI / 2; this.floor.receiveShadow = true; scene.add(this.floor);
 
     this.composer = new EffectComposer(r);
+    this.composer.renderTarget1.samples = this.composer.renderTarget2.samples = 4;      // smooth edges, as without the passes
     this.composer.addPass(new RenderPass(scene, this.camera));
     this.gtao = new GTAOPass(scene, this.camera, W, H);
     this.composer.addPass(this.gtao);
@@ -62,7 +65,7 @@ export class Stage {
   applyView() {
     const V = this.V, s = this.scene;
     if (V.bg && this.hdr) { s.background = this.hdr; s.backgroundBlurriness = V.blur; s.backgroundIntensity = V.bgi; }
-    else { s.background = PLAIN; s.backgroundBlurriness = 0; s.backgroundIntensity = 1; }
+    else { s.background = V.ao ? PLAIN_BEFORE : PLAIN; s.backgroundBlurriness = 0; s.backgroundIntensity = 1; }
     this.gtao.enabled = V.ao;
     this.gtao.blendIntensity = V.aoi;
     this.gtao.updateGtaoMaterial({ radius: V.aor * this.radius });
