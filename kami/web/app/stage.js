@@ -250,6 +250,18 @@ export class Stage {
     this.camera.position.copy(pos); this.camera.lookAt(look);
   }
 
+  /** The opening view an object asks for (twin:doc:view {look: a part under Bodies, from: a direction in the object's own
+   *  axes, fill}): a watch lying on a table opens on its face, not on the length of its band. */
+  openOn(tw, v) {
+    const part = tw.byPath.get(`${tw.B.root}/${v.look}`); if (!part) return null;
+    tw.group.updateMatrixWorld(true);
+    const s = new THREE.Box3().setFromObject(part).getBoundingSphere(new THREE.Sphere()); if (!(s.radius > 0)) return null;
+    const o = tw.group.localToWorld(new THREE.Vector3()), d = tw.group.localToWorld(new THREE.Vector3(...v.from)).sub(o).normalize();
+    const half = Math.sin(THREE.MathUtils.degToRad(this.camera.fov) / 2) * Math.min(1, this.camera.aspect);
+    this.camera.position.copy(s.center).addScaledVector(d, s.radius / half / (v.fill || 0.8)); this.camera.lookAt(s.center);
+    return s.center;
+  }
+
   /** A camera in front of a screen (its materials), filling ~75 % of the height. */
   closeUp(group, mats) {
     const b = new THREE.Box3();

@@ -410,6 +410,7 @@ export function readTwin(L) {
       pitch: L.num(p, "fab:pitch", 0), range: lo !== null && hi !== null ? [lo * k, hi * k] : null });
   }
   try { B.readout = JSON.parse(L.str(fn, "twin:doc:readout", "[]")); } catch { B.readout = []; }
+  try { B.view = JSON.parse(L.str(fn, "twin:doc:view", "") || "null"); } catch { B.view = null; }      // where to look from when it is alone
   B.ports = {};                                   // twin:port:<name> (JSON, port_api 1)
   for (const [name] of L.attrs.get(fn) || []) {
     if (!name.startsWith("twin:port:")) continue;

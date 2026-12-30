@@ -45,7 +45,7 @@ Inside the USD, under the root prim `/<Obj>`:
 | `twin:script:python`, `twin:script:js` | the logic, in both languages |
 | `twin:script:sha256` | fingerprint of the logic, to check every player runs the same code |
 | `twin:api` | contract version (1) |
-| `twin:doc:*` | summary, how-to, states, laws with cited sources, limits, aliases |
+| `twin:doc:*` | summary, how-to, states, laws with cited sources, limits, aliases; optional `twin:doc:view` = JSON `{look, from, fill}`: the part (under the root) a viewer opens on when the object is alone, seen from the direction `from` in the object's own axes |
 | `twin:examples` | at least 3 examples checked in both languages |
 | `twin:port:<id>` | each real connector of the object |
 | `twin:sound` | synthesis of its own sound |

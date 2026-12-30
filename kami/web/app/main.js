@@ -108,7 +108,9 @@ const app = {
       on.push({ group: s.tw.group, on: b.tw.group, part: part || b.tw.group, off: q.off, turn: q.turn });
     }
     stage.layout([...S.values()].map((x) => x.tw.group), on);
-    if (orbit) { orbit.target.copy(stage.ctr); orbit.update(); app.framed(); }
+    if (!orbit) return;
+    const one = S.size === 1 ? [...S.values()][0].tw : null, at = one?.B.view && stage.openOn(one, one.B.view);
+    orbit.target.copy(at || stage.ctr); orbit.update(); app.framed(!!at);
   },
   /** Take an object out of the world and free it (its links go; its MuJoCo model and GPU memory are given back).
    *  choose: an emptied scene asks what to add (not when something else is about to fill it, as a flow). */
@@ -323,7 +325,7 @@ if (UI) {
   // until the person takes the camera, it goes after parts that move out of the picture and backs away to hold them all
   let mine = false, aim = null, at = 0, lock = null;      // lock: a thing that flies off; the camera travels with it until it stops
   orbit.addEventListener("start", () => { mine = true; });
-  app.framed = () => { mine = false; aim = lock = null; };
+  app.framed = (still = false) => { mine = still; aim = lock = null; };      // still: a view the object asked for stays
   const follow = (now) => {
     if (mine || !world.sessions.size) return false;
     if (lock || now - at > (aim ? 30 : 100)) {
