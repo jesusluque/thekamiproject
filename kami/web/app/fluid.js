@@ -5,7 +5,7 @@
 // what is in front of the source hides it. Without WebGPU nothing changes: the fixed shapes are drawn as always.
 import * as THREE from "three";
 import { CS, DRAW } from "./fluid_shaders.js";
-import { SHAPE, plumesOf, powerOf } from "../core/plumes.js";
+import { SHAPE, plumesOf, powerOf } from "/core/plumes.js";
 
 // a: buoyancy m/s2, v: speed at the source m/s, jit: turbulence there, D: diffusion m2/s; k: decay, cooling, combustion
 const KIND = {
