@@ -2,20 +2,9 @@
 // flame_core, smoke_plume...). The web viewer simulates the air there (app/fluid.js); Blender does it with its own fluids.
 import * as THREE from "three";
 
-export const SHAPE = /^(steam|drop_steam|smoke|flame|plume|vapou?r)/;
-const kindOf = (name) => (/^flame/.test(name) ? "fire" : /^smoke/.test(name) ? "smoke" : "steam");
+import { SHAPE, SOURCES, kindOf } from "./plume_sources.js";
 
-
-// What the shapes cannot say: objects that burn or smoke without one, and sizes. W: width of the simulated air (m); r: source radius (m)
-const SOURCES = {
-  zippo_classic: { "fire": { W: 0.07, r: 0.0044, flat: 1, power: (S) => S.flame } },
-  // the last of the water comes over as steam and spurts; the coffee in the pot goes on steaming
-  moka_express6: { steam_spout: { power: (S) => Math.max(S.sputter, S.coffee_ml > 60 && S.water_C > 90 ? 0.55 : 0) } },
-  weber_original57: { extra: [
-    { name: "coals", kind: "coals", part: /^briquette_/, W: 0.95, r: 0.19, flat: 3, power: (S, C) => (C.lid_lift > 0.4 ? Math.min(1, S.lit * 1.2) : 0) },
-    { name: "vent", kind: "smoke", part: /^damper_disc$/, W: 0.7, r: 0.03, power: (S, C) => (C.lid_lift > 0.4 ? 0 : S.lit > 0.02 ? Math.min(1, 0.35 + S.burn_g_s * 5) : 0) },
-  ] },
-};
+export { SHAPE };
 
 /** The end a fixed shape comes out of, its direction and its radius there, in the shape's own frame. */
 function mouth(o) {

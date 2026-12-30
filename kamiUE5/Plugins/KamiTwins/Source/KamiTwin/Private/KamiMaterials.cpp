@@ -14,6 +14,7 @@
 
 #if WITH_EDITOR
 #include "MaterialEditingLibrary.h"
+#include "Materials/MaterialExpressionDepthFade.h"
 #include "Materials/MaterialExpressionMultiply.h"
 #include "Materials/MaterialExpressionScalarParameter.h"
 #include "Materials/MaterialExpressionTextureSampleParameter2D.h"
@@ -26,14 +27,14 @@
 namespace
 {
 	TMap<FString, TWeakObjectPtr<UTexture2D>> GTextures;
-	TWeakObjectPtr<UMaterialInterface> GBase[3];
-	const TCHAR* const Names[3] = {TEXT("M_KamiTwin"), TEXT("M_KamiTwin_Translucent"), TEXT("M_KamiTwin_Masked")};
+	TWeakObjectPtr<UMaterialInterface> GBase[4];
+	const TCHAR* const Names[4] = {TEXT("M_KamiTwin"), TEXT("M_KamiTwin_Translucent"), TEXT("M_KamiTwin_Masked"), TEXT("M_KamiTwin_Smoke")};
 
 #if WITH_EDITOR
 	UMaterial* Make(KamiMaterials::EKind Kind, UObject* Outer, FName Name, EObjectFlags Flags)
 	{
 		UMaterial* M = NewObject<UMaterial>(Outer, Name, Flags);
-		M->BlendMode = Kind == KamiMaterials::Translucent ? BLEND_Translucent : Kind == KamiMaterials::Masked ? BLEND_Masked : BLEND_Opaque;
+		M->BlendMode = Kind == KamiMaterials::Translucent || Kind == KamiMaterials::Smoke ? BLEND_Translucent : Kind == KamiMaterials::Masked ? BLEND_Masked : BLEND_Opaque;
 		M->DitherOpacityMask = Kind == KamiMaterials::Masked;   // the soft edge of a printed letter
 		M->TwoSided = true;
 		UTexture* White = LoadObject<UTexture>(nullptr, TEXT("/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"));
@@ -61,6 +62,19 @@ namespace
 			UMaterialEditingLibrary::ConnectMaterialExpressions(B, BOut, E, TEXT("B"));
 			return E;
 		};
+		if (Kind == KamiMaterials::Smoke)
+		{
+			M->TranslucencyLightingMode = TLM_VolumetricNonDirectional;
+			UMaterialEditingLibrary::ConnectMaterialProperty(Vector(TEXT("Color"), FLinearColor(0.6f, 0.6f, 0.6f), 0), TEXT(""), MP_BaseColor);
+			UMaterialEditingLibrary::ConnectMaterialProperty(Scalar(TEXT("Roughness"), 1.f, 500), TEXT(""), MP_Roughness);
+			UMaterialEditingLibrary::ConnectMaterialProperty(Vector(TEXT("Glow"), FLinearColor::Black, 600), TEXT(""), MP_EmissiveColor);
+			auto* Fade = Cast<UMaterialExpressionDepthFade>(UMaterialEditingLibrary::CreateMaterialExpression(M, UMaterialExpressionDepthFade::StaticClass(), -100, 1000));
+			Fade->InOpacity.Connect(0, Mul(Tex(TEXT("Puff"), 1200), TEXT("A"), Scalar(TEXT("Opacity"), 1.f, 1000), TEXT(""), 1000));
+			Fade->FadeDistance.Connect(0, Scalar(TEXT("Fade"), 2.f, 1400));
+			UMaterialEditingLibrary::ConnectMaterialProperty(Fade, TEXT(""), MP_Opacity);
+			UMaterialEditingLibrary::RecompileMaterial(M);
+			return M;
+		}
 		UMaterialExpression* Base = Mul(Vector(TEXT("BaseColor"), FLinearColor(0.7f, 0.7f, 0.7f), 0), TEXT(""), Tex(TEXT("BaseColorTex"), 200), TEXT("RGB"), 0);
 		UMaterialEditingLibrary::ConnectMaterialProperty(Base, TEXT(""), MP_BaseColor);
 		UMaterialEditingLibrary::ConnectMaterialProperty(Scalar(TEXT("Metallic"), 0.f, 400), TEXT(""), MP_Metallic);
@@ -101,7 +115,7 @@ UMaterialInterface* KamiMaterials::Base(EKind Kind)
 #if WITH_EDITOR
 bool KamiMaterials::SaveAssets(FString& Report)
 {
-	for (const EKind Kind : {Opaque, Translucent, Masked})
+	for (const EKind Kind : {Opaque, Translucent, Masked, Smoke})
 	{
 		const FString Name = Names[Kind];
 		const FString PackagePath = TEXT("/KamiTwins/") + Name;
@@ -127,6 +141,33 @@ bool KamiMaterials::SaveAssets(FString& Report)
 	return true;
 }
 #endif
+
+UTexture2D* KamiMaterials::Puff(int32 Which)
+{
+	static TWeakObjectPtr<UTexture2D> Puffs[4];
+	TWeakObjectPtr<UTexture2D>& Slot = Puffs[Which & 3];
+	if (Slot.IsValid()) return Slot.Get();
+	constexpr int32 N = 64;
+	UTexture2D* T = UTexture2D::CreateTransient(N, N, PF_B8G8R8A8);
+	FColor* Px = static_cast<FColor*>(T->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE));
+	for (int32 Y = 0; Y < N; ++Y)
+		for (int32 X = 0; X < N; ++X)
+		{
+			const FVector2D P((X + 0.5) / N * 2.0 - 1.0, (Y + 0.5) / N * 2.0 - 1.0);
+			double Cloud = 0.0;
+			for (int32 O = 0; O < 4; ++O) Cloud += FMath::PerlinNoise2D(P * (1.7 * (1 << O)) + FVector2D(13.7 * (Which + 1), 5.3 * O)) / (1 << O);
+			// the noise eats into the round edge, and the rim of the square is always clear
+			const double R = P.Size(), A = FMath::Clamp(1.0 - R + 0.45 * Cloud, 0.0, 1.0) * FMath::Clamp((1.0 - R) * 4.0, 0.0, 1.0);
+			Px[Y * N + X] = FColor(255, 255, 255, uint8(255.0 * A * A * (3.0 - 2.0 * A)));
+		}
+	T->GetPlatformData()->Mips[0].BulkData.Unlock();
+	T->NeverStream = true;
+	T->AddressX = T->AddressY = TA_Clamp;
+	T->UpdateResource();
+	T->AddToRoot();
+	Slot = T;
+	return T;
+}
 
 UTexture2D* KamiMaterials::Texture(const FString& File)
 {

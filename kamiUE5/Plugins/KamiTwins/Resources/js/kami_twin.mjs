@@ -15,6 +15,7 @@ import { soundFrame } from "./flexo/twin_sound.mjs";
 import { flowPlan, flowScene } from "./kami/flowscene.js";
 import { mates } from "./kami/ports.js";
 import { NOTHING, image } from "./kami/pictures.js";
+import { airOf } from "./kami/plume_sources.js";
 import { EmuCore, palette, colourise } from "./flexo/twin_emu.mjs";
 
 /** A twin's physics as kami's world asks for it, answered by the engine's MuJoCo (kamiPhysics). `P` is the
@@ -250,6 +251,12 @@ const screenMaterial = (s) => (s.tw.B.effects.find((x) => x.kind === "emissive_t
 
 /** What the engine shows of a twin now: its effects' numbers by name, its joints' values (degrees, or millimetres
  *  for a prismatic), each body's pose from them, and the arrays its cables and drawn lines follow. */
+/** Its smoke and steam now: where from (the engine measures the shapes) and, when their visibility does not say it, how strongly. */
+function plumesOf(s) {
+  s.air ||= airOf(s.id, s.tw.B.effects);
+  return s.air.map(({ power, ...x }) => (power ? { ...x, power: Math.max(0, Math.min(1, power(s.tw.S, s.tw.cv || {}) || 0)) } : x));
+}
+
 function frameOf(s, light = false) {
   const tw = s.tw;
   const effects = {};
@@ -262,6 +269,8 @@ function frameOf(s, light = false) {
   for (const e of tw.B.effects) if (e.kind === "light") lights[e.name] = lumensOf(tw, e);
   if (Object.keys(lights).length) finish.lights = lights;
   if (tw.emu) finish.emulator = emulatorOf(tw);
+  const plumes = plumesOf(s);
+  if (plumes.length) finish.plumes = plumes;
   if (hasScreen(s)) finish.screen = !!world.pictureOf(s);
   if (light) return { object: s.id, t: world.t, frame: world.frame, effects, bodies: bodyMatrices(tw.B, joints), ...finish };
   return { object: s.id, t: world.t, frame: world.frame, states: s.states(), controls: { ...tw.cv }, effects,

@@ -3,6 +3,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include <string>
 #include "Engine/EngineTypes.h"
 #include "KamiTwinActor.generated.h"
 
@@ -10,6 +11,7 @@ class UMaterialInstanceDynamic;
 class UTexture2D;
 class UProceduralMeshComponent;
 struct FKamiStageData;
+struct FKamiPlume;
 
 /**
  * A FLEXO TWIN IN THE LEVEL: the package's prims as components (an Xform a scene component, a Mesh a procedural
@@ -44,6 +46,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kami", meta = (ClampMin = "0"))
 	float LightScale = 1.f;
 
+	/** Smoke and steam that move, in place of the fixed shapes the package shows for them. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kami")
+	bool bMovingSmoke = true;
+
 	/** The twin as it is now, for the Details panel (refreshed by the editor): its clock, hh:mm:ss. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami")
 	FString Time;
@@ -76,6 +82,8 @@ public:
 	/** What the screen shows now: the core's frames count and the effect's value (-1: nothing yet). */
 	/** The box in the world of what is drawn now (cm), or of one part (its name) and what hangs from it. Not valid when there is none. */
 	FBox DrawnBox(const FString& Part = FString()) const;
+	/** The actor its smoke is made of (none until it smokes): not saved, not listed. */
+	AActor* SmokeActor() const { return Smoke.Get(); }
 	/** Shows what reaches a television (the door's `screen` answer, JSON) on its screen; {on: false} gives it its test card back. */
 	void ApplyScreen(const FString& Json);
 	/** The picture on the screen now (the door's `sig`); empty: its own test card. */
@@ -125,6 +133,14 @@ private:
 	TObjectPtr<UTexture> ScreenCard;        ///< the test card the screen's material came with
 	FString ScreenTarget;                   ///< the screen's material
 	void FlattenScreen(UMaterialInterface* Mid);
+	TArray<TSharedPtr<FKamiPlume>> Plumes;
+	bool bPlumes = false;                   ///< looked for already
+	TSet<int32> Replaced;                   ///< the fixed shapes the plumes stand for: not drawn
+	TArray<bool> ShownNow;                  ///< what the stage and the effects show, those shapes included
+	TWeakObjectPtr<AActor> Smoke;
+	void FindPlumes(const std::string& Json);
+	void UpdatePlumes(double T, const std::string& Json);
+	void DropSmoke();
 	double MetersPerUnit = 1.0;
 	bool bOpening = false;
 

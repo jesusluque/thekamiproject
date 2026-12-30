@@ -2,6 +2,8 @@
 #include "KamiTwinActor.h"
 #include "KamiCore.h"
 #include "KamiMaterials.h"
+#include "KamiPlumes.h"
+#include "Internationalization/Regex.h"
 #include "KamiStage.h"
 #include "KamiTwinLog.h"
 #include "Engine/Texture2D.h"
@@ -92,6 +94,7 @@ void AKamiTwinActor::ClearComponents()
 	ScreenTexture = nullptr;
 	ScreenCard = nullptr;
 	ScreenSig.Empty();
+	DropSmoke();
 }
 
 namespace
@@ -254,14 +257,18 @@ void AKamiTwinActor::UpdateVisibility()
 {
 	TArray<bool> Shown;
 	Shown.SetNum(PrimComponents.Num());
+	TArray<bool> Drawn;
+	Drawn.SetNum(PrimComponents.Num());
 	for (int32 I = 0; I < PrimComponents.Num(); ++I)   // parents come first
 	{
 		Shown[I] = OwnVisible[I] && (ParentOf[I] == INDEX_NONE || Shown[ParentOf[I]]);
+		Drawn[I] = Shown[I] && !Replaced.Contains(I) && (ParentOf[I] == INDEX_NONE || Drawn[ParentOf[I]]);
 		if (USceneComponent* C = PrimComponents[I])
 		{
-			if (C->IsVisible() != Shown[I]) C->SetVisibility(Shown[I], false);
+			if (C->IsVisible() != Drawn[I]) C->SetVisibility(Drawn[I], false);
 		}
 	}
+	ShownNow = MoveTemp(Shown);
 }
 
 void AKamiTwinActor::ApplyFrame(const FString& FrameJson)
@@ -351,6 +358,13 @@ void AKamiTwinActor::ApplyFrame(const FString& FrameJson)
 			}
 		}
 	}
+	const std::string Air = Frame.contains("plumes") && Frame["plumes"].is_array() ? Frame["plumes"].dump() : std::string();
+	if (bPlumes != (bMovingSmoke && !Air.empty()))
+	{
+		if (bPlumes) DropSmoke();
+		else FindPlumes(Air);
+		bVisibilityChanged = true;
+	}
 	if (bVisibilityChanged) UpdateVisibility();
 	// The bodies: pose x rest, rest being what the stage authored.
 	if (Frame.contains("bodies") && Frame["bodies"].is_object())
@@ -368,6 +382,102 @@ void AKamiTwinActor::ApplyFrame(const FString& FrameJson)
 			const FMatrix Local = FromColumns(Twin->bodyRest[B]) * FromColumns(*Found);
 			PrimComponents[*I]->SetRelativeTransform(KamiStage::ToUnreal(Local, MetersPerUnit));
 		}
+	}
+	if (bPlumes) UpdatePlumes(Frame.value("t", 0.0), Air);
+}
+
+void AKamiTwinActor::DropSmoke()
+{
+	Plumes.Reset();
+	Replaced.Reset();
+	bPlumes = false;
+	if (AActor* A = Smoke.Get()) A->Destroy();
+	Smoke = nullptr;
+}
+
+/** The sources of smoke and steam the door names (kami web's core/plume_sources.js), measured on their shapes as built. */
+void AKamiTwinActor::FindPlumes(const std::string& Json)
+{
+	bPlumes = true;
+	for (const nlohmann::json& S : nlohmann::json::parse(Json, nullptr, false))
+	{
+		TSharedPtr<FKamiPlume> P = MakeShared<FKamiPlume>();
+		P->Name = UTF8_TO_TCHAR(S.value("name", std::string()).c_str());
+		P->bSteam = S.value("kind", std::string()) == "steam";
+		TArray<int32> From;
+		if (S.contains("shapes"))
+		{
+			for (const nlohmann::json& T : S["shapes"])
+				if (const int32* I = IndexOf.Find(UTF8_TO_TCHAR(T.get<std::string>().c_str()))) From.Add(*I);
+			P->Shapes = From;
+		}
+		else
+		{
+			const FRegexPattern Part(UTF8_TO_TCHAR(S.value("part", std::string()).c_str()));
+			for (const TPair<FString, int32>& X : IndexOf)
+				if (X.Key.Contains(TEXT("/Bodies/")) && FRegexMatcher(Part, FPaths::GetCleanFilename(X.Key)).FindNext()) From.Add(X.Value);
+		}
+		if (From.Num() == 0 || !PrimComponents[From[0]]) continue;
+		// Of several wisps, the first says where; of parts, all of them.
+		TArray<FVector> Points;
+		for (int32 K = 0; K < (P->Shapes.Num() ? 1 : From.Num()); ++K)
+			for (const TObjectPtr<USceneComponent>& C : PrimComponents)
+			{
+				UProceduralMeshComponent* Mesh = Cast<UProceduralMeshComponent>(C.Get());
+				const FProcMeshSection* M = Mesh && (Mesh == PrimComponents[From[K]] || Mesh->IsAttachedTo(PrimComponents[From[K]])) ? Mesh->GetProcMeshSection(0) : nullptr;
+				if (!M) continue;
+				const FTransform& W = Mesh->GetComponentTransform();
+				for (int32 V = 0; V < M->ProcVertexBuffer.Num(); V += FMath::Max(1, M->ProcVertexBuffer.Num() >> 10)) Points.Add(W.TransformPosition(M->ProcVertexBuffer[V].Position));
+			}
+		if (!P->Measure(Points)) continue;
+		if (P->Shapes.Num() == 0)
+		{
+			const FBox B(Points);
+			P->Pos = FVector(B.GetCenter().X, B.GetCenter().Y, B.Max.Z + 1.0);
+			P->bJet = false;
+		}
+		if (S.contains("r")) P->Radius = S["r"].get<double>();
+		if (S.contains("W")) P->Width = S["W"].get<double>();
+		if (S.contains("flat") && S["flat"].get<double>() != 1.0) P->bJet = false;
+		P->Node = PrimComponents[From[0]];
+		const FTransform& W = P->Node->GetComponentTransform();
+		P->Pos = W.InverseTransformPosition(P->Pos);
+		P->Dir = W.InverseTransformVectorNoScale(P->Dir);
+		for (const int32 I : P->Shapes) Replaced.Add(I);
+		UE_LOG(LogKamiTwin, Display, TEXT("%s: %s moves, %.0f mm wide at the source, %.2f m of air"), *TwinId, *P->Name, P->Radius * 2000.0, P->Width);
+		Plumes.Add(P);
+	}
+}
+
+void AKamiTwinActor::UpdatePlumes(double T, const std::string& Json)
+{
+	const nlohmann::json All = nlohmann::json::parse(Json, nullptr, false);
+	for (int32 I = 0; I < Plumes.Num(); ++I)
+	{
+		FKamiPlume& P = *Plumes[I];
+		double Power = 0.0;
+		for (const int32 S : P.Shapes) if (ShownNow.IsValidIndex(S) && ShownNow[S]) Power = 1.0;
+		for (const nlohmann::json& S : All)
+			if (S.contains("power") && P.Name == UTF8_TO_TCHAR(S.value("name", std::string()).c_str())) Power = S["power"].get<double>();
+		if (!Smoke.IsValid())
+		{
+			if (Power <= 0.0 || !GetWorld()) continue;
+			FActorSpawnParameters Params;
+			Params.ObjectFlags = RF_Transient;
+			Params.OverrideLevel = GetLevel();
+			Params.bNoFail = true;
+#if WITH_EDITOR
+			Params.bHideFromSceneOutliner = true;
+			Params.bTemporaryEditorActor = true;
+#endif
+			AActor* A = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, Params);
+			if (!A) return;
+			USceneComponent* Root = NewObject<USceneComponent>(A, TEXT("Root"), RF_Transient);
+			A->SetRootComponent(Root);
+			Root->RegisterComponent();
+			Smoke = A;
+		}
+		P.Update(Smoke.Get(), T, Power, I + 1);
 	}
 }
 

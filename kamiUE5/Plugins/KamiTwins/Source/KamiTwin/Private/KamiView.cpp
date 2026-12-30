@@ -106,7 +106,7 @@ bool KamiView::Capture(UWorld* World, int32 Width, int32 Height, TArray<uint8>& 
 	C->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
 	for (TActorIterator<AKamiTwinActor> It(World); It; ++It)
 	{
-		if (Only.IsEmpty() || It->TwinId == Only) C->ShowOnlyActors.Add(*It);
+		if (Only.IsEmpty() || It->TwinId == Only) { C->ShowOnlyActors.Add(*It); if (It->SmokeActor()) C->ShowOnlyActors.Add(It->SmokeActor()); }
 	}
 	// One object framed alone: the others' lamps off too, while the picture is taken (they would light it).
 	TArray<ULightComponent*> Hushed;
