@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Archetype contributors.
+// Copyright (c) 2026 Lucab Ltd.
 //
 // Emulated-SoC runtime extension for flexo twins (SPEC "Emulated SoC", twin:emulator). A twin whose real object runs
 // code (a game console) keeps its own logic in twin:script (power, boot, battery, sound fallback, the frame-sync

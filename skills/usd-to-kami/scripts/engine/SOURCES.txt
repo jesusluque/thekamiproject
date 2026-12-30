@@ -1,4 +1,4 @@
-The kami function engine, copied unchanged from the kami repository (tools/ and fab/fablib/) on 2026-12-30:
+The kami function engine, copied from the kami repository (tools/ and fab/fablib/) on 2026-12-30:
 
   twin_runtime.py  twin_runtime.mjs   run the function an object carries (Python and JavaScript, same contract)
   twin_doc.py                         writes twin:doc:* and checks the examples on both runtimes

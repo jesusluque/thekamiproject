@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Archetype contributors.
+// Copyright (c) 2026 Lucab Ltd.
 //
 // Twin runtime, JavaScript side: runs the `twin:script:js` a digital twin carries inside its USD.
 //

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Archetype contributors.
+# Copyright (c) 2026 Lucab Ltd.
 """Versions of the flexo twins (SPEC 0.7.0 §12.1): one semver per twin, its history, and the copy embedded in the USD.
 
     twin_version.py bump <id> <major|minor|patch> --kind K --summary "..." [--rating N] [--date ISO]

@@ -41,7 +41,7 @@ In the 3D view, press `N` and choose the **Kami** tab:
 | Finish, States, Log | its factory finishes, every internal value with its unit, what happened |
 | Web and agents | open the same objects in kami web; let AI agents in (off until you turn it on) |
 
-The **Kami Flow** editor opens, edits, checks, runs and saves `.arch` flows, the format of kami web and Archetype. A
+The **Kami Flow** editor opens, edits, checks, runs and saves `.arch` flows, the format of kami web. A
 flow that is not edited is saved back byte for byte.
 
 Screens show their picture: a television, the computer or console plugged into it; the Game Boy, its cartridge's program.

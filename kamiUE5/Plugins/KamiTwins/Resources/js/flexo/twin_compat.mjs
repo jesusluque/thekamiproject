@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Archetype contributors.
+// Copyright (c) 2026 Lucab Ltd.
 //
 // The compatibility layer (`twin:compat`, compat_api 1) in JavaScript: the port expression language evaluated with
 // Python's semantics (tools/twin_mcp.py expr_check / expr_eval), the names a compat expression sees, and the

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Archetype contributors.
+# Copyright (c) 2026 Lucab Ltd.
 """MCP server per digital twin: an LLM client operates and queries ONE object from its USD alone.
 
     twin_mcp.py package/<id>/<id>.usda [--runtime python|js]   stdio MCP server "twin-<id>"
@@ -211,7 +211,7 @@ def fixed_tools(B, doc, multi=False):
         T("list_controls", "Every control: id, kind, label, range, default, current value, the tool that operates it "
                            "and its how-to line."),
         T("render_state", "Write the current state as a USD layer over the twin (twin_live.usda and "
-                          "twin_live_yup.usda, like twin_runtime.py --live) so a viewer (Athenea, Archetype, Blender, "
+                          "twin_live_yup.usda, like twin_runtime.py --live) so a viewer (Athenea, Blender, "
                           "usdview) shows it. Returns the paths.",
           {"dir": {"type": "string", "maxLength": 1024,
                    "description": "output directory (default: a per-object folder in the system temp dir)"}}),

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Archetype contributors.
+# Copyright (c) 2026 Lucab Ltd.
 """Twin runtime: runs the function a digital twin carries INSIDE its USD, for new input.
 
 A twin is a USD stage whose /<Obj>/Function prim holds its controls, states and effects and,

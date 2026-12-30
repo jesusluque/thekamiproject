@@ -70,7 +70,7 @@ The tools are kami's MCP tools, all acting on the Unreal world:
 On top of these:
 
 - `load_scene` places a kami scene (its objects, positions, links and script);
-- `list_flows` and `load_flow` play an Archetype flow (`.arch`) as kami web's Flow tab does: its Twin Function nodes
+- `list_flows` and `load_flow` play a flow (`.arch`) as kami web's Flow tab does: its Twin Function nodes
   become objects in a row, or one on another where a flow played from the panel says `# stand on`, linked by their `# port` lines, every script on one clock (kami web's `flowscene.js`). The
   plugin ships kami web's 35 example flows;
 - `editor_panel` works the Kami panel (only in the editor): add an object, choose one, play a flow live;
@@ -94,7 +94,7 @@ UnrealEditor-Cmd <project> -run=KamiMaterials
 
 - **KamiExamples** runs each twin's `twin:examples`, as kami's `check_examples` does.
 - **KamiScene** plays kami scenes (`<name>.json`) and compares every state with kami web's own record (`<name>.kami.json`).
-- **KamiFlow** writes Archetype flows as kami scenes, as kami web's `bin/kami-arch-scene.mjs` does.
+- **KamiFlow** writes `.arch` flows as kami scenes, as kami web's `bin/kami-arch-scene.mjs` does.
 - **KamiMaterials** makes the plugin's surfaces (`Content/M_KamiTwin*.uasset`) with the running engine; one that
   is there already is kept (delete it to make it again).
 
@@ -132,7 +132,7 @@ Version 0.1.0, checked on 16 December 2026 against kami web's own results (Win64
 | examples of 41 objects (the scene objects and four test objects) | 264/264 | 264/264 |
 | examples of the whole catalogue (318 objects) | — | 2070/2070 |
 | kami scenes, every state against kami web | 22/22 scenes, 1955 states, 0 differences | 22/22 scenes, 1955 states, 0 differences |
-| Archetype flows as scenes (16), identical to kami web's conversion | 16/16 | 16/16 |
+| `.arch` flows as scenes (16), identical to kami web's conversion | 16/16 | 16/16 |
 | those with a kami web record (14), every state against it | 1239 states, 0 differences | 1239 states, 0 differences |
 | MCP over HTTP (initialize, tools, a scene, ports) | yes | — |
 

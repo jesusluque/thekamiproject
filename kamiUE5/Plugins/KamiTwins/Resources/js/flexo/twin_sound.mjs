@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Archetype contributors.
+// Copyright (c) 2026 Lucab Ltd.
 //
 // The sound of a twin (`twin:sound`, sound_api 0, docs/SPEC.md 9a) in JavaScript: each source's freq (Hz),
 // level_db (dB SPL at 1 m) and on (> 0.5 = sounding), evaluated once per frame over the twin's states with the port

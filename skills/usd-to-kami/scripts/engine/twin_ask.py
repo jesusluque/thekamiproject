@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Archetype contributors.
+# Copyright (c) 2026 Lucab Ltd.
 """Ask a twin what it does: answers from the documentation embedded in its USD, and RUNS it when asked "what if".
 
     twin_ask.py TWIN.usda "¿qué pasa si pulso 7 × 8 =?"          -> La pantalla muestra 56.

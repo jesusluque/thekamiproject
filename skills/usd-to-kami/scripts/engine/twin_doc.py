@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Archetype contributors.
+# Copyright (c) 2026 Lucab Ltd.
 """Twin self-description: what a twin is, how to operate it and verified Q&A examples, INSIDE its USD.
 
 Adds (and only adds) string attributes on /<Obj>/Function, next to the twin: contract (twin:api 1 stays valid):

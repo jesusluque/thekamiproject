@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Kami Flow: a node editor whose nodes are kamis. Each node has its script; a link between two ports is a cable; the
-white links give the order. Files are Archetype's .arch, the ones kami web opens."""
+white links give the order. Files are .arch, the ones kami web opens."""
 import colorsys
 import os
 import re
@@ -107,7 +107,7 @@ class KamiTwinNode(Base, bpy.types.Node):
     nid: StringProperty()
     plugin: StringProperty()
     pkg: StringProperty(name="Kami", description="The object's package", search=packages, search_options={"SORT"}, update=picked)
-    output: StringProperty(name="Output", description="The name the other nodes know it by (Archetype writes its result there)")
+    output: StringProperty(name="Output", description="The name the other nodes know it by (its result is written there)")
     duration: FloatProperty(name="Seconds", default=5.0, min=0.0, max=3600.0)
     finish: StringProperty(name="Finish")
     script: PointerProperty(type=bpy.types.Text, name="Script")
@@ -157,8 +157,8 @@ class KamiTwinNode(Base, bpy.types.Node):
 
 
 class KamiOtherNode(Base, bpy.types.Node):
-    """A node of Archetype's that kami does not run: shown, and kept as it is when the flow is saved"""
-    bl_idname, bl_label = OTHER, "Archetype node"
+    """A node that kami does not run: shown, and kept as it is when the flow is saved"""
+    bl_idname, bl_label = OTHER, "Other node"
     nid: StringProperty()
     plugin: StringProperty()
 
@@ -244,7 +244,7 @@ def graph(tree):
         ins = [s for s in n.inputs if s.bl_idname == "KamiOrderSocket"]
         for k, s in enumerate(ins):
             edges += [{"from": ids[l.from_node.name], "to": ids[n.name], "input": k} for l in s.links if l.from_node.name in ids]
-        # Archetype runs a node after the ones wired into it: a cable alone brings its order with it
+        # a node runs after the ones wired into it: a cable alone brings its order with it
         if not any(s.links for s in ins):
             src = next((l.from_node.name for s in n.inputs for l in s.links if l.from_node.name in ids), None)
             if src:
@@ -307,7 +307,7 @@ class KAMI_FLOW_OT_import(Op, bpy.types.Operator, ImportHelper):
 
 
 class KAMI_FLOW_OT_save(Op, bpy.types.Operator, ExportHelper):
-    bl_idname, bl_label, bl_description = "kami_flow.save", "Save .arch", "Save the flow as a file that kami web and Archetype open"
+    bl_idname, bl_label, bl_description = "kami_flow.save", "Save .arch", "Save the flow as a file that kami web opens"
     filename_ext = ".arch"
     filter_glob: StringProperty(default="*.arch", options={"HIDDEN"})
 

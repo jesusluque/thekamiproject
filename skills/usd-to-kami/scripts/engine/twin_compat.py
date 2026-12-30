@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Archetype contributors.
+# Copyright (c) 2026 Lucab Ltd.
 """The compatibility layer at run time (`twin:compat`, compat_api 1; format in fab/SCHEMA.md, "Compatibility layer").
 
     names(B, snap)                      the names a compat expression sees: controls, states (shadow a control of the

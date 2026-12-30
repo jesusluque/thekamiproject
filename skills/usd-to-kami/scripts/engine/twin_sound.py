@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Archetype contributors.
+# Copyright (c) 2026 Lucab Ltd.
 """The sound of a twin at run time (`twin:sound`, sound_api 0; docs/SPEC.md 9a, fab/SCHEMA.md "Sound").
 
     frame(decl, states, ev)             {source id: {freq, level_db, on}}, {source.key: error}: one frame, over the

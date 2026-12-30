@@ -1,7 +1,7 @@
 # Kami Flow: tutorial
 
-A flow joins several objects and says what is done to each, and when. The same `.arch` file plays in kami web, Blender,
-Unreal and Archetype.
+A flow joins several objects and says what is done to each, and when. The same `.arch` file plays in kami web, Blender
+and Unreal.
 
 ## Play one
 
