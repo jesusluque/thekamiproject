@@ -9,7 +9,7 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 export const HDRIS = ["interior", "studio", "room"];   // interior = flexo's renders (Poly Haven hotel_room, CC0); room = three's RoomEnvironment
-const PLAIN = new THREE.Color(0x1b1e24);
+const PLAIN = new THREE.Color(0x161616);   // neutral black-grey, the site's palette
 // With the passes the tone mapping goes over the background too: this is the colour it turns into PLAIN (three's Neutral, undone).
 const PLAIN_BEFORE = (() => { const c = PLAIN.clone(), m = Math.min(c.r, c.g, c.b), d = Math.sqrt(m / 6.25) - m; return c.setRGB(c.r + d, c.g + d, c.b + d, THREE.LinearSRGBColorSpace); })();
 

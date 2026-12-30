@@ -59,7 +59,7 @@ export default (app) => {
         if (d.min !== null && d.min !== undefined && d.max !== null && d.max !== undefined && hi - lo < 1e-9) { lo = Math.min(lo, d.min); hi = Math.max(hi, d.max); }
         if (!(hi > lo)) { hi = (Number.isFinite(lo) ? lo : 0) + 1; lo = hi - 2; }
         g.clearRect(0, 0, W, Hh);
-        g.strokeStyle = "#f2b33d"; g.lineWidth = 1.5; g.beginPath();
+        g.strokeStyle = "#d0021b"; g.lineWidth = 1.5; g.beginPath();
         const step = Math.max(1, Math.floor(n / W));
         for (let i = 0; i < n; i += step) {
           const v = val(i); if (!Number.isFinite(v)) continue;
@@ -67,10 +67,10 @@ export default (app) => {
           i ? g.lineTo(X, Y) : g.moveTo(X, Y);
         }
         g.stroke();
-        g.fillStyle = "#8b919c"; g.font = "10px ui-monospace, Menlo, monospace";
+        g.fillStyle = "#8a8a8a"; g.font = "10px ui-monospace, Menlo, monospace";
         g.fillText(fmt(hi), 2, 10); g.fillText(fmt(lo), 2, Hh - 2);
         const at = past ? past.i : n - 1;
-        if (past) { g.fillStyle = "#9fd3ff"; g.fillRect(Math.round((at / Math.max(n - 1, 1)) * (W - 1)), 0, 2, Hh); }
+        if (past) { g.fillStyle = "#ffffff"; g.fillRect(Math.round((at / Math.max(n - 1, 1)) * (W - 1)), 0, 2, Hh); }
         const v = past ? val(at) : Number(s.tw.S[k]);
         box.querySelector(".pv").textContent = Number.isFinite(v) ? `${fmt(v)}${d.unit ? " " + d.unit : ""}` : "";
       }
