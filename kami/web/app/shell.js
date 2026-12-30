@@ -10,6 +10,11 @@ const KEY = "kami.layout.v1";
 const DOCKS = ["left", "right", "bottom"];
 const MOVE = { left: "◧", right: "◨", bottom: "⬓" };
 
+// kami's own objects download from the project's dataset on Hugging Face (user, 2026-12-30: "el download que apunte a hugging face");
+// SimReady and other sets are not in it and keep the ZIP made here.
+const HF = "https://huggingface.co/datasets/jesusluque/thekamiproject/tree/main/";
+const hfUrl = (id) => (/^[a-z0-9_]+$/.test(id) && !id.startsWith("simready_") ? HF + id : "");
+
 export class Shell {
   constructor(app, factories, Q) {
     this.app = app;
@@ -95,12 +100,13 @@ export class Shell {
     if (!p) { p = document.createElement("p"); p.id = "credit"; p.className = "legal"; document.querySelector("#hud .hud-bottom").append(p); }
     p.hidden = !c; p.innerHTML = c ? this.creditHtml(c) : "";
   }
-  /** Share: the selected object alone, by its address or as a ZIP. */
+  /** Share: the selected object alone, by its address, or its package: kami's own on Hugging Face, the rest as a ZIP. */
   renderShare(note = "") {
     const s = this.app.world.sessions.get(this.app.selected), box = this.el.top.querySelector(".drop.share");
     box.innerHTML = s ? `<b>${esc(s.title || s.id)}</b><input readonly value="${esc(shareUrl(s.id))}" aria-label="Link to this object">
-      <button class="btn" data-copy>Copy link</button><button class="btn" data-zip ${this.packing ? "disabled" : ""}>Download package (ZIP)</button>
-      ${this.credit(s) ? `<span class="legal">${this.creditHtml(this.credit(s))}</span>` : ""}<span class="legal" role="status">${esc(note || "The product belongs to its own brand; the ZIP includes the licence and this notice.")}</span>`
+      <button class="btn" data-copy>Copy link</button>${hfUrl(s.id) ? `<a class="btn" href="${hfUrl(s.id)}" target="_blank" rel="noopener">Download on Hugging Face</a>`
+        : `<button class="btn" data-zip ${this.packing ? "disabled" : ""}>Download package (ZIP)</button>`}
+      ${this.credit(s) ? `<span class="legal">${this.creditHtml(this.credit(s))}</span>` : ""}<span class="legal" role="status">${esc(note || (hfUrl(s.id) ? "The package's folder in the thekamiproject dataset, with its licence and this notice. The product belongs to its own brand." : "The product belongs to its own brand; the ZIP includes the licence and this notice."))}</span>`
       : `<span class="legal">Open an object first.</span>`;
   }
   async copyLink() {

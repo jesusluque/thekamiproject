@@ -1,6 +1,6 @@
 # kami object specification
 
-Reference version: SPEC 0.9.0 (packages are versioned per object with semver).
+Version: SPEC 0.9.0. Each package carries its own semver version.
 
 A kami object is **a valid USD package**. Any USD tool that knows nothing about kami opens it and gets correct
 geometry, materials, physics and finishes. kami only **adds** namespaced attributes (`twin:*`, `fab:*`) that readers
@@ -79,7 +79,7 @@ effects(state, controls, t)    → visible and audible effects
   rejected.
 - **Frame 0**: a script starting at t = 0 recomputes frame 0 with the controls at t = 0.
 
-### 2.3 Lights (SPEC 0.9)
+### 2.3 Lights
 
 Every light driven by a `light` effect carries its photometry, so a player can show it in real units:
 `twin:light:lumens_per_unit`, `twin:light:lumens_rated`, `twin:light:kelvin` and `twin:light:source`. A luminaire may also
@@ -105,7 +105,7 @@ A port is **the real connector at the point of connection**, with its gender.
 - **Power**: every powered object declares `power_in_<connector>` with an assumed supply, so it works alone; if a real
   supply (mains, power pack, batteries) is linked, an unsuitable one switches it off.
 
-## 4. Objects that run software (since SPEC 0.8)
+## 4. Objects that run software
 
 An object that runs third-party software declares `twin:emulator` (a freely licensed core, with its provenance), which
 provides the runtime and **is never embedded**. The whitelisted logic still governs power, boot and batteries, and
@@ -115,10 +115,7 @@ arrives through a port from a separate object (for example, a cartridge).
 ## 5. Sound
 
 `twin:sound` describes `sine`, `square`, `saw`, `triangle`, `noise`, `pink`, `sample` or `stream` sources, with partials, ADSR envelope, position and
-directivity. A player synthesises it at an absolute level (94 dB SPL = −18 dBFS). The web viewer
-plays it (`kami/web/core/sound.js`, from the first touch, placed where the object is seen; quiet sounds are raised so that
-a watch can be heard next to a drum machine), including the samples of an emulated console. 107 objects declare it. The
-Blender add-on and the Unreal plugin do not play sound yet.
+directivity. A player synthesises it at an absolute level (94 dB SPL = −18 dBFS).
 
 ## 6. Agents (MCP)
 
