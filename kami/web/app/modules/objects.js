@@ -55,11 +55,10 @@ export default (app) => {
         <span class="name">${esc(t.name || t.id)}</span><span class="size">${ask === t.id ? `${t.mb} MB to download: click again to open` : `${esc(cap(t.group || ""))}${t.group ? " · " : ""}${t.mb ?? t.usda_mb} MB${t.controls ? ` · ${t.controls} control${t.controls === 1 ? "" : "s"}` : ""}${loaded.has(t.id) ? " · in the scene" : ""}`}</span></button>`).join("")
           + (list.length > shown ? `<button class="more" type="button" data-more>Show more (${list.length - shown} left)</button>` : "")
         : `<p class="empty">${app.available.length ? "No object matches." : "Loading the list…"}</p>`;
-      picker.querySelector(".close").hidden = !loaded.size;
     },
   };
   picker.addEventListener("click", (e) => {
-    if (e.target.closest(".close") || e.target === picker) { if (app.world.sessions.size) m.closePicker(); return; }
+    if (e.target.closest(".close") || e.target === picker) { m.closePicker(); return; }
     const tab = e.target.closest("[data-set]");
     if (tab) { set = tab.dataset.set; group = ""; shown = PAGE; ask = null; $(".grid").scrollTop = 0; m.renderPicker(); return; }
     if (e.target.closest("[data-more]")) { const y = $(".grid").scrollTop; shown += PAGE; m.renderPicker(); $(".grid").scrollTop = y; return; }
@@ -67,12 +66,13 @@ export default (app) => {
     const t = set && m.simready.find((x) => x.id === c.dataset.pick);
     if (t && t.mb > BIG && ask !== t.id && !app.world.sessions.has(t.id)) { ask = t.id; const y = $(".grid").scrollTop; m.renderPicker(); $(".grid").scrollTop = y; return; }
     m.closePicker();
+    app.shell?.setCenter("scene");
     app.open(c.dataset.pick, true);
   });
   $("input").addEventListener("input", () => { shown = PAGE; ask = null; m.renderPicker(); });
   $(".works input").addEventListener("change", () => { shown = PAGE; ask = null; $(".grid").scrollTop = 0; m.renderPicker(); });
   $(".group").addEventListener("change", (e) => { group = e.target.value; shown = PAGE; ask = null; $(".grid").scrollTop = 0; m.renderPicker(); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !picker.hidden && app.world.sessions.size) m.closePicker(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !picker.hidden) m.closePicker(); });
   app.picker = m;
   return m;
 };
