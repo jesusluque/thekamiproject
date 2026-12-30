@@ -25,6 +25,7 @@ export class Emulated {
   powerOn() {
     this.keep();
     this.emu = new this.M.Emulator(this.rom.bytes);
+    this.emu.setAudioOutputEnabled(true);       // its loudness goes back to the console (battery, speaker, headphones)
     const r = this.emu.cartridge.ram; if (this.sram && r?.length === this.sram.length) r.set(this.sram);     // the Pak's battery keeps its memory
     this.done = 0; this.joy = 0;
   }

@@ -117,7 +117,7 @@ Version 0.3.0, 30 December 2026, UE 5.8 on Windows: the C64 on its 1702 monitor 
 picture, 2048 runs on the Game Boy, the pan stands on its hob and smokes under the detector, the kettle and the barbecue
 steam and smoke; a sequence taken to a frame, back and there again gives the same picture, pixel by pixel. 27/27 examples of
 four objects pass in UE 5.8 and 5.9. The 35 example flows convert in both; played as scenes in UE 5.9 (36 scenes, 6738 states, kami web
-without physics), every state is kami web's but those of the Game Boy's sound, which kami web's emulator does not make.
+without physics), every state is kami web's.
 The older checks below were not repeated.
 
 Version 0.2.0, 29 December 2026, with the released ZIPs in an empty project of UE 5.8 and of UE 5.9: the panel adds an
