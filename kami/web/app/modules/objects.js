@@ -37,13 +37,15 @@ export default (app) => {
       const q = picker.querySelector("input").value.trim().toLowerCase();
       const loaded = new Set(app.world.sessions.keys());
       const all = set ? m.simready : app.available, words = q.split(/\s+/).filter(Boolean);
-      const hit = all.filter((t) => { const s = `${t.id} ${t.name || ""}`.toLowerCase(); return words.every((w) => s.includes(w)); });
+      const works = set && all.some((t) => t.controls) && $(".works input").checked;      // most only stand there: those that move come first
+      const hit = all.filter((t) => { if (works && !t.controls) return false; const s = `${t.id} ${t.name || ""}`.toLowerCase(); return words.every((w) => s.includes(w)); });
       const groups = new Map();
       if (set) for (const t of hit) groups.set(t.group, (groups.get(t.group) || 0) + 1);
       const list = set && group ? hit.filter((t) => t.group === group) : hit;
       $(".sets").hidden = !m.simready.length;
       for (const b of picker.querySelectorAll("[data-set]")) b.setAttribute("aria-selected", String(b.dataset.set === set));
-      $(".credit").hidden = $(".group").hidden = !set;
+      $(".credit").hidden = $(".group").hidden = !set; $(".works").hidden = !set || !all.some((t) => t.controls);
+      $(".grid").classList.toggle("simready", !!set);
       if (set) $(".group").innerHTML = `<option value="">Every kind (${hit.length})</option>` + [...new Set(all.map((t) => t.group))].sort()
         .map((g) => `<option value="${esc(g)}" ${g === group ? "selected" : ""}>${esc(cap(g))} (${groups.get(g) || 0})</option>`).join("");
       $(".count").textContent = `${list.length} object${list.length === 1 ? "" : "s"}`;
@@ -67,6 +69,7 @@ export default (app) => {
     app.open(c.dataset.pick, true);
   });
   $("input").addEventListener("input", () => { shown = PAGE; ask = null; m.renderPicker(); });
+  $(".works input").addEventListener("change", () => { shown = PAGE; ask = null; $(".grid").scrollTop = 0; m.renderPicker(); });
   $(".group").addEventListener("change", (e) => { group = e.target.value; shown = PAGE; ask = null; $(".grid").scrollTop = 0; m.renderPicker(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !picker.hidden && app.world.sessions.size) m.closePicker(); });
   app.picker = m;

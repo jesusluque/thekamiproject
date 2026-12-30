@@ -4,7 +4,7 @@
 //   /                         the app (?ids=a,b opens objects; see README)
 //   /o/<id>                   one object on its own, to share; /api/files?id= its package's files (for the ZIP)
 //   /world.html, /twin.html   old addresses, redirected to /
-//   /api/twins                [{id, usda_mb, hero}]; ?set=simready: NVIDIA's SimReady objects, apart: [{id, name, group, mb, hero}]
+//   /api/twins                [{id, usda_mb, hero}]; ?set=simready: NVIDIA's SimReady objects, apart: [{id, name, group, mb, hero, controls}]
 //   /thumb/<id>.jpg           a small JPEG of the package's renders/hero.png (made once with sips, kept in cache/)
 //   /pkg/<id>/<file>          flexo/package/<id>/<file>, kept in RAM after the first read (flexo's disk is slow)
 //   /flexo/twin_runtime.mjs   flexo/tools/twin_runtime.mjs, the runner of the JS each twin carries
@@ -96,8 +96,8 @@ function twins() {
 
 function simready() {
   const mb = (dir) => fs.readdirSync(dir, { recursive: true }).filter((f) => !f.startsWith("renders")).reduce((n, f) => { const s = fs.statSync(path.join(dir, f)); return n + (s.isFile() ? s.size : 0); }, 0) / 1e6;
-  return fs.readdirSync(PKG).filter((d) => d.startsWith("simready_") && !SKIP.has(d) && fs.existsSync(path.join(PKG, d, "spec.json"))).sort().map((id) => ({
-    id, name: String(JSON.parse(fs.readFileSync(path.join(PKG, id, "spec.json"), "utf8")).name || id).replace(/\s*\(NVIDIA SimReady\)$/, ""),
+  return fs.readdirSync(PKG).filter((d) => d.startsWith("simready_") && !SKIP.has(d) && fs.existsSync(path.join(PKG, d, "spec.json"))).sort().map((id) => [id, JSON.parse(fs.readFileSync(path.join(PKG, id, "spec.json"), "utf8"))]).map(([id, spec]) => ({
+    id, controls: (spec.controls || []).length, name: String(spec.name || id).replace(/\s*\(NVIDIA SimReady\)$/, ""),
     group: id.split("_")[1], mb: +mb(path.join(PKG, id)).toFixed(1), hero: fs.existsSync(path.join(PKG, id, "renders", "hero.png")) }));
 }
 
