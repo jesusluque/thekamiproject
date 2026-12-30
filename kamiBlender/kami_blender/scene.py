@@ -275,10 +275,10 @@ class Kami:
         for b, m in o.get("bodies", {}).items():
             ob = self.obs.get(f"{self.d['root']}/Bodies/{b}")
             if ob and not ob.get("kami_free"):
+                if key is not None and ob.rotation_mode != "QUATERNION":
+                    ob.rotation_mode = "QUATERNION"
                 ob.matrix_local = mat4(m)
                 if key is not None:
-                    ob.rotation_mode = "QUATERNION"
-                    ob.matrix_local = mat4(m)
                     for p in ("location", "rotation_quaternion", "scale"):
                         ob.keyframe_insert(p, frame=key)
         shown = set()
@@ -294,11 +294,11 @@ class Kami:
         for p in shown:
             ob = self.obs[p]
             hide = bool(ob.get("kami_hidden")) or any(self.now.get(n, 1.0) <= 0.5 for n in self.under[p])
-            if ob.hide_render != hide or ob.hide_viewport != hide or key is not None:
+            if ob.hide_render != hide or ob.hide_viewport != hide:      # setting it, even to the same, makes Blender sort everything again
                 ob.hide_render = ob.hide_viewport = hide
-                if key is not None:
-                    ob.keyframe_insert("hide_render", frame=key)
-                    ob.keyframe_insert("hide_viewport", frame=key)
+            if key is not None:
+                ob.keyframe_insert("hide_render", frame=key)
+                ob.keyframe_insert("hide_viewport", frame=key)
         for p, b in o.get("points", {}).items():
             ob = self.obs.get(p)
             a = np.frombuffer(base64.b64decode(b), dtype=np.float32)
@@ -351,7 +351,8 @@ class Kami:
             self.show({"effects": {n: v for n, v in self.now.items() if self.fx.get(n, {}).get("target") == self.d["screen"]}})
         if what == "lcd":
             ob = self.obs[self.d["lcd"]]
-            ob.hide_render = ob.hide_viewport = not p
+            if ob.hide_render != (not p) or ob.hide_viewport != (not p):
+                ob.hide_render = ob.hide_viewport = not p
             if key is not None:
                 ob.keyframe_insert("hide_render", frame=key)
                 ob.keyframe_insert("hide_viewport", frame=key)

@@ -67,9 +67,9 @@ Blender never waits for it. Objects therefore reach the same states as in kami w
 
 | | Blender | tests |
 |---|---|---|
-| macOS (Apple silicon) | 5.3 alpha | all five parts pass; the 317 objects open with every part, light and material in place |
-| Windows | 5.2 | all five parts pass |
-| Linux (Ubuntu 24.04) | 5.2.6 | all five parts pass, without a window |
+| macOS (Apple silicon) | 5.3 alpha | all seven parts pass; the 317 objects open with every part, light and material in place |
+| Windows | 5.2 | all seven parts pass |
+| Linux (Ubuntu 24.04) | 5.2.6 | version 1.0.0 passed its five parts, without a window; 1.1.0 is built, not tried |
 | macOS (Intel) | — | built, not tried |
 
 ## Build and test
