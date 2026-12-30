@@ -41,7 +41,6 @@ whatever the licence of the image.
 | `probe_thermometer` | prints | [2023 Termometr kuchenny.jpg](https://commons.wikimedia.org/wiki/File:2023_Termometr_kuchenny.jpg), Jacek Halicki, CC BY-SA 4.0 |
 | `ps1_scph1001` | emblem | [Playstation logo colour.svg](https://commons.wikimedia.org/wiki/File:Playstation_logo_colour.svg), Sony - Manabu Sakamoto, Public domain |
 | `qi_pad_15w` | rating print | [Gigaset Wireless Fast Charger, Winschoten (2020) 04.jpg](https://commons.wikimedia.org/wiki/File:Gigaset_Wireless_Fast_Charger,_Winschoten_(2020)_04.jpg), Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 International.(Want to use this image?)Origina, CC BY-SA 4.0 |
-| `roland_tr808` | panel print | [Roland TR-808 (large).png](https://commons.wikimedia.org/wiki/File:Roland_TR-808_(large).png), Roland_TR-808_&_909.jpg: Brandon Daniel derivative work: Clusternote (talk), CC BY-SA 2.0 |
 | `sculta_hinge` | geometry and joint, translated from examples/rigid-stack of sculta (github.com/wrong-nebula/sculta) | MIT |
 | `smoke_detector_9v` | relief texts | [WikiGrenier - Détecteur de fumée 01.jpg](https://commons.wikimedia.org/wiki/File:WikiGrenier_-_D%C3%A9tecteur_de_fum%C3%A9e_01.jpg), Pierre-Yves Beaudouin, CC BY-SA 4.0 |
 | `staedtler_mars_lumograph` | Mars head and wordmark | [Staedtler wordmark 2001.svg](https://commons.wikimedia.org/wiki/File:Staedtler_wordmark_2001.svg), Staedtler SE, Public domain<br>[Staedtler (8776568189).jpg](https://commons.wikimedia.org/wiki/File:Staedtler_(8776568189).jpg), bfishadow, CC BY 2.0 |
