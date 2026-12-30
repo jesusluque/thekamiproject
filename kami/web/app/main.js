@@ -65,7 +65,13 @@ const app = {
   speed: 1, paused: false,                // the live clock: how fast it runs, and whether it stands still
   past: null,                             // looking at a past frame: {i, R, t1} (the timeline); null = now
   log: [],                                // what happened: {t, id, title, kind: call|live|read|err, text, detail}
-  render() { renderHud($("#hud"), world, app.act, app.live ? app.rate : null); stage.draw(); },
+  render() { app.hud(); stage.draw(); },
+  hud() {
+    if (app.act && UI && app.live && performance.now() - app.actAt > 3500) app.did(null);     // what was just done, not the last thing ever done
+    renderHud($("#hud"), world, app.act, app.live ? app.rate : null);
+  },
+  /** The action shown over the scene: what was just done to object `id` (null = none). */
+  did(id, text = "") { app.actOf = id; app.actAt = performance.now(); app.act = id ? `${world.sessions.get(id)?.title || id}: ${text}` : ""; },
   /** Tell the modules what changed (world, select, busy, call, tick, frame, view, log, live, paused). */
   emit(what, data) { shell?.emit(what, data); },
   refresh(what = "world") { app.render(); app.emit(what); },
@@ -113,8 +119,9 @@ const app = {
     stage.remove(s.tw.group);
     s.tw.dispose();
     if (app.selected === id) app.selected = world.sessions.keys().next().value ?? null;
-    if (world.sessions.size) app.arrange();
-    app.note({ id, kind: "live", text: `${s.title || id} taken out of the world` });
+    if (app.actOf === id) app.did(null);                    // its last action goes with it
+    if (world.sessions.size) { app.arrange(); app.note({ id, title: s.title, kind: "live", text: "taken out of the world" }); }
+    else { app.did(null); app.log.length = 0; app.emit("log"); }      // an empty scene starts over: the clock is at 0 again
     app.refresh("world");
     app.emit("select");
     if (UI && choose && !world.sessions.size) app.picker?.openPicker();     // an empty scene: choose what to add, as at the start
@@ -169,7 +176,7 @@ const app = {
     app.toNow();
     delete s.keys[cid]; s.hold[cid] = v;
     const text = `${controlName(s, c)}${c.kind === "button" ? "" : " → " + fmt(v)}`;
-    app.act = `${id}: ${controlName(s, c)}${c.kind === "button" ? (v > 0.5 ? " ↓" : " ↑") : " → " + fmt(v)}`;
+    app.did(id, `${controlName(s, c)}${c.kind === "button" ? (v > 0.5 ? " ↓" : " ↑") : " → " + fmt(v)}`);
     if (c.kind === "button") { if (v > 0.5) app.note({ id, kind: "live", text: `press ${controlName(s, c)}` }); return; }
     const last = app.log.at(-1);        // a slider being dragged: one line, updated
     if (last && last.kind === "live" && last.cid === cid && last.id === id && world.t - last.t < 2) { last.text = text; app.emit("log"); }
@@ -222,7 +229,7 @@ const app = {
       else if (name === "twin_disconnect") r = world.disconnect(args.to);
       else if (name === "twin_links") r = links();
       else r = world.get(id).call(name, args);
-      app.act = `${id}: ${text}`;
+      app.did(id, text);
       app.last = { call: label, text, ok: true, r };
       const ch = Object.entries(r?.changed || {}).slice(0, 3).map(([k, v]) => `${k} ${fmt(+v.from)} → ${fmt(+v.to)}`).join(" · ");
       app.note({ id, kind: "call", t: t0, text, detail: ch });
@@ -243,7 +250,7 @@ app.advance = async (n, act = null, still = false) => {
   app.toNow();
   app.busy = true; app.emit("busy");
   const f0 = world.history.length;
-  try { world.run(n); if (act) app.act = act; if (!still) await play(Math.max(0, f0 - 1)); }
+  try { world.run(n); if (act) { app.act = act; app.actAt = performance.now(); } if (!still) await play(Math.max(0, f0 - 1)); }
   finally { app.busy = false; app.readouts(); app.render(); app.emit("busy"); app.emit("call"); }
 };
 const links = () => ({ links: world.links.map((l) => ({ ...world.describeLink(l), receiver: world.inView(l.dst, l.dport) })) });
@@ -340,7 +347,7 @@ if (UI) {
     const stepped = clock.tick(now), moved = follow(now) | orbit.update();     // the camera after the world: it looks at this frame, not the last
     if (stepped && now - clock.uiAt > 100) {
       clock.uiAt = now;
-      renderHud($("#hud"), world, app.act, app.live ? app.rate : null);
+      app.hud();
       app.readouts();
       app.emit("tick");
     }
@@ -372,7 +379,7 @@ function caption(R, i) {
     for (let k = i; k > Math.max(0, i - world.fps); k--) {
       for (const c of s.tw.B.controls) {
         const v = C[c.id];
-        if (Math.abs(v[k] - v[k - 1]) > 1e-9 && (c.kind !== "button" || v[k] > v[k - 1])) return `${id}: ${controlName(s, c)}${c.kind === "button" ? "" : " → " + fmt(v[k])}`;
+        if (Math.abs(v[k] - v[k - 1]) > 1e-9 && (c.kind !== "button" || v[k] > v[k - 1])) return `${s.title || id}: ${controlName(s, c)}${c.kind === "button" ? "" : " → " + fmt(v[k])}`;
       }
     }
   }
