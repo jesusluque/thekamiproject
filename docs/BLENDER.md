@@ -86,5 +86,5 @@ instance: *"open the Braun ET66 and work out 12 × 7"*. The agent works the same
 |---|---|
 | The list of objects is empty | Set **Packages** in the add-on's preferences: the folder that contains the folders of the objects |
 | "Node.js…" | You installed the ZIP without Node: use the one for your system, or install Node 20 or later |
-| A flow says an object is missing | Download it from [kami.lucab.co.uk](https://kami.lucab.co.uk) into the packages folder |
+| A flow says an object is missing | Download it from [viewer.thekamiproject.org](https://viewer.thekamiproject.org) into the packages folder |
 | An animation does not react | Press **Animate** again: it is off after a bake or a reset |

@@ -13,7 +13,7 @@ Objects that work, inside an Unreal level: press their keys, link them, play flo
 3. Open the project and press **Kami** on the toolbar. The panel opens beside the Details.
 4. The first time, **Choose the packages folder**: the one that holds your kami objects, a folder each
    (`braun_et66/braun_et66.usda`…). The plugin carries none; the **Share** button of
-   [kami.lucab.co.uk](https://kami.lucab.co.uk) downloads any of them.
+   [viewer.thekamiproject.org](https://viewer.thekamiproject.org) downloads any of them.
 
 ## 2. Your first object
 

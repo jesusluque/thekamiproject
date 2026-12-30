@@ -23,7 +23,7 @@ and rendered. **Kami Flow**, the node editor where several objects are linked an
 2. In Blender (5.2 or later): *Edit > Preferences > Add-ons > ⌄ > Install from Disk…* and choose the ZIP, without unpacking it.
 3. In the add-on's preferences set **Packages**: the folder that holds your kami objects, one folder each
    (`braun_et66/braun_et66.usda`…). The ZIPs carry no objects; the **Share** button of
-   [kami.lucab.co.uk](https://kami.lucab.co.uk) downloads any of them.
+   [viewer.thekamiproject.org](https://viewer.thekamiproject.org) downloads any of them.
 
 ## What it does
 

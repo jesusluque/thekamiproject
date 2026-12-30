@@ -5,7 +5,7 @@ Unreal and Archetype.
 
 ## Play one
 
-- **Web**: [kami.lucab.co.uk](https://kami.lucab.co.uk) > **Flow** > choose an example > **▶ Run flow**.
+- **Web**: [viewer.thekamiproject.org](https://viewer.thekamiproject.org) > **Flow** > choose an example > **▶ Run flow**.
 - **Blender**: **Kami Flow > Examples > Run flow** ([tutorial](BLENDER.html)).
 - **Unreal**: **Kami** panel > **Flows > Play** ([tutorial](UNREAL.html)).
 
