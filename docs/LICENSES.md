@@ -1,5 +1,8 @@
 # Licence and trademarks
 
+**thekamiproject has no commercial purpose.** It does not sell
+the models or the products they portray.
+
 ## Trademarks: the products belong to their own brands
 
 The kami models portray real products. **The product names, logos, brands and designs belong to their respective

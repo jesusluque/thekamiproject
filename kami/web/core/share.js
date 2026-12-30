@@ -62,7 +62,7 @@ Source:      ${c.url || "see README_EN.txt"}
 Changes: converted to a kami object (joints, physics, logic and documentation added). Keep this attribution, the
 licence and this note of the changes when you share it.
 
-kami is an independent project, not affiliated with, sponsored by or endorsed by the authors of the source or the
+kami is an independent project with no commercial purpose, not affiliated with, sponsored by or endorsed by the authors of the source or the
 brands portrayed. No rights over any trademark, logo, trade dress, registered design or patent are granted.
 All copyrights in material by others (photographs, logos, artwork, texts, ROMs, software) belong to their own authors.
 
@@ -83,7 +83,7 @@ ${url}
 
 THE PRODUCT BELONGS TO ITS OWN BRAND
 This model portrays a real product. Its name, logos, brand and design belong to their respective owners and are used
-only to identify the object. kami is an independent project, not affiliated with, sponsored by or endorsed by them.
+only to identify the object. kami is an independent project with no commercial purpose, not affiliated with, sponsored by or endorsed by them.
 No rights over any trademark, logo, trade dress, registered design or patent are granted.
 All copyrights in material by others (photographs, logos, artwork, texts, ROMs, software) belong to their own authors.
 

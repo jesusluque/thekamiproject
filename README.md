@@ -174,6 +174,7 @@ MCP with tools generated from the USD itself.
 
 ## Licence and data
 
+- **Purpose:** thekamiproject has no commercial purpose.
 - **Code:** [MIT](LICENSE).
 - **Models:** this project's own work in them is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Brands:** the models portray real products. Their names, logos and designs belong to their respective owners; kami is
