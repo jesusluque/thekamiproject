@@ -20,6 +20,7 @@ import flowModule from "./modules/flow.js";
 import { runFlowTool } from "./flowtools.js";
 import { Fluids } from "./fluid.js";
 import { objectTitle, controlName, callText } from "./names.js";
+import "./ui.js";
 
 const Q = new URLSearchParams(location.search);
 const shared = /^\/o\/([\w-]+)\/?$/.exec(location.pathname)?.[1];      // /o/<id>: one object on its own, with its controls
