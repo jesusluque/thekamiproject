@@ -6,6 +6,7 @@
 
 #include <charconv>
 #include <exception>
+#include <filesystem>
 
 #if USE_USD_SDK
 #include "USDIncludesStart.h"
@@ -112,7 +113,9 @@ Result<Twin> readStage(const std::string& file) {
     }
     Twin twin;
     twin.file = file;
-    twin.id = root.GetName().GetString();
+    // The package's name, as in kami web and in the flows: its root prim may be called something else.
+    twin.id = std::filesystem::path(reinterpret_cast<const char8_t*>(file.c_str())).stem().string();
+    if (twin.id.empty()) twin.id = root.GetName().GetString();
     twin.root = root.GetPath().GetString();
     read(function, "twin:api", twin.api);
     number(function, "twin:fps", twin.fps);
