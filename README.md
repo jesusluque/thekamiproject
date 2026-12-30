@@ -178,6 +178,7 @@ MCP with tools generated from the USD itself.
 - **Models:** this project's own work in them is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Brands:** the models portray real products. Their names, logos and designs belong to their respective owners; kami is
   not affiliated with or endorsed by them, and no trademark or design rights are granted.
+- **Copyright:** all copyrights in material by others belong to their own authors (photographs, artwork, texts, ROMs, software).
 - **Third-party material** (logos, pieces cut from photos, ROMs, libraries) keeps its own terms.
 
 The full text, with the exceptions, is in [docs/LICENSES.md](docs/LICENSES.md). The images in `docs/img` are renders of the

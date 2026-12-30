@@ -10,6 +10,12 @@ models are not official products of theirs. The licences below cover this projec
 rights over any trademark, logo, trade dress, registered design or patent** of the brands portrayed: if your use needs
 such rights, for example to sell a product or suggest a link with a brand, ask their owner.
 
+## Copyright: it belongs to each author
+
+**All copyrights in material by others belong to their own authors**: photographs, logos, printed artwork, drawings, texts, ROMs, software and third-party 3D models. kami claims no
+copyright over any of it, and including or citing it here does not change its owner or its licence. Sources are listed in
+each package's `README_EN.txt`. The licences below cover only this project's own work.
+
 ## Code: MIT
 
 The code of kami, including the web viewer, the Blender add-on, the Unreal plugin, the tools and the logic scripts inside the models

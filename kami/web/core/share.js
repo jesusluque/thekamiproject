@@ -64,6 +64,7 @@ licence and this note of the changes when you share it.
 
 kami is an independent project, not affiliated with, sponsored by or endorsed by the authors of the source or the
 brands portrayed. No rights over any trademark, logo, trade dress, registered design or patent are granted.
+All copyrights in material by others (photographs, logos, artwork, texts, ROMs, software) belong to their own authors.
 
 kami's own additions (physics data, documentation): CC BY 4.0, "${name}" from kami (thekamiproject) by jesus luque
   https://creativecommons.org/licenses/by/4.0/
@@ -84,6 +85,7 @@ THE PRODUCT BELONGS TO ITS OWN BRAND
 This model portrays a real product. Its name, logos, brand and design belong to their respective owners and are used
 only to identify the object. kami is an independent project, not affiliated with, sponsored by or endorsed by them.
 No rights over any trademark, logo, trade dress, registered design or patent are granted.
+All copyrights in material by others (photographs, logos, artwork, texts, ROMs, software) belong to their own authors.
 
 LICENCE
 Model (kami's own work: geometry, materials, physics data, documentation): CC BY 4.0
