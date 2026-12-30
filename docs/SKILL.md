@@ -8,8 +8,9 @@ its MCP tools, all inside the USD.
 
 ![A pedal bin before and after: stepping on the pedal lifts the lid](img/skill_pedal_bin.jpg)
 
-*A plain USD of a pedal bin, converted: holding the pedal lifts the lid through its linkage; letting go lets it fall
-back slowly. The mesh and the texture are the ones in the source file.*
+*A pedal bin from NVIDIA SimReady, converted with the skill. The source file has a pedal and a lid as two loose
+hinges; the skill keeps them and adds what joins them: holding the pedal lifts the lid, letting go lets it fall back.
+The meshes, materials and textures are the ones in the source file. SimReady asset by NVIDIA, CC BY 4.0.*
 
 ## What it does, and what it does not
 
