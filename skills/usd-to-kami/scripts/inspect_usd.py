@@ -105,8 +105,15 @@ def main():
     for t, ok in tex.items():
         if not ok:
             warn.append(f"texture not found: {t}")
-    if any(m["kind"] == ["mdl"] or m["kind"] == ["materialx"] or m["kind"] == ["none"] for m in mats):
-        n = sum(1 for m in mats if "preview" not in m["kind"])
+    bound = {p["material"] for p in parts if p.get("material")}
+    for q in Usd.PrimRange(root):                          # only materials something draws with (not physics materials)
+        if q.IsA(UsdGeom.Gprim) or q.IsA(UsdGeom.Subset):
+            b = binding(q)
+            if b:
+                bound.add(b)
+    plain = [m for m in mats if "preview" not in m["kind"] and m["path"] in bound]
+    if plain:
+        n = len(plain)
         warn.append(f"{n} material(s) without a UsdPreviewSurface: convert.py derives a plain one from their inputs (colour, "
                     "roughness, metallic, textures); the look in kami web will be simpler than in the source renderer")
     lights = [{"path": str(q.GetPath()), "type": str(q.GetTypeName())} for q in Usd.PrimRange(root)

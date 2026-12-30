@@ -148,6 +148,7 @@ attributes, no strings. The same expression is compiled to Python and to JavaScr
 
 ## A complete plan
 
-`references/examples/pedal_bin.plan.json` (pedal → lid through a rod, soft close; the source has no physics and its
+`references/examples/simready_pedal_bin.plan.json` (a real NVIDIA SimReady asset: its own two loose joints are kept
+and a law links them; bodies only name the prims the asset's joints move), `references/examples/pedal_bin.plan.json` (pedal → lid through a rod, soft close; the source has no physics and its
 object is one level down, `--root /World/PedalBin`) and `references/examples/desk_lamp.plan.json` (three chained arm
 joints, a rocker switch, a bulb that warms up, the file's own light).
