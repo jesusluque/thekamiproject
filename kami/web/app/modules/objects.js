@@ -37,21 +37,22 @@ export default (app) => {
       const q = picker.querySelector("input").value.trim().toLowerCase();
       const loaded = new Set(app.world.sessions.keys());
       const all = set ? m.simready : app.available, words = q.split(/\s+/).filter(Boolean);
-      const works = set && all.some((t) => t.controls) && $(".works input").checked;      // most only stand there: those that move come first
+      const works = all.some((t) => t.controls) && $(".works input").checked;      // the same browser for both sets: kind, "with controls", name, size
       const hit = all.filter((t) => { if (works && !t.controls) return false; const s = `${t.id} ${t.name || ""}`.toLowerCase(); return words.every((w) => s.includes(w)); });
       const groups = new Map();
-      if (set) for (const t of hit) groups.set(t.group, (groups.get(t.group) || 0) + 1);
-      const list = set && group ? hit.filter((t) => t.group === group) : hit;
+      for (const t of hit) if (t.group) groups.set(t.group, (groups.get(t.group) || 0) + 1);
+      const list = group ? hit.filter((t) => t.group === group) : hit;
       $(".sets").hidden = !m.simready.length;
       for (const b of picker.querySelectorAll("[data-set]")) b.setAttribute("aria-selected", String(b.dataset.set === set));
-      $(".credit").hidden = $(".group").hidden = !set; $(".works").hidden = !set || !all.some((t) => t.controls);
-      $(".grid").classList.toggle("simready", !!set);
-      if (set) $(".group").innerHTML = `<option value="">Every kind (${hit.length})</option>` + [...new Set(all.map((t) => t.group))].sort()
+      $(".credit").hidden = !set; $(".group").hidden = !groups.size; $(".works").hidden = !all.some((t) => t.controls);
+      const nc = all.filter((t) => t.controls).length;      // how many move, of how many: the rest only stand there
+      $(".works").lastChild.textContent = ` With controls (${nc.toLocaleString("en")} of ${all.length.toLocaleString("en")})`;
+      if (groups.size) $(".group").innerHTML = `<option value="">Every kind (${hit.length})</option>` + [...new Set(all.map((t) => t.group).filter(Boolean))].sort()
         .map((g) => `<option value="${esc(g)}" ${g === group ? "selected" : ""}>${esc(cap(g))} (${groups.get(g) || 0})</option>`).join("");
       $(".count").textContent = `${list.length} object${list.length === 1 ? "" : "s"}`;
       picker.querySelector(".grid").innerHTML = list.length ? list.slice(0, shown).map((t) => `<button class="card ${loaded.has(t.id) ? "loaded" : ""} ${ask === t.id ? "ask" : ""}" title="${esc(t.id)}" data-pick="${t.id}">
         ${t.hero ? `<img loading="lazy" src="/thumb/${t.id}.jpg" alt="">` : `<span class="noimg"></span>`}
-        <span class="name">${esc(set ? t.name : t.id)}</span><span class="size">${ask === t.id ? `${t.mb} MB to download: click again to open` : `${set ? `${esc(t.id.split("_").pop())} · ${t.mb}` : t.usda_mb} MB${loaded.has(t.id) ? " · in the scene" : ""}`}</span></button>`).join("")
+        <span class="name">${esc(t.name || t.id)}</span><span class="size">${ask === t.id ? `${t.mb} MB to download: click again to open` : `${esc(cap(t.group || ""))}${t.group ? " · " : ""}${t.mb ?? t.usda_mb} MB${t.controls ? ` · ${t.controls} control${t.controls === 1 ? "" : "s"}` : ""}${loaded.has(t.id) ? " · in the scene" : ""}`}</span></button>`).join("")
           + (list.length > shown ? `<button class="more" type="button" data-more>Show more (${list.length - shown} left)</button>` : "")
         : `<p class="empty">${app.available.length ? "No object matches." : "Loading the list…"}</p>`;
       picker.querySelector(".close").hidden = !loaded.size;
