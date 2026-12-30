@@ -1,6 +1,7 @@
 """The add-on's own test, without a window:
   KAMI_PACKAGES=<folder> blender -b --factory-startup -P tests/run.py -- <the built kami_blender ZIP> [part]"""
 import os
+import shutil
 import sys
 import tempfile
 import time
@@ -11,6 +12,7 @@ import bpy
 args = sys.argv[sys.argv.index("--") + 1:]
 part = args[1] if len(args) > 1 else "all"
 repo = tempfile.mkdtemp(prefix="kami_ext_")
+LEFT = [repo, os.path.join(tempfile.gettempdir(), f"kami_pictures_{os.getpid()}")]        # taken away at the end
 r = bpy.context.preferences.extensions.repos.new(name="kamitest", module="kamitest", custom_directory=repo)
 bpy.ops.extensions.package_install_files(filepath=os.path.abspath(args[0]), repo="kamitest", enable_on_install=True)
 MOD = "bl_ext.kamitest.kami_blender"
@@ -154,6 +156,7 @@ def pictures():
     seen = {f: (S.frame_set(f), {p: o.hide_render for p, o in k.obs.items()})[1] for f in (1, S.frame_end)}
     ok("baked: the display's segments change", seen[1] != seen[S.frame_end] == want, f"{sum(seen[1][p] != want[p] for p in want)} parts")
     d = tempfile.mkdtemp(prefix="kami_pic_")
+    LEFT.append(d)
     for f, i, what in (("twin-c64-1702", "commodore_1702", "screen"), ("twin-gameboy-batch", "gameboy_dmg01", "lcd")):
         for x in list(O):
             bpy.ops.kami.remove(id=x)
@@ -307,4 +310,6 @@ except Exception:
 engine.ENGINE.stop()
 print("RESULT", part, "failures:", fails, flush=True)
 bpy.ops.preferences.addon_disable(module=MOD)
+for d in LEFT:
+    shutil.rmtree(d, ignore_errors=True)
 sys.exit(1 if fails else 0)
