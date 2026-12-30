@@ -74,7 +74,7 @@
 "name": "Conveyor belt",
 "group": "conveyor",
 "mb": 71.5,
-"controls": 81
+"controls": 3
 },
 {
 "id": "simready_decor_book_b04",
@@ -116,28 +116,28 @@
 "name": "Engine component turbocompressor",
 "group": "enginecomponent",
 "mb": 23.0,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_enginecomponent_turbocompressor_b01",
 "name": "Engine component turbocompressor",
 "group": "enginecomponent",
 "mb": 33.7,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_equipment_aircompressor_a01",
 "name": "Equipment air compressor",
 "group": "equipment",
 "mb": 34.6,
-"controls": 8
+"controls": 4
 },
 {
 "id": "simready_equipment_aircompressor_b01",
 "name": "Equipment air compressor",
 "group": "equipment",
 "mb": 91.4,
-"controls": 6
+"controls": 3
 },
 {
 "id": "simready_factory_bolt_m4_loose",
@@ -242,7 +242,7 @@
 "name": "Ladder step rolling",
 "group": "ladder",
 "mb": 32.1,
-"controls": 8
+"controls": 2
 },
 {
 "id": "simready_misc_slipper_leatherblack_a02",
@@ -312,7 +312,7 @@
 "name": "Trolley wheel base",
 "group": "trolley",
 "mb": 15.4,
-"controls": 8
+"controls": 2
 },
 {
 "id": "simready_utensil_skimmer_perforated_a01",
@@ -417,7 +417,7 @@
 "name": "Mechanical fan",
 "group": "appliance",
 "mb": 21.2,
-"controls": 6
+"controls": 5
 },
 {
 "id": "simready_appliance_gasstove_table_a01",
@@ -480,7 +480,7 @@
 "name": "Radio",
 "group": "appliance",
 "mb": 54.0,
-"controls": 19
+"controls": 18
 },
 {
 "id": "simready_appliance_refrigerator_twodoor_a01",
@@ -515,7 +515,7 @@
 "name": "Weighing scale",
 "group": "appliance",
 "mb": 11.4,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_appliance_stovehood_a01",
@@ -529,7 +529,7 @@
 "name": "Toaster",
 "group": "appliance",
 "mb": 14.3,
-"controls": 5
+"controls": 4
 },
 {
 "id": "simready_appliance_tvcabinet_vintage_a01",
@@ -613,7 +613,7 @@
 "name": "Barrier gate safety",
 "group": "barrier",
 "mb": 13.2,
-"controls": 12
+"controls": 2
 },
 {
 "id": "simready_barrier_gate_safetydock_a02",
@@ -634,7 +634,7 @@
 "name": "Bed hospital standard",
 "group": "bed",
 "mb": 75.5,
-"controls": 9
+"controls": 3
 },
 {
 "id": "simready_bedding_a01",
@@ -2342,7 +2342,7 @@
 "name": "Bucket mop",
 "group": "bucket",
 "mb": 31.7,
-"controls": 9
+"controls": 3
 },
 {
 "id": "simready_bucket_mop_yellow_b01",
@@ -2377,7 +2377,7 @@
 "name": "Cabinet drum flammable",
 "group": "cabinet",
 "mb": 10.8,
-"controls": 7
+"controls": 3
 },
 {
 "id": "simready_cabinet_file_a02",
@@ -2447,14 +2447,14 @@
 "name": "Cart computer",
 "group": "cart",
 "mb": 18.7,
-"controls": 9
+"controls": 3
 },
 {
 "id": "simready_cart_luggage_platform_a01",
 "name": "Cart luggage platform",
 "group": "cart",
 "mb": 17.2,
-"controls": 5
+"controls": 2
 },
 {
 "id": "simready_case_a01",
@@ -2482,7 +2482,7 @@
 "name": "Chair hospital",
 "group": "chair",
 "mb": 103.2,
-"controls": 11
+"controls": 3
 },
 {
 "id": "simready_chair_office_amf_black_a01",
@@ -2902,7 +2902,7 @@
 "name": "Cleaning window spray",
 "group": "cleaning",
 "mb": 9.3,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_cleaning_wokcleaner_wooden_a01",
@@ -2916,7 +2916,7 @@
 "name": "Climate heater diesel torpedo",
 "group": "climate",
 "mb": 31.1,
-"controls": 7
+"controls": 5
 },
 {
 "id": "simready_climate_heater_electricbox_a01",
@@ -2937,14 +2937,14 @@
 "name": "Climate shop fan floor axial",
 "group": "climate",
 "mb": 18.3,
-"controls": 6
+"controls": 4
 },
 {
 "id": "simready_climate_shopfan_pedestal_a01",
 "name": "Climate shop fan pedestal",
 "group": "climate",
 "mb": 41.3,
-"controls": 3
+"controls": 4
 },
 {
 "id": "simready_clogs_hospital_a01",
@@ -3049,14 +3049,14 @@
 "name": "Construction fire safety point trolley",
 "group": "construction",
 "mb": 19.9,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_construction_firstaidpoint_trolley_a01",
 "name": "Construction first aid point trolley",
 "group": "construction",
 "mb": 24.1,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_construction_trafficcone_18inch_a01",
@@ -3735,21 +3735,21 @@
 "name": "Container plastic grit black",
 "group": "container",
 "mb": 24.1,
-"controls": 9
+"controls": 3
 },
 {
 "id": "simready_container_plastic_grit_blue_b01",
 "name": "Container plastic grit blue",
 "group": "container",
 "mb": 24.0,
-"controls": 9
+"controls": 3
 },
 {
 "id": "simready_container_plastic_grit_green_b01",
 "name": "Container plastic grit green",
 "group": "container",
 "mb": 23.7,
-"controls": 9
+"controls": 3
 },
 {
 "id": "simready_container_recycle_blue_b02",
@@ -3777,14 +3777,14 @@
 "name": "Container recycle blue wheeled",
 "group": "container",
 "mb": 8.9,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_container_recycle_blue_wheeled_a02",
 "name": "Container recycle blue wheeled",
 "group": "container",
 "mb": 6.8,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_container_recycle_green_a03",
@@ -3917,21 +3917,21 @@
 "name": "Conveyor belt",
 "group": "conveyor",
 "mb": 29.8,
-"controls": 28
+"controls": 1
 },
 {
 "id": "simready_conveyor_belt_a05",
 "name": "Conveyor belt",
 "group": "conveyor",
 "mb": 21.8,
-"controls": 29
+"controls": 1
 },
 {
 "id": "simready_conveyor_belt_a08",
 "name": "Conveyor belt",
 "group": "conveyor",
 "mb": 48.6,
-"controls": 48
+"controls": 10
 },
 {
 "id": "simready_conveyor_belt_a35",
@@ -3945,7 +3945,7 @@
 "name": "Conveyor belt",
 "group": "conveyor",
 "mb": 85.2,
-"controls": 42
+"controls": 7
 },
 {
 "id": "simready_cookware_colander_bamboo_a01",
@@ -5135,21 +5135,21 @@
 "name": "Wall clock",
 "group": "decor",
 "mb": 6.9,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_decor_wallclock_taiwanese_d01",
 "name": "Wall clock",
 "group": "decor",
 "mb": 6.9,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_decor_wallclock_vintage_a01",
 "name": "Wall clock",
 "group": "decor",
 "mb": 13.2,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_desk_a01",
@@ -6003,7 +6003,7 @@
 "name": "Drivetrain differential",
 "group": "drivetrain",
 "mb": 32.8,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_drivetrain_drive_shaft_b01",
@@ -6024,7 +6024,7 @@
 "name": "Drivetrain transfer case",
 "group": "drivetrain",
 "mb": 19.3,
-"controls": 3
+"controls": 1
 },
 {
 "id": "simready_drivetrain_transfer_case_b01",
@@ -6052,7 +6052,7 @@
 "name": "Drivetrain transmission manual",
 "group": "drivetrain",
 "mb": 26.4,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_drum_plastic_black_a05",
@@ -6213,7 +6213,7 @@
 "name": "Electrical system starter",
 "group": "electricalsystem",
 "mb": 43.2,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_electricalsystem_starter_c01",
@@ -6269,7 +6269,7 @@
 "name": "Engine assembly v8 engine",
 "group": "engineassembly",
 "mb": 69.6,
-"controls": 9
+"controls": 2
 },
 {
 "id": "simready_enginecomponent_belt_serpentine_a01",
@@ -6311,7 +6311,7 @@
 "name": "Engine component cylinder head",
 "group": "enginecomponent",
 "mb": 21.8,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_enginecomponent_cylinder_piston_a01",
@@ -6479,7 +6479,7 @@
 "name": "Engine component supercharger",
 "group": "enginecomponent",
 "mb": 24.3,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_enginecomponent_supercharger_c01",
@@ -6612,7 +6612,7 @@
 "name": "Door",
 "group": "env",
 "mb": 49.9,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_environment_floor_a01",
@@ -6626,14 +6626,14 @@
 "name": "Equipment air dryer",
 "group": "equipment",
 "mb": 31.9,
-"controls": 11
+"controls": 5
 },
 {
 "id": "simready_equipment_airdryer_c01",
 "name": "Equipment air dryer",
 "group": "equipment",
 "mb": 56.0,
-"controls": 8
+"controls": 2
 },
 {
 "id": "simready_equipment_airhosereel_retractable_a01",
@@ -6661,35 +6661,35 @@
 "name": "Equipment angle bin cart",
 "group": "equipment",
 "mb": 112.6,
-"controls": 12
+"controls": 6
 },
 {
 "id": "simready_equipment_bench_vise_a01",
 "name": "Equipment bench vise",
 "group": "equipment",
 "mb": 8.8,
-"controls": 4
+"controls": 3
 },
 {
 "id": "simready_equipment_bench_vise_heavy_b01",
 "name": "Equipment bench vise heavy",
 "group": "equipment",
 "mb": 18.9,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_equipment_buffer_polisher_a01",
 "name": "Equipment buffer polisher",
 "group": "equipment",
 "mb": 22.4,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_equipment_buffer_polisher_c01",
 "name": "Equipment buffer polisher",
 "group": "equipment",
 "mb": 13.1,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_equipment_extension_12v_a01",
@@ -6731,49 +6731,49 @@
 "name": "Equipment machine vise",
 "group": "equipment",
 "mb": 14.5,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_equipment_mechanic_tool_cart_g01",
 "name": "Equipment mechanic tool cart",
 "group": "equipment",
 "mb": 26.9,
-"controls": 8
+"controls": 4
 },
 {
 "id": "simready_equipment_mechanic_work_tray_cart_i01",
 "name": "Equipment mechanic work tray cart",
 "group": "equipment",
 "mb": 12.7,
-"controls": 10
+"controls": 4
 },
 {
 "id": "simready_equipment_multi_tier_bin_cart_c01",
 "name": "Equipment multi tier bin cart",
 "group": "equipment",
 "mb": 22.4,
-"controls": 8
+"controls": 2
 },
 {
 "id": "simready_equipment_paintpressurepot_mobile_a01",
 "name": "Equipment paint pressure pot mobile",
 "group": "equipment",
 "mb": 26.1,
-"controls": 17
+"controls": 11
 },
 {
 "id": "simready_equipment_paintpumpsystem_compacttripod_a01",
 "name": "Equipment paint pump system compact tripod",
 "group": "equipment",
 "mb": 28.0,
-"controls": 6
+"controls": 4
 },
 {
 "id": "simready_equipment_paintpumpsystem_mobilecart_a01",
 "name": "Equipment paint pump system mobile cart",
 "group": "equipment",
 "mb": 28.8,
-"controls": 9
+"controls": 6
 },
 {
 "id": "simready_equipment_paintpumpsystem_suctiontube_a01",
@@ -6787,7 +6787,7 @@
 "name": "Equipment parts washer cabinet",
 "group": "equipment",
 "mb": 21.9,
-"controls": 22
+"controls": 21
 },
 {
 "id": "simready_equipment_parts_washer_manual_c01",
@@ -6822,28 +6822,28 @@
 "name": "Equipment rolling tool cabinet",
 "group": "equipment",
 "mb": 25.3,
-"controls": 22
+"controls": 9
 },
 {
 "id": "simready_equipment_rolling_tool_cabinet_heavyduty_b01",
 "name": "Equipment rolling tool cabinet heavy duty",
 "group": "equipment",
 "mb": 23.1,
-"controls": 15
+"controls": 9
 },
 {
 "id": "simready_equipment_rolling_tool_chest_cabinet_combo_d01",
 "name": "Equipment rolling tool chest cabinet combo",
 "group": "equipment",
 "mb": 27.6,
-"controls": 20
+"controls": 14
 },
 {
 "id": "simready_equipment_rolling_workstation_cabinet_c01",
 "name": "Equipment rolling workstation cabinet",
 "group": "equipment",
 "mb": 36.9,
-"controls": 9
+"controls": 5
 },
 {
 "id": "simready_equipment_sprayguncleaningstation_dualopen_a01",
@@ -6864,7 +6864,7 @@
 "name": "Equipment storage bin cart",
 "group": "equipment",
 "mb": 25.6,
-"controls": 11
+"controls": 5
 },
 {
 "id": "simready_equipment_surgeprotector_batteryclamp_a01",
@@ -6885,7 +6885,7 @@
 "name": "Equipment tool organizer cart",
 "group": "equipment",
 "mb": 231.6,
-"controls": 10
+"controls": 4
 },
 {
 "id": "simready_exhaustsystem_catalytic_converter_c01",
@@ -7158,7 +7158,7 @@
 "name": "Fire protection suppression cylinder fixed",
 "group": "fireprotection",
 "mb": 10.6,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_fireprotection_suppressioncylinder_fixed_b01",
@@ -11862,14 +11862,14 @@
 "name": "Hand tool air ratchet",
 "group": "handtool",
 "mb": 7.8,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_handtool_air_ratchet_b01",
 "name": "Hand tool air ratchet",
 "group": "handtool",
 "mb": 11.8,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_handtool_air_ratchet_c01",
@@ -11981,7 +11981,7 @@
 "name": "Hand tool pliers circlip",
 "group": "handtool",
 "mb": 3.3,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_handtool_pliers_combination_a01",
@@ -12051,7 +12051,7 @@
 "name": "Hand tool pliers locking",
 "group": "handtool",
 "mb": 5.5,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_handtool_pliers_long_nose_a01",
@@ -12408,7 +12408,7 @@
 "name": "Hand tool wrench adjustable",
 "group": "handtool",
 "mb": 7.7,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_handtool_wrench_armorers_a01",
@@ -12450,7 +12450,7 @@
 "name": "Hand tool wrench monkey",
 "group": "handtool",
 "mb": 8.1,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_handtool_wrench_pedal_a01",
@@ -12478,7 +12478,7 @@
 "name": "Hand tool wrench spud",
 "group": "handtool",
 "mb": 8.6,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_handtool_wrench_tap_a01",
@@ -12499,28 +12499,28 @@
 "name": "Hand truck convertible aluminum",
 "group": "handtruck",
 "mb": 10.9,
-"controls": 8
+"controls": 4
 },
 {
 "id": "simready_handtruck_convertible_aluminum_a04",
 "name": "Hand truck convertible aluminum",
 "group": "handtruck",
 "mb": 16.9,
-"controls": 8
+"controls": 4
 },
 {
 "id": "simready_handtruck_convertible_steel_orange_a01",
 "name": "Hand truck convertible steel orange",
 "group": "handtruck",
 "mb": 8.3,
-"controls": 10
+"controls": 6
 },
 {
 "id": "simready_handtruck_convertible_steel_red_a01",
 "name": "Hand truck convertible steel red",
 "group": "handtruck",
 "mb": 8.3,
-"controls": 10
+"controls": 6
 },
 {
 "id": "simready_hardware_bearing_caster_a01",
@@ -12814,7 +12814,7 @@
 "name": "Instrument hand drill",
 "group": "instrument",
 "mb": 6.3,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_instrument_knife_a01",
@@ -14193,28 +14193,28 @@
 "name": "Cart",
 "group": "labware",
 "mb": 35.9,
-"controls": 12
+"controls": 6
 },
 {
 "id": "simready_labware_table_thorlabs_a01",
 "name": "Optical table",
 "group": "labware",
 "mb": 22.2,
-"controls": 8
+"controls": 2
 },
 {
 "id": "simready_labware_tableclosed_a01",
 "name": "Table",
 "group": "labware",
 "mb": 22.2,
-"controls": 8
+"controls": 2
 },
 {
 "id": "simready_ladder_extention_fiberglass_a03",
 "name": "Ladder extention fiberglass",
 "group": "ladder",
 "mb": 18.3,
-"controls": 8
+"controls": 3
 },
 {
 "id": "simready_ladder_multipurpose_aluminium_a03",
@@ -14228,49 +14228,49 @@
 "name": "Ladder rolling yellow",
 "group": "ladder",
 "mb": 17.8,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_ladder_step_aluminium_b02",
 "name": "Ladder step aluminium",
 "group": "ladder",
 "mb": 3.3,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_ladder_step_aluminium_b05",
 "name": "Ladder step aluminium",
 "group": "ladder",
 "mb": 4.2,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_ladder_step_aluminium_c03",
 "name": "Ladder step aluminium",
 "group": "ladder",
 "mb": 3.0,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_ladder_step_aluminium_d04",
 "name": "Ladder step aluminium",
 "group": "ladder",
 "mb": 7.8,
-"controls": 12
+"controls": 3
 },
 {
 "id": "simready_ladder_step_aluminium_double_a01",
 "name": "Ladder step aluminium double",
 "group": "ladder",
 "mb": 12.4,
-"controls": 10
+"controls": 3
 },
 {
 "id": "simready_ladder_step_folding_a01",
 "name": "Ladder step folding",
 "group": "ladder",
 "mb": 15.8,
-"controls": 7
+"controls": 2
 },
 {
 "id": "simready_lamp_ceiling_1m_rectangle_a01",
@@ -16272,21 +16272,21 @@
 "name": "Pallet jack heavy duty",
 "group": "palletjack",
 "mb": 21.5,
-"controls": 8
+"controls": 4
 },
 {
 "id": "simready_palletjack_lowprofile_a01",
 "name": "Pallet jack low profile",
 "group": "palletjack",
 "mb": 11.0,
-"controls": 7
+"controls": 4
 },
 {
 "id": "simready_palletjack_scale_a01",
 "name": "Pallet jack scale",
 "group": "palletjack",
 "mb": 18.2,
-"controls": 7
+"controls": 4
 },
 {
 "id": "simready_paper_roll_a01",
@@ -16433,56 +16433,56 @@
 "name": "Power tool cutting tool",
 "group": "powertool",
 "mb": 12.9,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_powertool_cutting_tool_d01",
 "name": "Power tool cutting tool",
 "group": "powertool",
 "mb": 18.9,
-"controls": 5
+"controls": 4
 },
 {
 "id": "simready_powertool_cutting_tool_e01",
 "name": "Power tool cutting tool",
 "group": "powertool",
 "mb": 10.0,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_powertool_cutting_tool_f01",
 "name": "Power tool cutting tool",
 "group": "powertool",
 "mb": 11.3,
-"controls": 4
+"controls": 3
 },
 {
 "id": "simready_powertool_drill_a01",
 "name": "Power tool drill",
 "group": "powertool",
 "mb": 21.1,
-"controls": 4
+"controls": 3
 },
 {
 "id": "simready_powertool_drill_b01",
 "name": "Power tool drill",
 "group": "powertool",
 "mb": 10.6,
-"controls": 5
+"controls": 4
 },
 {
 "id": "simready_powertool_grinder_a01",
 "name": "Power tool grinder",
 "group": "powertool",
 "mb": 26.0,
-"controls": 6
+"controls": 5
 },
 {
 "id": "simready_powertool_grinder_b01",
 "name": "Power tool grinder",
 "group": "powertool",
 "mb": 37.9,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_powertool_heatgun_electric_a01",
@@ -16524,14 +16524,14 @@
 "name": "Power tool welding station",
 "group": "powertool",
 "mb": 39.9,
-"controls": 14
+"controls": 10
 },
 {
 "id": "simready_powertool_welding_station_d01",
 "name": "Power tool welding station",
 "group": "powertool",
 "mb": 62.9,
-"controls": 15
+"controls": 9
 },
 {
 "id": "simready_ppe_eyeprotection_goggles_a01",
@@ -16846,21 +16846,21 @@
 "name": "Refrigerator",
 "group": "refrigerator",
 "mb": 51.2,
-"controls": 14
+"controls": 8
 },
 {
 "id": "simready_refrigerator_d01",
 "name": "Refrigerator",
 "group": "refrigerator",
 "mb": 28.1,
-"controls": 4
+"controls": 3
 },
 {
 "id": "simready_safety_eyewashstation_combo_shower_a01",
 "name": "Safety eyewash station combo shower",
 "group": "safety",
 "mb": 13.1,
-"controls": 5
+"controls": 2
 },
 {
 "id": "simready_safety_firstaidcabinet_wallmounted_a01",
@@ -16895,7 +16895,7 @@
 "name": "Safety mobile shutoff",
 "group": "safety",
 "mb": 30.9,
-"controls": 4
+"controls": 1
 },
 {
 "id": "simready_safety_mobileshutoff_a03",
@@ -16944,14 +16944,14 @@
 "name": "Scaffold rolling steel",
 "group": "scaffold",
 "mb": 20.3,
-"controls": 8
+"controls": 2
 },
 {
 "id": "simready_scaffold_rolling_steel_a03",
 "name": "Scaffold rolling steel",
 "group": "scaffold",
 "mb": 46.1,
-"controls": 16
+"controls": 2
 },
 {
 "id": "simready_screen_hospital_b01",
@@ -17028,28 +17028,28 @@
 "name": "Service tool ac recharge recovery machine",
 "group": "servicetool",
 "mb": 41.3,
-"controls": 8
+"controls": 5
 },
 {
 "id": "simready_servicetool_ac_recharge_recovery_machine_b01",
 "name": "Service tool ac recharge recovery machine",
 "group": "servicetool",
 "mb": 60.9,
-"controls": 17
+"controls": 13
 },
 {
 "id": "simready_servicetool_ac_recharge_recovery_machine_c01",
 "name": "Service tool ac recharge recovery machine",
 "group": "servicetool",
 "mb": 50.1,
-"controls": 19
+"controls": 15
 },
 {
 "id": "simready_servicetool_brake_lathe_b01",
 "name": "Service tool brake lathe",
 "group": "servicetool",
 "mb": 58.2,
-"controls": 10
+"controls": 7
 },
 {
 "id": "simready_servicetool_camera_inspection_a01",
@@ -17077,49 +17077,49 @@
 "name": "Service tool dispensing system",
 "group": "servicetool",
 "mb": 72.1,
-"controls": 4
+"controls": 2
 },
 {
 "id": "simready_servicetool_drainpan_oilrolling_a01",
 "name": "Service tool drain pan oil rolling",
 "group": "servicetool",
 "mb": 50.4,
-"controls": 8
+"controls": 4
 },
 {
 "id": "simready_servicetool_engine_hoist_a01",
 "name": "Service tool engine hoist",
 "group": "servicetool",
 "mb": 103.4,
-"controls": 15
+"controls": 5
 },
 {
 "id": "simready_servicetool_engine_stand_a01",
 "name": "Service tool engine stand",
 "group": "servicetool",
 "mb": 24.8,
-"controls": 7
+"controls": 3
 },
 {
 "id": "simready_servicetool_engine_stand_b01",
 "name": "Service tool engine stand",
 "group": "servicetool",
 "mb": 9.8,
-"controls": 14
+"controls": 3
 },
 {
 "id": "simready_servicetool_extractor_a01",
 "name": "Service tool extractor",
 "group": "servicetool",
 "mb": 37.7,
-"controls": 9
+"controls": 5
 },
 {
 "id": "simready_servicetool_extractor_b01",
 "name": "Service tool extractor",
 "group": "servicetool",
 "mb": 50.4,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_servicetool_extractor_fluidpneumatic_a01",
@@ -17133,7 +17133,7 @@
 "name": "Service tool fluid pump",
 "group": "servicetool",
 "mb": 40.0,
-"controls": 11
+"controls": 10
 },
 {
 "id": "simready_servicetool_fluid_pump_b01",
@@ -17273,7 +17273,7 @@
 "name": "Service tool spray gun gravity feed",
 "group": "servicetool",
 "mb": 7.2,
-"controls": 7
+"controls": 5
 },
 {
 "id": "simready_servicetool_spraygun_siphonfeed_a01",
@@ -17315,7 +17315,7 @@
 "name": "Service tool vacuum cleaner",
 "group": "servicetool",
 "mb": 47.1,
-"controls": 8
+"controls": 4
 },
 {
 "id": "simready_servicetool_waste_oil_tank_a01",
@@ -17343,7 +17343,7 @@
 "name": "Sign floor movable",
 "group": "sign",
 "mb": 12.1,
-"controls": 10
+"controls": 3
 },
 {
 "id": "simready_sign_hospital_board_a01",
@@ -18267,21 +18267,21 @@
 "name": "Steering system steering gearbox",
 "group": "steeringsystem",
 "mb": 22.3,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_steeringsystem_steering_gearbox_b01",
 "name": "Steering system steering gearbox",
 "group": "steeringsystem",
 "mb": 31.7,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_steeringsystem_steering_gearbox_c01",
 "name": "Steering system steering gearbox",
 "group": "steeringsystem",
 "mb": 15.0,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_steeringsystem_steering_gearbox_d01",
@@ -18323,7 +18323,7 @@
 "name": "Stool mobile padded vinyl",
 "group": "stool",
 "mb": 14.9,
-"controls": 12
+"controls": 4
 },
 {
 "id": "simready_storage_basket_fruithanger_a01",
@@ -18435,7 +18435,7 @@
 "name": "Storage tire rack",
 "group": "storage",
 "mb": 15.5,
-"controls": 10
+"controls": 4
 },
 {
 "id": "simready_storage_tire_rack_b01",
@@ -18449,7 +18449,7 @@
 "name": "Storage tire rack",
 "group": "storage",
 "mb": 5.8,
-"controls": 8
+"controls": 2
 },
 {
 "id": "simready_storage_tire_rack_d01",
@@ -18484,7 +18484,7 @@
 "name": "Storage toolbox foldout hard case",
 "group": "storage",
 "mb": 39.9,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_storage_toolbox_standard_hardcase_d01",
@@ -18757,7 +18757,7 @@
 "name": "Table deluxe packing",
 "group": "table",
 "mb": 32.7,
-"controls": 7
+"controls": 6
 },
 {
 "id": "simready_table_metal_a02",
@@ -18953,14 +18953,14 @@
 "name": "Testing tool brake testing station",
 "group": "testingtool",
 "mb": 54.0,
-"controls": 18
+"controls": 12
 },
 {
 "id": "simready_testingtool_brake_testing_station_b01",
 "name": "Testing tool brake testing station",
 "group": "testingtool",
 "mb": 60.5,
-"controls": 17
+"controls": 9
 },
 {
 "id": "simready_testingtool_emission_tester_a01",
@@ -19058,7 +19058,7 @@
 "name": "Testing tool wheel balancing machine",
 "group": "testingtool",
 "mb": 32.1,
-"controls": 5
+"controls": 4
 },
 {
 "id": "simready_textiledecor_doormat_a01",
@@ -19100,21 +19100,21 @@
 "name": "Tilt truck gray",
 "group": "tilttruck",
 "mb": 13.0,
-"controls": 8
+"controls": 4
 },
 {
 "id": "simready_tilttruck_gray_a05",
 "name": "Tilt truck gray",
 "group": "tilttruck",
 "mb": 16.1,
-"controls": 8
+"controls": 4
 },
 {
 "id": "simready_tilttruck_red_a04",
 "name": "Tilt truck red",
 "group": "tilttruck",
 "mb": 13.8,
-"controls": 8
+"controls": 4
 },
 {
 "id": "simready_tiretool_bead_breaker_b01",
@@ -19135,7 +19135,7 @@
 "name": "Tire tool tire changer",
 "group": "tiretool",
 "mb": 20.8,
-"controls": 12
+"controls": 6
 },
 {
 "id": "simready_tool_clamp_c01",
@@ -19184,14 +19184,14 @@
 "name": "Tool power surgical",
 "group": "tool",
 "mb": 9.4,
-"controls": 7
+"controls": 5
 },
 {
 "id": "simready_tool_power_surgical_c01",
 "name": "Tool power surgical",
 "group": "tool",
 "mb": 8.0,
-"controls": 7
+"controls": 6
 },
 {
 "id": "simready_tool_tape_duct_a02",
@@ -19212,7 +19212,7 @@
 "name": "Clamp",
 "group": "tools",
 "mb": 3.5,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_tools_dieselcan_a01",
@@ -19408,21 +19408,21 @@
 "name": "Trash can thin gray",
 "group": "trashcan",
 "mb": 16.2,
-"controls": 8
+"controls": 2
 },
 {
 "id": "simready_trashcan_wheeled_black_a01",
 "name": "Trash can wheeled black",
 "group": "trashcan",
 "mb": 8.6,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_trashcan_wheeled_green_a01",
 "name": "Trash can wheeled green",
 "group": "trashcan",
 "mb": 8.3,
-"controls": 3
+"controls": 2
 },
 {
 "id": "simready_tray_sterilization_instrument_c02",
@@ -19443,14 +19443,14 @@
 "name": "Trolley cleaning",
 "group": "trolley",
 "mb": 19.9,
-"controls": 14
+"controls": 7
 },
 {
 "id": "simready_trolley_cleaning_b01",
 "name": "Trolley cleaning",
 "group": "trolley",
 "mb": 12.6,
-"controls": 10
+"controls": 4
 },
 {
 "id": "simready_ultrasound_b01",
@@ -20171,56 +20171,56 @@
 "name": "Utensils scissors",
 "group": "utensils",
 "mb": 0.8,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_utensils_scissors_b01",
 "name": "Utensils scissors",
 "group": "utensils",
 "mb": 1.1,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_utensils_scissors_c01",
 "name": "Utensils scissors",
 "group": "utensils",
 "mb": 0.9,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_utensils_scissors_f01",
 "name": "Utensils scissors",
 "group": "utensils",
 "mb": 1.1,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_utensils_scissors_g01",
 "name": "Utensils scissors",
 "group": "utensils",
 "mb": 0.8,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_utensils_scissors_h01",
 "name": "Utensils scissors",
 "group": "utensils",
 "mb": 1.1,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_utensils_scissors_j01",
 "name": "Utensils scissors",
 "group": "utensils",
 "mb": 0.7,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_utensils_scissors_k01",
 "name": "Utensils scissors",
 "group": "utensils",
 "mb": 1.2,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_vehicle_bicycle_damagedblue_a01",
@@ -20283,7 +20283,7 @@
 "name": "Vehicle support axle differential stand",
 "group": "vehiclesupport",
 "mb": 10.9,
-"controls": 6
+"controls": 2
 },
 {
 "id": "simready_vehiclesupport_axle_differential_stand_b01",
@@ -20304,42 +20304,42 @@
 "name": "Vehicle support axle differential stand",
 "group": "vehiclesupport",
 "mb": 26.1,
-"controls": 9
+"controls": 3
 },
 {
 "id": "simready_vehiclesupport_floor_jack_a01",
 "name": "Vehicle support floor jack",
 "group": "vehiclesupport",
 "mb": 22.1,
-"controls": 7
+"controls": 4
 },
 {
 "id": "simready_vehiclesupport_floor_jack_b01",
 "name": "Vehicle support floor jack",
 "group": "vehiclesupport",
 "mb": 28.6,
-"controls": 11
+"controls": 3
 },
 {
 "id": "simready_vehiclesupport_hydraulic_rolling_platform_a01",
 "name": "Vehicle support hydraulic rolling platform",
 "group": "vehiclesupport",
 "mb": 42.8,
-"controls": 16
+"controls": 4
 },
 {
 "id": "simready_vehiclesupport_hydraulic_rolling_platform_b01",
 "name": "Vehicle support hydraulic rolling platform",
 "group": "vehiclesupport",
 "mb": 49.9,
-"controls": 98
+"controls": 8
 },
 {
 "id": "simready_vehiclesupport_jack_bottlehydraulic_a01",
 "name": "Vehicle support jack bottle hydraulic",
 "group": "vehiclesupport",
 "mb": 6.9,
-"controls": 6
+"controls": 5
 },
 {
 "id": "simready_vehiclesupport_jack_stand_b01",
@@ -20353,35 +20353,35 @@
 "name": "Vehicle support portable lift",
 "group": "vehiclesupport",
 "mb": 39.5,
-"controls": 5
+"controls": 4
 },
 {
 "id": "simready_vehiclesupport_rolling_dolly_c01",
 "name": "Vehicle support rolling dolly",
 "group": "vehiclesupport",
 "mb": 7.4,
-"controls": 6
+"controls": 2
 },
 {
 "id": "simready_vehiclesupport_rolling_dolly_d01",
 "name": "Vehicle support rolling dolly",
 "group": "vehiclesupport",
 "mb": 13.5,
-"controls": 12
+"controls": 6
 },
 {
 "id": "simready_vehiclesupport_scissor_lift_b01",
 "name": "Scissor lift",
 "group": "vehiclesupport",
 "mb": 38.4,
-"controls": 14
+"controls": 13
 },
 {
 "id": "simready_vehiclesupport_transmission_jack_b01",
 "name": "Vehicle support transmission jack",
 "group": "vehiclesupport",
 "mb": 35.2,
-"controls": 11
+"controls": 5
 },
 {
 "id": "simready_vehiclesupport_wheel_chock_a01",
@@ -20416,7 +20416,7 @@
 "name": "Ventilation exhaust extractor portable",
 "group": "ventilation",
 "mb": 43.2,
-"controls": 9
+"controls": 3
 },
 {
 "id": "simready_warehouse_barrel_plastic_a01",
@@ -20514,14 +20514,14 @@
 "name": "Belt conveyor",
 "group": "warehouse",
 "mb": 29.1,
-"controls": 28
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a02",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 19.4,
-"controls": 28
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a03",
@@ -20535,14 +20535,14 @@
 "name": "Belt conveyor",
 "group": "warehouse",
 "mb": 25.8,
-"controls": 29
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a05",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 16.9,
-"controls": 29
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a06",
@@ -20556,14 +20556,14 @@
 "name": "Belt conveyor",
 "group": "warehouse",
 "mb": 71.4,
-"controls": 39
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a08",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 37.4,
-"controls": 39
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a09",
@@ -20577,14 +20577,14 @@
 "name": "Belt conveyor",
 "group": "warehouse",
 "mb": 50.2,
-"controls": 54
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a11",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 29.2,
-"controls": 54
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a12",
@@ -20598,14 +20598,14 @@
 "name": "Belt conveyor",
 "group": "warehouse",
 "mb": 52.4,
-"controls": 80
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a14",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 31.5,
-"controls": 80
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a15",
@@ -20619,14 +20619,14 @@
 "name": "Belt conveyor",
 "group": "warehouse",
 "mb": 93.1,
-"controls": 140
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a17",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 49.5,
-"controls": 140
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a18",
@@ -20640,14 +20640,14 @@
 "name": "Belt conveyor",
 "group": "warehouse",
 "mb": 55.2,
-"controls": 91
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a20",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 32.4,
-"controls": 91
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a21",
@@ -20661,14 +20661,14 @@
 "name": "Belt conveyor",
 "group": "warehouse",
 "mb": 55.5,
-"controls": 86
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a23",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 32.7,
-"controls": 86
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a24",
@@ -20759,84 +20759,84 @@
 "name": "Conveyor system",
 "group": "warehouse",
 "mb": 19.4,
-"controls": 32
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a39",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 37.8,
-"controls": 71
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a40",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 42.5,
-"controls": 71
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a41",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 65.1,
-"controls": 129
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a42",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 26.8,
-"controls": 38
+"controls": 1
 },
 {
 "id": "simready_warehouse_conveyorbelt_a43",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 40.2,
-"controls": 115
+"controls": 2
 },
 {
 "id": "simready_warehouse_conveyorbelt_a44",
 "name": "Belt conveyor",
 "group": "warehouse",
 "mb": 70.5,
-"controls": 151
+"controls": 2
 },
 {
 "id": "simready_warehouse_conveyorbelt_a45",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 53.1,
-"controls": 124
+"controls": 2
 },
 {
 "id": "simready_warehouse_conveyorbelt_a46",
 "name": "Belt conveyor",
 "group": "warehouse",
 "mb": 86.2,
-"controls": 184
+"controls": 2
 },
 {
 "id": "simready_warehouse_conveyorbelt_a47",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 53.6,
-"controls": 109
+"controls": 2
 },
 {
 "id": "simready_warehouse_conveyorbelt_a48",
 "name": "Belt conveyor",
 "group": "warehouse",
 "mb": 94.7,
-"controls": 145
+"controls": 2
 },
 {
 "id": "simready_warehouse_conveyorbelt_a49",
 "name": "Roller conveyors",
 "group": "warehouse",
 "mb": 32.6,
-"controls": 36
+"controls": 2
 },
 {
 "id": "simready_warehouse_crate_b01",
@@ -20871,7 +20871,7 @@
 "name": "Cart",
 "group": "warehouse",
 "mb": 5.1,
-"controls": 8
+"controls": 2
 },
 {
 "id": "simready_warehouse_ef_electricpanel_a01",
@@ -20941,7 +20941,7 @@
 "name": "Cart",
 "group": "warehouse",
 "mb": 24.2,
-"controls": 8
+"controls": 2
 },
 {
 "id": "simready_warehouse_storagedrum_screwlid_d01",
@@ -20976,7 +20976,7 @@
 "name": "Waste recycling container",
 "group": "waste",
 "mb": 10.4,
-"controls": 2
+"controls": 1
 },
 {
 "id": "simready_waste_recycling_container_b01",
@@ -21074,7 +21074,7 @@
 "name": "Wheel chair",
 "group": "wheelchair",
 "mb": 71.6,
-"controls": 6
+"controls": 2
 },
 {
 "id": "simready_wire_machineguard_a01",
@@ -21130,13 +21130,13 @@
 "name": "Xray machine bucky stand",
 "group": "xray",
 "mb": 15.5,
-"controls": 5
+"controls": 4
 },
 {
 "id": "simready_xray_machine_hvgenerator_a01",
 "name": "Xray machine hvgenerator",
 "group": "xray",
 "mb": 31.0,
-"controls": 8
+"controls": 2
 }
 ]

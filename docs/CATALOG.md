@@ -583,7 +583,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_appliance_dishwasher_b01`](https://viewer.thekamiproject.org/o/simready_appliance_dishwasher_b01) | Dishwasher | 4 |
 | [`simready_appliance_extractor_a01`](https://viewer.thekamiproject.org/o/simready_appliance_extractor_a01) | Appliance extractor | 5 |
 | [`simready_appliance_extractor_aged_a01`](https://viewer.thekamiproject.org/o/simready_appliance_extractor_aged_a01) | Exhaust hood | 3 |
-| [`simready_appliance_fan_vintage_a01`](https://viewer.thekamiproject.org/o/simready_appliance_fan_vintage_a01) | Mechanical fan | 6 |
+| [`simready_appliance_fan_vintage_a01`](https://viewer.thekamiproject.org/o/simready_appliance_fan_vintage_a01) | Mechanical fan | 5 |
 | [`simready_appliance_gasstove_table_a01`](https://viewer.thekamiproject.org/o/simready_appliance_gasstove_table_a01) | Gas stove | 2 |
 | [`simready_appliance_gastank_painted_a01`](https://viewer.thekamiproject.org/o/simready_appliance_gastank_painted_a01) | Gas stove | 2 |
 | [`simready_appliance_handdryer_automatic_a01`](https://viewer.thekamiproject.org/o/simready_appliance_handdryer_automatic_a01) | Appliance hand dryer automatic |  |
@@ -592,14 +592,14 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_appliance_microwave_a01`](https://viewer.thekamiproject.org/o/simready_appliance_microwave_a01) | Microwave | 2 |
 | [`simready_appliance_phone_wallold_a01`](https://viewer.thekamiproject.org/o/simready_appliance_phone_wallold_a01) | Telephone |  |
 | [`simready_appliance_powergenerator_taiwanese_a01`](https://viewer.thekamiproject.org/o/simready_appliance_powergenerator_taiwanese_a01) | Power generator |  |
-| [`simready_appliance_radio_old_a01`](https://viewer.thekamiproject.org/o/simready_appliance_radio_old_a01) | Radio | 19 |
+| [`simready_appliance_radio_old_a01`](https://viewer.thekamiproject.org/o/simready_appliance_radio_old_a01) | Radio | 18 |
 | [`simready_appliance_refrigerator_twodoor_a01`](https://viewer.thekamiproject.org/o/simready_appliance_refrigerator_twodoor_a01) | Refrigerator | 14 |
 | [`simready_appliance_ricecooker_old_a01`](https://viewer.thekamiproject.org/o/simready_appliance_ricecooker_old_a01) | Rice cooker | 1 |
 | [`simready_appliance_ricecooker_traditional_b01`](https://viewer.thekamiproject.org/o/simready_appliance_ricecooker_traditional_b01) | Rice cooker | 1 |
 | [`simready_appliance_ricecooker_traditional_b02`](https://viewer.thekamiproject.org/o/simready_appliance_ricecooker_traditional_b02) | Rice cooker | 1 |
-| [`simready_appliance_scale_vintage_a01`](https://viewer.thekamiproject.org/o/simready_appliance_scale_vintage_a01) | Weighing scale | 2 |
+| [`simready_appliance_scale_vintage_a01`](https://viewer.thekamiproject.org/o/simready_appliance_scale_vintage_a01) | Weighing scale | 1 |
 | [`simready_appliance_stovehood_a01`](https://viewer.thekamiproject.org/o/simready_appliance_stovehood_a01) | Exhaust hood | 5 |
-| [`simready_appliance_toaster_b01`](https://viewer.thekamiproject.org/o/simready_appliance_toaster_b01) | Toaster | 5 |
+| [`simready_appliance_toaster_b01`](https://viewer.thekamiproject.org/o/simready_appliance_toaster_b01) | Toaster | 4 |
 | [`simready_appliance_tvcabinet_vintage_a01`](https://viewer.thekamiproject.org/o/simready_appliance_tvcabinet_vintage_a01) | TV stand |  |
 
 ### SimReady · automotive (5)
@@ -626,7 +626,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 |---|---|---|
 | [`simready_barrier_fence_metal_a02`](https://viewer.thekamiproject.org/o/simready_barrier_fence_metal_a02) | Barrier fence metal |  |
 | [`simready_barrier_fence_metal_a03`](https://viewer.thekamiproject.org/o/simready_barrier_fence_metal_a03) | Barrier fence metal |  |
-| [`simready_barrier_gate_safety_a02`](https://viewer.thekamiproject.org/o/simready_barrier_gate_safety_a02) | Barrier gate safety | 12 |
+| [`simready_barrier_gate_safety_a02`](https://viewer.thekamiproject.org/o/simready_barrier_gate_safety_a02) | Barrier gate safety | 2 |
 | [`simready_barrier_gate_safetydock_a02`](https://viewer.thekamiproject.org/o/simready_barrier_gate_safetydock_a02) | Barrier gate safety dock | 2 |
 | [`simready_barrier_wall_plastic_orange_a03`](https://viewer.thekamiproject.org/o/simready_barrier_wall_plastic_orange_a03) | Barrier wall plastic orange |  |
 
@@ -634,7 +634,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_bed_hospital_standard_a02`](https://viewer.thekamiproject.org/o/simready_bed_hospital_standard_a02) | Bed hospital standard | 9 |
+| [`simready_bed_hospital_standard_a02`](https://viewer.thekamiproject.org/o/simready_bed_hospital_standard_a02) | Bed hospital standard | 3 |
 
 ### SimReady · bedding (1)
 
@@ -921,7 +921,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_bucket_mop_a01`](https://viewer.thekamiproject.org/o/simready_bucket_mop_a01) | Bucket mop | 9 |
+| [`simready_bucket_mop_a01`](https://viewer.thekamiproject.org/o/simready_bucket_mop_a01) | Bucket mop | 3 |
 | [`simready_bucket_mop_yellow_b01`](https://viewer.thekamiproject.org/o/simready_bucket_mop_yellow_b01) | Bucket mop yellow | 1 |
 | [`simready_bucket_utility_gray_a02`](https://viewer.thekamiproject.org/o/simready_bucket_utility_gray_a02) | Bucket utility gray | 1 |
 | [`simready_bucket_utility_red_a01`](https://viewer.thekamiproject.org/o/simready_bucket_utility_red_a01) | Bucket utility red | 1 |
@@ -932,7 +932,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | id | Object | Controls |
 |---|---|---|
 | [`simready_cabinet_file_a04`](https://viewer.thekamiproject.org/o/simready_cabinet_file_a04) | Cabinet file | 2 |
-| [`simready_cabinet_drum_flammable_a02`](https://viewer.thekamiproject.org/o/simready_cabinet_drum_flammable_a02) | Cabinet drum flammable | 7 |
+| [`simready_cabinet_drum_flammable_a02`](https://viewer.thekamiproject.org/o/simready_cabinet_drum_flammable_a02) | Cabinet drum flammable | 3 |
 | [`simready_cabinet_file_a02`](https://viewer.thekamiproject.org/o/simready_cabinet_file_a02) | Cabinet file | 2 |
 | [`simready_cabinet_file_b03`](https://viewer.thekamiproject.org/o/simready_cabinet_file_b03) | Cabinet file | 2 |
 | [`simready_cabinet_file_c01`](https://viewer.thekamiproject.org/o/simready_cabinet_file_c01) | Cabinet file | 2 |
@@ -952,8 +952,8 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_cart_computer_a01`](https://viewer.thekamiproject.org/o/simready_cart_computer_a01) | Cart computer | 9 |
-| [`simready_cart_luggage_platform_a01`](https://viewer.thekamiproject.org/o/simready_cart_luggage_platform_a01) | Cart luggage platform | 5 |
+| [`simready_cart_computer_a01`](https://viewer.thekamiproject.org/o/simready_cart_computer_a01) | Cart computer | 3 |
+| [`simready_cart_luggage_platform_a01`](https://viewer.thekamiproject.org/o/simready_cart_luggage_platform_a01) | Cart luggage platform | 2 |
 
 ### SimReady · case (3)
 
@@ -967,7 +967,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_chair_hospital_a01`](https://viewer.thekamiproject.org/o/simready_chair_hospital_a01) | Chair hospital | 11 |
+| [`simready_chair_hospital_a01`](https://viewer.thekamiproject.org/o/simready_chair_hospital_a01) | Chair hospital | 3 |
 | [`simready_chair_office_amf_black_a01`](https://viewer.thekamiproject.org/o/simready_chair_office_amf_black_a01) | Chair office amf black |  |
 
 ### SimReady · cleaning (61)
@@ -1033,18 +1033,18 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_cleaning_trashcan_hexagonal_a01`](https://viewer.thekamiproject.org/o/simready_cleaning_trashcan_hexagonal_a01) | Waste container |  |
 | [`simready_cleaning_trashcan_raincover_a01`](https://viewer.thekamiproject.org/o/simready_cleaning_trashcan_raincover_a01) | Waste container |  |
 | [`simready_cleaning_wetfloorsign_folding_a01`](https://viewer.thekamiproject.org/o/simready_cleaning_wetfloorsign_folding_a01) | Wet floor sign |  |
-| [`simready_cleaning_windowspray_a01`](https://viewer.thekamiproject.org/o/simready_cleaning_windowspray_a01) | Cleaning window spray | 2 |
+| [`simready_cleaning_windowspray_a01`](https://viewer.thekamiproject.org/o/simready_cleaning_windowspray_a01) | Cleaning window spray | 1 |
 | [`simready_cleaning_wokcleaner_wooden_a01`](https://viewer.thekamiproject.org/o/simready_cleaning_wokcleaner_wooden_a01) | Broom |  |
 
 ### SimReady · climate (5)
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_climate_heater_dieseltorpedo_a01`](https://viewer.thekamiproject.org/o/simready_climate_heater_dieseltorpedo_a01) | Climate heater diesel torpedo | 7 |
+| [`simready_climate_heater_dieseltorpedo_a01`](https://viewer.thekamiproject.org/o/simready_climate_heater_dieseltorpedo_a01) | Climate heater diesel torpedo | 5 |
 | [`simready_climate_heater_electricbox_a01`](https://viewer.thekamiproject.org/o/simready_climate_heater_electricbox_a01) | Climate heater electric box | 1 |
 | [`simready_climate_heater_portableelectric_a01`](https://viewer.thekamiproject.org/o/simready_climate_heater_portableelectric_a01) | Climate heater portable electric |  |
-| [`simready_climate_shopfan_flooraxial_a01`](https://viewer.thekamiproject.org/o/simready_climate_shopfan_flooraxial_a01) | Climate shop fan floor axial | 6 |
-| [`simready_climate_shopfan_pedestal_a01`](https://viewer.thekamiproject.org/o/simready_climate_shopfan_pedestal_a01) | Climate shop fan pedestal | 3 |
+| [`simready_climate_shopfan_flooraxial_a01`](https://viewer.thekamiproject.org/o/simready_climate_shopfan_flooraxial_a01) | Climate shop fan floor axial | 4 |
+| [`simready_climate_shopfan_pedestal_a01`](https://viewer.thekamiproject.org/o/simready_climate_shopfan_pedestal_a01) | Climate shop fan pedestal | 4 |
 
 ### SimReady · clogs (1)
 
@@ -1074,8 +1074,8 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | id | Object | Controls |
 |---|---|---|
 | [`simready_construction_delineatorpost_chainhook_a01`](https://viewer.thekamiproject.org/o/simready_construction_delineatorpost_chainhook_a01) | Delineator |  |
-| [`simready_construction_firesafetypoint_trolley_a01`](https://viewer.thekamiproject.org/o/simready_construction_firesafetypoint_trolley_a01) | Construction fire safety point trolley | 2 |
-| [`simready_construction_firstaidpoint_trolley_a01`](https://viewer.thekamiproject.org/o/simready_construction_firstaidpoint_trolley_a01) | Construction first aid point trolley | 3 |
+| [`simready_construction_firesafetypoint_trolley_a01`](https://viewer.thekamiproject.org/o/simready_construction_firesafetypoint_trolley_a01) | Construction fire safety point trolley | 1 |
+| [`simready_construction_firstaidpoint_trolley_a01`](https://viewer.thekamiproject.org/o/simready_construction_firstaidpoint_trolley_a01) | Construction first aid point trolley | 2 |
 | [`simready_construction_trafficcone_18inch_a01`](https://viewer.thekamiproject.org/o/simready_construction_trafficcone_18inch_a01) | Traffic cone |  |
 | [`simready_construction_trafficcone_18inch_b01`](https://viewer.thekamiproject.org/o/simready_construction_trafficcone_18inch_b01) | Traffic cone |  |
 | [`simready_construction_trafficcone_29inch_a01`](https://viewer.thekamiproject.org/o/simready_construction_trafficcone_29inch_a01) | Traffic cone |  |
@@ -1183,14 +1183,14 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_container_jar_glass_silver_a01`](https://viewer.thekamiproject.org/o/simready_container_jar_glass_silver_a01) | Container jar glass silver |  |
 | [`simready_container_jar_glass_silver_a02`](https://viewer.thekamiproject.org/o/simready_container_jar_glass_silver_a02) | Container jar glass silver |  |
 | [`simready_container_orange_c04`](https://viewer.thekamiproject.org/o/simready_container_orange_c04) | Container orange |  |
-| [`simready_container_plastic_grit_black_b01`](https://viewer.thekamiproject.org/o/simready_container_plastic_grit_black_b01) | Container plastic grit black | 9 |
-| [`simready_container_plastic_grit_blue_b01`](https://viewer.thekamiproject.org/o/simready_container_plastic_grit_blue_b01) | Container plastic grit blue | 9 |
-| [`simready_container_plastic_grit_green_b01`](https://viewer.thekamiproject.org/o/simready_container_plastic_grit_green_b01) | Container plastic grit green | 9 |
+| [`simready_container_plastic_grit_black_b01`](https://viewer.thekamiproject.org/o/simready_container_plastic_grit_black_b01) | Container plastic grit black | 3 |
+| [`simready_container_plastic_grit_blue_b01`](https://viewer.thekamiproject.org/o/simready_container_plastic_grit_blue_b01) | Container plastic grit blue | 3 |
+| [`simready_container_plastic_grit_green_b01`](https://viewer.thekamiproject.org/o/simready_container_plastic_grit_green_b01) | Container plastic grit green | 3 |
 | [`simready_container_recycle_blue_b02`](https://viewer.thekamiproject.org/o/simready_container_recycle_blue_b02) | Container recycle blue |  |
 | [`simready_container_recycle_blue_b03`](https://viewer.thekamiproject.org/o/simready_container_recycle_blue_b03) | Container recycle blue |  |
 | [`simready_container_recycle_blue_b04`](https://viewer.thekamiproject.org/o/simready_container_recycle_blue_b04) | Container recycle blue |  |
-| [`simready_container_recycle_blue_wheeled_a01`](https://viewer.thekamiproject.org/o/simready_container_recycle_blue_wheeled_a01) | Container recycle blue wheeled | 3 |
-| [`simready_container_recycle_blue_wheeled_a02`](https://viewer.thekamiproject.org/o/simready_container_recycle_blue_wheeled_a02) | Container recycle blue wheeled | 3 |
+| [`simready_container_recycle_blue_wheeled_a01`](https://viewer.thekamiproject.org/o/simready_container_recycle_blue_wheeled_a01) | Container recycle blue wheeled | 2 |
+| [`simready_container_recycle_blue_wheeled_a02`](https://viewer.thekamiproject.org/o/simready_container_recycle_blue_wheeled_a02) | Container recycle blue wheeled | 2 |
 | [`simready_container_recycle_green_a03`](https://viewer.thekamiproject.org/o/simready_container_recycle_green_a03) | Container recycle green |  |
 | [`simready_container_recycle_green_b02`](https://viewer.thekamiproject.org/o/simready_container_recycle_green_b02) | Container recycle green |  |
 | [`simready_container_recycle_green_b03`](https://viewer.thekamiproject.org/o/simready_container_recycle_green_b03) | Container recycle green |  |
@@ -1214,12 +1214,12 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_conveyor_belt_a47`](https://viewer.thekamiproject.org/o/simready_conveyor_belt_a47) | Conveyor belt | 81 |
-| [`simready_conveyor_belt_a02`](https://viewer.thekamiproject.org/o/simready_conveyor_belt_a02) | Conveyor belt | 28 |
-| [`simready_conveyor_belt_a05`](https://viewer.thekamiproject.org/o/simready_conveyor_belt_a05) | Conveyor belt | 29 |
-| [`simready_conveyor_belt_a08`](https://viewer.thekamiproject.org/o/simready_conveyor_belt_a08) | Conveyor belt | 48 |
+| [`simready_conveyor_belt_a47`](https://viewer.thekamiproject.org/o/simready_conveyor_belt_a47) | Conveyor belt | 3 |
+| [`simready_conveyor_belt_a02`](https://viewer.thekamiproject.org/o/simready_conveyor_belt_a02) | Conveyor belt | 1 |
+| [`simready_conveyor_belt_a05`](https://viewer.thekamiproject.org/o/simready_conveyor_belt_a05) | Conveyor belt | 1 |
+| [`simready_conveyor_belt_a08`](https://viewer.thekamiproject.org/o/simready_conveyor_belt_a08) | Conveyor belt | 10 |
 | [`simready_conveyor_belt_a35`](https://viewer.thekamiproject.org/o/simready_conveyor_belt_a35) | Conveyor belt |  |
-| [`simready_conveyor_belt_a61`](https://viewer.thekamiproject.org/o/simready_conveyor_belt_a61) | Conveyor belt | 42 |
+| [`simready_conveyor_belt_a61`](https://viewer.thekamiproject.org/o/simready_conveyor_belt_a61) | Conveyor belt | 7 |
 
 ### SimReady · cookware (35)
 
@@ -1411,9 +1411,9 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_decor_vase_b01`](https://viewer.thekamiproject.org/o/simready_decor_vase_b01) | Vase |  |
 | [`simready_decor_vase_c01`](https://viewer.thekamiproject.org/o/simready_decor_vase_c01) | Vase |  |
 | [`simready_decor_vase_taiwanese_e01`](https://viewer.thekamiproject.org/o/simready_decor_vase_taiwanese_e01) | Ceramic vase |  |
-| [`simready_decor_wallclock_a01`](https://viewer.thekamiproject.org/o/simready_decor_wallclock_a01) | Wall clock | 3 |
-| [`simready_decor_wallclock_taiwanese_d01`](https://viewer.thekamiproject.org/o/simready_decor_wallclock_taiwanese_d01) | Wall clock | 3 |
-| [`simready_decor_wallclock_vintage_a01`](https://viewer.thekamiproject.org/o/simready_decor_wallclock_vintage_a01) | Wall clock | 3 |
+| [`simready_decor_wallclock_a01`](https://viewer.thekamiproject.org/o/simready_decor_wallclock_a01) | Wall clock | 2 |
+| [`simready_decor_wallclock_taiwanese_d01`](https://viewer.thekamiproject.org/o/simready_decor_wallclock_taiwanese_d01) | Wall clock | 2 |
+| [`simready_decor_wallclock_vintage_a01`](https://viewer.thekamiproject.org/o/simready_decor_wallclock_vintage_a01) | Wall clock | 2 |
 
 ### SimReady · desk (1)
 
@@ -1572,14 +1572,14 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_drivetrain_axle_shaft_d01`](https://viewer.thekamiproject.org/o/simready_drivetrain_axle_shaft_d01) | Drivetrain axle shaft |  |
 | [`simready_drivetrain_clutch_plate_a01`](https://viewer.thekamiproject.org/o/simready_drivetrain_clutch_plate_a01) | Drivetrain clutch plate |  |
 | [`simready_drivetrain_differential_a01`](https://viewer.thekamiproject.org/o/simready_drivetrain_differential_a01) | Drivetrain differential |  |
-| [`simready_drivetrain_differential_b01`](https://viewer.thekamiproject.org/o/simready_drivetrain_differential_b01) | Drivetrain differential | 3 |
+| [`simready_drivetrain_differential_b01`](https://viewer.thekamiproject.org/o/simready_drivetrain_differential_b01) | Drivetrain differential | 2 |
 | [`simready_drivetrain_drive_shaft_b01`](https://viewer.thekamiproject.org/o/simready_drivetrain_drive_shaft_b01) | Drivetrain drive shaft | 1 |
 | [`simready_drivetrain_front_axle_differential_a01`](https://viewer.thekamiproject.org/o/simready_drivetrain_front_axle_differential_a01) | Drivetrain front axle differential | 1 |
-| [`simready_drivetrain_transfer_case_a01`](https://viewer.thekamiproject.org/o/simready_drivetrain_transfer_case_a01) | Drivetrain transfer case | 3 |
+| [`simready_drivetrain_transfer_case_a01`](https://viewer.thekamiproject.org/o/simready_drivetrain_transfer_case_a01) | Drivetrain transfer case | 1 |
 | [`simready_drivetrain_transfer_case_b01`](https://viewer.thekamiproject.org/o/simready_drivetrain_transfer_case_b01) | Drivetrain transfer case |  |
 | [`simready_drivetrain_transfer_case_c01`](https://viewer.thekamiproject.org/o/simready_drivetrain_transfer_case_c01) | Drivetrain transfer case | 1 |
 | [`simready_drivetrain_transmission_auto_a01`](https://viewer.thekamiproject.org/o/simready_drivetrain_transmission_auto_a01) | Drivetrain transmission auto | 2 |
-| [`simready_drivetrain_transmission_manual_a01`](https://viewer.thekamiproject.org/o/simready_drivetrain_transmission_manual_a01) | Drivetrain transmission manual | 3 |
+| [`simready_drivetrain_transmission_manual_a01`](https://viewer.thekamiproject.org/o/simready_drivetrain_transmission_manual_a01) | Drivetrain transmission manual | 2 |
 
 ### SimReady · drum (11)
 
@@ -1617,7 +1617,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_electricalsystem_engine_control_module_a01`](https://viewer.thekamiproject.org/o/simready_electricalsystem_engine_control_module_a01) | Electrical system engine control module |  |
 | [`simready_electricalsystem_engine_control_module_b01`](https://viewer.thekamiproject.org/o/simready_electricalsystem_engine_control_module_b01) | Electrical system engine control module |  |
 | [`simready_electricalsystem_starter_a01`](https://viewer.thekamiproject.org/o/simready_electricalsystem_starter_a01) | Electrical system starter | 1 |
-| [`simready_electricalsystem_starter_b01`](https://viewer.thekamiproject.org/o/simready_electricalsystem_starter_b01) | Electrical system starter | 2 |
+| [`simready_electricalsystem_starter_b01`](https://viewer.thekamiproject.org/o/simready_electricalsystem_starter_b01) | Electrical system starter | 1 |
 | [`simready_electricalsystem_starter_c01`](https://viewer.thekamiproject.org/o/simready_electricalsystem_starter_c01) | Electrical system starter | 1 |
 | [`simready_electricalsystem_starter_d01`](https://viewer.thekamiproject.org/o/simready_electricalsystem_starter_d01) | Electrical system starter | 1 |
 
@@ -1635,21 +1635,21 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_engineassembly_electric_engine_a01`](https://viewer.thekamiproject.org/o/simready_engineassembly_electric_engine_a01) | Engine assembly electric engine |  |
 | [`simready_engineassembly_v12_engine_a01`](https://viewer.thekamiproject.org/o/simready_engineassembly_v12_engine_a01) | Engine assembly v12 engine |  |
 | [`simready_engineassembly_v6_engine_a01`](https://viewer.thekamiproject.org/o/simready_engineassembly_v6_engine_a01) | Engine assembly v6 engine |  |
-| [`simready_engineassembly_v8_engine_a01`](https://viewer.thekamiproject.org/o/simready_engineassembly_v8_engine_a01) | Engine assembly v8 engine | 9 |
+| [`simready_engineassembly_v8_engine_a01`](https://viewer.thekamiproject.org/o/simready_engineassembly_v8_engine_a01) | Engine assembly v8 engine | 2 |
 
 ### SimReady · enginecomponent (51)
 
 | id | Object | Controls |
 |---|---|---|
 | [`simready_enginecomponent_timing_chain_guide_b01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_timing_chain_guide_b01) | Engine component timing chain guide |  |
-| [`simready_enginecomponent_turbocompressor_a01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_turbocompressor_a01) | Engine component turbocompressor | 2 |
-| [`simready_enginecomponent_turbocompressor_b01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_turbocompressor_b01) | Engine component turbocompressor | 2 |
+| [`simready_enginecomponent_turbocompressor_a01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_turbocompressor_a01) | Engine component turbocompressor | 1 |
+| [`simready_enginecomponent_turbocompressor_b01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_turbocompressor_b01) | Engine component turbocompressor | 1 |
 | [`simready_enginecomponent_belt_serpentine_a01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_belt_serpentine_a01) | Engine component belt serpentine |  |
 | [`simready_enginecomponent_belt_tensioner_a01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_belt_tensioner_a01) | Engine component belt tensioner | 1 |
 | [`simready_enginecomponent_camshaft_a01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_camshaft_a01) | Engine component camshaft |  |
 | [`simready_enginecomponent_camshaft_b01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_camshaft_b01) | Engine component camshaft |  |
 | [`simready_enginecomponent_crankshaft_b01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_crankshaft_b01) | Engine component crankshaft |  |
-| [`simready_enginecomponent_cylinder_head_b01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_cylinder_head_b01) | Engine component cylinder head | 2 |
+| [`simready_enginecomponent_cylinder_head_b01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_cylinder_head_b01) | Engine component cylinder head | 1 |
 | [`simready_enginecomponent_cylinder_piston_a01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_cylinder_piston_a01) | Engine component cylinder piston | 1 |
 | [`simready_enginecomponent_cylinder_piston_b01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_cylinder_piston_b01) | Engine component cylinder piston | 1 |
 | [`simready_enginecomponent_cylinder_piston_c01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_cylinder_piston_c01) | Engine component cylinder piston | 1 |
@@ -1673,7 +1673,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_enginecomponent_oil_pump_c01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_oil_pump_c01) | Engine component oil pump | 1 |
 | [`simready_enginecomponent_spark_plug_b01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_spark_plug_b01) | Engine component spark plug |  |
 | [`simready_enginecomponent_supercharger_a01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_supercharger_a01) | Engine component supercharger | 1 |
-| [`simready_enginecomponent_supercharger_b01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_supercharger_b01) | Engine component supercharger | 2 |
+| [`simready_enginecomponent_supercharger_b01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_supercharger_b01) | Engine component supercharger | 1 |
 | [`simready_enginecomponent_supercharger_c01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_supercharger_c01) | Engine component supercharger |  |
 | [`simready_enginecomponent_timing_chain_a01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_timing_chain_a01) | Engine component timing chain |  |
 | [`simready_enginecomponent_timing_chain_b01`](https://viewer.thekamiproject.org/o/simready_enginecomponent_timing_chain_b01) | Engine component timing chain |  |
@@ -1697,7 +1697,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_env_door_woodenold_b01`](https://viewer.thekamiproject.org/o/simready_env_door_woodenold_b01) | Door | 3 |
+| [`simready_env_door_woodenold_b01`](https://viewer.thekamiproject.org/o/simready_env_door_woodenold_b01) | Door | 2 |
 
 ### SimReady · environment (1)
 
@@ -1709,46 +1709,46 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_equipment_aircompressor_a01`](https://viewer.thekamiproject.org/o/simready_equipment_aircompressor_a01) | Equipment air compressor | 8 |
-| [`simready_equipment_aircompressor_b01`](https://viewer.thekamiproject.org/o/simready_equipment_aircompressor_b01) | Equipment air compressor | 6 |
-| [`simready_equipment_airdryer_a01`](https://viewer.thekamiproject.org/o/simready_equipment_airdryer_a01) | Equipment air dryer | 11 |
-| [`simready_equipment_airdryer_c01`](https://viewer.thekamiproject.org/o/simready_equipment_airdryer_c01) | Equipment air dryer | 8 |
+| [`simready_equipment_aircompressor_a01`](https://viewer.thekamiproject.org/o/simready_equipment_aircompressor_a01) | Equipment air compressor | 4 |
+| [`simready_equipment_aircompressor_b01`](https://viewer.thekamiproject.org/o/simready_equipment_aircompressor_b01) | Equipment air compressor | 3 |
+| [`simready_equipment_airdryer_a01`](https://viewer.thekamiproject.org/o/simready_equipment_airdryer_a01) | Equipment air dryer | 5 |
+| [`simready_equipment_airdryer_c01`](https://viewer.thekamiproject.org/o/simready_equipment_airdryer_c01) | Equipment air dryer | 2 |
 | [`simready_equipment_airhosereel_retractable_a01`](https://viewer.thekamiproject.org/o/simready_equipment_airhosereel_retractable_a01) | Equipment air hose reel retractable |  |
 | [`simready_equipment_airhosereel_retractable_b01`](https://viewer.thekamiproject.org/o/simready_equipment_airhosereel_retractable_b01) | Equipment air hose reel retractable |  |
 | [`simready_equipment_airhosereel_retractable_c01`](https://viewer.thekamiproject.org/o/simready_equipment_airhosereel_retractable_c01) | Equipment air hose reel retractable | 2 |
-| [`simready_equipment_angle_bin_cart_d01`](https://viewer.thekamiproject.org/o/simready_equipment_angle_bin_cart_d01) | Equipment angle bin cart | 12 |
-| [`simready_equipment_bench_vise_a01`](https://viewer.thekamiproject.org/o/simready_equipment_bench_vise_a01) | Equipment bench vise | 4 |
-| [`simready_equipment_bench_vise_heavy_b01`](https://viewer.thekamiproject.org/o/simready_equipment_bench_vise_heavy_b01) | Equipment bench vise heavy | 3 |
-| [`simready_equipment_buffer_polisher_a01`](https://viewer.thekamiproject.org/o/simready_equipment_buffer_polisher_a01) | Equipment buffer polisher | 2 |
-| [`simready_equipment_buffer_polisher_c01`](https://viewer.thekamiproject.org/o/simready_equipment_buffer_polisher_c01) | Equipment buffer polisher | 2 |
+| [`simready_equipment_angle_bin_cart_d01`](https://viewer.thekamiproject.org/o/simready_equipment_angle_bin_cart_d01) | Equipment angle bin cart | 6 |
+| [`simready_equipment_bench_vise_a01`](https://viewer.thekamiproject.org/o/simready_equipment_bench_vise_a01) | Equipment bench vise | 3 |
+| [`simready_equipment_bench_vise_heavy_b01`](https://viewer.thekamiproject.org/o/simready_equipment_bench_vise_heavy_b01) | Equipment bench vise heavy | 2 |
+| [`simready_equipment_buffer_polisher_a01`](https://viewer.thekamiproject.org/o/simready_equipment_buffer_polisher_a01) | Equipment buffer polisher | 1 |
+| [`simready_equipment_buffer_polisher_c01`](https://viewer.thekamiproject.org/o/simready_equipment_buffer_polisher_c01) | Equipment buffer polisher | 1 |
 | [`simready_equipment_extension_12v_a01`](https://viewer.thekamiproject.org/o/simready_equipment_extension_12v_a01) | Equipment extension 12v |  |
 | [`simready_equipment_extensioncord_12v_b01`](https://viewer.thekamiproject.org/o/simready_equipment_extensioncord_12v_b01) | Equipment extension cord 12v |  |
 | [`simready_equipment_extensioncord_ev_type2_a01`](https://viewer.thekamiproject.org/o/simready_equipment_extensioncord_ev_type2_a01) | Equipment extension cord EV type2 |  |
 | [`simready_equipment_hosereel_pressurewasher_c01`](https://viewer.thekamiproject.org/o/simready_equipment_hosereel_pressurewasher_c01) | Equipment hose reel pressure washer |  |
 | [`simready_equipment_hosereel_pressurewasher_d01`](https://viewer.thekamiproject.org/o/simready_equipment_hosereel_pressurewasher_d01) | Equipment hose reel pressure washer |  |
-| [`simready_equipment_machine_vise_c01`](https://viewer.thekamiproject.org/o/simready_equipment_machine_vise_c01) | Equipment machine vise | 3 |
-| [`simready_equipment_mechanic_tool_cart_g01`](https://viewer.thekamiproject.org/o/simready_equipment_mechanic_tool_cart_g01) | Equipment mechanic tool cart | 8 |
-| [`simready_equipment_mechanic_work_tray_cart_i01`](https://viewer.thekamiproject.org/o/simready_equipment_mechanic_work_tray_cart_i01) | Equipment mechanic work tray cart | 10 |
-| [`simready_equipment_multi_tier_bin_cart_c01`](https://viewer.thekamiproject.org/o/simready_equipment_multi_tier_bin_cart_c01) | Equipment multi tier bin cart | 8 |
-| [`simready_equipment_paintpressurepot_mobile_a01`](https://viewer.thekamiproject.org/o/simready_equipment_paintpressurepot_mobile_a01) | Equipment paint pressure pot mobile | 17 |
-| [`simready_equipment_paintpumpsystem_compacttripod_a01`](https://viewer.thekamiproject.org/o/simready_equipment_paintpumpsystem_compacttripod_a01) | Equipment paint pump system compact tripod | 6 |
-| [`simready_equipment_paintpumpsystem_mobilecart_a01`](https://viewer.thekamiproject.org/o/simready_equipment_paintpumpsystem_mobilecart_a01) | Equipment paint pump system mobile cart | 9 |
+| [`simready_equipment_machine_vise_c01`](https://viewer.thekamiproject.org/o/simready_equipment_machine_vise_c01) | Equipment machine vise | 2 |
+| [`simready_equipment_mechanic_tool_cart_g01`](https://viewer.thekamiproject.org/o/simready_equipment_mechanic_tool_cart_g01) | Equipment mechanic tool cart | 4 |
+| [`simready_equipment_mechanic_work_tray_cart_i01`](https://viewer.thekamiproject.org/o/simready_equipment_mechanic_work_tray_cart_i01) | Equipment mechanic work tray cart | 4 |
+| [`simready_equipment_multi_tier_bin_cart_c01`](https://viewer.thekamiproject.org/o/simready_equipment_multi_tier_bin_cart_c01) | Equipment multi tier bin cart | 2 |
+| [`simready_equipment_paintpressurepot_mobile_a01`](https://viewer.thekamiproject.org/o/simready_equipment_paintpressurepot_mobile_a01) | Equipment paint pressure pot mobile | 11 |
+| [`simready_equipment_paintpumpsystem_compacttripod_a01`](https://viewer.thekamiproject.org/o/simready_equipment_paintpumpsystem_compacttripod_a01) | Equipment paint pump system compact tripod | 4 |
+| [`simready_equipment_paintpumpsystem_mobilecart_a01`](https://viewer.thekamiproject.org/o/simready_equipment_paintpumpsystem_mobilecart_a01) | Equipment paint pump system mobile cart | 6 |
 | [`simready_equipment_paintpumpsystem_suctiontube_a01`](https://viewer.thekamiproject.org/o/simready_equipment_paintpumpsystem_suctiontube_a01) | Equipment paint pump system suction tube |  |
-| [`simready_equipment_parts_washer_cabinet_b01`](https://viewer.thekamiproject.org/o/simready_equipment_parts_washer_cabinet_b01) | Equipment parts washer cabinet | 22 |
+| [`simready_equipment_parts_washer_cabinet_b01`](https://viewer.thekamiproject.org/o/simready_equipment_parts_washer_cabinet_b01) | Equipment parts washer cabinet | 21 |
 | [`simready_equipment_parts_washer_manual_c01`](https://viewer.thekamiproject.org/o/simready_equipment_parts_washer_manual_c01) | Equipment parts washer manual | 1 |
 | [`simready_equipment_poweroutlet_autoswitch_a01`](https://viewer.thekamiproject.org/o/simready_equipment_poweroutlet_autoswitch_a01) | Equipment power outlet autoswitch | 1 |
 | [`simready_equipment_poweroutlet_wallmount_b01`](https://viewer.thekamiproject.org/o/simready_equipment_poweroutlet_wallmount_b01) | Equipment power outlet wall mount | 1 |
 | [`simready_equipment_powerstrip_portable_c01`](https://viewer.thekamiproject.org/o/simready_equipment_powerstrip_portable_c01) | Equipment power strip portable | 1 |
-| [`simready_equipment_rolling_tool_cabinet_a01`](https://viewer.thekamiproject.org/o/simready_equipment_rolling_tool_cabinet_a01) | Equipment rolling tool cabinet | 22 |
-| [`simready_equipment_rolling_tool_cabinet_heavyduty_b01`](https://viewer.thekamiproject.org/o/simready_equipment_rolling_tool_cabinet_heavyduty_b01) | Equipment rolling tool cabinet heavy duty | 15 |
-| [`simready_equipment_rolling_tool_chest_cabinet_combo_d01`](https://viewer.thekamiproject.org/o/simready_equipment_rolling_tool_chest_cabinet_combo_d01) | Equipment rolling tool chest cabinet combo | 20 |
-| [`simready_equipment_rolling_workstation_cabinet_c01`](https://viewer.thekamiproject.org/o/simready_equipment_rolling_workstation_cabinet_c01) | Equipment rolling workstation cabinet | 9 |
+| [`simready_equipment_rolling_tool_cabinet_a01`](https://viewer.thekamiproject.org/o/simready_equipment_rolling_tool_cabinet_a01) | Equipment rolling tool cabinet | 9 |
+| [`simready_equipment_rolling_tool_cabinet_heavyduty_b01`](https://viewer.thekamiproject.org/o/simready_equipment_rolling_tool_cabinet_heavyduty_b01) | Equipment rolling tool cabinet heavy duty | 9 |
+| [`simready_equipment_rolling_tool_chest_cabinet_combo_d01`](https://viewer.thekamiproject.org/o/simready_equipment_rolling_tool_chest_cabinet_combo_d01) | Equipment rolling tool chest cabinet combo | 14 |
+| [`simready_equipment_rolling_workstation_cabinet_c01`](https://viewer.thekamiproject.org/o/simready_equipment_rolling_workstation_cabinet_c01) | Equipment rolling workstation cabinet | 5 |
 | [`simready_equipment_sprayguncleaningstation_dualopen_a01`](https://viewer.thekamiproject.org/o/simready_equipment_sprayguncleaningstation_dualopen_a01) | Equipment spray gun cleaning station dual open | 4 |
 | [`simready_equipment_sprayguncleaningstation_dualopen_b01`](https://viewer.thekamiproject.org/o/simready_equipment_sprayguncleaningstation_dualopen_b01) | Equipment spray gun cleaning station dual open | 5 |
-| [`simready_equipment_storage_bin_cart_b01`](https://viewer.thekamiproject.org/o/simready_equipment_storage_bin_cart_b01) | Equipment storage bin cart | 11 |
+| [`simready_equipment_storage_bin_cart_b01`](https://viewer.thekamiproject.org/o/simready_equipment_storage_bin_cart_b01) | Equipment storage bin cart | 5 |
 | [`simready_equipment_surgeprotector_batteryclamp_a01`](https://viewer.thekamiproject.org/o/simready_equipment_surgeprotector_batteryclamp_a01) | Equipment surge protector battery clamp |  |
 | [`simready_equipment_surgeprotector_batteryclamp_b01`](https://viewer.thekamiproject.org/o/simready_equipment_surgeprotector_batteryclamp_b01) | Equipment surge protector battery clamp |  |
-| [`simready_equipment_tool_organizer_cart_j01`](https://viewer.thekamiproject.org/o/simready_equipment_tool_organizer_cart_j01) | Equipment tool organizer cart | 10 |
+| [`simready_equipment_tool_organizer_cart_j01`](https://viewer.thekamiproject.org/o/simready_equipment_tool_organizer_cart_j01) | Equipment tool organizer cart | 4 |
 
 ### SimReady · exhaustsystem (10)
 
@@ -1833,7 +1833,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_fireprotection_extinguisher_portable_a01`](https://viewer.thekamiproject.org/o/simready_fireprotection_extinguisher_portable_a01) | Fire protection extinguisher portable |  |
 | [`simready_fireprotection_extinguisher_portable_b01`](https://viewer.thekamiproject.org/o/simready_fireprotection_extinguisher_portable_b01) | Fire protection extinguisher portable |  |
 | [`simready_fireprotection_spillkit_bag_a01`](https://viewer.thekamiproject.org/o/simready_fireprotection_spillkit_bag_a01) | Fire protection spill kit bag |  |
-| [`simready_fireprotection_suppressioncylinder_fixed_a01`](https://viewer.thekamiproject.org/o/simready_fireprotection_suppressioncylinder_fixed_a01) | Fire protection suppression cylinder fixed | 3 |
+| [`simready_fireprotection_suppressioncylinder_fixed_a01`](https://viewer.thekamiproject.org/o/simready_fireprotection_suppressioncylinder_fixed_a01) | Fire protection suppression cylinder fixed | 2 |
 | [`simready_fireprotection_suppressioncylinder_fixed_b01`](https://viewer.thekamiproject.org/o/simready_fireprotection_suppressioncylinder_fixed_b01) | Fire protection suppression cylinder fixed |  |
 
 ### SimReady · fixture (39)
@@ -2555,8 +2555,8 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | id | Object | Controls |
 |---|---|---|
 | [`simready_handtool_socket_11_32in_b01`](https://viewer.thekamiproject.org/o/simready_handtool_socket_11_32in_b01) | Hand tool socket 11 32in |  |
-| [`simready_handtool_air_ratchet_a01`](https://viewer.thekamiproject.org/o/simready_handtool_air_ratchet_a01) | Hand tool air ratchet | 2 |
-| [`simready_handtool_air_ratchet_b01`](https://viewer.thekamiproject.org/o/simready_handtool_air_ratchet_b01) | Hand tool air ratchet | 2 |
+| [`simready_handtool_air_ratchet_a01`](https://viewer.thekamiproject.org/o/simready_handtool_air_ratchet_a01) | Hand tool air ratchet | 1 |
+| [`simready_handtool_air_ratchet_b01`](https://viewer.thekamiproject.org/o/simready_handtool_air_ratchet_b01) | Hand tool air ratchet | 1 |
 | [`simready_handtool_air_ratchet_c01`](https://viewer.thekamiproject.org/o/simready_handtool_air_ratchet_c01) | Hand tool air ratchet | 1 |
 | [`simready_handtool_breakerbar_long_a01`](https://viewer.thekamiproject.org/o/simready_handtool_breakerbar_long_a01) | Hand tool breaker bar long | 1 |
 | [`simready_handtool_extension_bar_a01`](https://viewer.thekamiproject.org/o/simready_handtool_extension_bar_a01) | Hand tool extension bar |  |
@@ -2572,7 +2572,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_handtool_hexkey_lshape_assembled_a01`](https://viewer.thekamiproject.org/o/simready_handtool_hexkey_lshape_assembled_a01) | Hand tool hex key l shape assembled |  |
 | [`simready_handtool_knife_foldingutility_a01`](https://viewer.thekamiproject.org/o/simready_handtool_knife_foldingutility_a01) | Hand tool knife folding utility | 1 |
 | [`simready_handtool_knife_retractableblade_a01`](https://viewer.thekamiproject.org/o/simready_handtool_knife_retractableblade_a01) | Hand tool knife retractable blade | 2 |
-| [`simready_handtool_pliers_circlip_a01`](https://viewer.thekamiproject.org/o/simready_handtool_pliers_circlip_a01) | Hand tool pliers circlip | 2 |
+| [`simready_handtool_pliers_circlip_a01`](https://viewer.thekamiproject.org/o/simready_handtool_pliers_circlip_a01) | Hand tool pliers circlip | 1 |
 | [`simready_handtool_pliers_combination_a01`](https://viewer.thekamiproject.org/o/simready_handtool_pliers_combination_a01) | Hand tool pliers combination | 1 |
 | [`simready_handtool_pliers_combination_b01`](https://viewer.thekamiproject.org/o/simready_handtool_pliers_combination_b01) | Hand tool pliers combination | 1 |
 | [`simready_handtool_pliers_diagonal_cutting_a01`](https://viewer.thekamiproject.org/o/simready_handtool_pliers_diagonal_cutting_a01) | Hand tool pliers diagonal cutting | 1 |
@@ -2582,7 +2582,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_handtool_pliers_groove_joint_8in_b01`](https://viewer.thekamiproject.org/o/simready_handtool_pliers_groove_joint_8in_b01) | Hand tool pliers groove joint 8in | 1 |
 | [`simready_handtool_pliers_groove_joint_a01`](https://viewer.thekamiproject.org/o/simready_handtool_pliers_groove_joint_a01) | Hand tool pliers groove joint | 1 |
 | [`simready_handtool_pliers_hoseclamp_a01`](https://viewer.thekamiproject.org/o/simready_handtool_pliers_hoseclamp_a01) | Hand tool pliers hose clamp | 1 |
-| [`simready_handtool_pliers_locking_a01`](https://viewer.thekamiproject.org/o/simready_handtool_pliers_locking_a01) | Hand tool pliers locking | 2 |
+| [`simready_handtool_pliers_locking_a01`](https://viewer.thekamiproject.org/o/simready_handtool_pliers_locking_a01) | Hand tool pliers locking | 1 |
 | [`simready_handtool_pliers_long_nose_a01`](https://viewer.thekamiproject.org/o/simready_handtool_pliers_long_nose_a01) | Hand tool pliers long nose | 1 |
 | [`simready_handtool_pliers_long_nose_curved_a01`](https://viewer.thekamiproject.org/o/simready_handtool_pliers_long_nose_curved_a01) | Hand tool pliers long nose curved | 1 |
 | [`simready_handtool_pry_bar_11_8in_a01`](https://viewer.thekamiproject.org/o/simready_handtool_pry_bar_11_8in_a01) | Hand tool pry bar 11 8in |  |
@@ -2633,17 +2633,17 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_handtool_wrench_5_8in_b01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_5_8in_b01) | Hand tool wrench 5 8in | 1 |
 | [`simready_handtool_wrench_7_16in_b01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_7_16in_b01) | Hand tool wrench 7 16in | 1 |
 | [`simready_handtool_wrench_7_8in_b01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_7_8in_b01) | Hand tool wrench 7 8in | 1 |
-| [`simready_handtool_wrench_adjustable_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_adjustable_a01) | Hand tool wrench adjustable | 2 |
+| [`simready_handtool_wrench_adjustable_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_adjustable_a01) | Hand tool wrench adjustable | 1 |
 | [`simready_handtool_wrench_armorers_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_armorers_a01) | Hand tool wrench armorers |  |
 | [`simready_handtool_wrench_basin_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_basin_a01) | Hand tool wrench basin | 5 |
 | [`simready_handtool_wrench_chain_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_chain_a01) | Hand tool wrench chain |  |
 | [`simready_handtool_wrench_combination_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_combination_a01) | Hand tool wrench combination |  |
 | [`simready_handtool_wrench_dogbone_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_dogbone_a01) | Hand tool wrench dog bone | 2 |
-| [`simready_handtool_wrench_monkey_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_monkey_a01) | Hand tool wrench monkey | 2 |
+| [`simready_handtool_wrench_monkey_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_monkey_a01) | Hand tool wrench monkey | 1 |
 | [`simready_handtool_wrench_pedal_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_pedal_a01) | Hand tool wrench pedal |  |
 | [`simready_handtool_wrench_pipe_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_pipe_a01) | Hand tool wrench pipe | 1 |
 | [`simready_handtool_wrench_pliers_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_pliers_a01) | Hand tool wrench pliers | 2 |
-| [`simready_handtool_wrench_spud_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_spud_a01) | Hand tool wrench spud | 2 |
+| [`simready_handtool_wrench_spud_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_spud_a01) | Hand tool wrench spud | 1 |
 | [`simready_handtool_wrench_tap_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_tap_a01) | Hand tool wrench tap | 1 |
 | [`simready_handtool_wrench_torque_a01`](https://viewer.thekamiproject.org/o/simready_handtool_wrench_torque_a01) | Hand tool wrench torque | 4 |
 
@@ -2651,10 +2651,10 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_handtruck_convertible_aluminum_a02`](https://viewer.thekamiproject.org/o/simready_handtruck_convertible_aluminum_a02) | Hand truck convertible aluminum | 8 |
-| [`simready_handtruck_convertible_aluminum_a04`](https://viewer.thekamiproject.org/o/simready_handtruck_convertible_aluminum_a04) | Hand truck convertible aluminum | 8 |
-| [`simready_handtruck_convertible_steel_orange_a01`](https://viewer.thekamiproject.org/o/simready_handtruck_convertible_steel_orange_a01) | Hand truck convertible steel orange | 10 |
-| [`simready_handtruck_convertible_steel_red_a01`](https://viewer.thekamiproject.org/o/simready_handtruck_convertible_steel_red_a01) | Hand truck convertible steel red | 10 |
+| [`simready_handtruck_convertible_aluminum_a02`](https://viewer.thekamiproject.org/o/simready_handtruck_convertible_aluminum_a02) | Hand truck convertible aluminum | 4 |
+| [`simready_handtruck_convertible_aluminum_a04`](https://viewer.thekamiproject.org/o/simready_handtruck_convertible_aluminum_a04) | Hand truck convertible aluminum | 4 |
+| [`simready_handtruck_convertible_steel_orange_a01`](https://viewer.thekamiproject.org/o/simready_handtruck_convertible_steel_orange_a01) | Hand truck convertible steel orange | 6 |
+| [`simready_handtruck_convertible_steel_red_a01`](https://viewer.thekamiproject.org/o/simready_handtruck_convertible_steel_red_a01) | Hand truck convertible steel red | 6 |
 
 ### SimReady · hardware (25)
 
@@ -2722,7 +2722,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_instrument_bone_forceps_b01`](https://viewer.thekamiproject.org/o/simready_instrument_bone_forceps_b01) | Instrument bone forceps | 1 |
 | [`simready_instrument_bone_hook_b01`](https://viewer.thekamiproject.org/o/simready_instrument_bone_hook_b01) | Instrument bone hook |  |
 | [`simready_instrument_bone_mallet_b01`](https://viewer.thekamiproject.org/o/simready_instrument_bone_mallet_b01) | Instrument bone mallet |  |
-| [`simready_instrument_hand_drill_b01`](https://viewer.thekamiproject.org/o/simready_instrument_hand_drill_b01) | Instrument hand drill | 2 |
+| [`simready_instrument_hand_drill_b01`](https://viewer.thekamiproject.org/o/simready_instrument_hand_drill_b01) | Instrument hand drill | 1 |
 | [`simready_instrument_knife_a01`](https://viewer.thekamiproject.org/o/simready_instrument_knife_a01) | Instrument knife |  |
 | [`simready_instrument_storage_a01`](https://viewer.thekamiproject.org/o/simready_instrument_storage_a01) | Instrument storage | 1 |
 
@@ -2936,24 +2936,24 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 |---|---|---|
 | [`simready_labware_beaker_500ml_a01`](https://viewer.thekamiproject.org/o/simready_labware_beaker_500ml_a01) | Beaker |  |
 | [`simready_labware_cabinet_a01`](https://viewer.thekamiproject.org/o/simready_labware_cabinet_a01) | Cabinet | 5 |
-| [`simready_labware_table_seattle_a01`](https://viewer.thekamiproject.org/o/simready_labware_table_seattle_a01) | Cart | 12 |
-| [`simready_labware_table_thorlabs_a01`](https://viewer.thekamiproject.org/o/simready_labware_table_thorlabs_a01) | Optical table | 8 |
-| [`simready_labware_tableclosed_a01`](https://viewer.thekamiproject.org/o/simready_labware_tableclosed_a01) | Table | 8 |
+| [`simready_labware_table_seattle_a01`](https://viewer.thekamiproject.org/o/simready_labware_table_seattle_a01) | Cart | 6 |
+| [`simready_labware_table_thorlabs_a01`](https://viewer.thekamiproject.org/o/simready_labware_table_thorlabs_a01) | Optical table | 2 |
+| [`simready_labware_tableclosed_a01`](https://viewer.thekamiproject.org/o/simready_labware_tableclosed_a01) | Table | 2 |
 
 ### SimReady · ladder (10)
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_ladder_step_rolling_a01`](https://viewer.thekamiproject.org/o/simready_ladder_step_rolling_a01) | Ladder step rolling | 8 |
-| [`simready_ladder_extention_fiberglass_a03`](https://viewer.thekamiproject.org/o/simready_ladder_extention_fiberglass_a03) | Ladder extention fiberglass | 8 |
+| [`simready_ladder_step_rolling_a01`](https://viewer.thekamiproject.org/o/simready_ladder_step_rolling_a01) | Ladder step rolling | 2 |
+| [`simready_ladder_extention_fiberglass_a03`](https://viewer.thekamiproject.org/o/simready_ladder_extention_fiberglass_a03) | Ladder extention fiberglass | 3 |
 | [`simready_ladder_multipurpose_aluminium_a03`](https://viewer.thekamiproject.org/o/simready_ladder_multipurpose_aluminium_a03) | Ladder multi purpose aluminium | 2 |
-| [`simready_ladder_rolling_yellow_a02`](https://viewer.thekamiproject.org/o/simready_ladder_rolling_yellow_a02) | Ladder rolling yellow | 2 |
-| [`simready_ladder_step_aluminium_b02`](https://viewer.thekamiproject.org/o/simready_ladder_step_aluminium_b02) | Ladder step aluminium | 2 |
-| [`simready_ladder_step_aluminium_b05`](https://viewer.thekamiproject.org/o/simready_ladder_step_aluminium_b05) | Ladder step aluminium | 2 |
-| [`simready_ladder_step_aluminium_c03`](https://viewer.thekamiproject.org/o/simready_ladder_step_aluminium_c03) | Ladder step aluminium | 2 |
-| [`simready_ladder_step_aluminium_d04`](https://viewer.thekamiproject.org/o/simready_ladder_step_aluminium_d04) | Ladder step aluminium | 12 |
-| [`simready_ladder_step_aluminium_double_a01`](https://viewer.thekamiproject.org/o/simready_ladder_step_aluminium_double_a01) | Ladder step aluminium double | 10 |
-| [`simready_ladder_step_folding_a01`](https://viewer.thekamiproject.org/o/simready_ladder_step_folding_a01) | Ladder step folding | 7 |
+| [`simready_ladder_rolling_yellow_a02`](https://viewer.thekamiproject.org/o/simready_ladder_rolling_yellow_a02) | Ladder rolling yellow | 1 |
+| [`simready_ladder_step_aluminium_b02`](https://viewer.thekamiproject.org/o/simready_ladder_step_aluminium_b02) | Ladder step aluminium | 1 |
+| [`simready_ladder_step_aluminium_b05`](https://viewer.thekamiproject.org/o/simready_ladder_step_aluminium_b05) | Ladder step aluminium | 1 |
+| [`simready_ladder_step_aluminium_c03`](https://viewer.thekamiproject.org/o/simready_ladder_step_aluminium_c03) | Ladder step aluminium | 1 |
+| [`simready_ladder_step_aluminium_d04`](https://viewer.thekamiproject.org/o/simready_ladder_step_aluminium_d04) | Ladder step aluminium | 3 |
+| [`simready_ladder_step_aluminium_double_a01`](https://viewer.thekamiproject.org/o/simready_ladder_step_aluminium_double_a01) | Ladder step aluminium double | 3 |
+| [`simready_ladder_step_folding_a01`](https://viewer.thekamiproject.org/o/simready_ladder_step_folding_a01) | Ladder step folding | 2 |
 
 ### SimReady · lamp (5)
 
@@ -3327,9 +3327,9 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_palletjack_heavyduty_a01`](https://viewer.thekamiproject.org/o/simready_palletjack_heavyduty_a01) | Pallet jack heavy duty | 8 |
-| [`simready_palletjack_lowprofile_a01`](https://viewer.thekamiproject.org/o/simready_palletjack_lowprofile_a01) | Pallet jack low profile | 7 |
-| [`simready_palletjack_scale_a01`](https://viewer.thekamiproject.org/o/simready_palletjack_scale_a01) | Pallet jack scale | 7 |
+| [`simready_palletjack_heavyduty_a01`](https://viewer.thekamiproject.org/o/simready_palletjack_heavyduty_a01) | Pallet jack heavy duty | 4 |
+| [`simready_palletjack_lowprofile_a01`](https://viewer.thekamiproject.org/o/simready_palletjack_lowprofile_a01) | Pallet jack low profile | 4 |
+| [`simready_palletjack_scale_a01`](https://viewer.thekamiproject.org/o/simready_palletjack_scale_a01) | Pallet jack scale | 4 |
 
 ### SimReady · paper (7)
 
@@ -3381,21 +3381,21 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 |---|---|---|
 | [`simready_powertool_cutting_tool_a01`](https://viewer.thekamiproject.org/o/simready_powertool_cutting_tool_a01) | Power tool cutting tool | 1 |
 | [`simready_powertool_cutting_tool_b01`](https://viewer.thekamiproject.org/o/simready_powertool_cutting_tool_b01) | Power tool cutting tool |  |
-| [`simready_powertool_cutting_tool_c01`](https://viewer.thekamiproject.org/o/simready_powertool_cutting_tool_c01) | Power tool cutting tool | 2 |
-| [`simready_powertool_cutting_tool_d01`](https://viewer.thekamiproject.org/o/simready_powertool_cutting_tool_d01) | Power tool cutting tool | 5 |
-| [`simready_powertool_cutting_tool_e01`](https://viewer.thekamiproject.org/o/simready_powertool_cutting_tool_e01) | Power tool cutting tool | 2 |
-| [`simready_powertool_cutting_tool_f01`](https://viewer.thekamiproject.org/o/simready_powertool_cutting_tool_f01) | Power tool cutting tool | 4 |
-| [`simready_powertool_drill_a01`](https://viewer.thekamiproject.org/o/simready_powertool_drill_a01) | Power tool drill | 4 |
-| [`simready_powertool_drill_b01`](https://viewer.thekamiproject.org/o/simready_powertool_drill_b01) | Power tool drill | 5 |
-| [`simready_powertool_grinder_a01`](https://viewer.thekamiproject.org/o/simready_powertool_grinder_a01) | Power tool grinder | 6 |
-| [`simready_powertool_grinder_b01`](https://viewer.thekamiproject.org/o/simready_powertool_grinder_b01) | Power tool grinder | 2 |
+| [`simready_powertool_cutting_tool_c01`](https://viewer.thekamiproject.org/o/simready_powertool_cutting_tool_c01) | Power tool cutting tool | 1 |
+| [`simready_powertool_cutting_tool_d01`](https://viewer.thekamiproject.org/o/simready_powertool_cutting_tool_d01) | Power tool cutting tool | 4 |
+| [`simready_powertool_cutting_tool_e01`](https://viewer.thekamiproject.org/o/simready_powertool_cutting_tool_e01) | Power tool cutting tool | 1 |
+| [`simready_powertool_cutting_tool_f01`](https://viewer.thekamiproject.org/o/simready_powertool_cutting_tool_f01) | Power tool cutting tool | 3 |
+| [`simready_powertool_drill_a01`](https://viewer.thekamiproject.org/o/simready_powertool_drill_a01) | Power tool drill | 3 |
+| [`simready_powertool_drill_b01`](https://viewer.thekamiproject.org/o/simready_powertool_drill_b01) | Power tool drill | 4 |
+| [`simready_powertool_grinder_a01`](https://viewer.thekamiproject.org/o/simready_powertool_grinder_a01) | Power tool grinder | 5 |
+| [`simready_powertool_grinder_b01`](https://viewer.thekamiproject.org/o/simready_powertool_grinder_b01) | Power tool grinder | 1 |
 | [`simready_powertool_heatgun_electric_a01`](https://viewer.thekamiproject.org/o/simready_powertool_heatgun_electric_a01) | Power tool heat gun electric | 2 |
 | [`simready_powertool_saw_bodyair_a01`](https://viewer.thekamiproject.org/o/simready_powertool_saw_bodyair_a01) | Power tool saw body air | 1 |
 | [`simready_powertool_saw_reciprocating_a01`](https://viewer.thekamiproject.org/o/simready_powertool_saw_reciprocating_a01) | Power tool saw reciprocating | 1 |
 | [`simready_powertool_welding_station_a01`](https://viewer.thekamiproject.org/o/simready_powertool_welding_station_a01) | Power tool welding station | 6 |
 | [`simready_powertool_welding_station_b01`](https://viewer.thekamiproject.org/o/simready_powertool_welding_station_b01) | Power tool welding station | 4 |
-| [`simready_powertool_welding_station_c01`](https://viewer.thekamiproject.org/o/simready_powertool_welding_station_c01) | Power tool welding station | 14 |
-| [`simready_powertool_welding_station_d01`](https://viewer.thekamiproject.org/o/simready_powertool_welding_station_d01) | Power tool welding station | 15 |
+| [`simready_powertool_welding_station_c01`](https://viewer.thekamiproject.org/o/simready_powertool_welding_station_c01) | Power tool welding station | 10 |
+| [`simready_powertool_welding_station_d01`](https://viewer.thekamiproject.org/o/simready_powertool_welding_station_d01) | Power tool welding station | 9 |
 
 ### SimReady · ppe (12)
 
@@ -3480,20 +3480,20 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_refrigerator_a01`](https://viewer.thekamiproject.org/o/simready_refrigerator_a01) | Refrigerator | 14 |
-| [`simready_refrigerator_d01`](https://viewer.thekamiproject.org/o/simready_refrigerator_d01) | Refrigerator | 4 |
+| [`simready_refrigerator_a01`](https://viewer.thekamiproject.org/o/simready_refrigerator_a01) | Refrigerator | 8 |
+| [`simready_refrigerator_d01`](https://viewer.thekamiproject.org/o/simready_refrigerator_d01) | Refrigerator | 3 |
 
 ### SimReady · safety (9)
 
 | id | Object | Controls |
 |---|---|---|
 | [`simready_safety_eyewashstation_stand_selfcontained_a01`](https://viewer.thekamiproject.org/o/simready_safety_eyewashstation_stand_selfcontained_a01) | Safety eyewash station stand self contained | 3 |
-| [`simready_safety_eyewashstation_combo_shower_a01`](https://viewer.thekamiproject.org/o/simready_safety_eyewashstation_combo_shower_a01) | Safety eyewash station combo shower | 5 |
+| [`simready_safety_eyewashstation_combo_shower_a01`](https://viewer.thekamiproject.org/o/simready_safety_eyewashstation_combo_shower_a01) | Safety eyewash station combo shower | 2 |
 | [`simready_safety_firstaidcabinet_wallmounted_a01`](https://viewer.thekamiproject.org/o/simready_safety_firstaidcabinet_wallmounted_a01) | Safety first aid cabinet wall mounted | 4 |
 | [`simready_safety_firstaidkit_box_plastic_a01`](https://viewer.thekamiproject.org/o/simready_safety_firstaidkit_box_plastic_a01) | Safety first aid kit box plastic | 1 |
 | [`simready_safety_firstaidkit_case_plastic_a01`](https://viewer.thekamiproject.org/o/simready_safety_firstaidkit_case_plastic_a01) | Safety first aid kit case plastic |  |
 | [`simready_safety_firstaidkit_case_soft_a01`](https://viewer.thekamiproject.org/o/simready_safety_firstaidkit_case_soft_a01) | Safety first aid kit case soft |  |
-| [`simready_safety_mobileshutoff_a01`](https://viewer.thekamiproject.org/o/simready_safety_mobileshutoff_a01) | Safety mobile shutoff | 4 |
+| [`simready_safety_mobileshutoff_a01`](https://viewer.thekamiproject.org/o/simready_safety_mobileshutoff_a01) | Safety mobile shutoff | 1 |
 | [`simready_safety_mobileshutoff_a03`](https://viewer.thekamiproject.org/o/simready_safety_mobileshutoff_a03) | Safety mobile shutoff |  |
 | [`simready_safety_msdsbinder_wallmounted_a01`](https://viewer.thekamiproject.org/o/simready_safety_msdsbinder_wallmounted_a01) | Safety msds binder wall mounted |  |
 
@@ -3515,8 +3515,8 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_scaffold_rolling_steel_a01`](https://viewer.thekamiproject.org/o/simready_scaffold_rolling_steel_a01) | Scaffold rolling steel | 8 |
-| [`simready_scaffold_rolling_steel_a03`](https://viewer.thekamiproject.org/o/simready_scaffold_rolling_steel_a03) | Scaffold rolling steel | 16 |
+| [`simready_scaffold_rolling_steel_a01`](https://viewer.thekamiproject.org/o/simready_scaffold_rolling_steel_a01) | Scaffold rolling steel | 2 |
+| [`simready_scaffold_rolling_steel_a03`](https://viewer.thekamiproject.org/o/simready_scaffold_rolling_steel_a03) | Scaffold rolling steel | 2 |
 
 ### SimReady · screen (9)
 
@@ -3542,22 +3542,22 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_servicetool_ac_recharge_recovery_machine_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_ac_recharge_recovery_machine_a01) | Service tool ac recharge recovery machine | 8 |
-| [`simready_servicetool_ac_recharge_recovery_machine_b01`](https://viewer.thekamiproject.org/o/simready_servicetool_ac_recharge_recovery_machine_b01) | Service tool ac recharge recovery machine | 17 |
-| [`simready_servicetool_ac_recharge_recovery_machine_c01`](https://viewer.thekamiproject.org/o/simready_servicetool_ac_recharge_recovery_machine_c01) | Service tool ac recharge recovery machine | 19 |
-| [`simready_servicetool_brake_lathe_b01`](https://viewer.thekamiproject.org/o/simready_servicetool_brake_lathe_b01) | Service tool brake lathe | 10 |
+| [`simready_servicetool_ac_recharge_recovery_machine_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_ac_recharge_recovery_machine_a01) | Service tool ac recharge recovery machine | 5 |
+| [`simready_servicetool_ac_recharge_recovery_machine_b01`](https://viewer.thekamiproject.org/o/simready_servicetool_ac_recharge_recovery_machine_b01) | Service tool ac recharge recovery machine | 13 |
+| [`simready_servicetool_ac_recharge_recovery_machine_c01`](https://viewer.thekamiproject.org/o/simready_servicetool_ac_recharge_recovery_machine_c01) | Service tool ac recharge recovery machine | 15 |
+| [`simready_servicetool_brake_lathe_b01`](https://viewer.thekamiproject.org/o/simready_servicetool_brake_lathe_b01) | Service tool brake lathe | 7 |
 | [`simready_servicetool_camera_inspection_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_camera_inspection_a01) | Service tool camera inspection | 10 |
 | [`simready_servicetool_compressor_valvespring_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_compressor_valvespring_a01) | Service tool compressor valve spring | 1 |
 | [`simready_servicetool_dispensing_system_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_dispensing_system_a01) | Service tool dispensing system | 1 |
-| [`simready_servicetool_dispensing_system_c01`](https://viewer.thekamiproject.org/o/simready_servicetool_dispensing_system_c01) | Service tool dispensing system | 4 |
-| [`simready_servicetool_drainpan_oilrolling_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_drainpan_oilrolling_a01) | Service tool drain pan oil rolling | 8 |
-| [`simready_servicetool_engine_hoist_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_engine_hoist_a01) | Service tool engine hoist | 15 |
-| [`simready_servicetool_engine_stand_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_engine_stand_a01) | Service tool engine stand | 7 |
-| [`simready_servicetool_engine_stand_b01`](https://viewer.thekamiproject.org/o/simready_servicetool_engine_stand_b01) | Service tool engine stand | 14 |
-| [`simready_servicetool_extractor_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_extractor_a01) | Service tool extractor | 9 |
-| [`simready_servicetool_extractor_b01`](https://viewer.thekamiproject.org/o/simready_servicetool_extractor_b01) | Service tool extractor | 2 |
+| [`simready_servicetool_dispensing_system_c01`](https://viewer.thekamiproject.org/o/simready_servicetool_dispensing_system_c01) | Service tool dispensing system | 2 |
+| [`simready_servicetool_drainpan_oilrolling_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_drainpan_oilrolling_a01) | Service tool drain pan oil rolling | 4 |
+| [`simready_servicetool_engine_hoist_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_engine_hoist_a01) | Service tool engine hoist | 5 |
+| [`simready_servicetool_engine_stand_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_engine_stand_a01) | Service tool engine stand | 3 |
+| [`simready_servicetool_engine_stand_b01`](https://viewer.thekamiproject.org/o/simready_servicetool_engine_stand_b01) | Service tool engine stand | 3 |
+| [`simready_servicetool_extractor_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_extractor_a01) | Service tool extractor | 5 |
+| [`simready_servicetool_extractor_b01`](https://viewer.thekamiproject.org/o/simready_servicetool_extractor_b01) | Service tool extractor | 1 |
 | [`simready_servicetool_extractor_fluidpneumatic_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_extractor_fluidpneumatic_a01) | Service tool extractor fluid pneumatic | 2 |
-| [`simready_servicetool_fluid_pump_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_fluid_pump_a01) | Service tool fluid pump | 11 |
+| [`simready_servicetool_fluid_pump_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_fluid_pump_a01) | Service tool fluid pump | 10 |
 | [`simready_servicetool_fluid_pump_b01`](https://viewer.thekamiproject.org/o/simready_servicetool_fluid_pump_b01) | Service tool fluid pump |  |
 | [`simready_servicetool_fluid_pump_c01`](https://viewer.thekamiproject.org/o/simready_servicetool_fluid_pump_c01) | Service tool fluid pump |  |
 | [`simready_servicetool_funnel_flexiblespout_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_funnel_flexiblespout_a01) | Service tool funnel flexible spout |  |
@@ -3577,13 +3577,13 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_servicetool_refrigerant_leak_detector_b01`](https://viewer.thekamiproject.org/o/simready_servicetool_refrigerant_leak_detector_b01) | Service tool refrigerant leak detector | 5 |
 | [`simready_servicetool_scanner_diagnostictablet_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_scanner_diagnostictablet_a01) | Service tool scanner diagnostic tablet | 2 |
 | [`simready_servicetool_separator_balljointclamp_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_separator_balljointclamp_a01) | Service tool separator ball joint clamp | 3 |
-| [`simready_servicetool_spraygun_gravityfeed_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_spraygun_gravityfeed_a01) | Service tool spray gun gravity feed | 7 |
+| [`simready_servicetool_spraygun_gravityfeed_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_spraygun_gravityfeed_a01) | Service tool spray gun gravity feed | 5 |
 | [`simready_servicetool_spraygun_siphonfeed_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_spraygun_siphonfeed_a01) | Service tool spray gun siphon feed | 1 |
 | [`simready_servicetool_spraygunholder_wallrack_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_spraygunholder_wallrack_a01) | Service tool spray gun holder wall rack |  |
 | [`simready_servicetool_spraygunstand_benchmount_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_spraygunstand_benchmount_a01) | Service tool spray gun stand bench mount |  |
 | [`simready_servicetool_spraygunstand_floorrack_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_spraygunstand_floorrack_a01) | Service tool spray gun stand floor rack |  |
 | [`simready_servicetool_tester_pressuredualgauge_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_tester_pressuredualgauge_a01) | Service tool tester pressure dual gauge | 2 |
-| [`simready_servicetool_vacuum_cleaner_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_vacuum_cleaner_a01) | Service tool vacuum cleaner | 8 |
+| [`simready_servicetool_vacuum_cleaner_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_vacuum_cleaner_a01) | Service tool vacuum cleaner | 4 |
 | [`simready_servicetool_waste_oil_tank_a01`](https://viewer.thekamiproject.org/o/simready_servicetool_waste_oil_tank_a01) | Service tool waste oil tank | 1 |
 | [`simready_servicetool_waste_oil_tank_b01`](https://viewer.thekamiproject.org/o/simready_servicetool_waste_oil_tank_b01) | Service tool waste oil tank |  |
 
@@ -3598,7 +3598,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | id | Object | Controls |
 |---|---|---|
 | [`simready_sign_hospital_sidewall_a02`](https://viewer.thekamiproject.org/o/simready_sign_hospital_sidewall_a02) | Sign hospital sidewall |  |
-| [`simready_sign_floor_movable_a01`](https://viewer.thekamiproject.org/o/simready_sign_floor_movable_a01) | Sign floor movable | 10 |
+| [`simready_sign_floor_movable_a01`](https://viewer.thekamiproject.org/o/simready_sign_floor_movable_a01) | Sign floor movable | 3 |
 | [`simready_sign_hospital_board_a01`](https://viewer.thekamiproject.org/o/simready_sign_hospital_board_a01) | Sign hospital board |  |
 | [`simready_sign_hospital_board_b01`](https://viewer.thekamiproject.org/o/simready_sign_hospital_board_b01) | Sign hospital board |  |
 | [`simready_sign_hospital_board_b02`](https://viewer.thekamiproject.org/o/simready_sign_hospital_board_b02) | Sign hospital board |  |
@@ -3766,9 +3766,9 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_steeringsystem_power_steering_pump_b01`](https://viewer.thekamiproject.org/o/simready_steeringsystem_power_steering_pump_b01) | Steering system power steering pump | 2 |
 | [`simready_steeringsystem_power_steering_pump_c01`](https://viewer.thekamiproject.org/o/simready_steeringsystem_power_steering_pump_c01) | Steering system power steering pump | 1 |
 | [`simready_steeringsystem_power_steering_pump_d01`](https://viewer.thekamiproject.org/o/simready_steeringsystem_power_steering_pump_d01) | Steering system power steering pump | 1 |
-| [`simready_steeringsystem_steering_gearbox_a01`](https://viewer.thekamiproject.org/o/simready_steeringsystem_steering_gearbox_a01) | Steering system steering gearbox | 2 |
-| [`simready_steeringsystem_steering_gearbox_b01`](https://viewer.thekamiproject.org/o/simready_steeringsystem_steering_gearbox_b01) | Steering system steering gearbox | 2 |
-| [`simready_steeringsystem_steering_gearbox_c01`](https://viewer.thekamiproject.org/o/simready_steeringsystem_steering_gearbox_c01) | Steering system steering gearbox | 2 |
+| [`simready_steeringsystem_steering_gearbox_a01`](https://viewer.thekamiproject.org/o/simready_steeringsystem_steering_gearbox_a01) | Steering system steering gearbox | 1 |
+| [`simready_steeringsystem_steering_gearbox_b01`](https://viewer.thekamiproject.org/o/simready_steeringsystem_steering_gearbox_b01) | Steering system steering gearbox | 1 |
+| [`simready_steeringsystem_steering_gearbox_c01`](https://viewer.thekamiproject.org/o/simready_steeringsystem_steering_gearbox_c01) | Steering system steering gearbox | 1 |
 | [`simready_steeringsystem_steering_gearbox_d01`](https://viewer.thekamiproject.org/o/simready_steeringsystem_steering_gearbox_d01) | Steering system steering gearbox |  |
 | [`simready_steeringsystem_steering_wheel_d01`](https://viewer.thekamiproject.org/o/simready_steeringsystem_steering_wheel_d01) | Steering system steering wheel | 10 |
 | [`simready_steeringsystem_steering_wheel_e01`](https://viewer.thekamiproject.org/o/simready_steeringsystem_steering_wheel_e01) | Steering system steering wheel | 8 |
@@ -3784,7 +3784,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_stool_mobile_padded_vinyl_a01`](https://viewer.thekamiproject.org/o/simready_stool_mobile_padded_vinyl_a01) | Stool mobile padded vinyl | 12 |
+| [`simready_stool_mobile_padded_vinyl_a01`](https://viewer.thekamiproject.org/o/simready_stool_mobile_padded_vinyl_a01) | Stool mobile padded vinyl | 4 |
 
 ### SimReady · storage (25)
 
@@ -3806,14 +3806,14 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_storage_locker_double_bench_b01`](https://viewer.thekamiproject.org/o/simready_storage_locker_double_bench_b01) | Storage locker double bench | 8 |
 | [`simready_storage_shelf_basic_a01`](https://viewer.thekamiproject.org/o/simready_storage_shelf_basic_a01) | Storage shelf basic |  |
 | [`simready_storage_shelf_basic_b01`](https://viewer.thekamiproject.org/o/simready_storage_shelf_basic_b01) | Storage shelf basic |  |
-| [`simready_storage_tire_rack_a01`](https://viewer.thekamiproject.org/o/simready_storage_tire_rack_a01) | Storage tire rack | 10 |
+| [`simready_storage_tire_rack_a01`](https://viewer.thekamiproject.org/o/simready_storage_tire_rack_a01) | Storage tire rack | 4 |
 | [`simready_storage_tire_rack_b01`](https://viewer.thekamiproject.org/o/simready_storage_tire_rack_b01) | Storage tire rack |  |
-| [`simready_storage_tire_rack_c01`](https://viewer.thekamiproject.org/o/simready_storage_tire_rack_c01) | Storage tire rack | 8 |
+| [`simready_storage_tire_rack_c01`](https://viewer.thekamiproject.org/o/simready_storage_tire_rack_c01) | Storage tire rack | 2 |
 | [`simready_storage_tire_rack_d01`](https://viewer.thekamiproject.org/o/simready_storage_tire_rack_d01) | Storage tire rack |  |
 | [`simready_storage_tire_rack_e01`](https://viewer.thekamiproject.org/o/simready_storage_tire_rack_e01) | Storage tire rack |  |
 | [`simready_storage_toolbox_carry_hardcase_b01`](https://viewer.thekamiproject.org/o/simready_storage_toolbox_carry_hardcase_b01) | Storage toolbox carry hard case | 3 |
 | [`simready_storage_toolbox_carry_hardcase_c01`](https://viewer.thekamiproject.org/o/simready_storage_toolbox_carry_hardcase_c01) | Storage toolbox carry hard case | 3 |
-| [`simready_storage_toolbox_foldout_hardcase_a01`](https://viewer.thekamiproject.org/o/simready_storage_toolbox_foldout_hardcase_a01) | Storage toolbox foldout hard case | 3 |
+| [`simready_storage_toolbox_foldout_hardcase_a01`](https://viewer.thekamiproject.org/o/simready_storage_toolbox_foldout_hardcase_a01) | Storage toolbox foldout hard case | 2 |
 | [`simready_storage_toolbox_standard_hardcase_d01`](https://viewer.thekamiproject.org/o/simready_storage_toolbox_standard_hardcase_d01) | Storage toolbox standard hard case | 3 |
 
 ### SimReady · storagesystem (3)
@@ -3882,7 +3882,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_table_deluxe_packing_a01`](https://viewer.thekamiproject.org/o/simready_table_deluxe_packing_a01) | Table deluxe packing | 7 |
+| [`simready_table_deluxe_packing_a01`](https://viewer.thekamiproject.org/o/simready_table_deluxe_packing_a01) | Table deluxe packing | 6 |
 | [`simready_table_metal_a02`](https://viewer.thekamiproject.org/o/simready_table_metal_a02) | Table metal |  |
 | [`simready_table_metal_stainless_a03`](https://viewer.thekamiproject.org/o/simready_table_metal_stainless_a03) | Table metal stainless |  |
 | [`simready_table_packing_heavyduty_c01`](https://viewer.thekamiproject.org/o/simready_table_packing_heavyduty_c01) | Table packing heavyduty |  |
@@ -3921,8 +3921,8 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_testingtool_battery_analyzer_a01`](https://viewer.thekamiproject.org/o/simready_testingtool_battery_analyzer_a01) | Testing tool battery analyzer | 16 |
 | [`simready_testingtool_battery_analyzer_c01`](https://viewer.thekamiproject.org/o/simready_testingtool_battery_analyzer_c01) | Testing tool battery analyzer | 2 |
 | [`simready_testingtool_brake_dynamometer_a01`](https://viewer.thekamiproject.org/o/simready_testingtool_brake_dynamometer_a01) | Testing tool brake dynamometer | 1 |
-| [`simready_testingtool_brake_testing_station_a01`](https://viewer.thekamiproject.org/o/simready_testingtool_brake_testing_station_a01) | Testing tool brake testing station | 18 |
-| [`simready_testingtool_brake_testing_station_b01`](https://viewer.thekamiproject.org/o/simready_testingtool_brake_testing_station_b01) | Testing tool brake testing station | 17 |
+| [`simready_testingtool_brake_testing_station_a01`](https://viewer.thekamiproject.org/o/simready_testingtool_brake_testing_station_a01) | Testing tool brake testing station | 12 |
+| [`simready_testingtool_brake_testing_station_b01`](https://viewer.thekamiproject.org/o/simready_testingtool_brake_testing_station_b01) | Testing tool brake testing station | 9 |
 | [`simready_testingtool_emission_tester_a01`](https://viewer.thekamiproject.org/o/simready_testingtool_emission_tester_a01) | Testing tool emission tester | 10 |
 | [`simready_testingtool_emission_tester_b01`](https://viewer.thekamiproject.org/o/simready_testingtool_emission_tester_b01) | Testing tool emission tester | 14 |
 | [`simready_testingtool_emission_tester_c01`](https://viewer.thekamiproject.org/o/simready_testingtool_emission_tester_c01) | Testing tool emission tester | 7 |
@@ -3936,7 +3936,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_testingtool_oscilloscope_a01`](https://viewer.thekamiproject.org/o/simready_testingtool_oscilloscope_a01) | Testing tool oscilloscope | 28 |
 | [`simready_testingtool_oscilloscope_b01`](https://viewer.thekamiproject.org/o/simready_testingtool_oscilloscope_b01) | Testing tool oscilloscope | 53 |
 | [`simready_testingtool_wheel_alignment_lift_main_b01`](https://viewer.thekamiproject.org/o/simready_testingtool_wheel_alignment_lift_main_b01) | Testing tool wheel alignment lift main | 11 |
-| [`simready_testingtool_wheel_balancing_machine_a01`](https://viewer.thekamiproject.org/o/simready_testingtool_wheel_balancing_machine_a01) | Testing tool wheel balancing machine | 5 |
+| [`simready_testingtool_wheel_balancing_machine_a01`](https://viewer.thekamiproject.org/o/simready_testingtool_wheel_balancing_machine_a01) | Testing tool wheel balancing machine | 4 |
 
 ### SimReady · textiledecor (5)
 
@@ -3952,9 +3952,9 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_tilttruck_gray_a01`](https://viewer.thekamiproject.org/o/simready_tilttruck_gray_a01) | Tilt truck gray | 8 |
-| [`simready_tilttruck_gray_a05`](https://viewer.thekamiproject.org/o/simready_tilttruck_gray_a05) | Tilt truck gray | 8 |
-| [`simready_tilttruck_red_a04`](https://viewer.thekamiproject.org/o/simready_tilttruck_red_a04) | Tilt truck red | 8 |
+| [`simready_tilttruck_gray_a01`](https://viewer.thekamiproject.org/o/simready_tilttruck_gray_a01) | Tilt truck gray | 4 |
+| [`simready_tilttruck_gray_a05`](https://viewer.thekamiproject.org/o/simready_tilttruck_gray_a05) | Tilt truck gray | 4 |
+| [`simready_tilttruck_red_a04`](https://viewer.thekamiproject.org/o/simready_tilttruck_red_a04) | Tilt truck red | 4 |
 
 ### SimReady · tiretool (3)
 
@@ -3962,7 +3962,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 |---|---|---|
 | [`simready_tiretool_bead_breaker_b01`](https://viewer.thekamiproject.org/o/simready_tiretool_bead_breaker_b01) | Tire tool bead breaker |  |
 | [`simready_tiretool_bead_breaker_c01`](https://viewer.thekamiproject.org/o/simready_tiretool_bead_breaker_c01) | Tire tool bead breaker |  |
-| [`simready_tiretool_tire_changer_c01`](https://viewer.thekamiproject.org/o/simready_tiretool_tire_changer_c01) | Tire tool tire changer | 12 |
+| [`simready_tiretool_tire_changer_c01`](https://viewer.thekamiproject.org/o/simready_tiretool_tire_changer_c01) | Tire tool tire changer | 6 |
 
 ### SimReady · tool (10)
 
@@ -3974,8 +3974,8 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_tool_hammer_a02`](https://viewer.thekamiproject.org/o/simready_tool_hammer_a02) | Tool hammer |  |
 | [`simready_tool_hammer_a03`](https://viewer.thekamiproject.org/o/simready_tool_hammer_a03) | Tool hammer |  |
 | [`simready_tool_pliers_a01`](https://viewer.thekamiproject.org/o/simready_tool_pliers_a01) | Tool pliers |  |
-| [`simready_tool_power_surgical_b01`](https://viewer.thekamiproject.org/o/simready_tool_power_surgical_b01) | Tool power surgical | 7 |
-| [`simready_tool_power_surgical_c01`](https://viewer.thekamiproject.org/o/simready_tool_power_surgical_c01) | Tool power surgical | 7 |
+| [`simready_tool_power_surgical_b01`](https://viewer.thekamiproject.org/o/simready_tool_power_surgical_b01) | Tool power surgical | 5 |
+| [`simready_tool_power_surgical_c01`](https://viewer.thekamiproject.org/o/simready_tool_power_surgical_c01) | Tool power surgical | 6 |
 | [`simready_tool_tape_duct_a02`](https://viewer.thekamiproject.org/o/simready_tool_tape_duct_a02) | Tool tape duct |  |
 | [`simready_tool_tape_duct_a03`](https://viewer.thekamiproject.org/o/simready_tool_tape_duct_a03) | Tool tape duct |  |
 
@@ -3983,7 +3983,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_tools_clamp_extralarge_a01`](https://viewer.thekamiproject.org/o/simready_tools_clamp_extralarge_a01) | Clamp | 3 |
+| [`simready_tools_clamp_extralarge_a01`](https://viewer.thekamiproject.org/o/simready_tools_clamp_extralarge_a01) | Clamp | 2 |
 | [`simready_tools_dieselcan_a01`](https://viewer.thekamiproject.org/o/simready_tools_dieselcan_a01) | Fuel container |  |
 | [`simready_tools_fireextinguisher_co2_a01`](https://viewer.thekamiproject.org/o/simready_tools_fireextinguisher_co2_a01) | Tools fire extinguisher CO2 | 2 |
 | [`simready_tools_fireextinguisher_powder_a01`](https://viewer.thekamiproject.org/o/simready_tools_fireextinguisher_powder_a01) | Tools fire extinguisher powder | 2 |
@@ -4026,9 +4026,9 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_trashcan_office_black_a03`](https://viewer.thekamiproject.org/o/simready_trashcan_office_black_a03) | Trash can office black |  |
 | [`simready_trashcan_office_gray_a03`](https://viewer.thekamiproject.org/o/simready_trashcan_office_gray_a03) | Trash can office gray |  |
 | [`simready_trashcan_safety_black_a01`](https://viewer.thekamiproject.org/o/simready_trashcan_safety_black_a01) | Trash can safety black |  |
-| [`simready_trashcan_thin_gray_a03`](https://viewer.thekamiproject.org/o/simready_trashcan_thin_gray_a03) | Trash can thin gray | 8 |
-| [`simready_trashcan_wheeled_black_a01`](https://viewer.thekamiproject.org/o/simready_trashcan_wheeled_black_a01) | Trash can wheeled black | 3 |
-| [`simready_trashcan_wheeled_green_a01`](https://viewer.thekamiproject.org/o/simready_trashcan_wheeled_green_a01) | Trash can wheeled green | 3 |
+| [`simready_trashcan_thin_gray_a03`](https://viewer.thekamiproject.org/o/simready_trashcan_thin_gray_a03) | Trash can thin gray | 2 |
+| [`simready_trashcan_wheeled_black_a01`](https://viewer.thekamiproject.org/o/simready_trashcan_wheeled_black_a01) | Trash can wheeled black | 2 |
+| [`simready_trashcan_wheeled_green_a01`](https://viewer.thekamiproject.org/o/simready_trashcan_wheeled_green_a01) | Trash can wheeled green | 2 |
 
 ### SimReady · tray (2)
 
@@ -4041,9 +4041,9 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_trolley_wheelbase_a01`](https://viewer.thekamiproject.org/o/simready_trolley_wheelbase_a01) | Trolley wheel base | 8 |
-| [`simready_trolley_cleaning_a01`](https://viewer.thekamiproject.org/o/simready_trolley_cleaning_a01) | Trolley cleaning | 14 |
-| [`simready_trolley_cleaning_b01`](https://viewer.thekamiproject.org/o/simready_trolley_cleaning_b01) | Trolley cleaning | 10 |
+| [`simready_trolley_wheelbase_a01`](https://viewer.thekamiproject.org/o/simready_trolley_wheelbase_a01) | Trolley wheel base | 2 |
+| [`simready_trolley_cleaning_a01`](https://viewer.thekamiproject.org/o/simready_trolley_cleaning_a01) | Trolley cleaning | 7 |
+| [`simready_trolley_cleaning_b01`](https://viewer.thekamiproject.org/o/simready_trolley_cleaning_b01) | Trolley cleaning | 4 |
 
 ### SimReady · ultrasound (1)
 
@@ -4162,14 +4162,14 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_utensils_scissors_a01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_a01) | Utensils scissors | 2 |
-| [`simready_utensils_scissors_b01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_b01) | Utensils scissors | 2 |
-| [`simready_utensils_scissors_c01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_c01) | Utensils scissors | 2 |
-| [`simready_utensils_scissors_f01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_f01) | Utensils scissors | 2 |
-| [`simready_utensils_scissors_g01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_g01) | Utensils scissors | 2 |
-| [`simready_utensils_scissors_h01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_h01) | Utensils scissors | 2 |
-| [`simready_utensils_scissors_j01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_j01) | Utensils scissors | 2 |
-| [`simready_utensils_scissors_k01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_k01) | Utensils scissors | 2 |
+| [`simready_utensils_scissors_a01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_a01) | Utensils scissors | 1 |
+| [`simready_utensils_scissors_b01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_b01) | Utensils scissors | 1 |
+| [`simready_utensils_scissors_c01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_c01) | Utensils scissors | 1 |
+| [`simready_utensils_scissors_f01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_f01) | Utensils scissors | 1 |
+| [`simready_utensils_scissors_g01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_g01) | Utensils scissors | 1 |
+| [`simready_utensils_scissors_h01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_h01) | Utensils scissors | 1 |
+| [`simready_utensils_scissors_j01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_j01) | Utensils scissors | 1 |
+| [`simready_utensils_scissors_k01`](https://viewer.thekamiproject.org/o/simready_utensils_scissors_k01) | Utensils scissors | 1 |
 
 ### SimReady · vehicle (8)
 
@@ -4188,21 +4188,21 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_vehiclesupport_axle_differential_stand_a01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_axle_differential_stand_a01) | Vehicle support axle differential stand | 6 |
+| [`simready_vehiclesupport_axle_differential_stand_a01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_axle_differential_stand_a01) | Vehicle support axle differential stand | 2 |
 | [`simready_vehiclesupport_axle_differential_stand_b01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_axle_differential_stand_b01) | Vehicle support axle differential stand |  |
 | [`simready_vehiclesupport_axle_differential_stand_c01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_axle_differential_stand_c01) | Vehicle support axle differential stand | 1 |
-| [`simready_vehiclesupport_axle_differential_stand_d01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_axle_differential_stand_d01) | Vehicle support axle differential stand | 9 |
-| [`simready_vehiclesupport_floor_jack_a01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_floor_jack_a01) | Vehicle support floor jack | 7 |
-| [`simready_vehiclesupport_floor_jack_b01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_floor_jack_b01) | Vehicle support floor jack | 11 |
-| [`simready_vehiclesupport_hydraulic_rolling_platform_a01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_hydraulic_rolling_platform_a01) | Vehicle support hydraulic rolling platform | 16 |
-| [`simready_vehiclesupport_hydraulic_rolling_platform_b01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_hydraulic_rolling_platform_b01) | Vehicle support hydraulic rolling platform | 98 |
-| [`simready_vehiclesupport_jack_bottlehydraulic_a01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_jack_bottlehydraulic_a01) | Vehicle support jack bottle hydraulic | 6 |
+| [`simready_vehiclesupport_axle_differential_stand_d01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_axle_differential_stand_d01) | Vehicle support axle differential stand | 3 |
+| [`simready_vehiclesupport_floor_jack_a01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_floor_jack_a01) | Vehicle support floor jack | 4 |
+| [`simready_vehiclesupport_floor_jack_b01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_floor_jack_b01) | Vehicle support floor jack | 3 |
+| [`simready_vehiclesupport_hydraulic_rolling_platform_a01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_hydraulic_rolling_platform_a01) | Vehicle support hydraulic rolling platform | 4 |
+| [`simready_vehiclesupport_hydraulic_rolling_platform_b01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_hydraulic_rolling_platform_b01) | Vehicle support hydraulic rolling platform | 8 |
+| [`simready_vehiclesupport_jack_bottlehydraulic_a01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_jack_bottlehydraulic_a01) | Vehicle support jack bottle hydraulic | 5 |
 | [`simready_vehiclesupport_jack_stand_b01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_jack_stand_b01) | Vehicle support jack stand |  |
-| [`simready_vehiclesupport_portable_lift_a01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_portable_lift_a01) | Vehicle support portable lift | 5 |
-| [`simready_vehiclesupport_rolling_dolly_c01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_rolling_dolly_c01) | Vehicle support rolling dolly | 6 |
-| [`simready_vehiclesupport_rolling_dolly_d01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_rolling_dolly_d01) | Vehicle support rolling dolly | 12 |
-| [`simready_vehiclesupport_scissor_lift_b01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_scissor_lift_b01) | Scissor lift | 14 |
-| [`simready_vehiclesupport_transmission_jack_b01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_transmission_jack_b01) | Vehicle support transmission jack | 11 |
+| [`simready_vehiclesupport_portable_lift_a01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_portable_lift_a01) | Vehicle support portable lift | 4 |
+| [`simready_vehiclesupport_rolling_dolly_c01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_rolling_dolly_c01) | Vehicle support rolling dolly | 2 |
+| [`simready_vehiclesupport_rolling_dolly_d01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_rolling_dolly_d01) | Vehicle support rolling dolly | 6 |
+| [`simready_vehiclesupport_scissor_lift_b01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_scissor_lift_b01) | Scissor lift | 13 |
+| [`simready_vehiclesupport_transmission_jack_b01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_transmission_jack_b01) | Vehicle support transmission jack | 5 |
 | [`simready_vehiclesupport_wheel_chock_a01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_wheel_chock_a01) | Vehicle support wheel chock | 1 |
 | [`simready_vehiclesupport_wheel_chock_b01`](https://viewer.thekamiproject.org/o/simready_vehiclesupport_wheel_chock_b01) | Vehicle support wheel chock |  |
 
@@ -4212,7 +4212,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 |---|---|---|
 | [`simready_ventilation_ceilingfan_hvls_a01`](https://viewer.thekamiproject.org/o/simready_ventilation_ceilingfan_hvls_a01) | Ventilation ceiling fan hvls | 1 |
 | [`simready_ventilation_exhaustextractor_hosereel_a01`](https://viewer.thekamiproject.org/o/simready_ventilation_exhaustextractor_hosereel_a01) | Ventilation exhaust extractor hose reel | 1 |
-| [`simready_ventilation_exhaustextractor_portable_a01`](https://viewer.thekamiproject.org/o/simready_ventilation_exhaustextractor_portable_a01) | Ventilation exhaust extractor portable | 9 |
+| [`simready_ventilation_exhaustextractor_portable_a01`](https://viewer.thekamiproject.org/o/simready_ventilation_exhaustextractor_portable_a01) | Ventilation exhaust extractor portable | 3 |
 
 ### SimReady · warehouse (80)
 
@@ -4232,29 +4232,29 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_warehouse_chair_office_amf_black_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_chair_office_amf_black_a01) | Warehouse chair office amf black |  |
 | [`simready_warehouse_computer_keyboard_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_computer_keyboard_a01) | Warehouse computer keyboard |  |
 | [`simready_warehouse_container_h20_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_container_h20_a01) | Container |  |
-| [`simready_warehouse_conveyorbelt_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a01) | Belt conveyor | 28 |
-| [`simready_warehouse_conveyorbelt_a02`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a02) | Roller conveyors | 28 |
+| [`simready_warehouse_conveyorbelt_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a01) | Belt conveyor | 1 |
+| [`simready_warehouse_conveyorbelt_a02`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a02) | Roller conveyors | 1 |
 | [`simready_warehouse_conveyorbelt_a03`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a03) | Belt conveyor |  |
-| [`simready_warehouse_conveyorbelt_a04`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a04) | Belt conveyor | 29 |
-| [`simready_warehouse_conveyorbelt_a05`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a05) | Roller conveyors | 29 |
+| [`simready_warehouse_conveyorbelt_a04`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a04) | Belt conveyor | 1 |
+| [`simready_warehouse_conveyorbelt_a05`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a05) | Roller conveyors | 1 |
 | [`simready_warehouse_conveyorbelt_a06`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a06) | Belt conveyor |  |
-| [`simready_warehouse_conveyorbelt_a07`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a07) | Belt conveyor | 39 |
-| [`simready_warehouse_conveyorbelt_a08`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a08) | Roller conveyors | 39 |
+| [`simready_warehouse_conveyorbelt_a07`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a07) | Belt conveyor | 1 |
+| [`simready_warehouse_conveyorbelt_a08`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a08) | Roller conveyors | 1 |
 | [`simready_warehouse_conveyorbelt_a09`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a09) | Belt conveyor |  |
-| [`simready_warehouse_conveyorbelt_a10`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a10) | Belt conveyor | 54 |
-| [`simready_warehouse_conveyorbelt_a11`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a11) | Roller conveyors | 54 |
+| [`simready_warehouse_conveyorbelt_a10`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a10) | Belt conveyor | 1 |
+| [`simready_warehouse_conveyorbelt_a11`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a11) | Roller conveyors | 1 |
 | [`simready_warehouse_conveyorbelt_a12`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a12) | Belt conveyor |  |
-| [`simready_warehouse_conveyorbelt_a13`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a13) | Belt conveyor | 80 |
-| [`simready_warehouse_conveyorbelt_a14`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a14) | Roller conveyors | 80 |
+| [`simready_warehouse_conveyorbelt_a13`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a13) | Belt conveyor | 1 |
+| [`simready_warehouse_conveyorbelt_a14`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a14) | Roller conveyors | 1 |
 | [`simready_warehouse_conveyorbelt_a15`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a15) | Belt conveyor |  |
-| [`simready_warehouse_conveyorbelt_a16`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a16) | Belt conveyor | 140 |
-| [`simready_warehouse_conveyorbelt_a17`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a17) | Roller conveyors | 140 |
+| [`simready_warehouse_conveyorbelt_a16`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a16) | Belt conveyor | 1 |
+| [`simready_warehouse_conveyorbelt_a17`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a17) | Roller conveyors | 1 |
 | [`simready_warehouse_conveyorbelt_a18`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a18) | Belt conveyor |  |
-| [`simready_warehouse_conveyorbelt_a19`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a19) | Belt conveyor | 91 |
-| [`simready_warehouse_conveyorbelt_a20`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a20) | Roller conveyors | 91 |
+| [`simready_warehouse_conveyorbelt_a19`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a19) | Belt conveyor | 1 |
+| [`simready_warehouse_conveyorbelt_a20`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a20) | Roller conveyors | 1 |
 | [`simready_warehouse_conveyorbelt_a21`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a21) | Belt conveyor |  |
-| [`simready_warehouse_conveyorbelt_a22`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a22) | Belt conveyor | 86 |
-| [`simready_warehouse_conveyorbelt_a23`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a23) | Roller conveyors | 86 |
+| [`simready_warehouse_conveyorbelt_a22`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a22) | Belt conveyor | 1 |
+| [`simready_warehouse_conveyorbelt_a23`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a23) | Roller conveyors | 1 |
 | [`simready_warehouse_conveyorbelt_a24`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a24) | Belt conveyor |  |
 | [`simready_warehouse_conveyorbelt_a25`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a25) | Belt conveyor |  |
 | [`simready_warehouse_conveyorbelt_a26`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a26) | Belt conveyor |  |
@@ -4267,23 +4267,23 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_warehouse_conveyorbelt_a33`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a33) | Belt conveyor |  |
 | [`simready_warehouse_conveyorbelt_a34`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a34) | Belt conveyor |  |
 | [`simready_warehouse_conveyorbelt_a37`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a37) | Belt conveyor |  |
-| [`simready_warehouse_conveyorbelt_a38`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a38) | Conveyor system | 32 |
-| [`simready_warehouse_conveyorbelt_a39`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a39) | Roller conveyors | 71 |
-| [`simready_warehouse_conveyorbelt_a40`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a40) | Roller conveyors | 71 |
-| [`simready_warehouse_conveyorbelt_a41`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a41) | Roller conveyors | 129 |
-| [`simready_warehouse_conveyorbelt_a42`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a42) | Roller conveyors | 38 |
-| [`simready_warehouse_conveyorbelt_a43`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a43) | Roller conveyors | 115 |
-| [`simready_warehouse_conveyorbelt_a44`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a44) | Belt conveyor | 151 |
-| [`simready_warehouse_conveyorbelt_a45`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a45) | Roller conveyors | 124 |
-| [`simready_warehouse_conveyorbelt_a46`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a46) | Belt conveyor | 184 |
-| [`simready_warehouse_conveyorbelt_a47`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a47) | Roller conveyors | 109 |
-| [`simready_warehouse_conveyorbelt_a48`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a48) | Belt conveyor | 145 |
-| [`simready_warehouse_conveyorbelt_a49`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a49) | Roller conveyors | 36 |
+| [`simready_warehouse_conveyorbelt_a38`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a38) | Conveyor system | 1 |
+| [`simready_warehouse_conveyorbelt_a39`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a39) | Roller conveyors | 1 |
+| [`simready_warehouse_conveyorbelt_a40`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a40) | Roller conveyors | 1 |
+| [`simready_warehouse_conveyorbelt_a41`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a41) | Roller conveyors | 1 |
+| [`simready_warehouse_conveyorbelt_a42`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a42) | Roller conveyors | 1 |
+| [`simready_warehouse_conveyorbelt_a43`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a43) | Roller conveyors | 2 |
+| [`simready_warehouse_conveyorbelt_a44`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a44) | Belt conveyor | 2 |
+| [`simready_warehouse_conveyorbelt_a45`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a45) | Roller conveyors | 2 |
+| [`simready_warehouse_conveyorbelt_a46`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a46) | Belt conveyor | 2 |
+| [`simready_warehouse_conveyorbelt_a47`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a47) | Roller conveyors | 2 |
+| [`simready_warehouse_conveyorbelt_a48`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a48) | Belt conveyor | 2 |
+| [`simready_warehouse_conveyorbelt_a49`](https://viewer.thekamiproject.org/o/simready_warehouse_conveyorbelt_a49) | Roller conveyors | 2 |
 | [`simready_warehouse_crate_b01`](https://viewer.thekamiproject.org/o/simready_warehouse_crate_b01) | Crate |  |
 | [`simready_warehouse_crate_blue_a08`](https://viewer.thekamiproject.org/o/simready_warehouse_crate_blue_a08) | Container |  |
 | [`simready_warehouse_crate_divided_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_crate_divided_a01) | Crate |  |
 | [`simready_warehouse_crate_yellow_a07`](https://viewer.thekamiproject.org/o/simready_warehouse_crate_yellow_a07) | Container |  |
-| [`simready_warehouse_dolly_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_dolly_a01) | Cart | 8 |
+| [`simready_warehouse_dolly_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_dolly_a01) | Cart | 2 |
 | [`simready_warehouse_ef_electricpanel_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_ef_electricpanel_a01) | Control panel | 3 |
 | [`simready_warehouse_firealarm_wallswitch_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_firealarm_wallswitch_a01) | Fire alarm system | 1 |
 | [`simready_warehouse_firealarmlight_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_firealarmlight_a01) | Fire alarm notification appliance |  |
@@ -4293,7 +4293,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 | [`simready_warehouse_packingtable_heavyduty_c02`](https://viewer.thekamiproject.org/o/simready_warehouse_packingtable_heavyduty_c02) | Table |  |
 | [`simready_warehouse_pallet_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_pallet_a01) | Pallet |  |
 | [`simready_warehouse_pallet_o3dyn_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_pallet_o3dyn_a01) | Pallet |  |
-| [`simready_warehouse_palletholder_short_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_palletholder_short_a01) | Cart | 8 |
+| [`simready_warehouse_palletholder_short_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_palletholder_short_a01) | Cart | 2 |
 | [`simready_warehouse_storagedrum_screwlid_d01`](https://viewer.thekamiproject.org/o/simready_warehouse_storagedrum_screwlid_d01) | Storage bin |  |
 | [`simready_warehouse_ventilationfan_wallmounted_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_ventilationfan_wallmounted_a01) | Exhaust ventilation | 1 |
 | [`simready_warehouse_walllight_a01`](https://viewer.thekamiproject.org/o/simready_warehouse_walllight_a01) | Light fixture |  |
@@ -4303,7 +4303,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_waste_recycling_container_a01`](https://viewer.thekamiproject.org/o/simready_waste_recycling_container_a01) | Waste recycling container | 2 |
+| [`simready_waste_recycling_container_a01`](https://viewer.thekamiproject.org/o/simready_waste_recycling_container_a01) | Waste recycling container | 1 |
 | [`simready_waste_recycling_container_b01`](https://viewer.thekamiproject.org/o/simready_waste_recycling_container_b01) | Waste recycling container | 2 |
 | [`simready_waste_recycling_container_c01`](https://viewer.thekamiproject.org/o/simready_waste_recycling_container_c01) | Waste recycling container |  |
 
@@ -4338,7 +4338,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_wheelchair_c01`](https://viewer.thekamiproject.org/o/simready_wheelchair_c01) | Wheel chair | 6 |
+| [`simready_wheelchair_c01`](https://viewer.thekamiproject.org/o/simready_wheelchair_c01) | Wheel chair | 2 |
 
 ### SimReady · wire (6)
 
@@ -4361,5 +4361,5 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls |
 |---|---|---|
-| [`simready_xray_machine_buckystand_a01`](https://viewer.thekamiproject.org/o/simready_xray_machine_buckystand_a01) | Xray machine bucky stand | 5 |
-| [`simready_xray_machine_hvgenerator_a01`](https://viewer.thekamiproject.org/o/simready_xray_machine_hvgenerator_a01) | Xray machine hvgenerator | 8 |
+| [`simready_xray_machine_buckystand_a01`](https://viewer.thekamiproject.org/o/simready_xray_machine_buckystand_a01) | Xray machine bucky stand | 4 |
+| [`simready_xray_machine_hvgenerator_a01`](https://viewer.thekamiproject.org/o/simready_xray_machine_hvgenerator_a01) | Xray machine hvgenerator | 2 |
