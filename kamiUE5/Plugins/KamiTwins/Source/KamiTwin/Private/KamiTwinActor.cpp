@@ -89,6 +89,9 @@ void AKamiTwinActor::ClearComponents()
 	FramebufferMaterial = nullptr;
 	FramebufferFrames = -1;
 	FramebufferValue = 0.0;
+	ScreenTexture = nullptr;
+	ScreenCard = nullptr;
+	ScreenSig.Empty();
 }
 
 namespace
@@ -332,6 +335,7 @@ void AKamiTwinActor::ApplyFrame(const FString& FrameJson)
 			const int32* M = MaterialOf.Find(UTF8_TO_TCHAR(Target.c_str()));
 			if (!M) continue;
 			UMaterialInstanceDynamic* Mid = Materials[*M];
+			if (E.kind == "emissive_texture" && !ScreenSig.IsEmpty() && ScreenTarget == UTF8_TO_TCHAR(Target.c_str())) continue;   // the picture's own light
 			if (E.kind == "emissive" || E.kind == "emissive_texture")
 			{
 				const FLinearColor C = E.kind == "emissive" ? Scaled : FLinearColor(float(V), float(V), float(V));
@@ -367,24 +371,18 @@ void AKamiTwinActor::ApplyFrame(const FString& FrameJson)
 	}
 }
 
-void AKamiTwinActor::ApplyFramebuffer(const FString& Json)
+/** RGB bytes, rows from the top, into a texture of that size (made again when the size changes). */
+static void PutPixels(TObjectPtr<UTexture2D>& Texture, const TArray<uint8>& Rgb, int32 W, int32 H, TextureFilter Filter)
 {
-	const nlohmann::json F = nlohmann::json::parse(TCHAR_TO_UTF8(*Json), nullptr, false);
-	if (!F.is_object() || F.value("blank", true) || F.value("unchanged", false) || !F.contains("rgb") || !F["rgb"].is_string()) return;
-	const int32 W = F.value("width", 160), H = F.value("height", 144);
-	TArray<uint8> Rgb;
-	if (W <= 0 || H <= 0 || !FBase64::Decode(UTF8_TO_TCHAR(F["rgb"].get<std::string>().c_str()), Rgb) || Rgb.Num() != W * H * 3) return;
-	FramebufferFrames = F.value("frames", int64(-1));
-	FramebufferValue = F.value("value", 0.0);
-	if (!FramebufferTexture || FramebufferTexture->GetSizeX() != W || FramebufferTexture->GetSizeY() != H)
+	if (!Texture || Texture->GetSizeX() != W || Texture->GetSizeY() != H)
 	{
-		FramebufferTexture = UTexture2D::CreateTransient(W, H, PF_B8G8R8A8);
-		FramebufferTexture->Filter = TF_Nearest;           // the LCD's own pixels
-		FramebufferTexture->SRGB = true;
-		FramebufferTexture->AddressX = TA_Clamp;
-		FramebufferTexture->AddressY = TA_Clamp;
+		Texture = UTexture2D::CreateTransient(W, H, PF_B8G8R8A8);
+		Texture->Filter = Filter;
+		Texture->SRGB = true;
+		Texture->AddressX = TA_Clamp;
+		Texture->AddressY = TA_Clamp;
 	}
-	FTexture2DMipMap& Mip = FramebufferTexture->GetPlatformData()->Mips[0];
+	FTexture2DMipMap& Mip = Texture->GetPlatformData()->Mips[0];
 	uint8* Dst = static_cast<uint8*>(Mip.BulkData.Lock(LOCK_READ_WRITE));
 	for (int32 I = 0; I < W * H; ++I)
 	{
@@ -394,7 +392,102 @@ void AKamiTwinActor::ApplyFramebuffer(const FString& Json)
 		Dst[4 * I + 3] = 255;
 	}
 	Mip.BulkData.Unlock();
-	FramebufferTexture->UpdateResource();
+	Texture->UpdateResource();
+}
+
+FBox AKamiTwinActor::DrawnBox(const FString& Part) const
+{
+	const USceneComponent* Top = nullptr;
+	if (!Part.IsEmpty())
+	{
+		for (const TPair<FString, int32>& P : IndexOf)
+			if ((P.Key.Contains(TEXT("/Bodies/")) || P.Key.Contains(TEXT("/Env/"))) && P.Key.EndsWith(TEXT("/") + Part)) { Top = PrimComponents[P.Value].Get(); break; }
+		if (!Top) return FBox(ForceInit);
+	}
+	FBox B(ForceInit);
+	for (const TObjectPtr<USceneComponent>& C : PrimComponents)
+	{
+		UProceduralMeshComponent* Mesh = Cast<UProceduralMeshComponent>(C.Get());
+		if (!Mesh || !Mesh->IsVisible() || (Top && Mesh != Top && !Mesh->IsAttachedTo(Top))) continue;
+		const FProcMeshSection* S = Mesh->GetProcMeshSection(0);
+		if (!S) continue;
+		const FTransform& T = Mesh->GetComponentTransform();
+		for (const FProcMeshVertex& V : S->ProcVertexBuffer) B += T.TransformPosition(V.Position);
+	}
+	return B;
+}
+
+void AKamiTwinActor::FlattenScreen(UMaterialInterface* Mid)
+{
+	// The picture lies flat across the tube's face, left to right as seen from the front, up along Z (kami web's planarUV).
+	for (const TObjectPtr<USceneComponent>& C : PrimComponents)
+	{
+		UProceduralMeshComponent* Mesh = Cast<UProceduralMeshComponent>(C.Get());
+		FProcMeshSection* S = Mesh && Mesh->GetMaterial(0) == Mid ? Mesh->GetProcMeshSection(0) : nullptr;
+		if (!S || S->ProcVertexBuffer.IsEmpty()) continue;
+		FBox B(ForceInit);
+		for (const FProcMeshVertex& V : S->ProcVertexBuffer) B += V.Position;
+		const FVector Size = B.GetSize();
+		const int32 Thin = Size.X <= Size.Y && Size.X <= Size.Z ? 0 : Size.Y <= Size.Z ? 1 : 2;
+		const int32 Up = Thin == 2 ? 1 : 2, Right = 3 - Thin - Up;
+		FVector Axis = FVector::ZeroVector;
+		Axis[Right] = 1.0;
+		const FTransform ToActor = Mesh->GetComponentTransform().GetRelativeTransform(GetActorTransform());
+		const bool bFlip = ToActor.TransformVectorNoScale(Axis).X < 0.0;
+		TArray<FVector> Pos, Nor;
+		TArray<FVector2D> Uv;
+		for (const FProcMeshVertex& V : S->ProcVertexBuffer)
+		{
+			const double U = (V.Position[Right] - B.Min[Right]) / FMath::Max(Size[Right], 1.0e-9), W = (V.Position[Up] - B.Min[Up]) / FMath::Max(Size[Up], 1.0e-9);
+			Pos.Add(V.Position);
+			Nor.Add(V.Normal);
+			Uv.Add(FVector2D(bFlip ? 1.0 - U : U, Up == 2 ? 1.0 - W : W));          // Unreal's Y is USD's, mirrored
+		}
+		Mesh->UpdateMeshSection_LinearColor(0, Pos, Nor, Uv, TArray<FLinearColor>(), TArray<FProcMeshTangent>());
+	}
+}
+
+void AKamiTwinActor::ApplyScreen(const FString& Json)
+{
+	const nlohmann::json F = nlohmann::json::parse(TCHAR_TO_UTF8(*Json), nullptr, false);
+	if (!F.is_object() || F.value("unchanged", false)) return;
+	if (!F.value("on", false))
+	{
+		const int32* Was = ScreenSig.IsEmpty() ? nullptr : MaterialOf.Find(ScreenTarget);
+		if (Was && ScreenCard) Materials[*Was]->SetTextureParameterValue(TEXT("EmissiveTex"), ScreenCard);
+		ScreenSig.Empty();
+		return;
+	}
+	const int32 W = F.value("width", 0), H = F.value("height", 0);
+	TArray<uint8> Rgb;
+	if (W <= 0 || H <= 0 || !F.contains("rgb") || !FBase64::Decode(UTF8_TO_TCHAR(F["rgb"].get<std::string>().c_str()), Rgb) || Rgb.Num() != W * H * 3) return;
+	ScreenTarget = UTF8_TO_TCHAR(F.value("target", std::string()).c_str());
+	const int32* M = MaterialOf.Find(ScreenTarget);
+	if (!M) return;
+	UMaterialInstanceDynamic* Mid = Materials[*M];
+	if (!ScreenCard)
+	{
+		UTexture* Card = nullptr;
+		Mid->GetTextureParameterValue(FHashedMaterialParameterInfo(TEXT("EmissiveTex")), Card);
+		ScreenCard = Card;
+	}
+	if (ScreenSig.IsEmpty()) FlattenScreen(Mid);
+	ScreenSig = UTF8_TO_TCHAR(F.value("sig", std::string("-")).c_str());
+	PutPixels(ScreenTexture, Rgb, W, H, TF_Bilinear);
+	Mid->SetTextureParameterValue(TEXT("EmissiveTex"), ScreenTexture);
+	Mid->SetVectorParameterValue(TEXT("Emissive"), FLinearColor(2.2f, 2.2f, 2.2f) * EmissiveScale);
+}
+
+void AKamiTwinActor::ApplyFramebuffer(const FString& Json)
+{
+	const nlohmann::json F = nlohmann::json::parse(TCHAR_TO_UTF8(*Json), nullptr, false);
+	if (!F.is_object() || F.value("blank", true) || F.value("unchanged", false) || !F.contains("rgb") || !F["rgb"].is_string()) return;
+	const int32 W = F.value("width", 160), H = F.value("height", 144);
+	TArray<uint8> Rgb;
+	if (W <= 0 || H <= 0 || !FBase64::Decode(UTF8_TO_TCHAR(F["rgb"].get<std::string>().c_str()), Rgb) || Rgb.Num() != W * H * 3) return;
+	FramebufferFrames = F.value("frames", int64(-1));
+	FramebufferValue = F.value("value", 0.0);
+	PutPixels(FramebufferTexture, Rgb, W, H, TF_Nearest);           // the LCD's own pixels
 	const int32* I = IndexOf.Find(FramebufferTarget);
 	UProceduralMeshComponent* Screen = I ? Cast<UProceduralMeshComponent>(PrimComponents[*I].Get()) : nullptr;
 	if (!Screen) return;

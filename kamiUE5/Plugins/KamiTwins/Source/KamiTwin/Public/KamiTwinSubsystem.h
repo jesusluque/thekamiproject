@@ -81,6 +81,7 @@ private:
 	/** Applies a twin's frame to its actor, and its emulated LCD when it has one. */
 	void Show(AKamiTwinActor* Actor, const FString& Id, const std::string& FrameJson);
 	TUniquePtr<kami::Player> Player;
+	void Stand(const std::string& Json, const TSet<FString>& Movable);
 	TMap<FString, TWeakObjectPtr<AKamiTwinActor>> Actors;
 	double Accum = 0.0;
 	TMap<FString, FString> SequenceKeys;   ///< by twin id, while a sequence keys it

@@ -463,6 +463,15 @@ export class World {
     }
   }
 
+  /** Show frame i of a timeline() in every twin, and the pictures they send each other at that moment; the live state is
+   * kept (the world keeps stepping from it). `f` runs while the twins are at that frame. */
+  showFrame(R, i, f = () => this.paintScreens()) {
+    const all = [...this.sessions.values()].filter((s) => R[s.id]), t1 = this.t;
+    const live = all.map(({ tw }) => [tw, { t: tw.t, cv: tw.cv, S: tw.S, ev: tw.ev, JV: tw.JV, picture: tw.picture }]);
+    for (const s of all) s.tw.setFrame(R[s.id], i);
+    if (all.length) this.t = R[all[0].id].T[i];
+    try { return f(); } finally { for (const [tw, x] of live) Object.assign(tw, x); this.t = t1; }
+  }
   /** The history from frame `from` as per-twin timelines (for filming). */
   timeline(from = 0) {
     const H = this.history.slice(from), out = {};

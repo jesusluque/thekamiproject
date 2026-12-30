@@ -171,6 +171,35 @@ TArray<FString> UKamiTwinSubsystem::FlowMissing(const FString& File) const
 	return Missing;
 }
 
+/** What a flow stands on something else ("# stand on scale/bowl 0 0 0 turn 0 0 90"): the middle of its base on the middle
+ *  of that part's top. Said in kami web's axes, right-handed with Y up, in millimetres: (x, y, z) is Unreal's (x, z, y),
+ *  and its angles turn the other way here. */
+void UKamiTwinSubsystem::Stand(const std::string& Json, const TSet<FString>& Movable)
+{
+	nlohmann::json Left = nlohmann::json::parse(Json, nullptr, false);
+	while (Left.is_object() && !Left.empty())
+	{
+		auto It = Left.begin();                      // a guest's host may be a guest: hosts first
+		while (It != Left.end() && Left.contains((*It).value("on", std::string()))) ++It;
+		if (It == Left.end()) return;
+		const FString Id = Tstr(It.key());
+		const nlohmann::json S = *It;
+		Left.erase(It);
+		AKamiTwinActor* Guest = ActorOf(Id);
+		const AKamiTwinActor* Host = ActorOf(Tstr(S.value("on", std::string())));
+		if (!Guest || !Host || !Movable.Contains(Id)) continue;
+		const FBox Top = Host->DrawnBox(S.contains("part") && S["part"].is_string() ? Tstr(S["part"].get<std::string>()) : FString());
+		if (!Top.IsValid) continue;
+		const auto N = [&S](const char* K, int I) { return S.contains(K) && S[K].is_array() && S[K].size() == 3 ? S[K][I].get<double>() : 0.0; };
+		const auto Turn = [&N](const FVector& Axis, int I) { return FQuat(Axis, FMath::DegreesToRadians(-N("turn", I))); };
+		Guest->SetActorRotation(Turn(FVector::UpVector, 1) * Turn(FVector::ForwardVector, 0) * Turn(FVector::RightVector, 2) * Guest->GetActorQuat());
+		const FBox B = Guest->DrawnBox();
+		if (!B.IsValid) continue;
+		const FVector To(Top.GetCenter().X, Top.GetCenter().Y, Top.Max.Z), From(B.GetCenter().X, B.GetCenter().Y, B.Min.Z);
+		Guest->AddActorWorldOffset(To - From + FVector(N("off", 0), N("off", 2), N("off", 1)) / 10.0);
+	}
+}
+
 bool UKamiTwinSubsystem::PlayFlow(const FString& File, FVector Origin, FString& Error)
 {
 	FString Text;
@@ -199,14 +228,19 @@ bool UKamiTwinSubsystem::PlayFlow(const FString& File, FVector Origin, FString& 
 		return false;
 	}
 	const nlohmann::json Placed = nlohmann::json::parse(Scene.value);
+	TSet<FString> Brought;          // what was in the level already stays where it is
 	for (const nlohmann::json& O : Placed["objects"])
 	{
 		const FString Id = Tstr(O["package"].get<std::string>());
 		if (ActorOf(Id)) continue;
 		const nlohmann::json& P = O["position"];
 		if (!SpawnTwin(PackageFile(Id), Origin + FVector(P[0].get<double>() * 100.0, -P[1].get<double>() * 100.0, P[2].get<double>() * 100.0), 0.f, Error)) return false;
+		Brought.Add(Id);
 	}
 	if (!Call(TEXT("flow_start"), Tstr("{\"nodes\":" + Nodes.value + "}"), Error)) return false;
+	const nlohmann::json Started = nlohmann::json::parse(Utf8(Error), nullptr, false);
+	RefreshAll();
+	if (Started.is_object() && Started.contains("stands")) Stand(Started["stands"].dump(), Brought);
 	Error.Reset();
 	Accum = 0.0;
 	bLive = true;
@@ -240,6 +274,16 @@ FString UKamiTwinSubsystem::ControlOf(const USceneComponent* Part, FString& Id) 
 void UKamiTwinSubsystem::Show(AKamiTwinActor* Actor, const FString& Id, const std::string& FrameJson)
 {
 	Actor->ApplyFrame(Tstr(FrameJson));
+	// A television: what reaches its video input, when it is not what the screen shows already.
+	const bool bPicture = FrameJson.find("\"screen\":true") != std::string::npos;
+	if (Player && Player->host && (bPicture || (!Actor->ScreenSig.IsEmpty() && FrameJson.find("\"screen\":false") != std::string::npos)))
+	{
+		nlohmann::json Ask = {{"object", Utf8(Id)}};
+		if (!Actor->ScreenSig.IsEmpty()) Ask["since"] = Utf8(Actor->ScreenSig);
+		const kami::Result<std::string> Picture = Player->call("screen", Ask.dump());
+		if (Picture) Actor->ApplyScreen(Tstr(Picture.value));
+		else UE_LOG(LogKamiTwin, Warning, TEXT("screen %s: %s"), *Id, *Tstr(Picture.error));
+	}
 	// An emulated SoC (twin:emulator): its LCD, when the core has run a frame the screen does not show yet.
 	if (FrameJson.find("\"emulator\":{") == std::string::npos || !Player || !Player->host) return;
 	nlohmann::json Args = {{"object", Utf8(Id)}};

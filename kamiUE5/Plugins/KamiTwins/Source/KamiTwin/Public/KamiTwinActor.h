@@ -74,6 +74,12 @@ public:
 	/** Shows the emulated LCD (the door's `framebuffer` answer, JSON) on its screen part. */
 	void ApplyFramebuffer(const FString& Json);
 	/** What the screen shows now: the core's frames count and the effect's value (-1: nothing yet). */
+	/** The box in the world of what is drawn now (cm), or of one part (its name) and what hangs from it. Not valid when there is none. */
+	FBox DrawnBox(const FString& Part = FString()) const;
+	/** Shows what reaches a television (the door's `screen` answer, JSON) on its screen; {on: false} gives it its test card back. */
+	void ApplyScreen(const FString& Json);
+	/** The picture on the screen now (the door's `sig`); empty: its own test card. */
+	FString ScreenSig;
 	int64 FramebufferFrames = -1;
 	double FramebufferValue = 0.0;
 
@@ -113,6 +119,12 @@ private:
 	TObjectPtr<UTexture2D> FramebufferTexture;
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> FramebufferMaterial;
+	UPROPERTY(Transient)
+	TObjectPtr<UTexture2D> ScreenTexture;
+	UPROPERTY(Transient)
+	TObjectPtr<UTexture> ScreenCard;        ///< the test card the screen's material came with
+	FString ScreenTarget;                   ///< the screen's material
+	void FlattenScreen(UMaterialInterface* Mid);
 	double MetersPerUnit = 1.0;
 	bool bOpening = false;
 

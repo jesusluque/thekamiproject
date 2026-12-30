@@ -14,6 +14,7 @@ import { compileExpr } from "./kami/expr.js";
 import { soundFrame } from "./flexo/twin_sound.mjs";
 import { flowPlan, flowScene } from "./kami/flowscene.js";
 import { mates } from "./kami/ports.js";
+import { NOTHING, image } from "./kami/pictures.js";
 import { EmuCore, palette, colourise } from "./flexo/twin_emu.mjs";
 
 /** A twin's physics as kami's world asks for it, answered by the engine's MuJoCo (kamiPhysics). `P` is the
@@ -236,11 +237,16 @@ function bodyMatrices(B, jv) {
   return out;
 }
 
+const sheets = {};          // the pictures' pixels, by size
 const session = (a) => {
   const id = a.object ?? selected;
   if (!id) throw new InputError("no twin is open");
   return world.get(id);
 };
+
+/** A television: what reaches its video inputs is drawn on its screen (kami web's pictures.js). */
+const hasScreen = (s) => (s.video ??= !!screenMaterial(s) && Object.values(s.ports).some((p) => p.direction === "in" && NOTHING[p.kind]));
+const screenMaterial = (s) => (s.tw.B.effects.find((x) => x.kind === "emissive_texture" && x.target) || {}).target || "";
 
 /** What the engine shows of a twin now: its effects' numbers by name, its joints' values (degrees, or millimetres
  *  for a prismatic), each body's pose from them, and the arrays its cables and drawn lines follow. */
@@ -256,6 +262,7 @@ function frameOf(s, light = false) {
   for (const e of tw.B.effects) if (e.kind === "light") lights[e.name] = lumensOf(tw, e);
   if (Object.keys(lights).length) finish.lights = lights;
   if (tw.emu) finish.emulator = emulatorOf(tw);
+  if (hasScreen(s)) finish.screen = !!world.pictureOf(s);
   if (light) return { object: s.id, t: world.t, frame: world.frame, effects, bodies: bodyMatrices(tw.B, joints), ...finish };
   return { object: s.id, t: world.t, frame: world.frame, states: s.states(), controls: { ...tw.cv }, effects,
     joints, bodies: bodyMatrices(tw.B, joints), arrays, ...finish };
@@ -394,6 +401,19 @@ const METHODS = {
   },
   manifest(a) { return session(a).manifest; },
   resource(a) { return { text: session(a).resource(String(a.uri)) }; },
+  /** The picture on a television's screen now, RGB bytes in base64, rows from the top; {on: false}: its own test card.
+   *  `since`: the `sig` the caller already shows, answered {unchanged}. A moving picture is drawn 10 times a second. */
+  screen(a) {
+    const s = session(a), p = hasScreen(s) ? world.pictureOf(s) : null;
+    if (!p) return { object: s.id, on: false };
+    const sig = `${p.key}|${JSON.stringify(p.fields)}|${p.cells.map((c) => c[1]).join()}|${p.draw.length > 3 ? Math.floor(p.t * 10) : 0}`;
+    const head = { object: s.id, on: true, from: p.from || "", target: screenMaterial(s), width: p.w, height: p.h, sig };
+    if (a.since === sig) return { ...head, unchanged: true };
+    const im = (sheets[`${p.w}x${p.h}`] ||= image(p.w, p.h)), rgb = new Uint8Array(p.w * p.h * 3);
+    p.draw(im, p.fields, p.cells, p.t);
+    for (let i = 0, o = 0; i < im.px.length; i += 4, o += 3) { rgb[o] = im.px[i]; rgb[o + 1] = im.px[i + 1]; rgb[o + 2] = im.px[i + 2]; }
+    return { ...head, rgb: base64(rgb) };
+  },
   /** The emulated LCD now (emulator_framebuffer): the core's last whole frame, its shades in the twin's palette at
    *  the effect's value (flexo's twin_emu palette + colourise), RGB bytes in base64, rows from the top. `since`:
    *  the frames count and value the caller already shows, answered {unchanged} when nothing moved. */
@@ -470,7 +490,7 @@ const METHODS = {
     }
     flow = { objects, links: p.links, acts: p.acts, end: p.end, i: 0, act: "", done: false };
     runWorld(0);
-    return { objects, links: p.links, actions: p.acts.length, seconds: p.end };
+    return { objects, links: p.links, stands: p.stands, actions: p.acts.length, seconds: p.end };
   },
   flow_stop() { flow = null; return {}; },
   /** What a panel shows of an object that does not change while it runs. */
@@ -540,7 +560,7 @@ const METHODS = {
 };
 
 /** What leaves the world as it is: the sequence's cache stays good. */
-const READS = new Set(["sequence", "frame", "framebuffer", "list_objects", "select_object", "manifest", "resource", "sound",
+const READS = new Set(["sequence", "frame", "framebuffer", "screen", "list_objects", "select_object", "manifest", "resource", "sound",
   "twin_ports", "twin_links", "compat_actions", "flow_scene", "card", "panel", "sockets"]);
 
 globalThis.kamiTwin = (method, argumentsJson) => {
