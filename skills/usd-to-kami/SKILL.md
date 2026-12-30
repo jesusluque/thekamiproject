@@ -37,6 +37,10 @@ the tree of parts with their boxes and materials, lights, the physics the file a
 anchor, axis and limits) and warnings. Read the warnings; they say what will not carry (skinned deformation,
 animation, UDIM, MDL-only materials) and whether the object is one level down (`--root /World/Thing`).
 
+Each part also has an `origin` (where the prim's own origin sits) and any `customData` its author left. Modellers
+often put a moving part's origin on its pivot and sometimes say the axis there: use them as the joint's anchor and
+axis when they are given, then verify with `pose.py` as below - a stated axis can still be wrong.
+
 Before planning, form a picture of the object: what is it, which parts would a person touch, which parts move as a
 consequence. Part names and boxes usually tell (a thin wide box on top of a bin is its lid; a small box low at the
 front is its pedal). If you can render or the user gave a picture, use it. If a part's role is unclear and it matters,
