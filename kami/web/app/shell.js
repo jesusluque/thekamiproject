@@ -77,10 +77,10 @@ export class Shell {
   creditHtml(c) {
     return [c.attribution && esc(c.attribution), c.license && esc(c.license), c.url && `<a href="${esc(c.url)}" target="_blank" rel="noopener">source</a>`].filter(Boolean).join(" · ");
   }
-  /** Under the scene: whose model the selected object is, when it comes from someone else's. */
+  /** Under the object's sentence: whose model the selected object is, when it comes from someone else's. */
   renderCredit() {
-    let p = this.el.center.querySelector("#credit"); const c = this.credit();
-    if (!p) { p = document.createElement("p"); p.id = "credit"; p.className = "legal"; this.el.center.append(p); }
+    let p = document.getElementById("credit"); const c = this.credit();
+    if (!p) { p = document.createElement("p"); p.id = "credit"; p.className = "legal"; document.querySelector("#hud .hud-bottom").append(p); }
     p.hidden = !c; p.innerHTML = c ? this.creditHtml(c) : "";
   }
   /** Share: the selected object alone, by its address or as a ZIP. */
