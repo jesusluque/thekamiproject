@@ -22,7 +22,7 @@ each package's `README_EN.txt`. The licences below cover only this project's own
 ## Code: MIT
 
 The code of kami, including the web viewer, the Blender add-on, the Unreal plugin, the tools and the logic scripts inside the models
-(`twin:script:*`), is under the [MIT licence](https://opensource.org/license/mit), copyright (c) 2026 jesus luque.
+(`twin:script:*`), is under the [MIT licence](https://opensource.org/license/mit), copyright (c) 2026 Lucab Ltd.
 
 ## Models: CC BY 4.0
 
@@ -30,7 +30,7 @@ This project's own work in the models (geometry, materials, physics data, docume
 this site is under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). You may use, change
 and share it, commercially too, if you give credit, link the licence and say what you changed. Suggested credit:
 
-> "<object>" from kami (thekamiproject) by jesus luque, CC BY 4.0
+> "<object>" from kami (thekamiproject) by Lucab Ltd, CC BY 4.0
 
 ## What these licences do not cover
 

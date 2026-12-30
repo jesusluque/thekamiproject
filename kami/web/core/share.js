@@ -66,9 +66,9 @@ kami is an independent project with no commercial purpose, not affiliated with, 
 brands portrayed. No rights over any trademark, logo, trade dress, registered design or patent are granted.
 All copyrights in material by others (photographs, logos, artwork, texts, ROMs, software) belong to their own authors.
 
-kami's own additions (physics data, documentation): CC BY 4.0, "${name}" from kami (thekamiproject) by jesus luque
+kami's own additions (physics data, documentation): CC BY 4.0, "${name}" from kami (thekamiproject) by Lucab Ltd
   https://creativecommons.org/licenses/by/4.0/
-Logic scripts inside the USD (twin:script:*): MIT, copyright (c) 2026 jesus luque
+Logic scripts inside the USD (twin:script:*): MIT, copyright (c) 2026 Lucab Ltd
   https://opensource.org/license/mit
 Full text: ${new URL("/license.html", url).href}
 
@@ -90,8 +90,8 @@ All copyrights in material by others (photographs, logos, artwork, texts, ROMs, 
 LICENCE
 Model (kami's own work: geometry, materials, physics data, documentation): CC BY 4.0
   https://creativecommons.org/licenses/by/4.0/
-  Credit: "${name}" from kami (thekamiproject) by jesus luque, CC BY 4.0
-Logic scripts inside the USD (twin:script:*): MIT, copyright (c) 2026 jesus luque
+  Credit: "${name}" from kami (thekamiproject) by Lucab Ltd, CC BY 4.0
+Logic scripts inside the USD (twin:script:*): MIT, copyright (c) 2026 Lucab Ltd
   https://opensource.org/license/mit
 Material by others (logos, printed artwork, pieces cut from photographs, ROMs) keeps its own terms; pieces cut from
 CC BY-SA photographs stay under CC BY-SA. The sources are listed in README_EN.txt.
