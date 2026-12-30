@@ -51,7 +51,7 @@ export class Shell {
 
   buildTop() {
     const top = this.el.top;
-    top.innerHTML = `<a class="logo" href="/" title="Every object">kami</a><span class="sub">gives USD objects a soul</span>
+    top.innerHTML = `<a class="logo" href="/" title="Every object">kami<i>.</i></a><span class="sub">gives USD objects a soul</span>
       <nav class="tabs"></nav><span class="grow"></span>
       <a class="legal" href="/license.html" target="_blank" rel="noopener" title="The products belong to their own brands">Licence &amp; trademarks</a>
       <div class="menu"><button class="btn" data-share title="Share this object: its own link, or its package as a ZIP">Share</button><div class="drop share" hidden></div></div>

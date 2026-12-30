@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { esc } from "../hud.js";
 
 export default (app) => {
-  const ray = new THREE.Raycaster(), box = new THREE.BoxHelper(undefined, 0xf2b33d);
+  const ray = new THREE.Raycaster(), box = new THREE.BoxHelper(undefined, 0xd0021b);
   box.visible = false; app.stage.scene.add(box);
   let picked = null;
   const canvas = app.stage.renderer.domElement;

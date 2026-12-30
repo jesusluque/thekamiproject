@@ -34,14 +34,14 @@ export default (app) => {
       const H = app.world.history, n = H.length, past = app.past;
       const cv = m.cv, W = (cv.width = Math.max(100, cv.clientWidth)), Hh = cv.height, g = cv.getContext("2d");
       g.clearRect(0, 0, W, Hh);
-      g.fillStyle = "#1b1f27"; g.fillRect(0, 14, W, 16);
+      g.fillStyle = "#1c1c1c"; g.fillRect(0, 14, W, 16);
       const t0 = n ? H[0].t : 0, t1 = n ? (past ? past.t1 : H[n - 1].t) : 0, span = Math.max(t1 - t0, 1e-6);
       const x = (t) => ((t - t0) / span) * (W - 1);
-      g.fillStyle = "#f2b33d";
+      g.fillStyle = "#d0021b";
       for (const e of app.log) if (e.t >= t0 && e.t <= t1) g.fillRect(Math.round(x(e.t)), e.kind === "read" ? 22 : 10, 2, e.kind === "read" ? 8 : 12);
       const cur = past ? H[past.i]?.t ?? t1 : t1;
-      g.fillStyle = past ? "#9fd3ff" : "#e9e7e2"; g.fillRect(Math.round(x(cur)) - 1, 4, 3, 36);
-      g.fillStyle = "#8b919c"; g.font = "11px ui-monospace, Menlo, monospace";
+      g.fillStyle = past ? "#ffffff" : "#f2f2f2"; g.fillRect(Math.round(x(cur)) - 1, 4, 3, 36);
+      g.fillStyle = "#8a8a8a"; g.font = "11px ui-monospace, Menlo, monospace";
       g.fillText(`${t0.toFixed(1)} s`, 2, 42); const s1 = `${t1.toFixed(1)} s`; g.fillText(s1, W - g.measureText(s1).width - 2, 42);
       m.el.querySelector("[data-now]").hidden = !past;
       const pb = m.el.querySelector("[data-pause]"); pb.textContent = app.paused ? "▶" : "⏸"; pb.disabled = !app.live;
