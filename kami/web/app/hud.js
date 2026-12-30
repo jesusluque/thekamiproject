@@ -10,7 +10,7 @@ export function linkLine(world, l, titles = false) {
 
 export function renderHud(root, world, act, rate = null) {
   root.querySelector(".hud-objs").innerHTML = [...world.sessions.values()].map((s) =>
-    `<p class="hud-obj"><b>${esc(s.title)}</b> ${esc(s.readoutBoth().en.join(" "))}</p>`).join("");
+    `<p class="hud-obj"><b>${esc(s.title)}</b> ${esc(s.readoutBoth().en.join(" ").replace(/(?<![\w.)])-(0(?:\.0+)?)(?![\d.]*\d)/g, "$1"))}</p>`).join("");
   // several objects: a line each, so that the words leave the scene in sight (the whole sentence is in the log)
   root.classList.toggle("many", world.sessions.size + world.links.length > 3);
   root.querySelector(".hud-links").innerHTML = world.links.map((l) => `<p class="hud-link">${esc(linkLine(world, l, true))}</p>`).join("");
