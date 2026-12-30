@@ -488,7 +488,7 @@ export default (app) => {
   };
 
   // ---------------------------------------------------------------- the twin nodes, worked in full
-  const pkgSelect = (cur) => `<select data-pkg>${cur ? "" : `<option value="">Choose a flexo object…</option>`}${(app.available || []).map((t) => `<option value="${esc(t.id)}" ${t.id === cur ? "selected" : ""}>${esc(t.id)}</option>`).join("")}</select>`;
+  const pkgSelect = (cur) => `<select data-pkg>${cur ? "" : `<option value="">Choose an object…</option>`}${[...(app.available || [])].sort((a, b) => a.id.localeCompare(b.id)).map((t) => `<option value="${esc(t.id)}" ${t.id === cur ? "selected" : ""}>${esc(t.id)}</option>`).join("")}</select>`;
   const thumb = (pkg) => (pkg && (app.available || []).find((t) => t.id === pkg)?.hero ? `<img class="twin-thumb" src="/thumb/${pkg}.jpg" alt="">` : "");
   const num = (v, d = 3) => (Number.isFinite(+v) ? String(+(+v).toFixed(d)) : "–");
   const SPECIAL = {

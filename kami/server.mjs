@@ -4,7 +4,7 @@
 //   /                         the app (?ids=a,b opens objects; see README)
 //   /o/<id>                   one object on its own, to share; /api/files?id= its package's files (for the ZIP)
 //   /world.html, /twin.html   old addresses, redirected to /
-//   /api/twins                [{id, usda_mb, hero}]; ?set=simready: NVIDIA's SimReady objects, apart: [{id, name, group, mb, hero, controls}]
+//   /api/twins                [{id, usda_mb, hero}], best first (web/ranking.json); ?set=simready: NVIDIA's SimReady objects, apart: [{id, name, group, mb, hero, controls}]
 //   /thumb/<id>.jpg           a small JPEG of the package's renders/hero.png (made once with sips, kept in cache/)
 //   /pkg/<id>/<file>          flexo/package/<id>/<file>, kept in RAM after the first read (flexo's disk is slow)
 //   /flexo/twin_runtime.mjs   flexo/tools/twin_runtime.mjs, the runner of the JS each twin carries
@@ -88,8 +88,11 @@ async function send(res, file) {
   } catch { res.writeHead(404); res.end("not found"); }
 }
 
+// Best first: web/ranking.json, set by hand (finish and what the object does); an object that is not in it goes last.
+const RANK = new Map(JSON.parse(fs.readFileSync(path.join(WEB, "ranking.json"), "utf8")).map((id, i) => [id, i]));
+const rank = (id) => RANK.get(id) ?? Infinity;
 function twins() {
-  return fs.readdirSync(PKG).filter((d) => !SKIP.has(d) && !d.startsWith("simready_") && fs.existsSync(path.join(PKG, d, d + ".usda"))).sort().map((id) => ({
+  return fs.readdirSync(PKG).filter((d) => !SKIP.has(d) && !d.startsWith("simready_") && fs.existsSync(path.join(PKG, d, d + ".usda"))).sort().sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) - rank(b))).map((id) => ({
     id, usda_mb: +(fs.statSync(path.join(PKG, id, id + ".usda")).size / 1e6).toFixed(1),
     hero: fs.existsSync(path.join(PKG, id, "renders", "hero.png")) || fs.existsSync(shot(id)) }));
 }
