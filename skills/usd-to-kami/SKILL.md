@@ -142,5 +142,9 @@ Tell the user, briefly:
 - `references/plan.md` - every field of plan.json, the expression language, effects table. Read before writing a plan.
 - `references/mechanisms.md` - recipes for real mechanisms as laws. Read when the object has anything beyond a
   free-moving joint.
+- `references/SPEC.md` - the kami object specification itself (package layout, the Function prim, the execution
+  contract, ports, sound, MCP, scenes). The format the converter writes; read it when a question is about what a kami
+  object is or must contain, or when the user wants something the plan does not cover (ports, sound, scenes) so you
+  can say what it would take.
 - `references/package.md` - what each file of the result is and how the object is laid out inside the USD. Read when
   the user asks about the output or something downstream cannot read it.

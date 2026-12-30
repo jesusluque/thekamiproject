@@ -10,7 +10,8 @@ controls, states, laws, effects, documentation, MCP manifest). What it does and 
 usd-to-kami/
   SKILL.md              the method Claude follows
   scripts/              inspect_usd.py, convert.py, check.py, pose.py and the kami engine (engine/, see SOURCES.txt)
-  references/           plan.md, mechanisms.md, package.md, examples/
+  references/           SPEC.md (copy of docs/SPEC.md: copy it again when the specification changes), plan.md,
+                        mechanisms.md, package.md, examples/
   evals/                three test cases with their input files and what a good result is
 ```
 

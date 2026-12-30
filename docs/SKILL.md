@@ -4,7 +4,7 @@
 object: the same model, now with the parts that move, its controls, the laws that join them, its documentation and
 its MCP tools, all inside the USD.
 
-**[Download usd-to-kami.skill](skill/usd-to-kami.skill)** (190 KB)
+**[Download usd-to-kami.skill](skill/usd-to-kami.skill)** (196 KB)
 
 ![A pedal bin before and after: stepping on the pedal lifts the lid](img/skill_pedal_bin.jpg)
 
@@ -79,6 +79,6 @@ or in any USD tool, where it is a normal asset in its rest pose.
 | `scripts/check.py` | does it work, and is the shape still the source's |
 | `scripts/pose.py` | where each part ends up after an action, as numbers |
 | `scripts/engine/` | the kami engine: runs and documents the object's logic, in Python and JavaScript |
-| `references/` | the plan's fields, recipes for real mechanisms, the package layout, two complete examples |
+| `references/` | the kami specification, the plan's fields, recipes for real mechanisms, the package layout, two complete examples |
 
 The format the objects are written in is the [kami specification](SPEC.md). Code: MIT.
