@@ -57,8 +57,8 @@ export class Shell {
 
   buildTop() {
     const top = this.el.top;
-    top.innerHTML = `<a class="logo" href="/" title="Every object">kami<i>.</i></a><span class="sub">gives 3D objects a soul</span>
-      <nav class="tabs"></nav><span class="grow"></span>
+    top.innerHTML = `<a class="logo" href="https://thekamiproject.org/" title="The Kami Project: main page">kami<i>.</i></a><span class="sub">gives 3D objects a soul</span>
+      <nav class="tabs"></nav><button class="btn objects" data-objects title="Browse every object and add one to the scene">Objects</button><span class="grow"></span>
       <div class="snd"><button class="btn" data-sound></button><input type="range" min="0" max="1" step="0.01" aria-label="Volume" title="Volume"></div>
       <a class="legal" href="/license.html" target="_blank" rel="noopener" title="The products belong to their own brands">Licence &amp; trademarks</a>
       <div class="menu"><button class="btn" data-share title="Share this object: its own link, or its package as a ZIP">Share</button><div class="drop share" hidden></div></div>
@@ -67,6 +67,7 @@ export class Shell {
     const drop = top.querySelector(".drop.panels"), share = top.querySelector(".drop.share");
     top.addEventListener("click", (e) => {
       if (e.target.closest("[data-sound]")) { this.app.sound.setOn(!this.app.sound.on); this.renderSound(true); return; }
+      if (e.target.closest("[data-objects]")) { const p = this.app.picker; if (p) { if (document.getElementById("picker").hidden) p.openPicker(); else p.closePicker(); } return; }
       if (e.target.closest("[data-focus]")) { this.setFocus(!document.body.classList.contains("focus")); return; }
       if (e.target.closest("[data-share]")) { share.hidden = !share.hidden; this.renderShare(); return; }
       if (e.target.closest("[data-copy]")) { this.copyLink(); return; }

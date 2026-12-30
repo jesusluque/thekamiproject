@@ -104,8 +104,9 @@ const app = {
     stage.layout([...S.values()].map((x) => x.tw.group), on);
     if (orbit) { orbit.target.copy(stage.ctr); orbit.update(); app.framed(); }
   },
-  /** Take an object out of the world and free it (its links go; its MuJoCo model and GPU memory are given back). */
-  close(id) {
+  /** Take an object out of the world and free it (its links go; its MuJoCo model and GPU memory are given back).
+   *  choose: an emptied scene asks what to add (not when something else is about to fill it, as a flow). */
+  close(id, choose = true) {
     if (!world.sessions.has(id)) return false;
     if (app.past) app.toNow?.();
     const s = world.remove(id);
@@ -116,7 +117,7 @@ const app = {
     app.note({ id, kind: "live", text: `${s.title || id} taken out of the world` });
     app.refresh("world");
     app.emit("select");
-    if (UI && !world.sessions.size) app.picker?.openPicker();     // an empty scene: choose what to add, as at the start
+    if (UI && choose && !world.sessions.size) app.picker?.openPicker();     // an empty scene: choose what to add, as at the start
     return true;
   },
   /** Every object out of the world (the clock back to 0). */

@@ -120,6 +120,7 @@ export default (app) => {
       if (!pk) throw new Error(`${n.name}: its twin (${tw || "none"}) is not a flexo package`);
       const script = String(n.params.script?.v || "");
       app.shell?.setCenter("scene");
+      app.picker?.closePicker();
       await app.open(pk[1], true);
       const finish = String(n.params.finish?.v || "");
       if (finish) await app.call(pk[1], "set_variant", { name: finish });
@@ -139,8 +140,9 @@ export default (app) => {
       if (!nodes.length) throw new Error("this flow has no twin nodes to run");
       const p = flowPlan(nodes);
       app.shell?.setCenter("scene");
+      app.picker?.closePicker();
       app.stands = null;
-      for (const id of [...app.world.sessions.keys()]) app.close(id);
+      for (const id of [...app.world.sessions.keys()]) app.close(id, false);
       if (app.live) app.setLive(false);              // the flow's own clock, not the wall's
       for (const n of nodes) await app.open(n.pkg, true);
       app.world.reset();
