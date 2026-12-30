@@ -149,8 +149,14 @@ pre.err { color: var(--err); }
 .phys { margin-top: 6px; font-size: 11px; }
 .btn.down { background: var(--acc); color: #fff; border-color: var(--acc); }
 .sliders.off { opacity: .4; }
+.touch-card { position: absolute; z-index: 6; left: 50%; bottom: 84px; transform: translateX(-50%); width: min(340px, calc(100% - 24px)); max-height: 45%; overflow: auto; padding: 6px 40px 6px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(20, 20, 20, .94); }
+.touch-card[hidden] { display: none; } .touch-card .ctl:last-child { border-bottom: 0; }
+.touch-card .btn[data-press] { flex: 1; min-height: 40px; touch-action: none; user-select: none; }
+.touch-card .x { position: absolute; right: 4px; top: 4px; width: 34px; height: 34px; border: 0; background: none; color: var(--dim); font-size: 14px; cursor: pointer; }
+.ctl.touched { background: rgba(208, 2, 27, .14); } .btn.key.touched { outline: 2px solid var(--acc); outline-offset: 1px; }
 .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; margin-bottom: 6px; }
-.btn.key { padding: 8px 4px; font-weight: 600; text-align: center; user-select: none; touch-action: none; }
+.btn.key { padding: 4px; min-width: 0; aspect-ratio: 1; border-radius: 4px; font-weight: 600; text-align: center; user-select: none; touch-action: none; }
+.btn.key.wide { aspect-ratio: auto; font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; } .ctl .btn { border-radius: 4px; }
 .btn.key.wide { grid-column: span 2; }
 .compat { margin-top: 4px; font-size: 11px; color: var(--link); }
 
@@ -270,7 +276,7 @@ body.focus .dock, body.focus .split { display: none; }
   .mod > header .title { font-size: 12px; padding: 4px 0; }
   .mod > header .acts { opacity: 1; } .mod > header .acts [data-move] { display: none; }
   .mod > header .acts button { padding: 4px 8px; font-size: 14px; }
-  .btn { padding: 8px 14px; min-height: 38px; } .btn.key { padding: 12px 4px; }
+  .btn { padding: 8px 14px; min-height: 38px; } .btn.key { padding: 4px; }
   .chip { padding: 7px 12px; }
   .tab { padding: 5px 12px; }
   button, .btn, .chip, .card, a { touch-action: manipulation; }

@@ -3,6 +3,7 @@
 // moves the control as the hand does).
 import { esc } from "../hud.js";
 import { controlName, physicsNote } from "../names.js";
+import { controlsOf } from "/core/touch.js";
 
 const num = (v) => +(+v).toFixed(4);
 
@@ -25,17 +26,18 @@ export default (app) => {
   const tool = (s, c) => s.manifest.tools.find((t) => t._meta?.["twin/control"] === c.id);
   const m = {
     id: "controls", title: "Controls", dock: "right",
-    mount(el) {
-      m.el = el;
+    mount(el) { m.el = el; m.wire(el); m.render(); },
+    wire(el) {
       el.addEventListener("click", (e) => m.onClick(e));
       el.addEventListener("input", (e) => m.onInput(e));
       el.addEventListener("change", (e) => m.onChange(e));
-      el.addEventListener("pointerdown", (e) => m.onHold(e, 1));
+      el.addEventListener("pointerdown", (e) => { const r = e.target.closest?.("[data-c]"); if (r) app.emit("part", { id: el === m.card ? m.touched?.id : app.selected, cid: r.dataset.c }); m.onHold(e, 1); });
       for (const ev of ["pointerup", "pointerleave", "pointercancel"]) el.addEventListener(ev, (e) => m.onHold(e, 0), true);
-      m.render();
     },
     update(what, d) {
-      if (["world", "select", "busy", "call", "live"].includes(what)) m.render();
+      if (what === "pick") { m.touch(d); return; }
+      if (what === "world" || (what === "select" && m.touched && m.touched.id !== app.selected)) m.touch(null);
+      if (["world", "select", "busy", "call", "live"].includes(what)) { m.render(); m.renderCard(); }
       else if (what === "tick") m.liveValues();
       else if (what === "frame" && d?.C) m.showValues(d.C, d.i);
     },
@@ -57,7 +59,39 @@ export default (app) => {
         ${rest.map((c) => m.controlRow(s, c, tool(s, c))).join("")}
         ${cs.length ? "" : `<p class="note">This object has no controls.</p>`}`;
       if (app.busy) for (const b of m.el.querySelectorAll("[data-t]")) b.disabled = true;
+      m.mark();
     },
+    /** A part touched in the scene: the controls that move it, on a card over the picture and marked in the list. */
+    touch(d) {
+      const s = d && app.world.sessions.get(d.id);
+      const ids = s ? controlsOf(s.tw, d.body, d.prims).filter((id) => s.ctl[id] && tool(s, s.ctl[id])).slice(0, 4) : [];
+      m.touched = ids.length ? { id: d.id, ids } : null;
+      m.renderCard();
+      m.mark();
+      const row = m.touched && m.el?.querySelector(`[data-c="${CSS.escape(ids[0])}"]`), box = row?.closest(".dock");
+      if (row && box) {                                  // only the list scrolls, never the page
+        const a = row.getBoundingClientRect(), b = box.getBoundingClientRect();
+        if (a.top < b.top || a.bottom > b.bottom) for (let x = row.parentElement; x && box.contains(x); x = x.parentElement) if (x.scrollHeight > x.clientHeight + 1 && getComputedStyle(x).overflowY !== "visible") { x.scrollTop += a.top - x.getBoundingClientRect().top - x.clientHeight / 2; break; }
+      }
+    },
+    mark() {
+      if (!m.el) return;
+      for (const r of m.el.querySelectorAll("[data-c]")) r.classList.toggle("touched", !!m.touched?.ids.includes(r.dataset.c) && m.touched.id === app.selected);
+    },
+    renderCard() {
+      if (!m.card) {
+        if (!m.touched) return;
+        m.card = document.createElement("div"); m.card.className = "touch-card"; m.card.setAttribute("role", "group"); m.card.setAttribute("aria-label", "Controls of the part you touched");
+        document.querySelector("#stage").append(m.card); m.wire(m.card);
+        m.card.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) m.touch(null); });
+      }
+      const s = m.touched && app.world.sessions.get(m.touched.id);
+      m.card.hidden = !s;
+      if (!s) { m.card.innerHTML = ""; return; }
+      m.card.innerHTML = `<button type="button" class="x" data-close aria-label="Close">✕</button>` + m.touched.ids.map((id) => m.controlRow(s, s.ctl[id], tool(s, s.ctl[id]))).join("");
+      if (app.busy) for (const b of m.card.querySelectorAll("[data-t]")) b.disabled = true;
+    },
+    rows() { return [m.el, m.card].flatMap((x) => x ? [...x.querySelectorAll(".ctl[data-c], .key[data-c]")] : []); },
     controlRow(s, c, t) {
       const v = s.ctlAt(c, app.world.t), verb = t._meta["twin/verb"];
       const sc = t.inputSchema?.properties?.value || {};
@@ -114,7 +148,7 @@ export default (app) => {
       if (!s || !m.el) return;
       const cl = m.el.querySelector(".compat");
       if (cl && s.compat) cl.textContent = compatLine(s);
-      for (const row of m.el.querySelectorAll(".ctl[data-c], .key[data-c]")) {
+      for (const row of m.rows()) {
         const c = s.ctl[row.dataset.c]; if (!c) continue;
         const v = s.ctlAt(c, app.world.t);
         if (row.matches(".key")) { if (row !== m.held) row.classList.toggle("down", v > 0.5); continue; }
@@ -128,7 +162,7 @@ export default (app) => {
     /** The control values of frame i of a recorded timeline C {control: [v]}. */
     showValues(C, i) {
       if (!m.el) return;
-      for (const row of m.el.querySelectorAll(".ctl[data-c], .key[data-c]")) {
+      for (const row of m.rows()) {
         const v = C[row.dataset.c]?.[i]; if (v === undefined) continue;
         if (row.matches(".key")) { row.classList.toggle("down", v > 0.5); continue; }
         row.querySelector(".val").textContent = num(v);

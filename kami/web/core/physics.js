@@ -103,6 +103,8 @@ export class Physics {
       const b0 = L.rel(p, "physics:body0"), b1 = L.rel(p, "physics:body1");
       if (!b1) continue;
       if (!b0) continue;
+      const own = parentOf[b1.split("/").pop()];           // a body with two joints (the asset's own and kami's copy): kami's leads
+      if (own && L.str(own[1], "fab:type", "") && !L.str(p, "fab:type", "")) continue;
       parentOf[b1.split("/").pop()] = [b0.split("/").pop(), p, typ];
     }
 

@@ -40,7 +40,8 @@ export class Shell {
   /** Tell every visible module that something changed: world, select, busy, call, tick, frame, view, log. */
   emit(what, data) {
     if (what === "select" || what === "world") this.renderCredit();
-    for (const [id, m] of this.mods) if (this.bodies.has(id) && !this.L.folded.includes(id)) { try { m.update?.(what, data); } catch (e) { console.error(`module ${id}:`, e); } }
+    // a folded or hidden Controls panel still answers a touched part, with the card over the scene
+    for (const [id, m] of this.mods) if ((this.bodies.has(id) && !this.L.folded.includes(id)) || (id === "controls" && (what === "pick" || m.touched)) || (id === "inspector" && (what === "part" || m.marking))) { try { m.update?.(what, data); } catch (e) { console.error(`module ${id}:`, e); } }
   }
   /** The first module that answers fn(...args) with something truthy. */
   ask(fn, ...args) {
