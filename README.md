@@ -110,9 +110,9 @@ stateDiagram-v2
    the program at `$0100`; without one it locks up (phase 4, the black box).
 5. **The game runs on an emulated SoC** (`twin:emulator = gboy.ts`, MIT core), in the players that provide the core. The
    object's logic still governs the physical side (power, boot, batteries) and counts the frames the emulator owes:
-   70,224 cycles of a 4.194304 MHz clock, i.e. 59.7275 Hz. Today the Unreal plugin
-   runs the ROM and draws its 160 × 144, 4-shade picture on the model's screen, without sound. The web viewer has neither
-   the core nor sound yet: it runs the console's own logic, not the ROM. Off means off: without power there is no picture.
+   70,224 cycles of a 4.194304 MHz clock, i.e. 59.7275 Hz. The web viewer
+   and the Unreal plugin run the ROM and draw its 160 × 144, 4-shade picture on the model's screen, without sound.
+   Blender does not have the core yet: there the console shows a test program of its own. Off means off: without power there is no picture.
 6. **If the cartridge is pulled while running**, the console crashes (phase 6), like the real one.
 
 Checked in kami with the scenes in [`examples/scenes`](examples/scenes):

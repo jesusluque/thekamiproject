@@ -72,7 +72,7 @@ On top of these:
 - `load_scene` places a kami scene (its objects, positions, links and script);
 - `list_flows` and `load_flow` play an Archetype flow (`.arch`) as kami web's Flow tab does: its Twin Function nodes
   become objects in a row, linked by their `# port` lines, every script on one clock (kami web's `flowscene.js`). The
-  plugin ships kami web's 28 example flows;
+  plugin ships kami web's 35 example flows (28 in the 0.2.0 release);
 - `editor_panel` works the Kami panel (only in the editor): add an object, choose one, play a flow live;
 - `live` switches the clock between live and stepped;
 - `twin_view` returns a PNG of the twins as they are now. It needs a renderer, so it does not work under `-nullrhi`.

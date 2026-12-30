@@ -32,7 +32,7 @@ npm start                       # http://127.0.0.1:8791/
   - Edits are line by line: an unedited file is written back byte for byte, and an edit changes only its own lines (all 87 of Archetype's examples round-trip).
   - A **Twin Function** node (any node whose `twin` is a flexo package) gets **▶ Run the twin in the scene**, which opens the object and runs the node's script live.
   - **▶ Run flow** plays the whole flow in the scene: every Twin Function node's object, in its finish, linked as the scripts' `# port` lines say, every action at its own time on one clock (`flowPlan` in `web/core/flowscene.js`; `flowScene` there writes scene files, whose lines go one after another, for `bin/kami-arch-scene.mjs`).
-  - Without an Archetype checkout (the public site), the tab offers the 28 examples shipped with kami web (`web/flows/`: twelve from Archetype's `examples/`, four of them changed, and kami's own; listed in `web/flows/index.json` with what each must end as). They open read-only: Check, Save and New are hidden, Run flow and Run the twin work.
+  - Without an Archetype checkout (the public site), the tab offers the 35 examples shipped with kami web (`web/flows/`: twelve from Archetype's `examples/`, four of them changed, and kami's own; listed in `web/flows/index.json` with what each must end as). They open read-only: Check, Save and New are hidden, Run flow and Run the twin work.
   - **Focus** (top bar) hides the docks so the centre takes the page.
   - Object nodes are worked in full. A **Twin Function** node shows its object (picked from flexo's packages) and its script, checked as you type against the object's controls, which can be clicked to add lines. "Run live in the scene" plays it in kami; "Compare with Archetype's last run" replays the actions Archetype recorded (state.json) and compares every state at the end, warning when that result is from an older version of the object. A **Rig Physics** node shows the object its rig belongs to, its scenarios as toggles, Archetype's last metrics, and opens the object live with physics. Other settings are folded under "More settings". Node types this Archetype build does not load are drawn in violet and kept as they are.
   - The Flow tab follows its file on disk: when an agent changes it (kami-mcp's `flow_*` tools), the graph updates unless you have unsaved edits.
@@ -143,6 +143,9 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | `flows/` | kami's own Archetype flows |
 | `web/app/flowtools.js` | the flow tools for agents (kami-mcp's `flow_*`, the chat) and their runner |
 | `lib/llm.mjs` | the chat's model: an OpenAI-compatible API behind the server (DeepSeek by default), and a scripted stand-in |
+| `web/app/fluid.js`, `fluid_shaders.js` | fire, smoke and steam simulated on the graphics card (WebGPU), started by the twins' own effects |
+| `web/core/emulator.js`, `gboy/` | the Game Boy's processor (gboy.ts, MIT), which runs the linked cartridge's ROM |
+| `web/core/pictures.js` | the pictures computers and consoles send to a television |
 | `web/app/modules/` | one file per module (objects, inspector, look, controls, connections, mcp, timeline, plots, log, and flow, which takes the centre); each is `create(app) -> {id, title, dock, mount, update}` and hears the app's events (world, select, busy, call, tick, frame, view, log) |
 | `web/app/stage.js`, `hud.js`, `names.js` | the three.js stage (render, HDRI, AO, camera), the overlay on it, the plain names |
 | `out/` | films (not versioned) |

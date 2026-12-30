@@ -153,7 +153,10 @@ const METHODS = {
   },
   async open(a) {
     fileIn(a.id); toNow();
-    if (!world.sessions.has(a.id)) { world.add(await Twin.load(a.id, () => {}, { physics: a.physics || "auto" })); if (a.variant) need(a.id).tw.setVariant(a.variant); note(a.id, "opened"); }
+    if (!world.sessions.has(a.id)) {
+      const tw = await Twin.load(a.id, () => {}, { physics: a.physics || "auto" });
+      if (tw.emulation) tw.emulation.core = null;   // Blender draws no emulated picture yet: the twin shows its own test program
+      world.add(tw); if (a.variant) need(a.id).tw.setVariant(a.variant); note(a.id, "opened"); }
     return describe(a.id);
   },
   describe: (a) => describe(a.id),

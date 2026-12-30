@@ -17,6 +17,7 @@ import { Shell } from "./shell.js";
 import { MODULES } from "./modules/index.js";
 import flowModule from "./modules/flow.js";
 import { runFlowTool } from "./flowtools.js";
+import { Fluids } from "./fluid.js";
 import { objectTitle, controlName, callText } from "./names.js";
 
 const Q = new URLSearchParams(location.search);
@@ -41,6 +42,10 @@ stage.wide = !UI;
 await stage.setHdri(stage.V.hdri);
 
 const world = new World();
+// fire, smoke and steam, simulated on the graphics card where the browser has WebGPU (fx=0: the fixed shapes instead)
+const small = UI && Math.min(screen.width, screen.height) < 700;
+stage.fluids = new Fluids(stage, world, { on: Q.get("fx") !== "0", ...(small ? { grid: 48, px: 256, marches: 48 } : {}), ...(UI ? { adapt: true } : { maxStep: 0.6 }) });
+stage.V.fx = stage.fluids.on;
 const status = {
   show(msg) { const el = $("#status"); el.className = "status loading"; el.querySelector(".msg").textContent = msg; el.hidden = !msg; },
   error(msg) { const el = $("#status"); el.className = "status error"; el.querySelector(".msg").textContent = msg; el.hidden = false; },
@@ -73,8 +78,7 @@ const app = {
       const s = world.add(tw);
       s.title = objectTitle(s, title);
       if (select || !app.selected) app.selected = id;
-      stage.layout([...world.sessions.values()].map((x) => x.tw.group));
-      if (orbit) { orbit.target.copy(stage.ctr); orbit.update(); app.framed(); }
+      app.arrange();
       status.hide();
       app.readouts();
       app.refresh("world");
@@ -84,6 +88,17 @@ const app = {
       throw e;
     }
   },
+  /** Everything in its place: side by side, and what a flow stands on something else (app.stands), there. */
+  arrange() {
+    const S = world.sessions, on = [];
+    for (const [id, q] of Object.entries(app.stands || {})) {
+      const s = S.get(id), b = S.get(q.on); if (!s || !b) continue;
+      const part = q.part && [...b.tw.byPath].find(([p]) => /\/(Bodies|Env)\//.test(p) && p.split("/").pop() === q.part)?.[1];
+      on.push({ group: s.tw.group, on: b.tw.group, part: part || b.tw.group, off: q.off, turn: q.turn });
+    }
+    stage.layout([...S.values()].map((x) => x.tw.group), on);
+    if (orbit) { orbit.target.copy(stage.ctr); orbit.update(); app.framed(); }
+  },
   /** Take an object out of the world and free it (its links go; its MuJoCo model and GPU memory are given back). */
   close(id) {
     if (!world.sessions.has(id)) return false;
@@ -92,7 +107,7 @@ const app = {
     stage.remove(s.tw.group);
     s.tw.dispose();
     if (app.selected === id) app.selected = world.sessions.keys().next().value ?? null;
-    if (world.sessions.size) stage.layout([...world.sessions.values()].map((x) => x.tw.group));
+    if (world.sessions.size) app.arrange();
     app.note({ id, kind: "live", text: `${s.title || id} taken out of the world` });
     app.refresh("world");
     app.emit("select");
@@ -159,6 +174,7 @@ const app = {
   setView(o) {
     const hdri = o.hdri; delete o.hdri;
     Object.assign(stage.V, o);
+    if ("fx" in o) stage.fluids.setOn(!!o.fx);
     const done = hdri && hdri !== stage.V.hdri ? stage.setHdri(hdri) : Promise.resolve(stage.applyView());
     return done.then(() => { app.render(); app.emit("view"); return { ...stage.V }; });
   },
@@ -319,6 +335,8 @@ function caption(R, i) {
 }
 
 window.kami = {
+  /** What each television or monitor has on its screen: {id: the object whose picture it is, or "nothing"}. */
+  shows: () => Object.fromEntries([...world.sessions.values()].filter((s) => s.screen).map((s) => [s.id, world.pictureOf(s)?.from || "nothing"])),
   ready: false,
   open: wrap(async (id) => { const s = await app.open(id); return { object: id, manifest: s.manifest, ports: Object.values(s.ports) }; }),
   select: wrap(async (id) => { await app.open(id, true); return { selected: id }; }),

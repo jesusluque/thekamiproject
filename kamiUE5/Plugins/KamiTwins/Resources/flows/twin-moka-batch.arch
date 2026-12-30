@@ -1,0 +1,7 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[1,1],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+%% One moka pot, one script.
+flowchart LR
+  n1["Bialetti Moka<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "Bialetti Moka", "inputs": 0, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/moka_express6/moka_express6.usda"}, "script": {"v": "0.5 set burner 1 over 0.5\n9.5 set burner 0 over 0.3\n12 set lid_open 1 over 1"}, "output": {"v": "~/archetype-twins/kami/moka-batch/n1"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 17}}, "pos": [0, 0]}

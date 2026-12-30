@@ -2,10 +2,12 @@
 // out-port fields (states after the previous substep) into the receiver's port channel, which step() reads as
 // controls["<in port>.<field>"]; then every twin steps (one-substep latency, order-free). fab/SCHEMA.md «Ports and
 // connections». A receiving video in-port gets the source's picture painted on its screen material.
+import { Emulated } from "./emulator.js";
 import { InputError, PRESS } from "./script.js";
 import { mates, utilityHint } from "./ports.js";
 import { compileExpr } from "./expr.js";
-import { ENCODINGS, LAYER_SETS } from "./encodings.js";
+import { ENCODINGS } from "./encodings.js";
+import { NOTHING, picture } from "./pictures.js";
 import { findScreen } from "./screens.js";
 import { Session } from "./session.js";
 
@@ -34,6 +36,7 @@ export class World {
     if (!this.sessions.size) { this.fps = tw.B.fps; this.substeps = tw.B.substeps; }
     const s = new Session(this, tw);
     this.sessions.set(tw.id, s);
+    if (tw.emulation?.core) s.emu = new Emulated(tw.emulation.core, tw.B.emulator.sync);
     s.hold = Object.fromEntries(tw.B.controls.map((c) => [c.id, c.default]));
     tw.S = tw.fn.init();
     tw.t = this.t;
@@ -153,6 +156,7 @@ export class World {
     for (const s of list) {
       s.tw.t = this.t;
       s.tw.cv = s.controls(this.t);
+      if (s.emu) this.emulate(s, start);
       s.tw.ev = s.tw.fn.effects(s.tw.S, s.tw.cv, this.t);
       const ph = s.tw.phys;
       if (ph) {          // joint effects: drive targets, refreshed once per frame; the pose comes from MuJoCo
@@ -167,6 +171,16 @@ export class World {
       }
     }
     this.record();
+  }
+
+  /** A console's processor (twin:emulator), after its script's step: the seated Game Pak's program, up to now. */
+  emulate(s, start) {
+    if (start && this.frame === 0) s.emu.reset();
+    const r = s.emu.sync.rom || {}, l = this.links.find((x) => x.dst === s && x.dport.name === r.port);
+    const rom = l && Number(s.tw.S[r.seated]) > 0.5 ? this.origin(l).src.tw.emulation?.rom || null : null;
+    s.emu.step(rom, s.tw.S, s.tw.cv);
+    s.tw.picture = s.emu.picture;
+    if (rom) s.channel["emu.audio_level"] = s.emu.level; else delete s.channel["emu.audio_level"];
   }
 
   /** The names a drive or gate expression sees, as kami engine's source_names: the origin source's fields (scaled)
@@ -267,6 +281,7 @@ export class World {
     const h = { t: this.t, tw: {} };
     for (const [id, s] of this.sessions) {
       h.tw[id] = { C: { ...s.tw.cv }, X: s.states(), E: { ...s.tw.ev }, ...(s.tw.phys ? { J: s.tw.JV } : {}) };
+      if (s.emu) h.tw[id].F = s.tw.picture;
       if (s.tw.arrFx?.length) {          // the arrays cables and drawn lines read: a copy when they change, else the last one
         const prev = this.history.at(-1)?.tw[id]?.K || {}, K = {};
         for (const { e } of s.tw.arrFx) {
@@ -421,32 +436,30 @@ export class World {
       links: this.links.filter((l) => l.src === s || l.dst === s).map((l) => this.describeLink(l)) }));
   }
 
-  // ---- the picture: a receiving rf_video / composite / rgb in-port gets the source's frame on its screen material
+  // ---- the picture on a set's screen: what the input that receives brings; an input that is linked but brings nothing
+  //      shows snow (the aerial) or black (a video lead); with no lead in it the set keeps its own test card
+  /** {key, w, h, draw, fields, cells, t} for a set's screen, or null: nothing to draw on it. */
+  pictureOf(s) {
+    let idle = null;
+    for (const p of Object.values(s.ports)) {
+      if (p.direction !== "in" || !NOTHING[p.kind]) continue;
+      const l = this.links.find((x) => x.dst === s && x.dport.name === p.name);
+      if (!l) continue;
+      const o = this.origin(l), pic = picture(o.src.id, o.sport);
+      if (this.inView(s, p).receiving && pic) {
+        const arr = Object.values(o.sport.arrays || {})[0];
+        return { key: `${o.src.id}.${o.sport.name}`, from: o.src.id, ...pic, fields: this.linkPayload(l).fields, cells: arr ? this.cells(o.src, arr) : [], t: this.t };
+      }
+      if (pic) idle ||= { key: `none.${p.kind}`, ...NOTHING[p.kind], fields: {}, cells: [], t: this.t };
+    }
+    return idle;
+  }
+
   paintScreens() {
     for (const s of this.sessions.values()) {
-      for (const p of Object.values(s.ports)) {
-        if (p.direction !== "in" || !["rf_video", "composite", "rgb"].includes(p.kind)) continue;
-        const scr = (s.screen ||= findScreen(s));
-        if (!scr) continue;
-        const v = this.inView(s, p);
-        const l = this.links.find((x) => x.dst === s && x.dport.name === p.name);
-        const o = l && this.origin(l);
-        const draw = v.receiving && l && LAYER_SETS[o.sport.layer_set];
-        for (const m of scr.mats) {
-          if (draw) {
-            if (m.emissiveMap !== scr.tex) { m.emissiveMap = scr.tex; m.emissive.setRGB(1, 1, 1); m.needsUpdate = true; }   // emission only: the base stays the dark glass
-          } else if (m.emissiveMap === scr.tex) {
-            m.emissiveMap = m.userData.origEmissiveMap;
-            m.emissive.copy(m.userData.base.emissive); m.needsUpdate = true;
-          }
-        }
-        if (draw) {
-          const pl = this.linkPayload(l);
-          const arr = Object.values(o.sport.arrays || {})[0];
-          LAYER_SETS[o.sport.layer_set](scr.canvas, pl, arr ? this.cells(o.src, arr) : []);
-          scr.tex.needsUpdate = true;
-        }
-      }
+      if (!Object.values(s.ports).some((p) => p.direction === "in" && NOTHING[p.kind])) continue;
+      const scr = (s.screen ||= findScreen(s));
+      if (scr) scr.show(this.pictureOf(s));
     }
   }
 
@@ -458,6 +471,7 @@ export class World {
       for (const c of B.controls) R.C[c.id] = H.map((h) => h.tw[id]?.C[c.id] ?? c.default);
       for (const st of B.states) R.X[st.id] = H.map((h) => h.tw[id]?.X[st.id] ?? 0);
       for (const e of B.effects) R.E[e.name] = H.map((h) => h.tw[id]?.E[e.name] ?? 0);
+      if (s.emu) R.F = H.map((h) => h.tw[id]?.F || null);
       if (s.tw.phys) R.J = H.map((h) => h.tw[id]?.J || s.tw.JV);
       if (s.tw.arrFx?.length) {
         R.K = {};

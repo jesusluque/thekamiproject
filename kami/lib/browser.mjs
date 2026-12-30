@@ -16,7 +16,7 @@ export async function ensureServer() {
 export async function openPage(query, { width = 1280, height = 720, onError = () => {} } = {}) {
   await ensureServer();
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, protocolTimeout: 1800000,
-    args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
+    args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-webgpu"] });
   const page = await browser.newPage();
   await page.setViewport({ width, height });
   page.on("pageerror", (e) => onError(e.message));

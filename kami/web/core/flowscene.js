@@ -51,13 +51,22 @@ export function timed(script) {
 export const portLines = (script) => String(script || "").split("\n").map((l) => /^# port (\w+) <- (\S+) (\w+)$/.exec(l.trim()))
   .filter(Boolean).map(([, to, out, from]) => ({ to, out, from }));
 
+/** A node script's "# stand on <object>[/<part>] [dx dy dz] [turn rx ry rz]" line: where the object goes in the scene, on
+ *  another one (mm from the middle of the part's top, x right, y up, z to the front; turned in degrees), or null. */
+export function standOf(script) {
+  const m = /^# stand on ([\w-]+)(?:\/(\w+))?((?:\s+-?[\d.]+){3})?(?:\s+turn((?:\s+-?[\d.]+){3}))?\s*$/m.exec(String(script || ""));
+  const n = (t) => (t ? t.trim().split(/\s+/).map(Number) : [0, 0, 0]);
+  return m && { on: m[1], part: m[2] || null, off: n(m[3]), turn: n(m[4]) };
+}
+
 /** {links: ["a.out -> b.in"], variants: {pkg: finish}, acts: [[t, pkg, action]] by time, end: seconds}. */
 export function flowPlan(nodes) {
   const byOut = Object.fromEntries(nodes.map((n) => [n.out, n.pkg]));
   const links = nodes.flatMap((n) => portLines(n.script).map((p) => `${byOut[p.out]}.${p.from} -> ${n.pkg}.${p.to}`));
   const acts = nodes.flatMap((n) => timed(n.script).map(([t, a]) => [t, n.pkg, a])).sort((a, b) => a[0] - b[0]);
   const variants = Object.fromEntries(nodes.filter((n) => n.finish).map((n) => [n.pkg, n.finish]));
-  return { links, variants, acts, end: Math.max(...nodes.map((n) => n.dur)) };
+  const stands = Object.fromEntries(nodes.map((n) => [n.pkg, standOf(n.script)]).filter(([, s]) => s));
+  return { links, variants, stands, acts, end: Math.max(...nodes.map((n) => n.dur)) };
 }
 
 export function flowScene(nodes) {

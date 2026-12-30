@@ -41,7 +41,7 @@ fits it. A control that a cable moves says *(linked)* and stops answering to you
 
 ![A flow playing](img/unreal_flow.jpg)
 
-**Flows** lists 28 scenes with several objects; the ones you have the objects for come first. **Play** adds what is
+**Flows** lists the example scenes (28 in 0.2.0) with several objects; the ones you have the objects for come first. **Play** adds what is
 missing to the level, leaves what is there where it is, plugs everything and plays the scripts live. The progress and
 the action of the moment show under the clock. **Open…** plays a `.arch` of your own ([how to write one](FLOWS.html)).
 

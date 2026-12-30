@@ -1,5 +1,6 @@
 // A flexo twin in three.js: the scene composed from its USD (USDComposer), its effects applied to that scene,
 // its bodies moved by forward kinematics (as tools/twin_runtime.py does), its function run by flexo's twin_runtime.mjs.
+import { loadEmulation, lcd } from "./emulator.js";
 import * as THREE from "three";
 import { USDComposer } from "three/addons/loaders/usd/USDComposer.js";
 import * as RT from "/flexo/twin_runtime.mjs";
@@ -202,6 +203,7 @@ export class Twin {
     lap("twin");
     await tw.initPhysics(onStatus, opts.physics);
     lap("physics");
+    tw.emulation = await loadEmulation(B, base).catch((e) => { console.warn(`${id}: ${e.message}`); return null; });
     delete T.t0;
     console.info(`${id}: loaded ${(size / 1e6).toFixed(1)} MB (${more.length + 1} layers) in ms ${JSON.stringify(T)}`);
     return tw;
@@ -418,14 +420,37 @@ export class Twin {
     this.ev = Object.fromEntries(this.B.effects.map((e) => [e.name, R.E[e.name][i]]));
     if (R.J) this.JV = R.J[i];
     if (R.K) for (const k in R.K) this.S[k] = R.K[k][i];
+    if (R.F) this.picture = R.F[i];
     this.apply();
   }
 
   /** Show frame i of a recorded timeline without touching the live state (the world keeps stepping from it). */
   showFrame(R, i) {
-    const live = { t: this.t, cv: this.cv, S: this.S, ev: this.ev, JV: this.JV };
+    const live = { t: this.t, cv: this.cv, S: this.S, ev: this.ev, JV: this.JV, picture: this.picture };
     this.setFrame(R, i);
     Object.assign(this, live);
+  }
+
+  /** The emulated console's picture on its screen's plane (hidden while nothing runs). */
+  showPicture(target, value) {
+    const o = this.byPath.get(target); if (!o) return;
+    o.visible = !!this.picture && value > 0;
+    if (!o.visible) return;
+    if (!this.lcdTex) {
+      this.lcdTex = new THREE.DataTexture(new Uint8Array(160 * 144 * 4), 160, 144, THREE.RGBAFormat);
+      Object.assign(this.lcdTex, { colorSpace: THREE.SRGBColorSpace, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 8 });
+      o.traverse((m) => { if (m.isMesh) {
+        // across and up the plane, whatever order its corners were authored in
+        const g = m.geometry, P = g.attributes.position; g.computeBoundingBox();
+        const b = g.boundingBox, up = b.max.z - b.min.z > b.max.y - b.min.y ? "z" : "y", uv = new Float32Array(2 * P.count), q = new THREE.Vector3();
+        for (let i = 0; i < P.count; i++) { q.fromBufferAttribute(P, i); uv[2 * i] = (q.x - b.min.x) / (b.max.x - b.min.x); uv[2 * i + 1] = (q[up] - b.min[up]) / (b.max[up] - b.min[up]); }
+        g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+        m.material = m.material.clone(); m.material.map = this.lcdTex; m.material.side = THREE.DoubleSide; m.material.polygonOffset = true; m.material.polygonOffsetFactor = m.material.polygonOffsetUnits = -4; m.material.color.setRGB(1, 1, 1); m.material.needsUpdate = true; } });
+    }
+    if (this.lcdTex.userData.of === this.picture && this.lcdTex.userData.at === value) return;
+    this.lcdTex.userData = { of: this.picture, at: value };
+    lcd(this.picture, value, this.B.emulator?.sync?.framebuffer?.palette?.base || "#8a9a2a", this.lcdTex.image.data);
+    this.lcdTex.needsUpdate = true;
   }
 
   /** Effects -> scene, as tools/twin_runtime.py make_tracks writes them into USD. */
@@ -438,6 +463,7 @@ export class Twin {
       if (!tgt) { continue; }
       if (e.kind === "joint") { if (!(this.phys && this.JV)) jv[tgt.split("/").pop()] = v; continue; }
       if (e.kind === "visibility") { const o = this.byPath.get(tgt); if (o) { o.visible = v > 0.5; const lb = this.byPath.get(tgt + "_labels"); if (lb) lb.visible = o.visible; } continue; }   // its lettering goes with it
+      if (e.kind === "emulator_framebuffer") { this.showPicture(tgt, v); continue; }
       if (e.kind === "light") {
         const o = this.byPath.get(tgt);
         if (o && o.isLight) { o.intensity = (o.userData.baseIntensity || 1) * Math.max(v, 0); }

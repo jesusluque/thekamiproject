@@ -22,6 +22,7 @@ export default (app) => {
         <div class="row"><label title="Show the 360° photo that gives the light behind the object"><input type="checkbox" data-v="bg" ${V.bg ? "checked" : ""}> Show the surroundings</label></div>
         <div class="sliders ${V.bg ? "" : "off"}"><span>Blur</span><input type="range" min="0" max="1" step="0.01" value="${V.blur}" data-v="blur" ${off(V.bg)}>
           <span>Brightness</span><input type="range" min="0" max="2" step="0.01" value="${V.bgi}" data-v="bgi" ${off(V.bg)}></div>
+        <div class="row"><label title="${app.stage.fluids.available ? "Flames, smoke and steam move as real air does (simulated on your graphics card)" : "This browser has no WebGPU: flames, smoke and steam are drawn as fixed shapes"}"><input type="checkbox" data-v="fx" ${V.fx && app.stage.fluids.available ? "checked" : ""} ${off(app.stage.fluids.available)}> Moving fire, smoke and steam</label></div>
         <div class="row"><label title="Darkens corners and gaps between parts (ambient occlusion): more realistic, a little slower"><input type="checkbox" data-v="ao" ${V.ao ? "checked" : ""}> Shadows in corners</label></div>
         <div class="sliders ${V.ao ? "" : "off"}"><span>Strength</span><input type="range" min="0" max="2" step="0.01" value="${V.aoi}" data-v="aoi" ${off(V.ao)}>
           <span>Reach</span><input type="range" min="0.02" max="1" step="0.01" value="${V.aor}" data-v="aor" ${off(V.ao)}></div>`;

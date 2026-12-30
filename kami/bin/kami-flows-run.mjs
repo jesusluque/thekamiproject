@@ -3,7 +3,8 @@
 //   - every object opens, every link is accepted, every action runs, no console errors;
 //   - every link receives at some moment;
 //   - each line of the flow's "expect" in web/flows/index.json holds: "<seconds> <object>.<state> <op> <number>", or
-//     "<seconds> <object>.<in-port> receives" / "… silent", read at that time of the flow's clock (`end`: its last frame).
+//     "<seconds> <object>.<in-port> receives" / "… silent", or "<seconds> <set> shows <object>" (a television or
+//     monitor has that object's picture on its screen; "shows nothing": snow or black), read at that time of the flow's clock (`end`: its last frame).
 //   node bin/kami-flows-run.mjs [filter] [--part k/n] [--dump out.json] [--shots dir]
 import fs from "node:fs";
 import path from "node:path";
@@ -18,7 +19,7 @@ const flows = JSON.parse(fs.readFileSync(path.join(DIR, "index.json"), "utf8")).
 const OPS = { "=": (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)), ">": (a, b) => a > b, "<": (a, b) => a < b };
 
 const errs = [];
-const { page, browser } = await openPage("headless=1&live=0&modules=log", { width: 960, height: 600, onError: (e) => errs.push(String(e)) });
+const { page, browser } = await openPage("headless=1&live=0&modules=log&w=960&h=600", { width: 960, height: 600, onError: (e) => errs.push(String(e)) });
 page.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
 let good = 0;
 const all = [];
@@ -40,6 +41,7 @@ for (const f of flows) {
       return { t: Math.max(...ids.map((id) => kami.twin(id).t)), st };
     }, sc.objects);
     s.links = Object.fromEntries(((await page.evaluate(() => kami.links())).result?.links || []).map((x) => [x.to, !!x.receiver?.receiving]));
+    s.shows = await page.evaluate(() => kami.shows());
     for (const [to, on] of Object.entries(s.links)) if (on) heard.add(to);
     t = s.t; track.push(s);
   };
@@ -57,6 +59,7 @@ for (const f of flows) {
   for (const l of sc.links) { const to = l.split("->")[1].trim(); if (!heard.has(to)) bad.push(`${l} never receives`); }
   for (const w of bad.length ? [] : want) {
     const s = w.t === Infinity ? track.at(-1) : track.filter((x) => x.t <= w.t + 1e-6).at(-1), i = w.ref.indexOf("."), id = w.ref.slice(0, i), key = w.ref.slice(i + 1);
+    if (w.op === "shows") { const got = s.shows[w.ref], to = w.e.split(/\s+/)[3]; if (got !== to) bad.push(`${w.e}: it shows ${got}`); continue; }
     if (w.op === "receives" || w.op === "silent") { if (s.links[w.ref] !== (w.op === "receives")) bad.push(`${w.e}: it does not hold`); continue; }
     const v = s.st[id]?.[key];
     if (v === undefined || !OPS[w.op]?.(v, w.v)) bad.push(`${w.e}: it is ${v}`);

@@ -1,0 +1,13 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[1,1],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+%% The whistle into a microphone, the water into a mug.
+flowchart LR
+  n1["Whistling kettle<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "Whistling kettle", "inputs": 0, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/whistling_kettle/whistling_kettle.usda"}, "script": {"v": "0.5 set hob 1 over 0.5\n16 set hob 0 over 0.5\n17 set trigger 1 over 0.4\n18 set tilt 0.55 over 1.5\n20 set tilt 0 over 0.5\n24 set trigger 0 over 0.4"}, "output": {"v": "~/archetype-twins/kami/kettle-whistle-mug/n1"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 30}}, "pos": [0, 0]}
+  n2["Mug<br/><small>twinfunction</small>"]
+  %%@node n2 {"plugin": "archetype.aofx.twinfunction", "name": "Mug", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/ceramic_mug/ceramic_mug.usda"}, "script": {"v": "# port water_in_fluid <- ~/archetype-twins/kami/kettle-whistle-mug/n1 pour_fluid\n# stand on whistling_kettle -150 -240 0"}, "output": {"v": "~/archetype-twins/kami/kettle-whistle-mug/n2"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 30}}, "pos": [240, 0]}
+  n3["Shure 55SH<br/><small>twinfunction</small>"]
+  %%@node n3 {"plugin": "archetype.aofx.twinfunction", "name": "Shure 55SH", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/shure_55sh/shure_55sh.usda"}, "script": {"v": "# port sound_in_acoustic <- ~/archetype-twins/kami/kettle-whistle-mug/n1 whistle_out_acoustic"}, "output": {"v": "~/archetype-twins/kami/kettle-whistle-mug/n3"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 30}}, "pos": [480, 0]}
+  n1 -->|0| n2
+  n1 -->|0| n3

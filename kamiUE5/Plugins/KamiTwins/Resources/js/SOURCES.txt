@@ -1,4 +1,4 @@
 flexo ? tools/{twin_runtime,twin_compat,twin_sound,twin_emu}.mjs
-kami  e65b48e web/core/{script,expr,readout,session,world,ports,port_registry,encodings,flowscene}.js
-copied 2026-12-16 20:19 (world.js, flowscene.js and flows/: 2026-12-29)
+kami  e65b48e web/core/{script,expr,readout,session,world,ports,port_registry,encodings,flowscene,emulator,pictures,screen_fonts}.js
+copied 2026-12-16 20:19 (world, encodings, flowscene, port_registry, emulator, pictures, screen_fonts and flows/: 2026-12-30)
 vendor/gboy-ts/dist/gboy.bundle.mjs: flexo's vendor/gboy-ts (gboy.ts@d0864ecb, MIT, LICENSE and PROVENANCE.md beside it), the emulated SoC's core that flexo/twin_emu.mjs imports; copied 2026-12-21

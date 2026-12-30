@@ -1,0 +1,13 @@
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+%%@archetype {"format":"archetype-mermaid/1"}
+%%@project {"fps":[30,1],"range":[1,1],"format":{"w":1920,"h":1080,"par":1.0,"name":"HD"},"colorspace":"sRGB","orientation":"lr"}
+%% The C64 on the monitor sold with it.
+flowchart LR
+  n1["Commodore 64<br/><small>twinfunction</small>"]
+  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "Commodore 64", "inputs": 0, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/commodore_c64/commodore_c64.usda"}, "script": {"v": "2 set power 1\n5 type \"POKE53280,2\" 0.05\n+0.2 press k_return\n+0.4 type \"POKE53281,0\" 0.05\n+0.2 press k_return"}, "output": {"v": "~/archetype-twins/kami/c64-1702/n1"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 15}}, "pos": [0, 0]}
+  n2["8-pin DIN to RCA<br/><small>twinfunction</small>"]
+  %%@node n2 {"plugin": "archetype.aofx.twinfunction", "name": "8-pin DIN to RCA", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/util_din8_to_rca/util_din8_to_rca.usda"}, "script": {"v": "# port av_in_din8 <- ~/archetype-twins/kami/c64-1702/n1 video_out_din8"}, "output": {"v": "~/archetype-twins/kami/c64-1702/n2"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 15}}, "pos": [240, 0]}
+  n3["Commodore 1702<br/><small>twinfunction</small>"]
+  %%@node n3 {"plugin": "archetype.aofx.twinfunction", "name": "Commodore 1702", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/commodore_1702/commodore_1702.usda"}, "script": {"v": "# port video_in_rca <- ~/archetype-twins/kami/c64-1702/n2 video_out_rca\n0.2 set power 1"}, "output": {"v": "~/archetype-twins/kami/c64-1702/n3"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 15}}, "pos": [480, 0]}
+  n1 -->|0| n2
+  n2 -->|0| n3

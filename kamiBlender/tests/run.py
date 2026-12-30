@@ -176,7 +176,7 @@ def finishes():
 
 def flows():
     L = live.ask("flow_list")
-    ok("example flows", len(L) == 28, str(len(L)))
+    ok("example flows", len(L) == 35, str(len(L)))
     same = 0
     for f in L:
         d = live.ask("flow_read", path=f["path"])

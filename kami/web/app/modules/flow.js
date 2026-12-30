@@ -139,10 +139,12 @@ export default (app) => {
       if (!nodes.length) throw new Error("this flow has no twin nodes to run");
       const p = flowPlan(nodes);
       app.shell?.setCenter("scene");
+      app.stands = null;
       for (const id of [...app.world.sessions.keys()]) app.close(id);
       if (app.live) app.setLive(false);              // the flow's own clock, not the wall's
       for (const n of nodes) await app.open(n.pkg, true);
       app.world.reset();
+      app.stands = p.stands; app.arrange();
       for (const [pkg, name] of Object.entries(p.variants)) await app.call(pkg, "set_variant", { name }, true);
       for (const l of p.links) { const [from, to] = l.split("->").map((x) => x.trim()); await app.call(from.split(".")[0], "twin_connect", { from, to }, true); }
       F.run = { ...p, i: 0 };

@@ -1,5 +1,5 @@
 {
- "note": "Example flows offered to every visitor, opened read-only when no Archetype checkout is at hand: twelve from Archetype's examples/ (four of them changed here) and kami's own. bin/kami-flows-run.mjs plays them all and checks each flow's \"expect\".",
+ "note": "Example flows offered to every visitor, opened read-only when no Archetype checkout is at hand: twelve from Archetype's examples/ (some of them changed here) and kami's own. bin/kami-flows-run.mjs plays them all and checks each flow's \"expect\".",
  "flows": [
   {
    "file": "twin-calculator.arch",
@@ -27,7 +27,7 @@
   {
    "file": "twin-gameboy-batch.arch",
    "title": "Game Boy: play 2048",
-   "description": "The 2048 Game Pak goes in, the power goes on, and the D-pad moves the tiles.",
+   "description": "The 2048 Game Pak goes in, the power goes on, and the Game Boy runs the cartridge's own program: the D-pad moves the tiles.",
    "twins": [
     "gameboy_dmg01",
     "gb_cart_2048"
@@ -36,7 +36,8 @@
     "0.4 gameboy_dmg01.on = 0",
     "1 gb_cart_2048.seated = 1",
     "end gameboy_dmg01.emu_run = 1",
-    "end gameboy_dmg01.cart_in = 1"
+    "end gameboy_dmg01.cart_in = 1",
+    "8 gameboy_dmg01.emu_run = 1"
    ]
   },
   {
@@ -78,7 +79,9 @@
     "7.8 jvc_c1455.rf_in_f receives",
     "8.6 jvc_c1455.rf_in_f silent",
     "end jvc_c1455.rf_in_f receives",
-    "end jvc_c1455.channel = 3"
+    "end jvc_c1455.channel = 3",
+    "5 jvc_c1455 shows atari_2600",
+    "6.8 jvc_c1455 shows nothing"
    ]
   },
   {
@@ -99,7 +102,9 @@
     "10.5 jvc_c1455.rf_in_f receives",
     "end nes_001.on = 0",
     "end jvc_c1455.rf_in_f silent",
-    "end jvc_c1455.channel = 3"
+    "end jvc_c1455.channel = 3",
+    "7.6 jvc_c1455 shows nes_001",
+    "end jvc_c1455 shows nothing"
    ]
   },
   {
@@ -115,7 +120,9 @@
     "0.4 util_pal_i_to_ntsc_m.rf_in_rca silent",
     "6.8 jvc_c1455.rf_in_f receives",
     "end jvc_c1455.rf_in_f silent",
-    "end jvc_c1455.channel = 3"
+    "end jvc_c1455.channel = 3",
+    "6 jvc_c1455 shows zx_spectrum",
+    "8.5 jvc_c1455 shows nothing"
    ]
   },
   {
@@ -168,7 +175,7 @@
   {
    "file": "twin-util-mx-mac.arch",
    "title": "A modern mouse on a Macintosh",
-   "description": "An MX Master on a Mac 128K, through a USB-to-Mac adapter.",
+   "description": "A USB mouse on a Macintosh 128K through an adapter: the Macintosh starts from its disk and the pointer follows the mouse.",
    "twins": [
     "mac128k",
     "mx_master3",
@@ -176,13 +183,15 @@
    ],
    "expect": [
     "end mac128k.mouse_in_de9 receives",
-    "end mac128k.cursor_x > 400"
+    "10.5 mac128k.boot = 1",
+    "12 mac128k.cursor_x > 400",
+    "end mac128k.cursor_x < 400"
    ]
   },
   {
    "file": "twin-gameboy-tobu.arch",
    "title": "Game Boy: a cartridge, batteries and headphones",
-   "description": "Four AA cells, the Tobu Tobu Girl Game Pak and a Koss Porta Pro on a Game Boy.",
+   "description": "Four AA cells, the Tobu Tobu Girl Game Pak and a Koss Porta Pro on a Game Boy, which runs the game.",
    "twins": [
     "gameboy_dmg01",
     "gb_cart_tobu_tobu_girl",
@@ -211,7 +220,8 @@
     "5 sony_trinitron.video_in_rca receives",
     "end ps1_scph1001.screen = 3",
     "end ps1_scph1001.disc_rpm > 100",
-    "end sony_trinitron.screen_luminance > 60"
+    "end sony_trinitron.screen_luminance > 60",
+    "end sony_trinitron shows ps1_scph1001"
    ]
   },
   {
@@ -228,7 +238,8 @@
     "3.9 commodore_c64.ready = 1",
     "3.9 jvc_c1455.rf_in_f receives",
     "end commodore_c64.last_num = 5",
-    "end jvc_c1455.channel = 3"
+    "end jvc_c1455.channel = 3",
+    "end jvc_c1455 shows commodore_c64"
    ]
   },
   {
@@ -410,7 +421,8 @@
     "8.5 megadrive_1601.screen = 4",
     "8.5 sony_trinitron.video_in_rca receives",
     "8.5 koss_portapro.spl_dB > 95",
-    "end koss_portapro.spl_dB < 92"
+    "end koss_portapro.spl_dB < 92",
+    "end sony_trinitron shows megadrive_1601"
    ]
   },
   {
@@ -441,6 +453,114 @@
     "2.8 salter_kitchen_scale.reading_g < 33",
     "end salter_kitchen_scale.reading_g > 31",
     "end salter_kitchen_scale.reading_g < 33"
+   ]
+  },
+  {
+   "file": "twin-pan-smoke-alarm.arch",
+   "title": "Oil on the hob, smoke, alarm",
+   "description": "A frying pan with oil is left on an induction hob at full power. Past its smoke point the oil smokes, the smoke reaches the detector on the ceiling, and the alarm sounds.",
+   "twins": [
+    "induction_hob_2kw",
+    "frying_pan_28",
+    "smoke_detector_9v"
+   ],
+   "expect": [
+    "2 frying_pan_28.smoking = 0",
+    "15 frying_pan_28.smoking = 1",
+    "10 smoke_detector_9v.alarm = 0",
+    "24 smoke_detector_9v.alarm = 1",
+    "end induction_hob_2kw.on = 0"
+   ]
+  },
+  {
+   "file": "twin-barbecue-smoke-alarm.arch",
+   "title": "Charcoal grill by the kitchen door",
+   "description": "The charcoal is lit with the lid off, flames come up, the lid goes on and the smoke leaves by its damper. By an open kitchen door it is enough to set off the smoke detector.",
+   "twins": [
+    "weber_original57",
+    "smoke_detector_9v"
+   ],
+   "expect": [
+    "2 smoke_detector_9v.alarm = 0",
+    "9 weber_original57.lit > 0.8",
+    "15 smoke_detector_9v.alarm = 1",
+    "end weber_original57.lit < 0.3"
+   ]
+  },
+  {
+   "file": "twin-kettle-whistle-mug.arch",
+   "title": "The kettle whistles, a mug of hot water",
+   "description": "A whistling kettle comes to the boil and a microphone hears the whistle; then the cap goes up and the water is poured into a mug, which steams.",
+   "twins": [
+    "whistling_kettle",
+    "ceramic_mug",
+    "shure_55sh"
+   ],
+   "expect": [
+    "3 whistling_kettle.whistling = 0",
+    "14 whistling_kettle.whistling = 1",
+    "14 shure_55sh.output_mV > 0.3",
+    "19 whistling_kettle.whistling = 0",
+    "end ceramic_mug.liquid_ml > 200",
+    "end ceramic_mug.spilled_ml = 0"
+   ]
+  },
+  {
+   "file": "twin-apple2-trinitron.arch",
+   "title": "Apple II on a Trinitron",
+   "description": "An Apple II sends its composite picture to a Sony Trinitron: it starts, beeps, and works out a subtraction in Integer BASIC.",
+   "twins": [
+    "apple_ii",
+    "sony_trinitron"
+   ],
+   "expect": [
+    "end apple_ii.last_value = 1977",
+    "end sony_trinitron shows apple_ii"
+   ]
+  },
+  {
+   "file": "twin-c64-1702.arch",
+   "title": "Commodore 64 on its own monitor",
+   "description": "The C64 through its 8-pin video socket on a Commodore 1702. Two POKEs change the colours of the border and the screen.",
+   "twins": [
+    "commodore_c64",
+    "util_din8_to_rca",
+    "commodore_1702"
+   ],
+   "expect": [
+    "6 commodore_c64.border = 14",
+    "end commodore_c64.border = 2",
+    "end commodore_1702 shows commodore_c64"
+   ]
+  },
+  {
+   "file": "twin-strat-ds1-champ.arch",
+   "title": "Stratocaster, distortion, Champ",
+   "description": "A Stratocaster goes through a Boss DS-1 into a Fender Champ. The same chord first clean, then with the pedal on: louder and with far more distortion.",
+   "twins": [
+    "fender_strat",
+    "boss_ds1",
+    "fender_champ_5f1"
+   ],
+   "expect": [
+    "5.5 boss_ds1.engaged = 0",
+    "5.5 boss_ds1.thd_pct < 1",
+    "8 boss_ds1.engaged = 1",
+    "8 boss_ds1.thd_pct > 20",
+    "8 fender_champ_5f1.spl_db > 95"
+   ]
+  },
+  {
+   "file": "twin-moka-batch.arch",
+   "title": "Moka coffee, to the last splutter",
+   "description": "The moka pot on a gas ring: the pressure pushes the water up through the coffee, the last of it comes over as steam, and the hob goes off.",
+   "twins": [
+    "moka_express6"
+   ],
+   "expect": [
+    "2 moka_express6.coffee_ml < 1",
+    "end moka_express6.coffee_ml > 250",
+    "end moka_express6.water_C < 80"
    ]
   }
  ]

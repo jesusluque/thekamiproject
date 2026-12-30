@@ -68,7 +68,7 @@ export class Stage {
     this.gtao.updateGtaoMaterial({ radius: V.aor * this.radius });
   }
 
-  draw() { if (this.V.ao) this.composer.render(); else this.renderer.render(this.scene, this.camera); }
+  draw() { this.camera.updateMatrixWorld(); this.fluids?.update(); if (this.V.ao) this.composer.render(); else this.renderer.render(this.scene, this.camera); }
 
   resize(W, H) {
     this.W = W; this.H = H;
@@ -84,7 +84,9 @@ export class Stage {
   remove(group) { this.scene.remove(group); }
 
   /** The twins side by side along X in load order (gap: 25 % of the larger neighbour); camera, floor and light fit them. */
-  layout(groups) {
+  layout(groups, stands = []) {
+    for (const g of groups) if (g.userData.turned) { g.quaternion.copy(g.userData.turned); g.userData.turned = null; }
+    const guests = new Set(stands.map((s) => s.group)); groups = groups.filter((g) => !guests.has(g));
     let x = 0, prev = 0;
     const all = new THREE.Box3();
     // films (this.wide; the live camera backs away by itself): the frame also holds the pose the object was modelled in (g.userData.reach): one that starts folded opens in view
@@ -103,6 +105,17 @@ export class Stage {
       g.updateMatrixWorld(true);
       all.union(reach(g)); ground = Math.min(ground, box(g).min.y);
     }
+    // the guests: the middle of their base on the middle of the part's top (a guest's host may be a guest: in order)
+    for (let left = [...stands], n = 0; left.length && n < 9; n++) left = left.filter((s) => {
+      if (left.some((q) => q.group === s.on)) return true;
+      const g = s.group, d = THREE.MathUtils.degToRad;
+      g.userData.turned = g.quaternion.clone(); g.quaternion.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(d(s.turn[0]), d(s.turn[1]), d(s.turn[2]), "YXZ")));
+      g.position.set(0, 0, 0); g.updateMatrixWorld(true); s.on.updateMatrixWorld(true);
+      const p = s.part === s.on ? box(s.on) : new THREE.Box3().setFromObject(s.part), c = p.getCenter(new THREE.Vector3()), b = box(g), m = b.getCenter(new THREE.Vector3());
+      g.position.set(c.x - m.x + s.off[0] / 1000, p.max.y - b.min.y + s.off[1] / 1000, c.z - m.z + s.off[2] / 1000);
+      g.updateMatrixWorld(true); all.union(box(g));
+      return false;
+    });
     if (all.isEmpty()) return;
     const sph = all.getBoundingSphere(new THREE.Sphere()), r = sph.radius;
     this.ctr.copy(sph.center); this.radius = r;
