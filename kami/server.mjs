@@ -4,7 +4,7 @@
 //   /                         the app (?ids=a,b opens objects; see README)
 //   /o/<id>                   one object on its own, to share; /api/files?id= its package's files (for the ZIP)
 //   /world.html, /twin.html   old addresses, redirected to /
-//   /api/twins                [{id, usda_mb, hero}]
+//   /api/twins                [{id, usda_mb, hero}]; ?set=simready: NVIDIA's SimReady objects, apart: [{id, name, group, mb, hero}]
 //   /thumb/<id>.jpg           a small JPEG of the package's renders/hero.png (made once with sips, kept in cache/)
 //   /pkg/<id>/<file>          flexo/package/<id>/<file>, kept in RAM after the first read (flexo's disk is slow)
 //   /flexo/twin_runtime.mjs   flexo/tools/twin_runtime.mjs, the runner of the JS each twin carries
@@ -89,9 +89,16 @@ async function send(res, file) {
 }
 
 function twins() {
-  return fs.readdirSync(PKG).filter((d) => !SKIP.has(d) && fs.existsSync(path.join(PKG, d, d + ".usda"))).sort().map((id) => ({
+  return fs.readdirSync(PKG).filter((d) => !SKIP.has(d) && !d.startsWith("simready_") && fs.existsSync(path.join(PKG, d, d + ".usda"))).sort().map((id) => ({
     id, usda_mb: +(fs.statSync(path.join(PKG, id, id + ".usda")).size / 1e6).toFixed(1),
     hero: fs.existsSync(path.join(PKG, id, "renders", "hero.png")) || fs.existsSync(shot(id)) }));
+}
+
+function simready() {
+  const mb = (dir) => fs.readdirSync(dir, { recursive: true }).filter((f) => !f.startsWith("renders")).reduce((n, f) => { const s = fs.statSync(path.join(dir, f)); return n + (s.isFile() ? s.size : 0); }, 0) / 1e6;
+  return fs.readdirSync(PKG).filter((d) => d.startsWith("simready_") && !SKIP.has(d) && fs.existsSync(path.join(PKG, d, "spec.json"))).sort().map((id) => ({
+    id, name: String(JSON.parse(fs.readFileSync(path.join(PKG, id, "spec.json"), "utf8")).name || id).replace(/\s*\(NVIDIA SimReady\)$/, ""),
+    group: id.split("_")[1], mb: +mb(path.join(PKG, id)).toFixed(1), hero: fs.existsSync(path.join(PKG, id, "renders", "hero.png")) }));
 }
 
 // ------------------------------------------------------------------ Archetype flows
@@ -208,7 +215,7 @@ export function start(port = PORT) {
       try { return json(res, { message: await llm.complete(JSON.parse(await body(req))) }); } catch (e) { return json(res, { error: String(e.message || e) }, 502); }
     }
     if (p.startsWith("/api/arch/")) { try { return await archApi(req, res, p, u); } catch (e) { return json(res, { error: String(e.message || e) }, 500); } }
-    if (p === "/api/twins") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(twins())); }
+    if (p === "/api/twins") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(u.searchParams.get("set") === "simready" ? simready() : twins())); }
     if (p === "/flexo/twin_runtime.mjs") return send(res, path.join(FLEXO, "tools", "twin_runtime.mjs"));
     if (p === "/flexo/twin_compat.mjs") return send(res, path.join(FLEXO, "tools", "twin_compat.mjs"));
     if (p.startsWith("/thumb/")) {
