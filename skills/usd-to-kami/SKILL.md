@@ -93,11 +93,13 @@ every check. So look at it moving. Without a viewer:
 python scripts/pose.py OUT/my_object --script "hold pedal 2" --duration 1.5
 ```
 
-prints each body's box at rest and at the end of the script, and how its centre went. Read it against common sense:
+prints, for each body, the point that travelled farthest (where it was and how far it went: the free end of a lever,
+the rim of a wheel), and the box of its points at rest and at the end. Read it against common sense:
 the lid's top must go **up**, a door's free edge must come **forward** (towards -Y if that is the front), a pressed
 pedal goes **down**, a drawer comes out of its cabinet, a child body follows its parent. The usual mistakes all show
 here: an axis the wrong way round (flip it), an anchor in the middle of the part instead of at its hinge edge, a
-handle left behind (add its prim to the body). Do this for every control before calling the object done.
+handle left behind (add its prim to the body). A wheel or knob turning about its true axis keeps its box almost
+unchanged; if the box swells, the axis is off. Do this for every control before calling the object done.
 `--keep RUN` leaves the posed USD to open or render. If the user has the Kami viewer, it loads `OUT/my_object/`
 served over HTTP, which is the best look of all.
 
