@@ -91,6 +91,7 @@ body.ui #stage { position: absolute; inset: 0; overflow: hidden; }
 input[type=range] { accent-color: var(--acc); min-width: 0; }
 input[type=checkbox] { accent-color: var(--acc); }
 select, input[type=text], input[type=number], input[type=search], textarea { background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font-family: var(--mono); font-size: 12px; }
+select { font-family: var(--sans); font-size: 13px; }
 textarea { width: 100%; resize: vertical; }
 .server .srv { display: flex; flex-direction: column; gap: 2px; } .server b { font-family: var(--mono); font-weight: 600; }
 .busy { margin-top: 6px; color: var(--acc); font-size: 12px; }
