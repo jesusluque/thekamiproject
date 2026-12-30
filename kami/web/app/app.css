@@ -314,3 +314,31 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 .snd .btn { padding: 4px 10px; display: flex; align-items: center; min-height: 28px; }
 .snd input { width: 72px; accent-color: var(--acc); }
 @media (max-width: 900px) { .snd input { display: none; } }
+
+/* square, like thekamiproject.org: no rounding anywhere (user, 2026-12-30: "sin ningún tipo de redondez") —
+   buttons, chips, tabs, fields, cards, menus, switches, the spinner and the sliders' track and thumb */
+*, *::before, *::after { border-radius: 0 !important; }
+/* sliders: a hairline track, the part up to the value in red (--p, kept by app/ui.js), a slim square thumb */
+input[type=range] { -webkit-appearance: none; appearance: none; height: 20px; margin: 0; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--acc) var(--p, 0%), #3a3a3a var(--p, 0%)); }
+input[type=range]::-moz-range-track { height: 2px; background: #3a3a3a; }
+input[type=range]::-moz-range-progress { height: 2px; background: var(--acc); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 6px; height: 14px; margin-top: -6px; background: var(--ink); border: 0; transition: transform .1s; }
+input[type=range]::-moz-range-thumb { width: 6px; height: 14px; background: var(--ink); border: 0; }
+input[type=range]:hover::-webkit-slider-thumb, input[type=range]:active::-webkit-slider-thumb { transform: scaleY(1.25); background: #fff; }
+input[type=range]:disabled { opacity: .3; cursor: default; }
+input[type=range]:focus-visible { outline: none; } input[type=range]:focus-visible::-webkit-slider-thumb { background: var(--acc); }
+/* the Look panel's sliders: one per row, the name small and in capitals, as on the site */
+.sliders { grid-template-columns: 78px 1fr; gap: 2px 12px; margin: 2px 0 10px 24px; }
+.sliders span { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.sliders.off span { opacity: .45; }
+/* checkboxes: a square box, red with a white tick when on */
+input[type=checkbox] { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin: 0 8px 0 0; flex: none; vertical-align: -2px;
+  border: 1px solid #5a5a5a; background: transparent; cursor: pointer; display: inline-grid; place-content: center; }
+input[type=checkbox]::after { content: ""; width: 7px; height: 4px; border: solid #fff; border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+input[type=checkbox]:checked { background: var(--acc); border-color: var(--acc); } input[type=checkbox]:checked::after { opacity: 1; }
+input[type=checkbox]:hover { border-color: var(--ink); }
+.row label { display: inline-flex; align-items: center; cursor: pointer; }
+/* selects: square, the site's type, a thin chevron of our own */
+select { -webkit-appearance: none; appearance: none; padding: 5px 28px 5px 10px; background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f2f2f2' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right 10px center; cursor: pointer; }
+select:hover { border-color: #5a5a5a; }
