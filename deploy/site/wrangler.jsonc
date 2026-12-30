@@ -1,0 +1,13 @@
+// thekamiproject.org: the project site, static, built from docs/ by build.mjs (moved from GitHub Pages; user, 2026-12-30:
+// "the frontend of kami project debe vivir en cloudflare").
+{
+  "name": "thekamiproject",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./public" },
+  "preview_urls": false,
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "thekamiproject.org", "custom_domain": true },
+    { "pattern": "www.thekamiproject.org", "custom_domain": true }
+  ]
+}
