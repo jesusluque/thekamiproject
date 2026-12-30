@@ -25,7 +25,7 @@ for (const src of files) {
     nodes.push({ pkg: path.basename(path.dirname(p.twin.v)), out: p.output?.v, script: p.script?.v || "", dur: +(p.duration?.v ?? 6), finish: p.finish?.v || "" });
   }
   const { links, script } = flowScene(nodes);
-  const widths = nodes.map((n) => JSON.parse(fs.readFileSync(path.join(FLEXO, "package", n.pkg, "spec.json"), "utf8")).overall_mm[0] / 1000);
+  const widths = nodes.map((n) => JSON.parse(fs.readFileSync(path.join(FLEXO, "package", n.pkg, "spec.json"), "utf8")).overall_mm).map((o) => { const w = o?.[0] ?? o?.x ?? o?.width ?? o?.w; return (Number.isFinite(w) ? w : 400) / 1000; });   // some do not say it: room for 40 cm
   const gap = 0.08;
   let x = -(widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1)) / 2;
   // a node's finish (the colorway slug) is the object's variant, set at t = 0

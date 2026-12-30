@@ -179,8 +179,12 @@ Result<std::string> flowScene(Player& player, const std::string& archText, const
 		const std::filesystem::path spec = std::filesystem::path(reinterpret_cast<const char8_t*>(packagesDir.c_str())) / n["pkg"].get<std::string>() / "spec.json";
 		std::ifstream in(spec);
 		const json sj = json::parse(in, nullptr, false);
-		if (sj.is_discarded() || !sj.contains("overall_mm")) return R::Fail("flow: no overall_mm in " + n["pkg"].get<std::string>() + "/spec.json");
-		widths.push_back(sj["overall_mm"][0].get<double>() / 1000.0);
+		if (sj.is_discarded()) return R::Fail("flow: cannot read " + n["pkg"].get<std::string>() + "/spec.json");
+		// [x, y, z], or by name; some objects (a lamp that opens and folds) do not say it: room for 40 cm
+		const json size = sj.is_object() ? sj.value("overall_mm", json()) : json();
+		const json* w = size.is_array() && !size.empty() ? &size[0] : nullptr;
+		for (const char* k : {"x", "width", "w"}) if (!w && size.is_object() && size.contains(k)) w = &size[k];
+		widths.push_back((w && w->is_number() ? w->get<double>() : 400.0) / 1000.0);
 		total += widths.back();
 	}
 	const double gap = 0.08;
