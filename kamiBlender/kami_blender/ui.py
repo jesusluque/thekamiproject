@@ -280,6 +280,8 @@ def flow_buttons(c, context):
     else:
         r.operator("kami_flow.run", icon="PLAY").bake = False
     r.operator("kami_flow.run", text="Bake", icon="RENDER_ANIMATION").bake = True
+    o = r.operator("kami_flow.run", text="", icon="MOD_FLUIDSIM")
+    o.bake = o.air = True
     c.operator("kami_flow.to_keys", icon="ACTION")
     if ST.flow:
         c.progress(factor=min(1.0, ST.t / max(ST.flow["end"], 0.01)), text=f"{ST.t:.1f} / {ST.flow['end']:g} s")

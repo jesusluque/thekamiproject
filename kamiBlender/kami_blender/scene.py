@@ -4,6 +4,7 @@
 Every imported object and material carries its USD path ("kami_path") and its kami ("kami"), so the link between the two
 survives undo, renaming and saving the file."""
 import base64
+import math
 import os
 import re
 import tempfile
@@ -11,6 +12,8 @@ import tempfile
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+
+from . import pictures
 
 COLL = "kami"
 SKIP = {"Env", "Function", "Joints", "Physics", "PhysicsScene", "PhysicsMaterials", "CollisionGroups"}
@@ -127,6 +130,8 @@ class Kami:
         self.known = {}          # control -> value the engine and the panel agree on
         self.info = {}
         self.skins = None
+        self.last = {}           # "screen", "lcd" -> the picture shown
+        self.reels = {}          # the same -> the film being baked
         self.index()
 
     # ---- finding the parts again
@@ -212,10 +217,10 @@ class Kami:
         r = o.get("kami_rest")
         return Matrix((r[0:4], r[4:8], r[8:12], r[12:16])) if r else o.matrix_local.copy()
 
-    def bounds(self):
-        """(low, high) corners in the scene of what is drawn."""
+    def bounds(self, part=None):
+        """(low, high) corners in the scene of what is drawn (of one part and what hangs from it)."""
         bpy.context.view_layer.update()
-        pts = [o.matrix_world @ Vector(c) for o in self.obs.values() if o.type == "MESH" and not o.hide_render for c in o.bound_box]
+        pts = [o.matrix_world @ Vector(c) for p, o in self.obs.items() if o.type == "MESH" and not o.hide_render and (not part or p == part or p.startswith(part + "/")) for c in o.bound_box]
         if not pts:
             return None
         return [min(p[i] for p in pts) for i in range(3)], [max(p[i] for p in pts) for i in range(3)]
@@ -258,7 +263,7 @@ class Kami:
             bpy.data.materials.remove(m)
         self.index()
         again, self.now = self.now, {}
-        self.show({"effects": again})
+        self.show({"effects": again, **self.last})
 
     # ---- what the engine says
     def show(self, o, key=None):
@@ -301,6 +306,71 @@ class Kami:
                 self.reshape(ob, a, key)
         if self.d.get("skinned") and o.get("bodies"):
             self.skin(key)
+        for what in ("screen", "lcd"):
+            if what in o:
+                self.picture(what, o[what], key)
+
+    # ---- the pictures on its screens
+    def screens(self, what):
+        """The materials that carry a picture, on meshes with a flat UV map for it."""
+        t = self.d.get(what)
+        if not t:
+            return []
+        if what == "lcd":
+            ob = self.obs.get(t)
+            if not ob or ob.type != "MESH":
+                return []
+            if not ob.data.materials:
+                ob.data.materials.append(bpy.data.materials.new(f"{self.id} lcd"))
+            m = ob.data.materials[0]
+            if not m.get("kami_lcd"):                 # a material of its own: others may share the one it came with
+                m = ob.data.materials[0] = m.copy()
+                m["kami"], m["kami_path"], m["kami_lcd"] = self.id, "", True
+                m.use_nodes = True
+            meshes, mats = [ob], [m]
+        else:
+            mats = self.mats.get(t, [])
+            meshes = [o for o in self.obs.values() if o.type == "MESH" and any(m in mats for m in o.data.materials)]
+        for o in meshes:
+            pictures.flat_uv(o, self._local(o["kami_path"])[:3, :3])
+        return mats
+
+    def picture(self, what, p, key=None):
+        mats = self.screens(what)
+        if not mats:
+            return
+        self.last[what] = p
+        name = "Emission Color" if what == "screen" else "Base Color"
+        if p:
+            im = pictures.image(f"kami {self.id} {what}", p)
+            for m in mats:
+                pictures.put(m, im, name)
+        elif what == "screen" and key is None:
+            for m in mats:
+                pictures.take(m)
+            self.show({"effects": {n: v for n, v in self.now.items() if self.fx.get(n, {}).get("target") == self.d["screen"]}})
+        if what == "lcd":
+            ob = self.obs[self.d["lcd"]]
+            ob.hide_render = ob.hide_viewport = not p
+            if key is not None:
+                ob.keyframe_insert("hide_render", frame=key)
+                ob.keyframe_insert("hide_viewport", frame=key)
+
+    def film(self, o, n, folder):
+        """Frame n (from 0) of the films being baked, from what the engine says of it."""
+        for what in ("screen", "lcd"):
+            if o.get(what) and what not in self.reels:
+                r = self.reels[what] = pictures.Reel(folder, f"{self.id}_{what}")
+                for _ in range(n):                    # nothing on it until now
+                    r.add(None)
+            if what in self.reels:
+                self.reels[what].add(o.get(what))
+
+    def film_end(self, start):
+        for what, r in self.reels.items():
+            r.play(self.screens(what), start)
+        n, self.reels = len(self.reels), {}
+        return n
 
     def effect(self, e, v, key):
         ob, kind, pos = self.obs.get(e["target"]), e["kind"], max(v, 0.0)
@@ -320,6 +390,8 @@ class Kami:
             return
         col = e.get("color") or [1.0, 1.0, 1.0]
         for m in self.mats.get(e["target"], []):
+            if kind == "emissive_texture" and pictures.shown(m):
+                continue                                  # the picture's own light
             sets = []
             if kind == "emissive":
                 sets = [("Emission Color", (*col[:3], 1.0)), ("Emission Strength", 2.0 * pos)]
@@ -418,6 +490,39 @@ def arrange(k):
     if b and others:
         gap = 0.15 * max(b[1][0] - b[0][0], 0.1)
         k.root.location.x += max(o[1][0] for o in others) + gap - b[0][0]
+
+
+def stand(stands):
+    """What a flow stands on something else ("# stand on scale/bowl 0 0 0 turn 0 0 90"): the middle of its base on the
+    middle of that part's top. Said in the web viewer's axes (Y up, mm); a guest's host may be a guest too."""
+    left = {i: s for i, s in stands.items() if i in OBJS and s["on"] in OBJS}
+    axes = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))              # (x, y, z) with Y up -> with Z up
+    while left:
+        i = next((i for i, s in left.items() if s["on"] not in left), None)
+        if i is None:
+            return
+        s, k = left.pop(i), OBJS[i]
+        host, at = OBJS[s["on"]], None
+        if s["part"]:
+            at = next((p for p in host.obs if "/Bodies/" in p and p.endswith("/" + s["part"])), None)
+            if at is None:                                          # a part Blender does not bring in (a table): beside it
+                continue
+        top, up = host.bounds(at), k.root.get("kami_upright")
+        if up is None:
+            up = k.root["kami_upright"] = [x for r in k.root.matrix_world.to_3x3() for x in r]
+        rx, ry, rz = (math.radians(x) for x in s["turn"])
+        turn = Matrix.Rotation(ry, 3, "Y") @ Matrix.Rotation(rx, 3, "X") @ Matrix.Rotation(rz, 3, "Z")
+        rest = Matrix((up[0:3], up[3:6], up[6:9]))
+        m = (axes @ turn @ axes.transposed() @ rest).to_4x4()
+        m.translation = k.root.matrix_world.translation
+        k.root.matrix_world = m
+        b = k.bounds()
+        if not top or not b:
+            continue
+        off = axes @ Vector([x / 1000 for x in s["off"]])
+        mid = lambda q, j: (q[0][j] + q[1][j]) / 2
+        k.root.location += Vector((mid(top, 0) - mid(b, 0), mid(top, 1) - mid(b, 1), top[1][2] - b[0][2])) + off
+    bpy.context.view_layer.update()
 
 
 def reindex():

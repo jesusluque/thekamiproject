@@ -13,6 +13,9 @@ import { parseUsda, parseUsdaLayer, parseUsdcLayer, isUsdc, subLayersOf } from "
 import { parseActions, InputError } from "../../kami/web/core/script.js";
 import { ArchDoc } from "../../kami/web/core/arch.js";
 import { flowPlan, packageOf, portLines } from "../../kami/web/core/flowscene.js";
+import { plumesOf, powerOf } from "../../kami/web/core/plumes.js";
+import { image, NOTHING } from "../../kami/web/core/pictures.js";
+import { lcd } from "../../kami/web/core/emulator.js";
 import { mates, utilityHint } from "../../kami/web/core/ports.js";
 import { startMcp, stopMcp } from "./mcp.mjs";
 
@@ -29,6 +32,7 @@ Twin.prototype.setVariant = function (name) {
   return rec;
 };
 World.prototype.paintScreens = () => {};
+Twin.prototype.showPicture = () => {};         // the pictures go to Blender as pixels (view)
 
 let world = new World(), run = null, past = null, serial = 0;
 const titles = new Map(), sent = new Map(), known = new Map(), log = [];
@@ -52,6 +56,30 @@ const titleOf = (id) => {
 
 // ------------------------------------------------------------------ what Blender shows
 const b64 = (a) => Buffer.from(Float32Array.from(a).buffer).toString("base64");
+const RGB = (px, w, h, flip) => {              // rows from the bottom, as Blender keeps them
+  const out = Buffer.alloc(w * h * 3);
+  for (let y = 0; y < h; y++) for (let x = 0, i = (flip ? h - 1 - y : y) * w * 4, o = y * w * 3; x < w; x++, i += 4, o += 3) { out[o] = px[i]; out[o + 1] = px[i + 1]; out[o + 2] = px[i + 2]; }
+  return out;
+};
+const sheets = new Map();
+/** The picture on a set's screen now, {w, h, px} or null (its own test card). */
+function screenOf(s) {
+  const p = Object.values(s.ports).some((x) => x.direction === "in" && NOTHING[x.kind]) ? world.pictureOf(s) : null;
+  if (!p) return null;
+  const k = `${p.w}x${p.h}`; if (!sheets.has(k)) sheets.set(k, image(p.w, p.h));
+  const im = sheets.get(k); p.draw(im, p.fields, p.cells, p.t);
+  return { w: p.w, h: p.h, px: RGB(im.px, p.w, p.h, true) };
+}
+const lcdFx = (tw) => tw.B.effects.find((e) => e.kind === "emulator_framebuffer" && e.target);
+const LCD = new Uint8Array(160 * 144 * 4);
+/** The emulated console's picture, or null while nothing runs. */
+function lcdOf(tw) {
+  const e = lcdFx(tw), v = e ? Number(tw.ev[e.name] ?? 0) : 0;
+  if (!tw.picture || !(v > 0)) return null;
+  lcd(tw.picture, v, tw.B.emulator?.sync?.framebuffer?.palette?.base || "#8a9a2a", LCD);
+  return { w: 160, h: 144, px: RGB(LCD, 160, 144, false) };
+}
+const screenMat = (B) => (B.effects.find((x) => x.kind === "emissive_texture" && x.target) || B.effects.find((x) => /screen|crt|display/i.test(x.target || "")))?.target || "";
 /** Every object's pose and effects, only what changed since the last answer unless `full`. */
 function view(full = false, info = false) {
   const objects = {};
@@ -70,6 +98,10 @@ function view(full = false, info = false) {
     for (const a of tw.arrFx) {
       const v = a.last, k = `p:${a.e.name}`;
       if (v !== old[k] && (v || old[k])) { o.points[a.e.target] = b64(a.o.geometry.attributes.position.array); now[k] = v; }
+    }
+    for (const [k, p] of [["screen", screenOf(s)], ["lcd", s.emu ? lcdOf(tw) : null]]) {
+      const was = old[`i:${k}`] ?? null;
+      if (p ? !was || was.w !== p.w || !was.px.equals(p.px) : was) { o[k] = p ? { w: p.w, h: p.h, px: p.px.toString("base64") } : null; now[`i:${k}`] = p; }
     }
     if (tw.variant) o.variant = tw.variant;
     if (info) {
@@ -96,6 +128,7 @@ function describe(id) {
     controls: B.controls.map((c) => ({ id: c.id, label: c.label, kind: c.kind, range: c.range, default: c.default, desc: c.desc, body: B.joints.find((j) => j.id === c.joint)?.child || (B.bodies.includes(c.id) ? c.id : "") })),
     states: B.states.map((x) => ({ id: x.id, unit: x.unit || "", desc: x.desc || "" })),
     effects: B.effects.filter((e) => e.kind !== "joint" && e.target).map((e) => ({ name: e.name, kind: e.kind, target: e.target, color: e.color || null, param: e.param || "", scaleBase: e.scaleBase || 0 })),
+    screen: Object.values(s.ports).some((x) => x.direction === "in" && NOTHING[x.kind]) ? screenMat(B) : "", lcd: s.emu ? lcdFx(s.tw)?.target || "" : "",
     points: s.tw.arrFx.map((a) => a.e.target), ports: portList(s.ports),
     variants: B.variants ? { set: B.variants.set, current: s.tw.variant, list: B.variants.variants.map((v) => ({ slug: v.slug, name: v.name || v.label || v.slug })) } : null,
     examples: s.examples.map((e) => ({ title: e.title || e.name || e.desc || "", script: e.script || "", duration: e.duration || 0 })),
@@ -154,9 +187,7 @@ const METHODS = {
   async open(a) {
     fileIn(a.id); toNow();
     if (!world.sessions.has(a.id)) {
-      const tw = await Twin.load(a.id, () => {}, { physics: a.physics || "auto" });
-      if (tw.emulation) tw.emulation.core = null;   // Blender draws no emulated picture yet: the twin shows its own test program
-      world.add(tw); if (a.variant) need(a.id).tw.setVariant(a.variant); note(a.id, "opened"); }
+      world.add(await Twin.load(a.id, () => {}, { physics: a.physics || "auto" })); if (a.variant) need(a.id).tw.setVariant(a.variant); note(a.id, "opened"); }
     return describe(a.id);
   },
   describe: (a) => describe(a.id),
@@ -194,10 +225,9 @@ const METHODS = {
   show(a) {
     if (!world.sessions.size || !world.history.length) return view();
     const z = zero(), i = Math.max(z, Math.min(world.history.length - 1, z + Math.round((a.t || 0) * world.fps))), R = world.timeline(i);
-    const live = [...world.sessions.values()].map(({ tw }) => [tw, { t: tw.t, cv: tw.cv, S: tw.S, ev: tw.ev, JV: tw.JV }]);
-    for (const [tw] of live) tw.setFrame(R[tw.id], 0);
-    past = i; const v = view(a.full, a.info); v.t = world.history[i].t;
-    for (const [tw, x] of live) { if (a.info) v.objects[tw.id].controls = world.history[i].tw[tw.id].C; Object.assign(tw, x); }
+    past = i;
+    const v = world.showFrame(R, 0, () => view(a.full, a.info));
+    if (a.info) for (const id of world.sessions.keys()) v.objects[id].controls = world.history[i].tw[id].C;
     return v;
   },
   now() { toNow(); return view(); },
@@ -239,13 +269,26 @@ const METHODS = {
   record(a) {
     const z = zero(), n = world.history.length - z, from = a.from || 0, R = world.timeline(z), out = [];
     for (let i = from; i < Math.min(n, from + (a.count || 100)); i++) {
-      for (const s of world.sessions.values()) s.tw.showFrame(R[s.id], i);
-      const o = view(i === 0).objects;
+      const o = world.showFrame(R, i, () => view(i === 0)).objects;
       if (a.states) for (const s of world.sessions.values()) o[s.id].states = world.history[z + i].tw[s.id].X;
       out.push(o);
     }
     past = z + n - 1; toNow(); sent.clear();
     return { frames: out, total: n };
+  },
+  /** Where the objects burned, smoked or steamed since t = 0, and how strongly at every frame (0..1). Lengths in metres;
+   * the place and direction in the frame of the part `node`. */
+  plumes() {
+    const z = zero(), n = world.history.length - z, R = world.timeline(z), out = [];
+    for (const s of world.sessions.values()) for (const x of plumesOf(s)) {
+      const node = [...s.tw.byPath].find(([, o]) => o === x.node)?.[0], v = (q) => q.toArray().map((c) => +c.toFixed(6));
+      if (node) out.push({ x, id: s.id, name: x.name, kind: x.kind, node, pos: v(x.local.pos), dir: v(x.local.dir), up: !!x.local.up || x.kind !== "steam" || x.local.flat !== 1, r: x.r, flat: x.flat, W: x.W, foot: x.foot,
+        shapes: [...s.tw.byPath].filter(([, o]) => x.shapes.includes(o)).map(([p]) => p), power: [] });
+    }
+    for (let i = 0; i < n && out.length; i++) world.showFrame(R, i, () => { for (const p of out) p.power.push(+powerOf(p.x).toFixed(3)); });
+    past = z + n - 1; toNow(); sent.clear();
+    for (const p of out) delete p.x;
+    return { plumes: out.filter((p) => p.power.some((v) => v > 0.01)), total: n };
   },
   log: (a) => log.filter((x) => x.n > (a.since || 0)),
 
@@ -319,7 +362,7 @@ const METHODS = {
     for (const [pkg, name] of Object.entries(p.variants)) need(pkg).tw.setVariant(name);
     for (const l of p.links) { const [f, t] = l.split("->").map((x) => x.trim()); world.connect(f, t); }
     run = { ...p, i: 0, act: "", done: false }; note("", "flow started");
-    return { objects: N.map((n) => n.pkg), links: p.links, actions: p.acts.length, seconds: p.end };
+    return { objects: N.map((n) => n.pkg), links: p.links, stands: p.stands, actions: p.acts.length, seconds: p.end };
   },
   flow_stop() { run = null; return {}; },
   async mcp(a) { return a.on ? { url: await startMcp(+a.port || 8793, METHODS, () => [...world.sessions.keys()]) } : stopMcp(); },

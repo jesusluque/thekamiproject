@@ -14,7 +14,7 @@ from . import live
 from .engine import ENGINE, KamiError
 from .live import ST, ask
 from .ops import Op, frame_view, wrap
-from .scene import OBJS
+from .scene import OBJS, stand
 
 TREE, TWIN, OTHER = "KamiFlowTree", "KamiTwinNode", "KamiOtherNode"
 SX, SY = 1.7, 2.6
@@ -454,6 +454,7 @@ def start(context, tree):
     for i in r["objects"]:
         live.bring(i)
     live.refresh(full=True)
+    stand(r.get("stands") or {})
     frame_view(context)
     return r
 
@@ -461,6 +462,11 @@ def start(context, tree):
 class KAMI_FLOW_OT_run(Op, bpy.types.Operator):
     bl_idname, bl_label, bl_description = "kami_flow.run", "Run flow", "Bring the flow's kamis into the scene, plug them in and play every script on one clock"
     bake: BoolProperty(name="Bake", description="Compute it at once and leave it as keyframes", options={"SKIP_SAVE"})
+    air: BoolProperty(name="Fire, smoke and steam", description="With Blender's fluid simulation where the objects burn, smoke or steam", options={"SKIP_SAVE"})
+
+    @classmethod
+    def description(cls, context, p):
+        return cls.bl_description if not p.bake else "Compute it at once and leave it as keyframes" + (", with fire, smoke and steam simulated by Blender" if p.air else "")
 
     def run(self, context):
         s = context.scene.kami
@@ -470,8 +476,9 @@ class KAMI_FLOW_OT_run(Op, bpy.types.Operator):
         if self.bake:
             compute(context, r)
             k = live.bake(context, 1, False, lambda f: context.window_manager.progress_update(0.5 + 0.5 * f))
+            a = live.air(context.scene, 1) if self.air else 0
             context.scene.frame_set(1)
-            self.report({"INFO"}, f"{len(r['objects'])} objects, {len(r['links'])} links, {k} frames baked")
+            self.report({"INFO"}, f"{len(r['objects'])} objects, {len(r['links'])} links, {k} frames baked" + (f", {a} with fire, smoke or steam: play from the start to compute them" if a else "") + live.film_note())
         else:
             s.live = True
             self.report({"INFO"}, f"{len(r['objects'])} objects, {len(r['links'])} links, {r['seconds']:g} s")

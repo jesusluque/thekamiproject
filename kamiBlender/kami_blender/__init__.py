@@ -45,7 +45,7 @@ class KamiScene(bpy.types.PropertyGroup):
 
 
 CLASSES = [KamiPreferences, *ops.CLASSES, *flow.CLASSES, KamiScene, *ui.CLASSES]
-HANDLERS = [("frame_change_post", live.on_frame), ("undo_post", live.on_undo), ("redo_post", live.on_undo), ("load_pre", live.on_load)]
+HANDLERS = [("frame_change_post", live.on_frame), ("undo_post", live.on_undo), ("redo_post", live.on_undo), ("load_pre", live.on_load), ("save_pre", live.on_save)]
 
 
 def register():

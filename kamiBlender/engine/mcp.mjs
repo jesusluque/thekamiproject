@@ -30,7 +30,7 @@ export function stopMcp() { server?.close(); server?.closeAllConnections?.(); se
 export async function startMcp(port, M, ids) {
   stopMcp();
   const answer = async (q) => {
-    if (q.method === "initialize") return { protocolVersion: q.params?.protocolVersion || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "kami-blender", version: "1.0.0" } };
+    if (q.method === "initialize") return { protocolVersion: q.params?.protocolVersion || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "kami-blender", version: "1.1.0" } };
     if (q.method === "ping") return {};
     if (q.method === "tools/list") return { tools: Object.entries(TOOLS).map(([name, [description, inputSchema]]) => ({ name, description, inputSchema })) };
     if (q.method === "tools/call") {

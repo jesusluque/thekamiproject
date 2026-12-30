@@ -139,9 +139,8 @@ const app = {
     const ids = [...world.sessions.keys()], R = app.past.R, n = R[ids[0]].T.length;
     i = Math.min(Math.max(i | 0, 0), n - 1);
     app.past.i = i;
-    for (const id of ids) world.get(id).tw.showFrame(R[id], i);
+    world.showFrame(R, i);
     world.t = R[ids[0]].T[i];
-    world.paintScreens();
     app.render();
     app.emit("frame", { C: R[app.selected]?.C, i, past: true });
   },
@@ -226,7 +225,7 @@ async function play(f0) {
   const R = world.timeline(f0), t1 = world.t, ids = [...world.sessions.keys()], t0 = performance.now();
   for (;;) {
     const i = Math.min(n - 1, Math.floor((performance.now() - t0) / 1000 * world.fps));
-    for (const id of ids) world.get(id).tw.showFrame(R[id], i);
+    world.showFrame(R, i);
     world.t = R[ids[0]].T[i];
     app.render();
     if (i >= n - 1) break;
@@ -385,9 +384,8 @@ window.kami = {
   },
   seek(i) {
     const ids = [...world.sessions.keys()], R = film.R, n = R[ids[0]].T.length;
-    for (const id of ids) world.get(id).tw.showFrame(R[id], i);
+    world.showFrame(R, i);
     world.t = R[ids[0]].T[i];
-    world.paintScreens();
     app.act = caption(R, i);
     if (film.still) { app.render(); return true; }
     const u = i / Math.max(n - 1, 1), s = film.focus && world.sessions.get(film.focus);
@@ -423,7 +421,7 @@ window.kami = {
     },
     frame(i) {
       if (!seg) return false;
-      for (const id of world.sessions.keys()) world.get(id).tw.showFrame(seg.R[id], i);
+      world.showFrame(seg.R, i);
       world.t = i === seg.n - 1 ? seg.t1 : seg.R[[...world.sessions.keys()][0]].T[i];
       const C = seg.R[app.selected]?.C;
       if (C) app.emit("frame", { C, i });

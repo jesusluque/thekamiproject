@@ -371,6 +371,7 @@ class KAMI_OT_bake(Op, bpy.types.Operator):
     bl_description = "Everything that happened since t = 0 as keyframes, to render it, edit it or send the file without kami"
     start: IntProperty(name="First frame", default=1)
     states: BoolProperty(name="The states too", description="Every state as an animated property of the object, to plot it in the Graph Editor", default=False)
+    air: BoolProperty(name="Fire, smoke and steam", description="Blender's fluid simulation where the objects burned, smoked or steamed: it is computed as the timeline plays, from its start", default=False)
 
     def invoke(self, context, event):
         return context.window_manager.invoke_props_dialog(self)
@@ -382,7 +383,11 @@ class KAMI_OT_bake(Op, bpy.types.Operator):
             live.seek(context.scene, frame=context.scene.frame_end)
         s.live = s.follow = False
         n = live.bake(context, self.start, self.states, context.window_manager.progress_update)
-        self.report({"INFO"}, f"{n} frames baked ({n / 30:.1f} s)")
+        more = ""
+        if self.air:
+            a = live.air(context.scene, self.start)
+            more = f", {a} with fire, smoke or steam: play from the start to compute them" if a else ", nothing burned, smoked or steamed"
+        self.report({"INFO"}, f"{n} frames baked ({n / 30:.1f} s)" + more + live.film_note())
 
 
 class KAMI_OT_unbake(Op, bpy.types.Operator):
@@ -392,6 +397,7 @@ class KAMI_OT_unbake(Op, bpy.types.Operator):
         live.connect()
         for k in OBJS.values():
             live.clear(k)
+        live.smoke.remove()
         live.refresh(full=True)
 
 

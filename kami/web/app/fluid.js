@@ -5,9 +5,7 @@
 // what is in front of the source hides it. Without WebGPU nothing changes: the fixed shapes are drawn as always.
 import * as THREE from "three";
 import { CS, DRAW } from "./fluid_shaders.js";
-
-const SHAPE = /^(steam|drop_steam|smoke|flame|plume|vapou?r)/;
-const kindOf = (name) => (/^flame/.test(name) ? "fire" : /^smoke/.test(name) ? "smoke" : "steam");
+import { SHAPE, plumesOf, powerOf } from "../core/plumes.js";
 
 // a: buoyancy m/s2, v: speed at the source m/s, jit: turbulence there, D: diffusion m2/s; k: decay, cooling, combustion
 const KIND = {
@@ -15,17 +13,6 @@ const KIND = {
   smoke: { mode: 2, look: [7, 0, 0, 1], v: 0.16, a: 1.6, jit: 0.5, D: 6e-5, vort: 9, decay: 0.45, cool: 0.45, burn: 0, ign: 99, rate: 0, heat: 0, yield: 0, exp: 0, damp: 0.12, etemp: 1, puff: 0 },
   fire: { mode: 1, look: [10, 1.6, 0.6, 1], v: 0.12, a: 9.81, jit: 0.08, D: 1.2e-5, vort: 4, decay: 8, cool: 13, burn: 15, ign: 0.35, rate: 30, heat: 1.6, yield: 0.35, exp: 3, damp: 0.05, etemp: 0.6, puff: 0 },
   coals: { mode: 1, look: [9, 1.1, 0.25, 1], v: 0.3, a: 9.81, jit: 0.5, D: 0, vort: 9, decay: 0.6, cool: 3.6, burn: 6, ign: 0.35, rate: 5, heat: 0.7, yield: 0.5, exp: 3, damp: 0.05, etemp: 0.55, puff: 0 },
-};
-
-// What the shapes cannot say: objects that burn or smoke without one, and sizes. W: width of the simulated air (m); r: source radius (m)
-const SOURCES = {
-  zippo_classic: { "fire": { W: 0.07, r: 0.0044, flat: 1, power: (S) => S.flame } },
-  // the last of the water comes over as steam and spurts; the coffee in the pot goes on steaming
-  moka_express6: { steam_spout: { power: (S) => Math.max(S.sputter, S.coffee_ml > 60 && S.water_C > 90 ? 0.55 : 0) } },
-  weber_original57: { extra: [
-    { name: "coals", kind: "coals", part: /^briquette_/, W: 0.95, r: 0.19, flat: 3, power: (S, C) => (C.lid_lift > 0.4 ? Math.min(1, S.lit * 1.2) : 0) },
-    { name: "vent", kind: "smoke", part: /^damper_disc$/, W: 0.7, r: 0.03, power: (S, C) => (C.lid_lift > 0.4 ? 0 : S.lit > 0.02 ? Math.min(1, 0.35 + S.burn_g_s * 5) : 0) },
-  ] },
 };
 
 const MX = 128, MY = 192, MZ = 128, JACOBI = 60, MAX = 2;
@@ -179,25 +166,6 @@ class Plume {
   dispose() { for (const b of Object.values(this.B)) b.destroy(); this.scene.remove(this.mesh); this.tex.dispose(); this.mesh.material.dispose(); this.mesh.geometry.dispose(); }
 }
 
-/** The end a fixed shape comes out of, its direction and its radius there, in the shape's own frame. */
-function mouth(o) {
-  const pts = [], inv = o.matrixWorld.clone().invert(), v = new THREE.Vector3();
-  o.traverse((m) => { const P = m.isMesh && m.geometry.attributes.position; if (P) for (let i = 0; i < P.count; i += Math.max(1, P.count >> 10)) pts.push(v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).clone()); });
-  if (pts.length < 4) return null;
-  const b = new THREE.Box3().setFromPoints(pts), size = b.getSize(new THREE.Vector3());
-  // along its longest side; one that is wider than tall rises from its whole base
-  let ax = new THREE.Vector3(0, 1, 0);
-  if (size.y < 0.95 * Math.max(size.x, size.z)) { if (size.y < 0.6 * Math.min(size.x, size.z) + 1e-9 || Math.abs(size.x - size.z) < 0.15 * size.x) ax = null; else ax.set(size.x > size.z ? 1 : 0, 0, size.x > size.z ? 0 : 1); }
-  if (ax) {      // refine: the line through the centres of the two halves (slanted jets)
-    for (let k = 0; k < 3; k++) { const c = b.getCenter(new THREE.Vector3()), lo = new THREE.Vector3(), hi = new THREE.Vector3(); let a = 0, z = 0; for (const p of pts) if (p.clone().sub(c).dot(ax) < 0) { lo.add(p); a++; } else { hi.add(p); z++; } if (!a || !z) break; ax = hi.divideScalar(z).sub(lo.divideScalar(a)).normalize(); }
-  }
-  const dir = ax || new THREE.Vector3(0, 1, 0), t = pts.map((p) => p.dot(dir)), t0 = Math.min(...t), t1 = Math.max(...t), L = t1 - t0;
-  const end = (f) => { const q = pts.filter((_, i) => f(t[i])), c = q.reduce((a, p) => a.add(p), new THREE.Vector3()).divideScalar(q.length); return { c, r: q.reduce((a, p) => Math.max(a, p.clone().sub(c).projectOnPlane(dir).length()), 0) }; };
-  let A = end((x) => x < t0 + 0.12 * L); const Z = end((x) => x > t1 - 0.12 * L);
-  if (ax && Z.r < 0.75 * A.r && !(dir.y > 0.8 && Z.r > 0.3 * A.r)) { A = Z; dir.negate(); }
-  return { pos: A.c.applyMatrix4(inv), dir: dir.clone().transformDirection(inv), r: Math.min(A.r, 0.35 * Math.max(size.x, size.z)), L: Math.max(size.x, size.y, size.z), flat: ax ? 1 : 3 };
-}
-
 export class Fluids {
   /** opts: {on, grid: cells across, px: picture width, marches, maxStep: most seconds simulated per drawn frame} */
   constructor(stage, world, opts = {}) {
@@ -207,36 +175,9 @@ export class Fluids {
     const ao = stage.gtao, hide = ao._overrideVisibility.bind(ao); ao._overrideVisibility = () => { hide(); for (const p of this.plumes) if (p.mesh.visible) { p.mesh.visible = false; ao._visibilityCache.push(p.mesh); } };
   }
   get available() { return this.state !== "none"; }
-  /** Where this object can burn, smoke or steam. */
   find(s) {
-    if (this.sources.has(s)) return this.sources.get(s);
-    const tw = s.tw, spec = SOURCES[s.id] || {}, list = [], groups = new Map();
-    tw.group.updateMatrixWorld(true);
-    for (const e of tw.B.effects) {
-      const o = e.kind === "visibility" && tw.byPath.get(e.target), name = e.target?.split("/").pop();
-      if (!o || !SHAPE.test(name)) continue;
-      const kind = kindOf(name), key = kind === "fire" ? "fire:" + o.parent?.uuid : name.replace(/_\d+[a-z]?$/, "");   // steam_0a, steam_0b...: the wisps of one cloud
-      if (groups.has(key)) { groups.get(key).shapes.push(o); continue; }
-      const src = { s, name, kind, shapes: [o], ...(spec[kind] || spec[name] || {}) }; groups.set(key, src); list.push(src);
-    }
-    for (const x of spec.extra || []) { const at = [...tw.byPath].filter(([p]) => p.includes("/Bodies/") && x.part.test(p.split("/").pop())).map(([, o]) => o); if (at.length) list.push({ s, shapes: [], at, ...x }); }
-    for (const src of [...list]) {
-      const o = src.at?.[0] || src.shapes.find((q) => /core|outer/.test(q.name)) || src.shapes[0], was = o.scale.clone(), m = mouth(o); o.scale.copy(was);
-      if (!m) { list.splice(list.indexOf(src), 1); continue; }
-      src.node = o; src.local = m; src.K = KIND[src.kind]; src.foot = src.kind === "fire" ? 0.235 : 0.14;      // how high in its box of air the source is
-      const r = src.r, W = src.W, flat = src.flat;
-      src.r = r ?? m.r; src.W = W ?? Math.min(1.4, Math.max(0.12, src.kind === "steam" ? 5 * m.L : 3 * m.L)); src.flat = flat ?? m.flat;
-      if (src.at) { const b = new THREE.Box3(); for (const q of src.at) b.expandByObject(q); const c = b.getCenter(new THREE.Vector3()); c.y = b.max.y + (src.lift ?? 0.01); m.pos = o.worldToLocal(c); m.up = true; }
-      src.pos = new THREE.Vector3(); src.dir = new THREE.Vector3(0, 1, 0);
-    }
-    this.sources.set(s, list);
-    return list;
-  }
-  /** How strongly a source gives now (0 = not at all). */
-  power(src) {
-    if (src.power) return Math.max(0, Math.min(1, src.power(src.s.tw.S, src.s.hold || {}) || 0));
-    for (let o = src.node; o; o = o.parent) if (!o.visible) return 0;
-    return 1;
+    if (!this.sources.has(s)) this.sources.set(s, plumesOf(s).map((x) => Object.assign(x, { K: KIND[x.kind], pos: new THREE.Vector3(), dir: new THREE.Vector3(0, 1, 0) })));
+    return this.sources.get(s);
   }
   /** On a slow graphics card: a coarser grid and picture when the viewer falls under some 25 pictures a second. */
   pace() {
@@ -259,7 +200,7 @@ export class Fluids {
     if (!this.on || this.state === "none") return;
     const live = [...this.world.sessions.values()];
     for (const s of this.sources.keys()) if (!live.includes(s)) { for (const p of this.plumes) if (p.src?.s === s) p.stop(); this.sources.delete(s); }
-    const act = []; for (const s of live) for (const x of this.find(s)) { x.now = this.power(x); if (x.now > 0.01) act.push(x); }
+    const act = []; for (const s of live) for (const x of this.find(s)) { x.now = powerOf(x); if (x.now > 0.01) act.push(x); }
     if (!act.length && !this.plumes.some((p) => p.src)) return;
     if (this.state === "ready") { this.state = "opening"; this.opening = openGpu().then((g) => { gpu = g; this.state = g ? "on" : "none"; this.onready?.(); }).catch((e) => { console.warn("fluid:", e.message); this.state = "none"; }); }
     if (this.state !== "on") return;

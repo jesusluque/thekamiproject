@@ -135,9 +135,83 @@ def animate():
     engine.ENGINE.stop()
     sc.frame_set(sc.frame_end)
     e1 = max((a - b).length for a, b in zip(shape(), now))
-    sc.frame_set(1)
+    sc.frame_set(6)                             # opening: until then the folded cloth is the one shown
     e0 = max((a - b).length for a, b in zip(shape(), now))
-    ok("baked: the cloth moves without the engine", e1 < 1e-4 < 0.02 < e0, f"end {e1 * 1000:.3f} mm, start {e0 * 1000:.0f} mm away")
+    ok("baked: the cloth moves without the engine", e1 < 1e-4 < 0.02 < e0, f"end {e1 * 1000:.3f} mm, opening {e0 * 1000:.0f} mm away")
+    seen = lambda f: (sc.frame_set(f), [not u.obs[f"/compact_umbrella/Bodies/top_tube/{n}"].hide_render for n in ("canopy_s0", "canopy_s8_0")])[1]
+    ok("baked: the folded cloth gives way to the open one", seen(1) == [True, False] and seen(20) == [False, True])
+
+
+def pictures():
+    """The pictures on the screens, live and baked; the effects of a bake."""
+    mod = importlib.import_module(f"{MOD}.pictures")
+    bpy.ops.kami.open(id="braun_et66")
+    k = O["braun_et66"]
+    S.kami.live = False
+    bpy.ops.kami.script(script="0 press k_on; 0.5 type 12+3=")
+    want = {p: o.hide_render for p, o in k.obs.items()}
+    bpy.ops.kami.bake()
+    seen = {f: (S.frame_set(f), {p: o.hide_render for p, o in k.obs.items()})[1] for f in (1, S.frame_end)}
+    ok("baked: the display's segments change", seen[1] != seen[S.frame_end] == want, f"{sum(seen[1][p] != want[p] for p in want)} parts")
+    d = tempfile.mkdtemp(prefix="kami_pic_")
+    for f, i, what in (("twin-c64-1702", "commodore_1702", "screen"), ("twin-gameboy-batch", "gameboy_dmg01", "lcd")):
+        for x in list(O):
+            bpy.ops.kami.remove(id=x)
+        blend = os.path.join(d, f + ".blend")
+        bpy.ops.wm.save_as_mainfile(filepath=blend)
+        t = next(x for x in live.ask("flow_list") if f in x["path"])
+        bpy.ops.kami_flow.open(path=t["path"])
+        bpy.ops.kami_flow.run(bake=True)
+        k = O[i]
+        m = k.screens(what)[0]
+        im = mod.shown(m).image
+        n = len(os.listdir(os.path.join(d, "kami_pictures", f, f"{i}_{what}")))
+        ok(f"{f}: a film of its picture", im.source == "SEQUENCE" and n == S.frame_end, f"{n} files, {im.size[0]} x {im.size[1]}")
+        engine.ENGINE.call("show", t=1e9)
+        if os.environ.get("KAMI_SHOTS"):
+            shot(k, m, os.path.join(os.environ["KAMI_SHOTS"], f + ".png"))
+
+
+def air():
+    """Smoke over the pan that stands on its hob, going round the detector above it."""
+    t = next(x for x in live.ask("flow_list") if "twin-pan-smoke" in x["path"])
+    bpy.ops.kami_flow.open(path=t["path"])
+    bpy.ops.kami_flow.run(bake=True, air=True)
+    b = lambda i: O[i].bounds()
+    ok("the pan stands on the hob, the detector over it", abs(b("frying_pan_28")[0][2] - b("induction_hob_2kw")[1][2]) < 0.01 and b("smoke_detector_9v")[0][2] > b("frying_pan_28")[1][2] + 0.2)
+    dom = [o for o in bpy.data.objects if o.get("kami_smoke") and o.name.endswith(" air")]
+    ok("one box of air, with the detector and the hob in it", len(dom) == 1 and any("wall smoke_detector" in o.name for o in bpy.data.objects))
+    f0 = dom[0].modifiers[0].domain_settings.cache_frame_start
+    for f in range(f0, f0 + 25):
+        S.frame_set(f)
+    d = dom[0].evaluated_get(bpy.context.evaluated_depsgraph_get()).modifiers[0].domain_settings
+    ok("there is smoke in it", max(d.density_grid) > 0.05, f"from frame {f0}, up to {max(d.density_grid):.2f}")
+    bpy.ops.kami.unbake()
+    ok("unbake takes it away", not [o for o in bpy.data.objects if o.get("kami_smoke")])
+
+
+def shot(k, m, path):
+    """A look at a screen on the last frame of a bake."""
+    from mathutils import Vector
+    obs = [o for o in k.obs.values() if o.type == "MESH" and m.name in [x.name for x in o.data.materials if x]]
+    S.frame_set(S.frame_end - 10)
+    if "Cube" in bpy.data.objects:                # the start-up file's, around everything
+        bpy.data.objects.remove(bpy.data.objects["Cube"])
+    p = [o.matrix_world @ Vector(c) for o in obs for c in o.bound_box]
+    c = sum(p, Vector()) / len(p)
+    r = max((a - c).length for a in p)
+    cam = bpy.data.objects.new("look", bpy.data.cameras.new("look"))
+    S.collection.objects.link(cam)
+    cam.location = c + Vector((0.25, -1, 0.2)).normalized() * r * 5
+    cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.data.clip_start = 0.001
+    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
+    sun.data.energy, sun.rotation_euler = 2, (0.9, 0.2, 0.3)
+    S.collection.objects.link(sun)
+    S.camera, S.render.filepath = cam, path
+    S.render.engine, S.cycles.samples = "CYCLES", 16
+    S.render.resolution_x, S.render.resolution_y = 800, 600
+    bpy.ops.render.render(write_still=True)
 
 
 def finishes():
@@ -225,7 +299,7 @@ def run():
 
 
 try:
-    for f in ([objects, animate, finishes, flows, run] if part == "all" else [globals()[part]]):
+    for f in ([objects, animate, pictures, air, finishes, flows, run] if part == "all" else [globals()[part]]):
         f()
 except Exception:
     traceback.print_exc()

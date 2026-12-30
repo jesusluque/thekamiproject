@@ -68,7 +68,10 @@ the sockets, **Check**, **Save**. The file opens in kami web too.
 ## 7. Bake and render
 
 1. **Bake to keyframes** writes the position of every part, the materials, the lights and the cloth at every frame. The
-   file no longer needs kami: send it to anyone, or to a render farm.
+   file no longer needs kami: send it to anyone, or to a render farm. Save the `.blend` first if there is a television or
+   a Game Boy: their pictures go to the folder `kami_pictures` beside it, which must travel with the file.
+   Tick **Fire, smoke and steam** to have Blender simulate them where the objects burn, smoke or steam (in a flow, the
+   button beside **Bake**). Play from the first frame once: the simulation is computed as it plays.
 2. **Studio** adds a floor, lights and a camera around the objects.
 3. Render with Eevee or Cycles as usual.
 

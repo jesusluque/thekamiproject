@@ -6,7 +6,7 @@ export function objectTitle(s, fallback) {
   let t = String(s.doc?.["summary:en"] || "").slice(0, 200).replace(/\s*\([^)]*\)/g, "").replace(/\s*[«“"][^»”"]*[»”"]/g, "");
   const m = /^(?:(?:the|a|an)\s+)?(.+?)(?:\s+(?:is|are|was|were)\s|,\s|\.\s+[A-Z]|$)/i.exec(t);
   t = m?.[1]?.trim();
-  return t && t.length <= 60 ? t[0].toUpperCase() + t.slice(1) : fallback;
+  return t && t.length <= 60 && !/^generic$/i.test(t) ? t[0].toUpperCase() + t.slice(1) : fallback;
 }
 
 /** A control's name: its printed label (M+, 7, shutter speed), else its id. */

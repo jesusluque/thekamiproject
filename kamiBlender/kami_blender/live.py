@@ -7,7 +7,8 @@ import bpy
 from bpy.app.handlers import persistent
 
 from .engine import ENGINE, KamiError
-from .scene import OBJS, Kami, arrange
+from . import pictures, smoke
+from .scene import OBJS, Kami, arrange, collection
 
 TICK = 1 / 30
 
@@ -25,6 +26,7 @@ class State:
     error = ""
     mcp = ""
     baking = False
+    films = 0              # screens whose picture the last bake wrote as files
     sig = None             # the animation the engine has computed
 
 
@@ -338,7 +340,9 @@ def to_keys(scene):
 # ---- the recording
 def bake(context, start, states=False, progress=None):
     """What happened since t = 0 as keyframes of every part from frame `start`, at 30 fps. Returns the number of frames."""
-    sc, n = context.scene, 0
+    sc, n, folder = context.scene, 0, pictures.folder()
+    smoke.remove()
+    ST.films = 0
     settle()
     ST.baking = True
     try:
@@ -350,6 +354,7 @@ def bake(context, start, states=False, progress=None):
                     if n + i == 0:
                         clear(k)
                     k.show(o, start + n + i)
+                    k.film(o, n + i, folder)
                     for q, v in (o.get("states") or {}).items():
                         if isinstance(v, (int, float)):
                             k.root[f"st_{q}"] = float(v)
@@ -359,11 +364,25 @@ def bake(context, start, states=False, progress=None):
                 progress(n / max(r["total"], 1))
             if n >= r["total"] or not r["frames"]:
                 break
+        ST.films = sum(k.film_end(start) for k in OBJS.values())
     finally:
         ST.baking = False
     sc.render.fps, sc.render.fps_base = FPS, 1.0
     sc.frame_start, sc.frame_end = start, start + max(n - 1, 0)
     return n
+
+
+def air(scene, start):
+    """Blender's fluid simulation where the kamis burned, smoked or steamed in the recording just baked. Returns how many."""
+    settle()
+    return smoke.add(scene, OBJS, ENGINE.call("plumes")["plumes"], start, collection(scene))
+
+
+def film_note():
+    """What to tell the person about the screens' pictures, which are files."""
+    if not ST.films:
+        return ""
+    return f". The screens' pictures are in {pictures.folder()}" + ("" if bpy.data.filepath else ": save the .blend and bake again to keep them beside it")
 
 
 def clear(k):
@@ -390,6 +409,11 @@ def on_frame(scene, *_):
         seek(scene)
     except (KamiError, ReferenceError) as e:
         ST.error = str(e)
+
+
+@persistent
+def on_save(*_):
+    pictures.keep()
 
 
 @persistent
