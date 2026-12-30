@@ -11,7 +11,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { HorizontalBlurShader } from "three/addons/shaders/HorizontalBlurShader.js";
 import { VerticalBlurShader } from "three/addons/shaders/VerticalBlurShader.js";
 
-export const HDRIS = ["room", "studio", "interior"];   // interior = flexo's renders (Poly Haven hotel_room, CC0); room = three's RoomEnvironment
+export const HDRIS = ["interior", "room", "studio"];   // interior = flexo's renders (Poly Haven hotel_room, CC0); room = three's RoomEnvironment
 const PLAIN = new THREE.Color(0x161616);   // neutral black-grey, the site's palette
 // With the passes the tone mapping goes over the background too: this is the colour it turns into PLAIN (three's Neutral, undone).
 const PLAIN_BEFORE = before(PLAIN);
@@ -200,6 +200,9 @@ export class Stage {
       g.updateMatrixWorld(true); all.union(box(g));
       return false;
     });
+    // every object brings the lamp of the scene it was made in (Env/): only the largest object's shines, or they add up
+    const size = (g) => box(g).getSize(new THREE.Vector3()).length(), every = [...groups, ...guests], big = every.reduce((a, g) => (size(g) > size(a) ? g : a), every[0]);
+    for (const g of every) g.traverse((o) => { if (o.isLight && o.parent?.name === "Env") o.visible = g === big; });
     if (all.isEmpty()) return;
     const sph = all.getBoundingSphere(new THREE.Sphere()), r = sph.radius;
     this.ctr.copy(sph.center); this.radius = r;

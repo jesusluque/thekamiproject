@@ -37,7 +37,7 @@ if (!UI) { host.style.width = num("w", 1280) + "px"; host.style.height = num("h"
 let [W, H] = size();
 
 const stage = new Stage(host, W, H, {
-  hdri: Q.get("hdri") || (UI && Q.get("look") !== "classic" ? "room" : "interior"), env: num("env", 1), bg: Q.get("bg") === "1", blur: num("blur", 0.25), bgi: num("bgi", 0.6),
+  hdri: Q.get("hdri") || "interior", env: num("env", 1), bg: Q.get("bg") === "1", blur: num("blur", 0.25), bgi: num("bgi", 0.6),
   // the viewer's studio (light sweep, contact shadow, corners; glow=1 adds a glow): look=classic, or films, keep the dark stage
   ...(UI && Q.get("look") !== "classic" ? { studio: true, glow: Q.get("glow") === "1", ao: Q.get("ao") !== "0" && !(Math.min(screen.width, screen.height) < 700), exposure: num("exposure", 0.75) }
     : { ao: Q.get("ao") === "1" }),
@@ -183,6 +183,30 @@ const app = {
     return done.then(() => { app.render(); app.emit("view"); return { ...stage.V }; });
   },
 
+  /** The free slot of a console in the world for a Game Pak, or the Game Pak in it: {port, from, id}. */
+  slotOf(s) {
+    const port = Object.values(s?.ports || {}).find((p) => p.direction === "in" && p.emulator_rom); if (!port) return null;
+    const l = world.links.find((x) => x.dst === s && x.dport.name === port.name);
+    return { port, id: l?.src.id || null };
+  },
+  /** A Game Pak in the hand: into the console's slot, pushed home (console off: its slide locks the slot). null = taken out. */
+  async insertPak(console_, pak) {
+    const s = world.get(console_), slot = app.slotOf(s); if (!slot || slot.id === pak) return;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms)), was = app.selected;
+    if (s.ctl.power) { app.setControl(console_, "power", 0); if (app.live) await wait(400); else await app.advance(10, null, true); }
+    if (slot.id) { world.disconnect(`${console_}.${slot.port.name}`); app.close(slot.id); }
+    if (pak) {
+      const c = await app.open(pak), out = Object.values(c.ports).find((p) => p.direction === "out" && p.signal === slot.port.signal);
+      world.connect(`${pak}.${out.name}`, `${console_}.${slot.port.name}`);
+      app.pushHome(c);
+      if (!app.live) await app.advance(30, null, true);
+      app.note({ id: console_, kind: "live", text: `${c.title || pak} in the slot: switch it on` });
+    }
+    app.selected = was; app.refresh("world"); app.emit("select");
+  },
+  /** A cartridge that is connected is in the slot: its INSERT goes to the end (from out). */
+  pushHome(c) { const i = c?.ctl.insert; if (i && !(c.ctlAt(i, world.t) > 0)) app.setControl(c.id, "insert", Math.max(...i.range)); },
+
   /** One tool call: the object's own tools, or the world's port tools. Animated unless `still`. */
   async call(id, name, args = {}, still = false) {
     if (app.busy) return null;
@@ -193,7 +217,7 @@ const app = {
     try {
       let r;
       if (name === "twin_ports") r = { objects: world.portsInfo(args.object || null) };
-      else if (name === "twin_connect") r = world.connect(args.from, args.to);
+      else if (name === "twin_connect") { r = world.connect(args.from, args.to); const [c, p] = world.portRef(args.from); if (UI && p.rom) app.pushHome(c); }
       else if (name === "twin_disconnect") r = world.disconnect(args.to);
       else if (name === "twin_links") r = links();
       else r = world.get(id).call(name, args);

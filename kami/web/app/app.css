@@ -342,3 +342,7 @@ input[type=checkbox]:hover { border-color: var(--ink); }
 /* selects: square, the site's type, a thin chevron of our own */
 select { -webkit-appearance: none; appearance: none; padding: 5px 28px 5px 10px; background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f2f2f2' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right 10px center; cursor: pointer; }
 select:hover { border-color: #5a5a5a; }
+
+/* a control's long press, its numbered choices and what it does */
+.ctl .say { margin: 6px 0 0; font-size: 12px; line-height: 1.4; }
+.ctl .keys.nums { width: 100%; }
