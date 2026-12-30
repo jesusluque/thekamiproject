@@ -1,4 +1,4 @@
-// kami gives USD objects a soul: flexo's twins in one three.js world, their own logic running live. A person gets the
+// kami gives 3D objects a soul: flexo's twins in one three.js world, their own logic running live. A person gets the
 // scene framed by modules (web/app/shell.js, web/app/modules/*); automation (bin/kami-mcp.mjs, bin/kami-film.mjs)
 // drives the same page headless through window.kami.
 //

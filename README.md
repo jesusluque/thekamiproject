@@ -1,6 +1,6 @@
 # thekamiproject
 
-**kami gives USD objects a soul.** A kami object is an *executable digital twin* of a real product: its shape to the
+**kami gives 3D objects a soul.** A kami object is an *executable digital twin* of a real product: its shape to the
 millimetre, its materials and its physics **and also what it does**, all inside a single USD file. The object runs its
 own logic, connects to other objects through standard ports (the real connectors: RCA, jacks, batteries…) and is
 operated both by people (in a web viewer) and by AI agents (every object is an MCP server).
