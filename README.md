@@ -182,5 +182,6 @@ MCP with tools generated from the USD itself.
 - **Copyright:** all copyrights in material by others belong to their own authors (photographs, artwork, texts, ROMs, software).
 - **Third-party material** (logos, pieces cut from photos, ROMs, libraries) keeps its own terms.
 
-The full text, with the exceptions, is in [docs/LICENSES.md](docs/LICENSES.md). The images in `docs/img` are renders of the
+The full text, with the exceptions, is in [docs/LICENSES.md](docs/LICENSES.md); the authors and licences of others' material, in
+[docs/THIRD_PARTY.md](docs/THIRD_PARTY.md). The images in `docs/img` are renders of the
 twins and captures of the viewer.

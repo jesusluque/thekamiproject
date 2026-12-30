@@ -37,10 +37,10 @@ and share it, commercially too, if you give credit, link the licence and say wha
 Some models carry material by others, which keeps its own terms:
 
 - **Logos and printed artwork** of the products (badges, dials, labels, panels, screens).
-- **Pieces cut from photographs.** Those from Creative Commons BY-SA photos stay under BY-SA. The ones identified so
-  far are the badge and main board of `apple_ii`, the panel print of `roland_tr808`, the boot logo of `gameboy_dmg01`,
-  the mark of `littmann_classic3` and the logo of `nalgene_32`. This list may be incomplete: each package's
-  `README_EN.txt` lists its sources, so check it before you redistribute a model.
+- **Pieces taken from images** (prints, logos, marks): each keeps the licence of its source. Those from Creative Commons BY-SA
+  photos stay under BY-SA; those from a maker's or dealer's image have no free licence and belong to their owners. The
+  object-by-object list, with authors and licences, is in [Material by others](THIRD_PARTY.md). It may be incomplete: each
+  package's `README_EN.txt` lists all its sources.
 - **Game Boy cartridges** (`gb_cart_*`): the ROMs and their art keep their authors' licences, in each package's `rom/`
   folder (Tobu Tobu Girl: MIT code and CC BY 4.0 art; dmg-acid2: MIT; Libbet and the Magic Floor and 2048-gb: zlib).
 - **Third-party software**: three.js, MuJoCo, Node.js (inside the Blender add-on), quickjs-ng, nlohmann/json and gboy.ts, each under its own licence, and
