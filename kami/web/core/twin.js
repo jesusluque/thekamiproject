@@ -18,6 +18,23 @@ USDComposer.prototype._applyMaterial = function (material, materialPath) {
   return r;
 };
 
+// --- a bound material's own colour and opacity win: displayColor/displayOpacity are what USD shows without one, but the
+// composer paints them over any white untextured material (a clear glass came out amber)
+const _mesh = USDComposer.prototype._buildMesh;
+USDComposer.prototype._buildMesh = function (path, spec) {
+  const has = (m) => !!m && !!this.specsByPath[String(m).replace(/^<|>$/g, "")];
+  const subs = this._getGeomSubsets(path), own = this._getMaterialPath(path, spec.fields);
+  if (!(subs.length ? subs.every((x) => has(x.materialPath || own)) : has(own))) return _mesh.call(this, path, spec);
+  const read = this._getAttributes;
+  this._getAttributes = (p) => {
+    const a = read.call(this, p);
+    if (p !== path || !(a["primvars:displayColor"] || a["primvars:displayOpacity"])) return a;
+    const { "primvars:displayColor": _c, "primvars:displayOpacity": _o, ...rest } = a;
+    return rest;
+  };
+  try { return _mesh.call(this, path, spec); } finally { delete this._getAttributes; }
+};
+
 /** A planar uv1 over a flat screen mesh (0..1 across its face, left to right as seen from the front, Z up). */
 export function planarUV(o) {
   const g = o.geometry, P = g.attributes.position, N = g.attributes.normal;
