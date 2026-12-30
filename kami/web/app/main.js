@@ -38,7 +38,7 @@ let [W, H] = size();
 const stage = new Stage(host, W, H, {
   hdri: Q.get("hdri") || (UI && Q.get("look") !== "classic" ? "room" : "interior"), env: num("env", 1), bg: Q.get("bg") === "1", blur: num("blur", 0.25), bgi: num("bgi", 0.6),
   // the viewer's studio (light sweep, contact shadow, corners; glow=1 adds a glow): look=classic, or films, keep the dark stage
-  ...(UI && Q.get("look") !== "classic" ? { studio: true, glow: Q.get("glow") === "1", ao: Q.get("ao") !== "0" && !(Math.min(screen.width, screen.height) < 700), exposure: num("exposure", 1) }
+  ...(UI && Q.get("look") !== "classic" ? { studio: true, glow: Q.get("glow") === "1", ao: Q.get("ao") !== "0" && !(Math.min(screen.width, screen.height) < 700), exposure: num("exposure", 0.75) }
     : { ao: Q.get("ao") === "1" }),
   aoi: num("aoi", 1), aor: num("aor", 0.25) }, num("orbit", 14),
   UI ? Math.min(window.devicePixelRatio || 1, 2) : 1);      // sharp on Retina screens and phones
