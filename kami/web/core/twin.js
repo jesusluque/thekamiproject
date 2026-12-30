@@ -35,6 +35,19 @@ USDComposer.prototype._buildMesh = function (path, spec) {
   try { return _mesh.call(this, path, spec); } finally { delete this._getAttributes; }
 };
 
+// --- faces outside every GeomSubset take the mesh's own material (as USD says): the composer left them undrawn (an
+// exhaust hood was only its hose)
+const _subs = USDComposer.prototype._getGeomSubsets;
+USDComposer.prototype._getGeomSubsets = function (path) {
+  const subs = _subs.call(this, path), n = subs.length ? this._getAttributes(path).faceVertexCounts?.length || 0 : 0;
+  if (!n) return subs;
+  const taken = new Uint8Array(n), rest = [];
+  for (const s of subs) for (const i of s.indices) taken[i] = 1;
+  for (let i = 0; i < n; i++) if (!taken[i]) rest.push(i);
+  if (rest.length) subs.push({ name: "rest", indices: rest, materialPath: null });
+  return subs;
+};
+
 /** A planar uv1 over a flat screen mesh (0..1 across its face, left to right as seen from the front, Z up). */
 export function planarUV(o) {
   const g = o.geometry, P = g.attributes.position, N = g.attributes.normal;
