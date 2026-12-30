@@ -1,6 +1,6 @@
 # kami
 
-kami gives USD objects a soul: flexo's executable USD twins come alive in three.js, each one running its own logic in
+kami gives 3D objects a soul: flexo's executable USD twins come alive in three.js, each one running its own logic in
 real time and serving as an MCP server.
 
 kami reads a twin's package (`flexo/package/<id>/<id>.usda`) directly with three.js. There is no export and no

@@ -7,11 +7,68 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { HorizontalBlurShader } from "three/addons/shaders/HorizontalBlurShader.js";
+import { VerticalBlurShader } from "three/addons/shaders/VerticalBlurShader.js";
 
-export const HDRIS = ["interior", "studio", "room"];   // interior = flexo's renders (Poly Haven hotel_room, CC0); room = three's RoomEnvironment
+export const HDRIS = ["room", "studio", "interior"];   // interior = flexo's renders (Poly Haven hotel_room, CC0); room = three's RoomEnvironment
 const PLAIN = new THREE.Color(0x161616);   // neutral black-grey, the site's palette
 // With the passes the tone mapping goes over the background too: this is the colour it turns into PLAIN (three's Neutral, undone).
-const PLAIN_BEFORE = (() => { const c = PLAIN.clone(), m = Math.min(c.r, c.g, c.b), d = Math.sqrt(m / 6.25) - m; return c.setRGB(c.r + d, c.g + d, c.b + d, THREE.LinearSRGBColorSpace); })();
+const PLAIN_BEFORE = before(PLAIN);
+// The studio: a light grey sweep like thekamiproject.org's product pictures (V.studio), and the colour it is before the tone mapping.
+const STUDIO = new THREE.Color(0xeeeeee);
+// Neutral tone mapping undone for a light grey (three's curve: offset 0.04, then the highlight compression above 0.76)
+const neutralInverse = (y) => (y <= 0.76 ? y : 0.0576 / (1 - y) + 0.52) + 0.04;
+const studioBefore = (exposure = 1) => new THREE.Color().setScalar(neutralInverse(STUDIO.r) / exposure);
+function before(col) { const c = col.clone(), m = Math.min(c.r, c.g, c.b), d = Math.sqrt(m / 6.25) - m; return c.setRGB(c.r + d, c.g + d, c.b + d, THREE.LinearSRGBColorSpace); }
+
+/** A soft shadow where the object meets the floor: the object's depth seen from below, blurred (three's contact-shadow
+ *  technique). Drawn into a texture on a plane just over the floor; redrawn every frame, so lids and arms cast it too. */
+class ContactShadow {
+  constructor(renderer, scene, res = 512) {
+    this.r = renderer; this.scene = scene; this.res = res;
+    this.rt = new THREE.WebGLRenderTarget(res, res); this.rt.texture.generateMipmaps = false;
+    this.rtb = new THREE.WebGLRenderTarget(res, res); this.rtb.texture.generateMipmaps = false;
+    this.plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2),
+      new THREE.MeshBasicMaterial({ map: this.rt.texture, transparent: true, opacity: 1, depthWrite: false, toneMapped: false }));
+    this.plane.renderOrder = 1; this.plane.scale.y = -1;
+    this.cam = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0, 1); this.cam.rotation.x = Math.PI / 2;
+    this.group = new THREE.Group(); this.group.add(this.plane, this.cam); scene.add(this.group);
+    this.depth = new THREE.MeshDepthMaterial(); this.depth.depthTest = this.depth.depthWrite = false;
+    this.depth.onBeforeCompile = (sh) => {
+      sh.uniforms.darkness = { value: 2.6 };
+      sh.fragmentShader = "uniform float darkness;\n" + sh.fragmentShader.replace("gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );",
+        "gl_FragColor = vec4( vec3( 0.0 ), ( 1.0 - fragCoordZ ) * darkness );");
+    };
+    this.hb = new THREE.ShaderMaterial(HorizontalBlurShader); this.hb.depthTest = false;
+    this.vb = new THREE.ShaderMaterial(VerticalBlurShader); this.vb.depthTest = false;
+    this.quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1)); this.quad.visible = false; this.group.add(this.quad);
+  }
+  /** Over the floor at y, w wide around (x, z), looking up h high. */
+  fit(x, y, z, w, h) {
+    this.group.position.set(x, y + w * 0.0004, z); this.plane.scale.set(w, -1, w);
+    Object.assign(this.cam, { left: -w / 2, right: w / 2, top: w / 2, bottom: -w / 2, near: 0, far: h }); this.cam.updateProjectionMatrix();
+    this.blur = 2.2;
+  }
+  draw(hide = []) {
+    const r = this.r, s = this.scene, bg = s.background, ov = s.overrideMaterial, rt0 = r.getRenderTarget(), cc = r.getClearAlpha();
+    this.plane.visible = false; for (const o of hide) o.visible = false;
+    s.background = null; s.overrideMaterial = this.depth; r.setClearAlpha(0);
+    r.setRenderTarget(this.rt); r.clear(); r.render(s, this.cam);
+    s.overrideMaterial = null;
+    for (let i = 0; i < 2; i++) this.pass(this.blur * (i ? 0.5 : 1));
+    s.overrideMaterial = ov; s.background = bg; r.setRenderTarget(rt0); r.setClearAlpha(cc);
+    this.plane.visible = true; for (const o of hide) o.visible = true;
+  }
+  pass(amount) {
+    const r = this.r, q = this.quad; q.visible = true;
+    q.material = this.hb; this.hb.uniforms.tDiffuse.value = this.rt.texture; this.hb.uniforms.h.value = amount / 256;
+    r.setRenderTarget(this.rtb); r.render(q, this.cam);
+    q.material = this.vb; this.vb.uniforms.tDiffuse.value = this.rtb.texture; this.vb.uniforms.v.value = amount / 256;
+    r.setRenderTarget(this.rt); r.render(q, this.cam);
+    q.visible = false;
+  }
+}
 
 export class Stage {
   /** view: {bg, blur, bgi, ao, aoi, aor, hdri, env}; orbitDeg: the film's camera swing; pixelRatio: 1 for films (exact size). */
@@ -20,7 +77,8 @@ export class Stage {
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }));
     r.setPixelRatio(pixelRatio); r.setSize(W, H);
     r.toneMapping = THREE.NeutralToneMapping;
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.aniso = r.capabilities.getMaxAnisotropy();
     host.prepend(r.domElement);
     const scene = (this.scene = new THREE.Scene());
     scene.background = PLAIN;
@@ -31,7 +89,9 @@ export class Stage {
 
     this.key = new THREE.DirectionalLight(0xffffff, 2.2);
     this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.bias = -0.0004;
-    scene.add(this.key, this.key.target, new THREE.HemisphereLight(0xdfe7ff, 0x2a2622, 0.5));
+    this.key.shadow.radius = 3; this.key.shadow.blurSamples = 12;
+    this.hemi = new THREE.HemisphereLight(0xdfe7ff, 0x2a2622, 0.5);
+    scene.add(this.key, this.key.target, this.hemi);
     this.floor = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.ShadowMaterial({ opacity: 0.35 }));
     this.floor.rotation.x = -Math.PI / 2; this.floor.receiveShadow = true; scene.add(this.floor);
 
@@ -40,7 +100,11 @@ export class Stage {
     this.composer.addPass(new RenderPass(scene, this.camera));
     this.gtao = new GTAOPass(scene, this.camera, W, H);
     this.composer.addPass(this.gtao);
+    // a faint glow round what shines brighter than white: lit displays, LEDs, lamps (V.glow)
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.25, 0.35, 3);
+    this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
+    this.contact = new ContactShadow(r, scene);
 
     this.ctr = new THREE.Vector3(); this.dist = 1; this.radius = 1;
     this.dir = new THREE.Vector3(0.35, 0.42, 1).normalize();
@@ -65,22 +129,39 @@ export class Stage {
   applyView() {
     const V = this.V, s = this.scene;
     if (V.bg && this.hdr) { s.background = this.hdr; s.backgroundBlurriness = V.blur; s.backgroundIntensity = V.bgi; }
-    else { s.background = V.ao ? PLAIN_BEFORE : PLAIN; s.backgroundBlurriness = 0; s.backgroundIntensity = 1; }
+    else { s.background = V.studio ? (this.post() ? studioBefore(V.exposure ?? 1) : STUDIO) : (this.post() ? PLAIN_BEFORE : PLAIN); s.backgroundBlurriness = 0; s.backgroundIntensity = 1; }
+    // the studio: neutral fill, a soft key shadow under a contact shadow; the classic dark stage keeps its own light
+    if (V.studio) { this.hemi.color.set(0xffffff); this.hemi.groundColor.set(0x9a9a9a); this.hemi.intensity = 0.35; this.floor.material.opacity = 0.16; }
+    else { this.hemi.color.set(0xdfe7ff); this.hemi.groundColor.set(0x2a2622); this.hemi.intensity = 0.5; this.floor.material.opacity = 0.35; }
+    this.contact.group.visible = !!V.studio;
+    this.renderer.toneMappingExposure = V.exposure ?? 1;
+    this.bloom.enabled = !!V.glow;
     this.gtao.enabled = V.ao;
     this.gtao.blendIntensity = V.aoi;
     this.gtao.updateGtaoMaterial({ radius: V.aor * this.radius });
   }
 
-  draw() { this.camera.updateMatrixWorld(); this.fluids?.update(); if (this.V.ao) this.composer.render(); else this.renderer.render(this.scene, this.camera); }
+  post() { return !!(this.V.ao || this.V.glow); }
+
+  draw() {
+    this.camera.updateMatrixWorld(); this.fluids?.update();
+    if (this.V.studio) this.contact.draw([this.floor]);
+    if (this.post()) this.composer.render(); else this.renderer.render(this.scene, this.camera);
+  }
 
   resize(W, H) {
     this.W = W; this.H = H;
-    this.renderer.setSize(W, H); this.composer.setSize(W, H);
+    this.renderer.setSize(W, H); this.composer.setSize(W, H); this.bloom.setSize(W, H);
     this.camera.aspect = W / H; this.camera.updateProjectionMatrix();
   }
 
   add(group) {
-    group.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+    group.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = o.receiveShadow = true;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material])      // sharp labels and keys seen at a slant
+        for (const k of ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap"]) if (m?.[k]) m[k].anisotropy = this.aniso;
+    });
     this.scene.add(group);
   }
 
@@ -125,6 +206,7 @@ export class Stage {
     this.dist = r / Math.sin(THREE.MathUtils.degToRad(this.camera.fov) / 2) * 0.95;
     this.camera.near = this.dist / 100; this.camera.far = this.dist * 30; this.camera.updateProjectionMatrix();
     this.floor.scale.setScalar(r * 6); this.floor.position.set(this.ctr.x, ground - r * 0.002, this.ctr.z);
+    this.contact.fit(this.ctr.x, ground - r * 0.0015, this.ctr.z, r * 3.2, r * 1.2);
     this.key.position.copy(this.ctr).add(new THREE.Vector3(r * 1.5, r * 3.5, r * 2.5)); this.key.target.position.copy(this.ctr);
     const sc = this.key.shadow.camera;
     sc.left = sc.bottom = -r * 1.6; sc.right = sc.top = r * 1.6; sc.near = r * 0.3; sc.far = r * 10; sc.updateProjectionMatrix();

@@ -1,7 +1,7 @@
 // Look: the light, the surroundings behind the object, and shadows in corners (ambient occlusion).
 import { HDRIS } from "../stage.js";
 
-const HDRI_NAMES = { interior: "Room", studio: "Studio", room: "Neutral room" };
+const HDRI_NAMES = { room: "Studio (neutral)", studio: "Studio (dark)", interior: "Room" };
 
 export default (app) => {
   const m = {
