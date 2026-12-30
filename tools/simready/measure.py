@@ -1,12 +1,13 @@
-# geometry of every moving part, in the object's rest pose, metres
+"""Geometry of every moving part, in the object's rest pose, metres: measure.py IN GEO [id ...] (needs pxr)."""
 import sys,os,json,re,contextlib
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
+IN,GEO=(sys.argv+['','',''])[1:3]
 def one(i):
     from pxr import Usd,UsdGeom,Gf
-    out=f'sl/geo/{i}.json'
+    out=os.path.join(GEO,i+'.json')
     if os.path.exists(out): return i,None
-    d=f'sl/in/{i}/'
+    d=os.path.join(IN,i,'')
     if not os.path.exists(d+f'{i}_scene.usdc'): return i,'-'
     fd=os.dup(2);os.dup2(os.open(os.devnull,os.O_WRONLY),2)
     try:
@@ -42,6 +43,6 @@ def one(i):
     except Exception as e: return i,repr(e)
     finally: os.dup2(fd,2)
 if __name__=='__main__':
-    os.makedirs('sl/geo',exist_ok=True);ids=sys.argv[1:] or sorted(os.listdir('sl/in'))
+    os.makedirs(GEO,exist_ok=True);ids=sys.argv[3:] or sorted(os.listdir(IN))
     with ProcessPoolExecutor(4) as X: R=list(X.map(one,ids))
-    print(len(os.listdir('sl/geo')),[x for x in R if x[1] and x[1]!='-'][:8])
+    print(len(os.listdir(GEO)),[x for x in R if x[1] and x[1]!='-'][:8])
