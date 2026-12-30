@@ -200,10 +200,10 @@ export class Fluids {
     if (!this.on || this.state === "none") return;
     const live = [...this.world.sessions.values()];
     for (const s of this.sources.keys()) if (!live.includes(s)) { for (const p of this.plumes) if (p.src?.s === s) p.stop(); this.sources.delete(s); }
-    const act = []; for (const s of live) for (const x of this.find(s)) { x.now = powerOf(x); if (x.now > 0.01) act.push(x); }
-    if (!act.length && !this.plumes.some((p) => p.src)) return;
+    const act = []; let any = false; for (const s of live) for (const x of this.find(s)) { any = true; x.now = powerOf(x); if (x.now > 0.01) act.push(x); }
+    if (!any) return;                    // the graphics card is opened (it takes a moment) as soon as something here could smoke
     if (this.state === "ready") { this.state = "opening"; this.opening = openGpu().then((g) => { gpu = g; this.state = g ? "on" : "none"; this.onready?.(); }).catch((e) => { console.warn("fluid:", e.message); this.state = "none"; }); }
-    if (this.state !== "on") return;
+    if (this.state !== "on" || (!act.length && !this.plumes.some((p) => p.src))) return;
     if (gpu.lost || gpu.errors.length > 20) { this.setOn(false); this.on = true; this.state = "none"; return; }
     this.pace();
     act.sort((a, b) => b.now - a.now);
@@ -212,7 +212,7 @@ export class Fluids {
       let p = this.plumes.find((q) => !q.src);
       if (!p && this.plumes.length < MAX) this.plumes.push(p = new Plume(gpu, this.stage.scene, this.o.grid, this.o.px));
       if (!p) p = this.plumes.find((q) => q.src.now <= 0.01);
-      if (p) p.start(x);
+      if (p) { p.start(x); p.fresh = true; }
     }
     dt = dt < 0 ? 0 : Math.min(dt, this.o.maxStep);
     const groups = live.map((s) => s.tw.group);
@@ -225,6 +225,8 @@ export class Fluids {
       if (x.lift && !x.at) x.pos.y += x.lift;
       this.shapes(x, false);
       p.place(); if (p.maskAt < 0 || p.t - p.maskAt > 0.4) { p.mask(groups); p.maskAt = p.t; }
+      if (p.fresh && dt === 0 && x.now > 0.01) for (let k = 0; k < 60; k++) p.step(1 / 60, x.now);       // time stands still: shown as it is a second on
+      p.fresh = false;
       for (let left = dt; left > 1e-4; left -= 1 / 60) p.step(Math.min(left, 1 / 60), x.now);
       p.draw(this.stage.camera, this.stage.key.position.clone().sub(this.stage.key.target.position).normalize(), this.o.marches);
     }
