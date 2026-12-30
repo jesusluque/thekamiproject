@@ -1,6 +1,7 @@
 // Copyright (c) 2026 jesus luque.
 #pragma once
 #include "CoreMinimal.h"
+#include "UObject/WeakObjectPtr.h"
 
 class AActor;
 class UMaterialBillboardComponent;

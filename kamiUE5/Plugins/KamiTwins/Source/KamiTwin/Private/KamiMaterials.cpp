@@ -6,6 +6,7 @@
 #include "TextureCompiler.h"
 #endif
 #include "ImageUtils.h"
+#include "TextureResource.h"
 #include "Materials/Material.h"
 #include "MaterialDomain.h"
 #include "Materials/MaterialInterface.h"

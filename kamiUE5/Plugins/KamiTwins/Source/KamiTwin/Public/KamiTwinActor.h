@@ -8,6 +8,7 @@
 #include "KamiTwinActor.generated.h"
 
 class UMaterialInstanceDynamic;
+class UTexture;
 class UTexture2D;
 class UProceduralMeshComponent;
 struct FKamiStageData;

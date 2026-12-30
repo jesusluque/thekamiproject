@@ -2,7 +2,11 @@
 #include "KamiPlumes.h"
 #include "KamiMaterials.h"
 #include "Components/MaterialBillboardComponent.h"
+#include "UObject/Package.h"
+#include "Components/SceneComponent.h"
+#include "Engine/Texture2D.h"
 #include "GameFramework/Actor.h"
+#include "Math/RandomStream.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 bool FKamiPlume::Measure(const TArray<FVector>& Pts)
