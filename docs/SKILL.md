@@ -1,7 +1,7 @@
-# kami skill for Claude: any USD into a kami object
+# kami skill for Claude or OpenAI Codex: any USD into a kami object
 
-`usd-to-kami` is a skill for [Claude](https://claude.com). Give Claude a USD file and it turns it into a kami
-object: the same model, now with the parts that move, its controls, the laws that join them, its documentation and
+`usd-to-kami` is a skill for [Claude](https://claude.com) or [OpenAI Codex](https://developers.openai.com/codex/skills).
+Give the agent a USD file and it turns it into a kami object: the same model, now with the parts that move, its controls, the laws that join them, its documentation and
 its MCP tools, all inside the USD.
 
 **[Download usd-to-kami.skill](skill/usd-to-kami.skill)** (206 KB)
@@ -14,7 +14,7 @@ The meshes, materials and textures are the ones in the source file. SimReady ass
 
 ## What it does, and what it does not
 
-- **It adds function.** Claude looks at the parts of the file, works out how the real thing works and writes that:
+- **It adds function.** The agent looks at the parts of the file, works out how the real thing works and writes that:
   a pedal that lifts a lid, a switch that lights a bulb, a door that only opens once unlatched, a motor with inertia.
   Not one slider per joint.
 - **It does not touch the look.** Meshes, UVs, materials and textures go through as they are. The file is brought to
@@ -43,6 +43,15 @@ mkdir -p ~/.claude/skills && unzip usd-to-kami.skill -d ~/.claude/skills/
 
 (For one project only, unzip into `.claude/skills/` inside the project.)
 
+**OpenAI Codex:** the same file; unzip it into Codex's skills folder and start Codex again.
+
+```bash
+mkdir -p ~/.codex/skills && unzip usd-to-kami.skill -d ~/.codex/skills/
+```
+
+(For one project only, unzip into `.agents/skills/` inside the project.) Ask for it by name with `$usd-to-kami`, or just
+describe the task.
+
 The skill's scripts need Python 3.9 or later with OpenUSD, and Node.js 18 or later:
 
 ```bash
@@ -57,7 +66,7 @@ Just ask, with the file at hand:
 
 > This cabinet from our library already has physics joints. Make it a kami; licence is CC BY 4.0, by Studio Norte.
 
-Claude inspects the file, proposes how the object works, converts it and checks it. You get a folder:
+The agent inspects the file, proposes how the object works, converts it and checks it. You get a folder:
 
 | File | What it is |
 |---|---|
