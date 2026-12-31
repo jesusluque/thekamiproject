@@ -50,6 +50,8 @@ def entry(pkg: Path) -> dict | None:
 
 
 VIEWER = "https://viewer.thekamiproject.org/o/"
+# too large for a browser (kami/lib/config.mjs SKIP): its row goes to the download
+DOWNLOAD = {"aeron_b": "https://huggingface.co/datasets/jesusluque/kami-objects/resolve/main/objects/aeron_b.zip"}
 
 
 def simready_part() -> list[str]:
@@ -101,7 +103,7 @@ def write(items: list[dict]) -> None:
         lines += [f"## {k} ({len(v)})", "", "| id | Object | Controls | Ports | Version |", "|---|---|---|---|---|"]
         for e in v:
             ports = ", ".join(f"`{p}`" for p in e["ports"][:6]) + (" …" if len(e["ports"]) > 6 else "")
-            lines.append(f"| [`{e['id']}`]({VIEWER}{e['id']}) | {e['name'].replace('|', '/')} | {e['controls']} | {ports} | {e['version'] or ''} |")
+            lines.append(f"| [`{e['id']}`]({DOWNLOAD.get(e['id'], VIEWER + e['id'])}) | {e['name'].replace('|', '/')} | {e['controls']} | {ports} | {e['version'] or ''} |")
         lines.append("")
     (ROOT / "docs" / "CATALOG.md").write_text("\n".join(lines + sr))
     print(len(items), "packages;", {k: len(v) for k, v in cats.items()})

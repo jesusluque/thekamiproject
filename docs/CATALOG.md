@@ -161,7 +161,7 @@ Every object, from every source: 318 kami packages and 3020 NVIDIA SimReady obje
 
 | id | Object | Controls | Ports | Version |
 |---|---|---|---|---|
-| [`aeron_b`](https://viewer.thekamiproject.org/o/aeron_b) | Herman Miller Aeron Chair (classic), size B | 11 | `load_mech`, `mass_mech`, `seat_mech` | 1.4.0 |
+| [`aeron_b`](https://huggingface.co/datasets/jesusluque/kami-objects/resolve/main/objects/aeron_b.zip) | Herman Miller Aeron Chair (classic), size B | 11 | `load_mech`, `mass_mech`, `seat_mech` | 1.4.0 |
 | [`alex`](https://viewer.thekamiproject.org/o/alex) | IKEA ALEX drawer unit 36x70 cm, white | 5 | `drawers_mech`, `top_mech` | 2.2.0 |
 | [`artek_stool60`](https://viewer.thekamiproject.org/o/artek_stool60) | Artek Stool 60 | 4 | `load_mech`, `seat_mech`, `stack_mech` | 2.1.0 |
 | [`barcelona_chair`](https://viewer.thekamiproject.org/o/barcelona_chair) | Knoll Barcelona Chair (250LS, stainless, black leather) | 2 |  | 1.3.1 |
