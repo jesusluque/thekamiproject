@@ -10,13 +10,13 @@ const KEY = "kami.layout.v1";
 const DOCKS = ["left", "right", "bottom"];
 const MOVE = { left: "◧", right: "◨", bottom: "⬓" };
 
-// kami's own objects download from the project's public dataset on Hugging Face, one ZIP per object;
-// SimReady, other sets and the objects that are not in it (printed pieces without a known free licence) keep the ZIP made here.
-const HF = "https://huggingface.co/datasets/jesusluque/kami-objects/resolve/main/objects/";
+// Objects download from the project's public datasets on Hugging Face, one ZIP per object: kami's own from kami-objects, the
+// converted NVIDIA SimReady ones from kami-simready. Those in neither (printed pieces without a known free licence) keep the ZIP made here.
+const hfSet = (id) => (id.startsWith("simready_") ? "kami-simready" : "kami-objects");
 const NOT_IN_HF = new Set(("bic_cristal channellock_420 comandante_c40 commodore_c64 dualit_classic2 duncan_imperial " +
   "hohner_marine_band ibm_model_m koss_portapro maglite_2d master_lock_3 mitutoyo_500_196 moka_express6 mondaine_classic " +
   "motorola_startac rancilio_silvia roberts_revival silva_ranger stanley_powerlock swatch_gent swingline_747 weber_original57 wittner_taktell zassenhaus_brasilia").split(" "));
-const hfUrl = (id) => (/^[a-z0-9_]+$/.test(id) && !id.startsWith("simready_") && !NOT_IN_HF.has(id) ? `${HF}${id}.zip` : "");
+const hfUrl = (id) => (/^[a-z0-9_]+$/.test(id) && !NOT_IN_HF.has(id) ? `https://huggingface.co/datasets/jesusluque/${hfSet(id)}/resolve/main/objects/${id}.zip` : "");
 
 export class Shell {
   constructor(app, factories, Q) {
@@ -111,7 +111,7 @@ export class Shell {
     box.innerHTML = s ? `<b>${esc(s.title || s.id)}</b><input readonly value="${esc(shareUrl(s.id))}" aria-label="Link to this object">
       <button class="btn" data-copy>Copy link</button>${hfUrl(s.id) ? `<a class="btn" href="${hfUrl(s.id)}" target="_blank" rel="noopener">Download on Hugging Face</a>`
         : `<button class="btn" data-zip ${this.packing ? "disabled" : ""}>Download package (ZIP)</button>`}
-      ${this.credit(s) ? `<span class="legal">${this.creditHtml(this.credit(s))}</span>` : ""}<span class="legal" role="status">${esc(note || (hfUrl(s.id) ? "The package as a ZIP, from the kami-objects dataset, with its licence and this notice. The product belongs to its own brand." : "The product belongs to its own brand; the ZIP includes the licence and this notice."))}</span>`
+      ${this.credit(s) ? `<span class="legal">${this.creditHtml(this.credit(s))}</span>` : ""}<span class="legal" role="status">${esc(note || (hfUrl(s.id) ? `The package as a ZIP, from the ${hfSet(s.id)} dataset, with its licence and this notice. The product belongs to its own brand.` : "The product belongs to its own brand; the ZIP includes the licence and this notice."))}</span>`
       : `<span class="legal">Open an object first.</span>`;
   }
   async copyLink() {
