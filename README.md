@@ -29,10 +29,12 @@ operated both by people (in a web viewer) and by AI agents (every object is an M
 | `examples/scenes/` | Portable scenes (objects, links and script) with their `.kami.json` result |
 | `tools/` | Repo utilities (catalogue) |
 
-The main material (twin packages, flows, scenes and plugin ZIPs, each with its licence) lives in the Hugging Face dataset
-[jesusluque/thekamiproject](https://huggingface.co/datasets/jesusluque/thekamiproject) (private for now), not in git. The
+The main material (294 object packages, one ZIP each, plus flows and scenes, with their licences) lives in the public Hugging
+Face dataset [jesusluque/kami-objects](https://huggingface.co/datasets/jesusluque/kami-objects), not in git. 24 objects are left
+out of it because they carry printed pieces without a known free licence. The plugins are in the
+[releases](https://github.com/jesusluque/thekamiproject/releases). The
 viewer reads its own copy of the packages from R2 buckets. The public viewer, viewer.thekamiproject.org (also at kami.lucab.co.uk), serves their USD, textures
-and data files, so they can be downloaded; it does not serve the `.usdz` files or the renders.
+and data files, so they can be downloaded; it does not serve the renders, and only a few `.usdz` files.
 
 ---
 
