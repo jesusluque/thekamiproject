@@ -352,7 +352,13 @@ const METHODS = {
   select_object(a) { selected = world.get(a.id).id; return { selected }; },
   /** One of the twin's MCP tools, by its manifest's name or a fixed one (advance, run_script, type_keys, get_state,
    *  reset, describe, list_controls, a compat action), as kami's session answers it. */
-  tool(a) { if (a.name === "reset") flow = null; return session(a).call(String(a.name), a.arguments || {}); },
+  tool(a) {
+    if (a.name === "reset") flow = null;
+    const s = session(a);
+    // while a flow plays, time brings its actions too
+    if (a.name === "advance" && flow && !flow.done) return world.operating(s, "advance", () => runWorld(framesFor(+(a.arguments || {}).seconds, world.fps)), {});
+    return s.call(String(a.name), a.arguments || {});
+  },
   /** kami's `operate`: a control by id. */
   operate(a) {
     const s = session(a);
@@ -489,13 +495,21 @@ const METHODS = {
   flow_start(a) {
     const p = flowPlan(a.nodes || []), objects = (a.nodes || []).map((n) => n.pkg);
     for (const id of objects) world.get(id);
+    const plugs = () => world.links.map((x) => [`${x.src.id}.${x.sport.name}`, `${x.dst.id}.${x.dport.name}`]), before = plugs();
     flow = null;
     world.reset();
-    for (const [id, name] of Object.entries(p.variants)) world.get(id).call("set_variant", { name });
-    for (const l of p.links) {
-      const [from, to] = l.split("->").map((x) => x.trim());
-      if (world.links.some((x) => `${x.dst.id}.${x.dport.name}` === to)) world.disconnect(to);
-      world.connect(from, to);
+    try {
+      for (const [id, name] of Object.entries(p.variants)) world.get(id).call("set_variant", { name });
+      for (const l of p.links) {
+        const [from, to] = l.split("->").map((x) => x.trim());
+        if (world.links.some((x) => `${x.dst.id}.${x.dport.name}` === to)) world.disconnect(to);
+        world.connect(from, to);
+      }
+    } catch (e) {          // all of a flow or nothing: the cables go back to how they were
+      for (const [, to] of plugs()) world.disconnect(to);
+      for (const [from, to] of before) world.connect(from, to);
+      world.reset();
+      throw new InputError(`this flow cannot be played: ${e.message || e}`);
     }
     flow = { objects, links: p.links, acts: p.acts, end: p.end, i: 0, act: "", done: false };
     runWorld(0);

@@ -42,7 +42,7 @@ fits it. A control that a cable moves says *(linked)* and stops answering to you
 ![A flow playing](img/unreal_flow.jpg)
 
 **Flows** lists the 35 example scenes with several objects; the ones you have the objects for come first. **Play** adds what is
-missing to the level, leaves what is there where it is, stands one object on another when the flow says so (the pan on its hob), plugs everything and plays the scripts live. The progress and
+missing to the level (beside what is there, never on it), leaves what is there where it is, stands one object on another when the flow says so (the pan on its hob), plugs everything and plays the scripts live. The progress and
 the action of the moment show under the clock. **Open…** plays a `.arch` of your own ([how to write one](FLOWS.html)).
 
 ![A console's game on the television it is plugged into](img/unreal_tv.jpg)
@@ -74,6 +74,8 @@ It can be turned off in *Project Settings > Plugins > Kami Twins*.
   at rest (in kami web and Blender they move).
 - No sound.
 - Smoke does not go round other objects, as it does in kami web and Blender, and flames keep their fixed shape.
+- An emulated console (Game Boy) runs far slower than real time, about a tenth, because its processor is interpreted: its
+  game is slow while live, and a flow loaded with it through MCP keeps the editor busy for minutes.
 - Windows only.
 
 ## If something fails

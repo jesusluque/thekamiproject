@@ -140,7 +140,7 @@ void Tell(const FString& What, bool bFail = true)
 {
 	if (bFail) UE_LOG(LogTemp, Warning, TEXT("kami: %s"), *What);
 	FNotificationInfo Info(FText::FromString(What.Left(400)));
-	Info.ExpireDuration = bFail ? 6.f : 3.f;
+	Info.ExpireDuration = bFail ? 15.f : 3.f;
 	const TSharedPtr<SNotificationItem> Item = FSlateNotificationManager::Get().AddNotification(Info);
 	if (Item.IsValid()) Item->SetCompletionState(bFail ? SNotificationItem::CS_Fail : SNotificationItem::CS_Success);
 }
@@ -355,15 +355,16 @@ public:
 		A->GetWorld()->EditorDestroyActor(A, true);
 	}
 
-	void Play(const FString& File)
+	/** Why it does not play, or nothing. */
+	FString Play(const FString& File)
 	{
 		UKamiTwinSubsystem* S = KamiPanel::Twins();
-		if (!S) return;
+		if (!S) return TEXT("no world");
 		FScopedSlowTask Slow(1.f, LOCTEXT("FlowOpening", "Opening the flow's objects..."));
 		Slow.MakeDialog();
 		FString Error;
 		Slow.EnterProgressFrame(1.f);
-		if (!S->PlayFlow(File, FVector::ZeroVector, Error)) { Tell(Error); return; }
+		if (!S->PlayFlow(File, FVector::ZeroVector, Error)) { Tell(Error); Rebuild(); return Error; }
 		FString R;
 		TArray<AKamiTwinActor*> In;
 		for (const FString& T : S->TwinIds())
@@ -375,6 +376,7 @@ public:
 			}
 		Frame(In);
 		Rebuild();
+		return FString();
 	}
 
 	FString Id;           ///< the object the panel shows
@@ -893,8 +895,8 @@ private:
 				]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 				[
-					SNew(SButton).ButtonStyle(FAppStyle::Get(), "SimpleButton").Text(LOCTEXT("Site", "Open kami.lucab.co.uk"))
-					.OnClicked_Lambda([] { FPlatformProcess::LaunchURL(TEXT("https://kami.lucab.co.uk"), nullptr, nullptr); return FReply::Handled(); })
+					SNew(SButton).ButtonStyle(FAppStyle::Get(), "SimpleButton").Text(LOCTEXT("Site", "Open viewer.thekamiproject.org"))
+					.OnClicked_Lambda([] { FPlatformProcess::LaunchURL(TEXT("https://viewer.thekamiproject.org"), nullptr, nullptr); return FReply::Handled(); })
 				]
 			]
 			+ SVerticalBox::Slot().FillHeight(1.f).Padding(4, 0)
@@ -1118,7 +1120,11 @@ FString KamiPanel::Drive(const FString& ArgumentsJson, FString& Error)
 	if (const FString Search = Str(A, TEXT("search")); !Search.IsEmpty()) P->Search(Search);
 	if (const FString Which = Str(A, TEXT("add")); !Which.IsEmpty() && !Add(UKamiTwinSubsystem::PackageFile(Which))) { Error = TEXT("could not add ") + Which; return FString(); }
 	if (const FString Which = Str(A, TEXT("object")); !Which.IsEmpty()) P->Choose(Which);
-	if (const FString Which = Str(A, TEXT("flow")); !Which.IsEmpty()) P->Play(FPaths::FileExists(Which) ? Which : FlowsDir() / Which + TEXT(".arch"));
+	if (const FString Which = Str(A, TEXT("flow")); !Which.IsEmpty())
+	{
+		Error = P->Play(FPaths::FileExists(Which) ? Which : FlowsDir() / Which + TEXT(".arch"));
+		if (!Error.IsEmpty()) return FString();
+	}
 	FString Control;
 	if (const FString Which = Str(A, TEXT("part")); !Which.IsEmpty())
 	{

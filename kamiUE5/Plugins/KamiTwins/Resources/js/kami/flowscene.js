@@ -15,8 +15,8 @@ const waitFor = (n) => {        // the shortest decimal whose floor(x * fps) is 
   return `wait ${(n + 0.5) / FPS}`;
 };
 
-/** A twin node's package from its `twin` param (…/package/<id>/<id>.usda), or null. */
-export const packageOf = (twin) => /\/package\/([^/]+)\/\1\.usd[acz]?$/.exec(String(twin || ""))?.[1] || null;
+/** A twin node's package from its `twin` param (<any folder>/<id>/<id>.usda, with / or \), or null. */
+export const packageOf = (twin) => /(?:^|[\\/])([^\\/]+)[\\/]\1\.usd[acz]?$/.exec(String(twin || ""))?.[1] || null;
 
 // A node's script as [[t, action]] on the runtime's clock (web/core/script.js parseActions): "<t> act" at t, "+dt act"
 // dt after the previous action's end, a bare "act" PRESS after it (at 0 for the first); `wait s` only moves the clock.

@@ -82,6 +82,7 @@ private:
 	void Show(AKamiTwinActor* Actor, const FString& Id, const std::string& FrameJson);
 	TUniquePtr<kami::Player> Player;
 	void Stand(const std::string& Json, const TSet<FString>& Movable);
+	void MakeRoom(const TSet<FString>& Brought);
 	TMap<FString, TWeakObjectPtr<AKamiTwinActor>> Actors;
 	double Accum = 0.0;
 	TMap<FString, FString> SequenceKeys;   ///< by twin id, while a sequence keys it

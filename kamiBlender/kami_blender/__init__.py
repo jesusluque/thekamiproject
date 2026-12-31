@@ -21,7 +21,7 @@ class KamiPreferences(bpy.types.AddonPreferences):
     packages: StringProperty(name="Packages", subtype="DIR_PATH", default=packages_default(), description="The folder with the kami packages: <id>/<id>.usda in each", update=lambda s, c: ENGINE.stop())
     node: StringProperty(name="Node.js", subtype="FILE_PATH", description="Leave it empty to use the one the add-on finds", update=lambda s, c: ENGINE.stop())
     flows: StringProperty(name="My flows", subtype="DIR_PATH", description="A folder with your .arch files, offered beside the examples")
-    web: StringProperty(name="kami web", default="https://kami.lucab.co.uk", description="The web viewer the buttons open")
+    web: StringProperty(name="kami web", default="https://viewer.thekamiproject.org", description="The web viewer the buttons open")
     mcp_port: IntProperty(name="MCP port", default=8793, min=1024, max=65535)
 
     def draw(self, context):

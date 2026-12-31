@@ -200,6 +200,29 @@ void UKamiTwinSubsystem::Stand(const std::string& Json, const TSet<FString>& Mov
 	}
 }
 
+/** Moves what a flow brought, all together, past the end of what was in the level when any of it lies on something there. */
+void UKamiTwinSubsystem::MakeRoom(const TSet<FString>& Brought)
+{
+	TArray<FBox> There, New;
+	for (const TPair<FString, TWeakObjectPtr<AKamiTwinActor>>& A : Actors)
+	{
+		const FBox B = A.Value.IsValid() ? A.Value->DrawnBox() : FBox(ForceInit);
+		if (B.IsValid) (Brought.Contains(A.Key) ? New : There).Add(B);
+	}
+	bool bOver = false;
+	double End = -TNumericLimits<double>::Max(), Start = TNumericLimits<double>::Max();
+	for (const FBox& B : There) End = FMath::Max(End, B.Max.X);
+	for (const FBox& N : New)
+	{
+		Start = FMath::Min(Start, N.Min.X);
+		for (const FBox& B : There) bOver |= N.Intersect(B);
+	}
+	if (!bOver) return;
+	const FVector By(End + 10.0 - Start, 0.0, 0.0);          // 10 cm apart
+	for (const FString& Id : Brought)
+		if (AKamiTwinActor* A = ActorOf(Id)) A->AddActorWorldOffset(By);
+}
+
 bool UKamiTwinSubsystem::PlayFlow(const FString& File, FVector Origin, FString& Error)
 {
 	FString Text;
@@ -229,17 +252,30 @@ bool UKamiTwinSubsystem::PlayFlow(const FString& File, FVector Origin, FString& 
 	}
 	const nlohmann::json Placed = nlohmann::json::parse(Scene.value);
 	TSet<FString> Brought;          // what was in the level already stays where it is
+	const auto TakeBack = [this, &Brought] {      // a flow that cannot start leaves nothing behind
+		for (const FString& Id : Brought)
+			if (AKamiTwinActor* A = ActorOf(Id)) A->Destroy();
+	};
 	for (const nlohmann::json& O : Placed["objects"])
 	{
 		const FString Id = Tstr(O["package"].get<std::string>());
 		if (ActorOf(Id)) continue;
 		const nlohmann::json& P = O["position"];
-		if (!SpawnTwin(PackageFile(Id), Origin + FVector(P[0].get<double>() * 100.0, -P[1].get<double>() * 100.0, P[2].get<double>() * 100.0), 0.f, Error)) return false;
+		if (!SpawnTwin(PackageFile(Id), Origin + FVector(P[0].get<double>() * 100.0, -P[1].get<double>() * 100.0, P[2].get<double>() * 100.0), 0.f, Error))
+		{
+			TakeBack();
+			return false;
+		}
 		Brought.Add(Id);
 	}
-	if (!Call(TEXT("flow_start"), Tstr("{\"nodes\":" + Nodes.value + "}"), Error)) return false;
+	if (!Call(TEXT("flow_start"), Tstr("{\"nodes\":" + Nodes.value + "}"), Error))
+	{
+		TakeBack();
+		return false;
+	}
 	const nlohmann::json Started = nlohmann::json::parse(Utf8(Error), nullptr, false);
 	RefreshAll();
+	MakeRoom(Brought);
 	if (Started.is_object() && Started.contains("stands")) Stand(Started["stands"].dump(), Brought);
 	Error.Reset();
 	Accum = 0.0;
