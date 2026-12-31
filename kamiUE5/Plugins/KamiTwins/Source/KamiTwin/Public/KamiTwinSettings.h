@@ -18,6 +18,11 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Packages")
 	FDirectoryPath PackagesDir;
 
+	/** The longest side of an object's pictures, in pixels: larger ones are made smaller as they load, which saves memory
+	 *  in levels with many objects. 0: as they are. It applies to the objects opened from then on. */
+	UPROPERTY(Config, EditAnywhere, Category = "Packages", meta = (ClampMin = "0", ClampMax = "8192"))
+	int32 MaxTextureSize = 2048;
+
 	/** Serve the MCP tools (streamable HTTP, POST http://127.0.0.1:<port>/mcp) while the editor runs. */
 	UPROPERTY(Config, EditAnywhere, Category = "MCP")
 	bool bServeMcp = true;

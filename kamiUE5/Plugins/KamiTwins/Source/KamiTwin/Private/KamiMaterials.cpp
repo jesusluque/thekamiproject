@@ -1,10 +1,12 @@
 // Copyright (c) 2026 jesus luque.
 #include "KamiMaterials.h"
 #include "KamiTwinLog.h"
+#include "KamiTwinSettings.h"
 #include "Engine/Texture2D.h"
 #if WITH_EDITOR
 #include "TextureCompiler.h"
 #endif
+#include "ImageCore.h"
 #include "ImageUtils.h"
 #include "TextureResource.h"
 #include "Materials/Material.h"
@@ -174,13 +176,22 @@ UTexture2D* KamiMaterials::Texture(const FString& File)
 {
 	if (File.IsEmpty()) return nullptr;
 	if (const TWeakObjectPtr<UTexture2D>* Found = GTextures.Find(File); Found && Found->IsValid()) return Found->Get();
-	UTexture2D* T = FImageUtils::ImportFileAsTexture2D(File);
+	FImage Image;
+	UTexture2D* T = nullptr;
+	if (FImageUtils::LoadImage(*File, Image))
+	{
+		// Unreal keeps a picture read at run time uncompressed: 64 MB one of 4096 x 4096
+		const int32 Most = GetDefault<UKamiTwinSettings>()->MaxTextureSize, Side = FMath::Max(Image.SizeX, Image.SizeY);
+		if (Most > 0 && Side > Most)
+			FImageCore::ResizeImageInPlace(Image, FMath::Max(1, int32(int64(Image.SizeX) * Most / Side)), FMath::Max(1, int32(int64(Image.SizeY) * Most / Side)));
+		T = FImageUtils::CreateTexture2DFromImage(Image);
+	}
 	if (!T)
 	{
 		UE_LOG(LogKamiTwin, Warning, TEXT("texture %s could not be read"), *File);
 		return nullptr;
 	}
-	T->AddToRoot();
+	// Not rooted: the materials that show it keep it, and it goes with the last of them.
 #if WITH_EDITOR
 	// In an editor the import goes through the texture compiler and streaming, which can leave the placeholder
 	// (black) on screen: whole mips at once, never streamed, compiled now.

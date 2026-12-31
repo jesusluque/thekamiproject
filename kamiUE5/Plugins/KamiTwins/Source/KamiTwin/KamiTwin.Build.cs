@@ -18,7 +18,7 @@ public class KamiTwin : ModuleRules
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "ProceduralMeshComponent", "MovieScene" });
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
-			"KamiQuickJS", "Projects", "Json", "DeveloperSettings", "HTTPServer", "ImageWrapper", "RenderCore", "RHI",
+			"KamiQuickJS", "Projects", "Json", "DeveloperSettings", "HTTPServer", "ImageCore", "ImageWrapper", "RenderCore", "RHI",
 			// OpenUSD as the engine bundles it (USDCore): no other OpenUSD in the process.
 			"UnrealUSDWrapper",
 		});

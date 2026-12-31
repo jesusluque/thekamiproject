@@ -76,6 +76,8 @@ It can be turned off in *Project Settings > Plugins > Kami Twins*.
 - Smoke does not go round other objects, as it does in kami web and Blender, and flames keep their fixed shape.
 - An emulated console (Game Boy) runs far slower than real time, about a tenth, because its processor is interpreted: its
   game is slow while live, and a flow loaded with it through MCP keeps the editor busy for minutes.
+- A level with many objects needs a lot of memory: about 200 of them fill a computer of 32 GB. Pictures larger than 2048 pixels are
+  made smaller as they load (*Project Settings > Plugins > Kami Twins > Max Texture Size*; 0 leaves them as they are).
 - Windows only.
 
 ## If something fails
