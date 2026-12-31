@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // kami-scene: run a scene in kami's page and write what happened beside it (<name>.kami.json).
-// A scene (the format shared with Archetype): {objects:[{package, position, yaw, variant?}], links:["a.port -> b.port"], settle?,
+// A scene (the format shared with the flow engine): {objects:[{package, position, yaw, variant?}], links:["a.port -> b.port"], settle?,
 //   script:["<id>.<tool> {json args}", "<id>: <a script line, e.g. press key_60 0.8>", "wait <seconds>"]}
 //   node bin/kami-scene.mjs scene.json [more.json…] [--film out.mp4]   (--film: one scene, filmed with the app)
 import fs from "node:fs";
@@ -21,7 +21,7 @@ const shoot = async (n = 1) => { if (video) await video.frame(await page.screens
 
 for (const file of files) {
   const scene = JSON.parse(fs.readFileSync(file, "utf8")), steps = [], t0 = Date.now();
-  // seconds every action runs on after its own end before the next line: 0 unless the scene says (Archetype's
+  // seconds every action runs on after its own end before the next line: 0 unless the scene says (the flow engine's
   // run_script defaults to 1, so a scene shared with it should state it)
   const settle = scene.settle;
   errs.length = 0;

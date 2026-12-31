@@ -13,13 +13,13 @@
 //   /vendor/mujoco/…          node_modules/@mujoco/mujoco (MuJoCo's official WASM build: the physics layer)
 //   /flexo/physics/<id>.json  flexo/fab/objects/<id>/twin_physics.json (a twin's physics declaration, when not in its USD)
 //   /out/…                    films
-//   /api/arch/list            Archetype flows: the checkout's examples (read) and kami's flows/ (read and write)
+//   /api/arch/list            flows: the checkout's examples (read) and kami's flows/ (read and write)
 //   /api/arch/file?path=      a flow's text ("archetype:examples/x.arch" or "kami:x.arch"); PUT writes kami:… only,
 //                             or archetype:… with the header X-Kami-Confirm: archetype (the person said yes)
 //   /api/arch/plugins         the node types (archetype-cli plugins --json), /api/arch/describe?id= one type's params
 //   /api/arch/check           POST a flow's text: archetype-cli script --check
 //   /api/arch/stat?path=      {mtime}: the Flow tab follows a file an agent is editing
-//   /api/sim?path=            a file Archetype's twin nodes wrote under flexo/sim or kami's out/ (state.json, metrics.json), read only
+//   /api/sim?path=            a file the flow engine's twin nodes wrote under flexo/sim or kami's out/ (state.json, metrics.json), read only
 //   /api/rig?path=            the flexo package whose layers include this rig (by file name), for Rig Physics nodes
 //   /api/twinsha?id=          {sha256}: the twin's script hash (twin:script:sha256), to tell whether a result is from today's twin
 //   /api/chat                 GET: is a model configured; POST {messages, tools}: one turn of the chat (lib/llm.mjs)
@@ -104,7 +104,7 @@ function simready() {
     group: id.split("_")[1], mb: +mb(path.join(PKG, id)).toFixed(1), hero: fs.existsSync(path.join(PKG, id, "renders", "hero.png")) }));
 }
 
-// ------------------------------------------------------------------ Archetype flows
+// ------------------------------------------------------------------ flows
 const ARCH_EX = path.join(ARCHETYPE, "examples");
 const cli = (args, opt = {}) => new Promise((ok) => execFile(ARCHETYPE_CLI, args, { maxBuffer: 64e6, timeout: 120000, ...opt },
   (e, out, err) => ok({ ok: !e, out: String(out || ""), err: String(err || "").split("\n").filter((l) => l && !/^AOFX: .* was not loaded|^\[info \]/.test(l)).join("\n") })));
@@ -119,7 +119,7 @@ function flowPath(p, write = false) {
   if (!m || !m[2].endsWith(".arch")) return null;
   if (m[1] === "kami") return /^[\w. -]+\.arch$/.test(m[2]) ? path.join(FLOWS, m[2]) : null;
   const f = inside(ARCHETYPE, m[2]);
-  return write && f && !f.startsWith(ARCH_EX + path.sep) ? null : f;      // Archetype is written only in its examples/
+  return write && f && !f.startsWith(ARCH_EX + path.sep) ? null : f;      // the flow engine is written only in its examples/
 }
 function listFlows() {
   const out = [];
@@ -156,7 +156,7 @@ async function archApi(req, res, p, u) {
     const f = flowPath(u.searchParams.get("path"), req.method === "PUT");
     if (!f) return json(res, { error: "not a flow path" }, 403);
     if (req.method === "PUT") {
-      if (!f.startsWith(FLOWS + path.sep) && req.headers["x-kami-confirm"] !== "archetype") return json(res, { error: "writing into Archetype needs the person's confirmation" }, 403);
+      if (!f.startsWith(FLOWS + path.sep) && req.headers["x-kami-confirm"] !== "archetype") return json(res, { error: "writing into the flow engine needs the person's confirmation" }, 403);
       const text = await body(req);
       await fs.promises.mkdir(path.dirname(f), { recursive: true });
       await fs.promises.writeFile(f + ".tmp", text); await fs.promises.rename(f + ".tmp", f);

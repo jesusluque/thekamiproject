@@ -1,5 +1,5 @@
 {
- "note": "Example flows offered to every visitor, opened read-only when no Archetype checkout is at hand: twelve from Archetype's examples/ (some of them changed here) and kami's own. bin/kami-flows-run.mjs plays them all and checks each flow's \"expect\".",
+ "note": "Example flows offered to every visitor, opened read-only when no flow engine checkout is at hand: twelve from the flow engine's examples/ (some of them changed here) and kami's own. bin/kami-flows-run.mjs plays them all and checks each flow's \"expect\".",
  "flows": [
   {
    "file": "twin-calculator.arch",

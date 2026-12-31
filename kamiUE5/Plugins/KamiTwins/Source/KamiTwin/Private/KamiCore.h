@@ -145,7 +145,7 @@ Result<std::string> sceneLine(Player& player, const std::string& firstId, const 
 /// A flow's Twin Function nodes: [{pkg, out, script, dur, finish}], JSON.
 Result<std::string> flowNodes(const std::string& archText);
 
-/// An Archetype flow (`.arch` text) as a kami scene, as kami web's bin/kami-arch-scene.mjs writes it: one object per
+/// A flow (`.arch` text) as a kami scene, as kami web's bin/kami-arch-scene.mjs writes it: one object per
 /// Twin Function node, in a row along x by its spec.json overall_mm (8 cm apart), its finish as variant; the links and
 /// the one-clock script from kami web's flowscene.js (run in the player's QuickJS). `packagesDir` holds <id>/spec.json.
 Result<std::string> flowScene(Player& player, const std::string& archText, const std::string& archFileName, const std::string& packagesDir);

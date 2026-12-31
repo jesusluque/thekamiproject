@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// kami-arch-scene: an Archetype flow of twinfunction nodes (e.g. examples/twin-util-*.arch) as a kami scene, so the
-// same chain runs in kami web (bin/kami-scene.mjs) and in Archetype.
+// kami-arch-scene: a flow of twinfunction nodes (e.g. examples/twin-util-*.arch) as a kami scene, so the
+// same chain runs in kami web (bin/kami-scene.mjs) and in the flow engine.
 //   - objects: one per node, in a row along x by their spec overall_mm, 8 cm apart; a node's finish is its variant;
 //   - links: from the nodes' "# port <in> <- <upstream output> <out>" lines;
 //   - script: every node's timed lines ("<t> <action>") on one clock, counted in frames: an action runs to its end

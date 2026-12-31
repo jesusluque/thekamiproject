@@ -4,7 +4,7 @@
 #include "KamiSceneCommandlet.generated.h"
 
 /**
- * Scenes (the format kami web and Archetype share) run headless, and each object's final states compared with kami
+ * Scenes (the format kami web and the flow engine share) run headless, and each object's final states compared with kami
  * web's result beside the scene (<name>.kami.json), tol 1e-6 + 1e-3|e|.
  *   UnrealEditor-Cmd <project> -run=KamiScene -packages=<flexo>/package -scenes=<folder or file.json> [-out=results.json]
  */

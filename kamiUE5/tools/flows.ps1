@@ -1,4 +1,4 @@
-# Archetype flows -> kami scenes with KamiFlow, then played with KamiScene against any <name>.kami.json found in
+# flows -> kami scenes with KamiFlow, then played with KamiScene against any <name>.kami.json found in
 # $Refs (kami web's records). Out: kami-unreal\fs<tag>\*.json and flows_<tag>.json.
 param([string]$Ver = "5.8", [string]$Refs = "C:\Users\jesus\kami-unreal\flowrefs")
 $engines = @{ "5.8" = "C:\Program Files\Epic Games\UE_5.8"; "5.9" = "C:\Users\jesus\Epic Games\UE_5.9" }

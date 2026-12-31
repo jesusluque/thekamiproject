@@ -191,7 +191,7 @@ ol.log li.read { color: var(--link); } ol.log li.err { color: var(--err); }
 .kv { display: grid; grid-template-columns: 78px 1fr; gap: 6px; margin: 4px 0; font-size: 12px; color: var(--dim); }
 .kv code { color: var(--ink); word-break: break-all; font-size: 11px; }
 
-/* ---- the Flow tab (Archetype .arch scripts) */
+/* ---- the Flow tab (.arch scripts) */
 .flow { position: absolute; inset: 0; display: grid; grid-template-columns: 190px minmax(0, 1fr) 270px; }
 .fl-files { border-right: 1px solid var(--line); background: var(--panel); overflow: auto; padding: 8px; }
 .fl-files .fl-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }

@@ -1,4 +1,4 @@
-// The tools an agent uses to build Archetype flows (and to try twins) in kami: one list for kami's MCP server
+// The tools an agent uses to build flows (and to try twins) in kami: one list for kami's MCP server
 // (bin/kami-mcp.mjs: flow_* tools) and for the page's chat (OpenAI-style function calling). Pure data plus one runner
 // that works on the page's model (app.flow, app.open, app.call). No DOM.
 
@@ -6,11 +6,11 @@ const S = (props = {}, required = []) => ({ type: "object", properties: props, r
 const str = (d) => ({ type: "string", description: d }), num = (d) => ({ type: "number", description: d }), int = (d) => ({ type: "integer", description: d });
 
 export const FLOW_TOOLS = [
-  { name: "flow_list", description: "The flows kami can open: kami's own (kami:<name>.arch, writable) and Archetype's examples (archetype:examples/…, read only: saving makes a copy in kami).", input: S() },
+  { name: "flow_list", description: "The flows kami can open: kami's own (kami:<name>.arch, writable) and the flow engine's examples (archetype:examples/…, read only: saving makes a copy in kami).", input: S() },
   { name: "flow_open", description: "Open a flow by its path from flow_list; returns its nodes and edges.", input: S({ path: str("e.g. archetype:examples/twin-calculator.arch or kami:my-flow.arch") }, ["path"]) },
   { name: "flow_new", description: "Start a new, empty flow in kami's flows/ (it is saved at once, and after every change).", input: S({ name: str("file name without .arch") }, ["name"]) },
   { name: "flow_show", description: "The open flow: path, project, nodes (id, name, plugin/kind, inputs, pos, params) and edges.", input: S() },
-  { name: "flow_node_types", description: "The node types Archetype offers (id, label, group, description). Filter with `query`.", input: S({ query: str("words to look for in id, label, group or description") }) },
+  { name: "flow_node_types", description: "The node types the flow engine offers (id, label, group, description). Filter with `query`.", input: S({ query: str("words to look for in id, label, group or description") }) },
   { name: "flow_describe_node_type", description: "One node type's inputs (clips) and parameters: name, label, type, default, hint.", input: S({ id: str("e.g. archetype.aofx.twinfunction") }, ["id"]) },
   { name: "flow_add_node", description: "Add a node: a plugin (from flow_node_types) or a built-in kind (viewer, dot, backdrop). Returns its id (n<digits>).",
     input: S({ plugin: str("plugin id, e.g. archetype.aofx.twinfunction"), kind: str("viewer | dot | backdrop, instead of plugin"), name: str("its name (default: from the type)"),
@@ -22,12 +22,12 @@ export const FLOW_TOOLS = [
   { name: "flow_move", description: "Move a node in the graph.", input: S({ node: str("node id"), x: num("x"), y: num("y") }, ["node", "x", "y"]) },
   { name: "flow_rename", description: "Rename a node.", input: S({ node: str("node id"), name: str("new name") }, ["node", "name"]) },
   { name: "flow_delete", description: "Delete a node and its wires.", input: S({ node: str("node id") }, ["node"]) },
-  { name: "flow_check", description: "Check the open flow with Archetype's own CLI (archetype-cli script --check).", input: S() },
-  { name: "flow_save", description: "Save the open flow into kami's flows/ (optionally under a new name). Never writes into Archetype.", input: S({ name: str("file name without .arch (default: the current one)") }) },
+  { name: "flow_check", description: "Check the open flow with the flow engine's own CLI (archetype-cli script --check).", input: S() },
+  { name: "flow_save", description: "Save the open flow into kami's flows/ (optionally under a new name). Never writes into the flow engine.", input: S({ name: str("file name without .arch (default: the current one)") }) },
   { name: "flow_text", description: "The open flow as .arch text (Mermaid + %%@ payload lines).", input: S() },
   { name: "flow_run_twin", description: "Run a Twin Function node's object live in kami's scene: open the flexo package named by its `twin` and run its `script`.", input: S({ node: str("node id") }, ["node"]) },
   { name: "flow_check_script", description: "Check a Twin Function node's script against its object's controls (kami's port of the twin runtime's grammar): ok with the actions, or the first error.", input: S({ node: str("node id") }, ["node"]) },
-  { name: "flow_compare_twin", description: "Replay Archetype's last run of a Twin Function node (its output's state.json: the same actions and duration) in kami, and compare every state at the end. Says when Archetype's result is from an older version of the object.", input: S({ node: str("node id"), script: str("the script Archetype ran, when it was not the node's own (e.g. run with --set)") }, ["node"]) },
+  { name: "flow_compare_twin", description: "Replay the flow engine's last run of a Twin Function node (its output's state.json: the same actions and duration) in kami, and compare every state at the end. Says when the flow engine's result is from an older version of the object.", input: S({ node: str("node id"), script: str("the script the flow engine ran, when it was not the node's own (e.g. run with --set)") }, ["node"]) },
   { name: "twin_list", description: "flexo's twin packages kami can open (ids). A Twin Function node's `twin` is /Volumes/extern/luc/flexo/package/<id>/<id>.usda.", input: S({ query: str("filter by id") }) },
   { name: "twin_controls", description: "A twin's controls (id, label, kind, range) — what a Twin Function script can press, set or type. Opens the object in the scene.", input: S({ id: str("package id, e.g. braun_et66") }, ["id"]) },
 ];

@@ -1,8 +1,8 @@
-// An Archetype flow of Twin Function nodes: the objects, the links between them, and every node's timed script.
+// A flow of Twin Function nodes: the objects, the links between them, and every node's timed script.
 //   - flowPlan: each action at its own time on one clock, overlapping where the scripts do. The Flow tab's "Run flow"
 //     (web/app/modules/flow.js) and bin/kami-flows-run.mjs play this.
 //   - flowScene: the same as a scene file's lines, one after another (bin/kami-arch-scene.mjs; run by kami web and
-//     Archetype alike). An action there waits for the one before it to end, so overlapping scripts come out later.
+//     the flow engine alike). An action there waits for the one before it to end, so overlapping scripts come out later.
 //   nodes: [{pkg, out, script, dur, finish}] (a node's flexo package, its output folder, its script, duration, finish)
 //   -> {links: ["a.out -> b.in"], script: ["wait 0.3334", "pkg: press k1", …], variants: {pkg: slug}}
 // The clock counts frames as both engines do (kami engine's frames_for: floor(seconds * fps)): an action runs

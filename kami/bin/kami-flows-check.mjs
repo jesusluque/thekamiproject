@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// kami-flows-check: every flow kami lists (Archetype's examples and kami's own flows/) opened in the page's Flow tab,
-// as a person would: parsed, re-written byte-identical when unedited, its node types known to Archetype's CLI, and
+// kami-flows-check: every flow kami lists (the flow engine's examples and kami's own flows/) opened in the page's Flow tab,
+// as a person would: parsed, re-written byte-identical when unedited, its node types known to the flow engine's CLI, and
 // every twin node's package opened in kami web. Prints one line per flow with a problem and a total.
 //   node bin/kami-flows-check.mjs [filter]
 import { openPage, ensureServer } from "../lib/browser.mjs";

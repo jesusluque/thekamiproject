@@ -456,7 +456,7 @@ window.kami = {
     return true;
   },
 
-  /** Archetype flows: the same model the Flow tab edits (web/app/modules/flow.js); the page shows every change. */
+  /** flows: the same model the Flow tab edits (web/app/modules/flow.js); the page shows every change. */
   flow: Object.fromEntries(["list", "open", "create", "summary", "addNode", "connect", "disconnect", "setParam", "setPos", "rename", "remove", "text", "save", "validate", "describe", "runTwin", "select", "checkScript", "compareTwin", "runFlow", "startFlow", "stepFlow"]
     .map((k) => [k, wrap(async (...a) => { if (UI && shell.center !== "flow" && k !== "runTwin" && k !== "compareTwin" && !/^(run|start|step)Flow$/.test(k)) shell.setCenter("flow"); return app.flow[k](...a); })])),
 

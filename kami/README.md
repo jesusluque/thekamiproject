@@ -24,17 +24,17 @@ npm start                       # http://127.0.0.1:8791/
   - bottom: **Timeline** (pause, speed, drag to look at any past frame, every action marked), **Plots** (pinned states over time), **Log** (every action and every change of an object's own sentence, in words; click a line to go to that moment).
 
   Every widget makes a real tool call. Each module can be folded, hidden (the Panels menu brings it back), moved to another dock, and the docks resized. The layout is kept in the browser. `?modules=controls,timeline` shows only those, and `?layout=reset` forgets the saved layout.
-- **Flow** (the tab next to Scene; `?center=flow` opens on it): Archetype's node graphs, the `.arch` scripts
-  (Archetype's `docs/script-format.md`: a Mermaid flowchart whose `%%@` lines carry the payload).
-  - Open one of Archetype's examples (read from `KAMI_ARCHETYPE`, by default `/Volumes/extern/spe/archetype`) or one of kami's own flows (`flows/`).
-  - Move nodes, wire them (drag from an output dot to an input dot), remove wires and nodes (Delete), add nodes (every type Archetype's CLI lists, plus viewer, dot, backdrop), edit parameters (their labels, hints and defaults come from `archetype-cli describe`), go into groups.
-  - **Check** runs `archetype-cli script --check`. **Save** writes into `flows/`; a flow from Archetype is saved there as a copy. **Save to Archetype…** writes it back into Archetype's checkout, after a yes.
-  - Edits are line by line: an unedited file is written back byte for byte, and an edit changes only its own lines (all 87 of Archetype's examples round-trip).
+- **Flow** (the tab next to Scene; `?center=flow` opens on it): the flow engine's node graphs, the `.arch` scripts
+  (the flow engine's `docs/script-format.md`: a Mermaid flowchart whose `%%@` lines carry the payload).
+  - Open one of the flow engine's examples (read from `KAMI_ARCHETYPE`, by default `/Volumes/extern/spe/archetype`) or one of kami's own flows (`flows/`).
+  - Move nodes, wire them (drag from an output dot to an input dot), remove wires and nodes (Delete), add nodes (every type the flow engine's CLI lists, plus viewer, dot, backdrop), edit parameters (their labels, hints and defaults come from `archetype-cli describe`), go into groups.
+  - **Check** runs `archetype-cli script --check`. **Save** writes into `flows/`; a flow from the flow engine is saved there as a copy. **Save to the flow engine…** writes it back into the flow engine's checkout, after a yes.
+  - Edits are line by line: an unedited file is written back byte for byte, and an edit changes only its own lines (all 87 of the flow engine's examples round-trip).
   - A **Twin Function** node (any node whose `twin` is a flexo package) gets **▶ Run the twin in the scene**, which opens the object and runs the node's script live.
   - **▶ Run flow** plays the whole flow in the scene: every Twin Function node's object, in its finish, linked as the scripts' `# port` lines say, every action at its own time on one clock (`flowPlan` in `web/core/flowscene.js`; `flowScene` there writes scene files, whose lines go one after another, for `bin/kami-arch-scene.mjs`).
-  - Without an Archetype checkout (the public site), the tab offers the 35 examples shipped with kami web (`web/flows/`: twelve from Archetype's `examples/`, four of them changed, and kami's own; listed in `web/flows/index.json` with what each must end as). They open read-only: Check, Save and New are hidden, Run flow and Run the twin work.
+  - Without a flow engine checkout (the public site), the tab offers the 35 examples shipped with kami web (`web/flows/`: twelve from the flow engine's `examples/`, four of them changed, and kami's own; listed in `web/flows/index.json` with what each must end as). They open read-only: Check, Save and New are hidden, Run flow and Run the twin work.
   - **Focus** (top bar) hides the docks so the centre takes the page.
-  - Object nodes are worked in full. A **Twin Function** node shows its object (picked from flexo's packages) and its script, checked as you type against the object's controls, which can be clicked to add lines. "Run live in the scene" plays it in kami; "Compare with Archetype's last run" replays the actions Archetype recorded (state.json) and compares every state at the end, warning when that result is from an older version of the object. A **Rig Physics** node shows the object its rig belongs to, its scenarios as toggles, Archetype's last metrics, and opens the object live with physics. Other settings are folded under "More settings". Node types this Archetype build does not load are drawn in violet and kept as they are.
+  - Object nodes are worked in full. A **Twin Function** node shows its object (picked from flexo's packages) and its script, checked as you type against the object's controls, which can be clicked to add lines. "Run live in the scene" plays it in kami; "Compare with the flow engine's last run" replays the actions the flow engine recorded (state.json) and compares every state at the end, warning when that result is from an older version of the object. A **Rig Physics** node shows the object its rig belongs to, its scenarios as toggles, the flow engine's last metrics, and opens the object live with physics. Other settings are folded under "More settings". Node types this flow engine build does not load are drawn in violet and kept as they are.
   - The Flow tab follows its file on disk: when an agent changes it (kami-mcp's `flow_*` tools), the graph updates unless you have unsaved edits.
 - **Chat** (a module, left dock): ask for a flow in words.
   - A language model behind kami's server (`lib/llm.mjs`), any OpenAI-compatible API with tool calling, DeepSeek by default, uses the same tools as an agent over MCP. They run on the page's own model, so the Flow tab shows the flow being built, and every change is saved into `flows/`.
@@ -77,33 +77,33 @@ claude mcp add kami -- node /Volumes/extern/spe/kami/bin/kami-mcp.mjs
 The MCP server drives the same app headless. It offers `list_objects`, `select_object`, `operate`, `advance`,
 `run_script`, `type_keys`, `get_state`, `ask` (flexo's `twin_ask.py`), `reset`, `describe` and `list_controls`, the
 port tools `twin_ports`, `twin_connect`, `twin_disconnect` and `twin_links`, and `twin_view` (a picture) and
-`twin_video` (a film, optionally sent to Telegram). For Archetype flows it offers `flow_list`, `flow_open`, `flow_new`, `flow_show`,
+`twin_video` (a film, optionally sent to Telegram). For flows it offers `flow_list`, `flow_open`, `flow_new`, `flow_show`,
 `flow_node_types`, `flow_describe_node_type`, `flow_add_node`, `flow_connect`, `flow_disconnect`, `flow_set_param`,
 `flow_move`, `flow_rename`, `flow_delete`, `flow_check`, `flow_save`, `flow_text`, `flow_run_twin`, `flow_check_script`, `flow_compare_twin`, `twin_list` and
 `twin_controls` (one list, `web/app/flowtools.js`, shared with the chat). Every change is saved into `flows/` at once;
-nothing is ever written into Archetype from MCP. Each object's documentation and manifest are MCP resources
+nothing is ever written into the flow engine from MCP. Each object's documentation and manifest are MCP resources
 (`twin://<id>/…`).
 
 ### Scenes
 
-A scene is the format kami and Archetype exchange: `{objects: [{package, position, yaw}], links: ["a.port -> b.port"],
+A scene is the format kami and the flow engine exchange: `{objects: [{package, position, yaw}], links: ["a.port -> b.port"],
 script: ["<id>.<tool> {json}", "<id>: <script line>", "wait <seconds>"], settle?}`. `settle` is the seconds every action
-runs on after its own end before the next line: kami's default is 0; Archetype's run_script defaults to 1, so a scene
+runs on after its own end before the next line: kami's default is 0; the flow engine's run_script defaults to 1, so a scene
 meant for both should say `"settle": 0`.
 
 ```sh
 node bin/kami-scene.mjs flows/scenes/zx_on_jvc.json [more.json…]     # writes <name>.kami.json beside each
 node bin/kami-scene.mjs flows/scenes/zx_on_jvc.json --film out/zx.mp4  # one scene, filmed with the app
-node bin/kami-arch-scene.mjs flows/scenes <archetype>/examples/twin-util-*.arch   # Archetype twinfunction chains as scenes
+node bin/kami-arch-scene.mjs flows/scenes <archetype>/examples/twin-util-*.arch   # twinfunction chains as scenes
 ```
 
-`flows/scenes/twin_util_*.json` are Archetype's ten utility-twin examples (supplies, batteries, adapters, RF switch,
+`flows/scenes/twin_util_*.json` are the flow engine's ten utility-twin examples (supplies, batteries, adapters, RF switch,
 PAL→NTSC, the telephone exchange) converted this way: objects in a row by their size, links from the nodes'
 `# port` lines, the nodes' timed scripts on one clock.
 
 The result has every step (frames, time, readout), the links, each object's final states and readout, and the page's
 console errors. `flows/scenes/` holds kami's own; `flows/kami-night-twins.arch` is the same objects as Twin Function
-nodes for Archetype (`archetype-cli batch`), whose results the Flow tab compares with kami.
+nodes for the flow engine (`archetype-cli batch`), whose results the Flow tab compares with kami.
 
 ### Films
 
@@ -122,11 +122,11 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | `lib/` | configuration (`KAMI_FLEXO`, `KAMI_PORT`, `KAMI_CHROME`, `KAMI_TG`, `KAMI_SKIP`, `KAMI_ARCHETYPE`, `KAMI_ARCHETYPE_CLI`) and headless-Chrome / mp4 helpers |
 | `bin/kami-mcp.mjs` | the MCP server (stdio) |
 | `bin/kami-film.mjs` | films of the app playing an object's demo |
-| `bin/kami-scene.mjs` | runs (and films) a scene shared with Archetype |
-| `bin/kami-arch-scene.mjs` | an Archetype flow of twinfunction nodes as a kami scene |
+| `bin/kami-scene.mjs` | runs (and films) a scene shared with the flow engine |
+| `bin/kami-arch-scene.mjs` | a flow of twinfunction nodes as a kami scene |
 | `bin/kami-flows-run.mjs` | plays every flow of `web/flows/` with the page's own player and checks what `index.json` expects of it (28/28, 29 Dec) |
 | `bin/kami-examples.mjs` | every twin's own `twin:examples` run in kami web, as kami engine's `twin_doc` runs them; each twin is closed after its examples (1865/1865, 289 twins, 8 Dec) |
-| `bin/kami-flows-check.mjs` | every flow kami lists (Archetype's examples, kami's `flows/`) opened in the Flow tab: parsed, re-written byte-identical, passed by `archetype-cli script --check`, and every twin it names opened (101/101, 34 twins) |
+| `bin/kami-flows-check.mjs` | every flow kami lists (the flow engine's examples, kami's `flows/`) opened in the Flow tab: parsed, re-written byte-identical, passed by `archetype-cli script --check`, and every twin it names opened (101/101, 34 twins) |
 | `web/core/usda.js` | USDA / USDC layers, composed, to twin block; works around three's parser (`'''` and brackets inside strings) and reads the big mesh arrays itself, about twice as fast |
 | `web/core/twin.js` | the twin in three.js: scene, effects, forward kinematics |
 | `web/core/script.js` | twin_runtime's input-script grammar |
@@ -139,8 +139,8 @@ films the app with the panel visible to `out/<id>_ui.mp4`.
 | `web/core/readout.js` | the twin's readout sentences (`twin:doc:readout`) |
 | `web/app/main.js` | the app: loading, calls, the live clock, the history (scrub / now), the log, and `window.kami` (automation API) |
 | `web/app/shell.js` | the frame: top bar, centre, docks of modules, layout kept in the browser |
-| `web/core/arch.js` | Archetype's `.arch` format, read and edited line by line (no DOM, no three.js) |
-| `flows/` | kami's own Archetype flows |
+| `web/core/arch.js` | the flow engine's `.arch` format, read and edited line by line (no DOM, no three.js) |
+| `flows/` | kami's own flows |
 | `web/app/flowtools.js` | the flow tools for agents (kami-mcp's `flow_*`, the chat) and their runner |
 | `lib/llm.mjs` | the chat's model: an OpenAI-compatible API behind the server (DeepSeek by default), and a scripted stand-in |
 | `web/app/fluid.js`, `fluid_shaders.js` | fire, smoke and steam simulated on the graphics card (WebGPU), started by the twins' own effects |

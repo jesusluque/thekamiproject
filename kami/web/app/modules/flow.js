@@ -1,6 +1,6 @@
-// Flow: Archetype's node graphs (.arch scripts) in the centre of the page. Open one of Archetype's examples or one of
+// Flow: the flow engine's node graphs (.arch scripts) in the centre of the page. Open one of the flow engine's examples or one of
 // kami's own flows, see its nodes and wires, move nodes, wire and unwire them, edit their parameters, add and delete
-// nodes, check the script with Archetype's own CLI, and save it (kami's flows/, or back into Archetype when the person
+// nodes, check the script with the flow engine's own CLI, and save it (kami's flows/, or back into the flow engine when the person
 // confirms). A Twin Function node runs its object live in the scene: the bridge between a flow and the twins.
 // The same model is driven by automation (window.kami.flow, kami-mcp's flow_* tools, the chat).
 import { ArchDoc } from "/core/arch.js";
@@ -28,7 +28,7 @@ export default (app) => {
     async list() {
       const r = await (await fetch("/api/arch/list")).json();
       const files = r.flows || [];
-      // Without an Archetype checkout (the public site), the examples shipped with kami web, opened read-only
+      // Without a flow engine checkout (the public site), the examples shipped with kami web, opened read-only
       F.readOnly = !r.archetype;
       if (F.readOnly) {
         const ex = await fetch("/flows/index.json").then((x) => x.json()).catch(() => ({ flows: [] }));
@@ -194,7 +194,7 @@ export default (app) => {
       if (!dir) return null;
       try { const r = await fetch(`/api/sim?path=${encodeURIComponent(String(dir).replace(/\/$/, "") + "/" + file)}`); return r.ok ? await r.json() : null; } catch { return null; }
     },
-    /** The twin's function hash today (twin:script:sha256), as Archetype's state.json records it. */
+    /** The twin's function hash today (twin:script:sha256), as the flow engine's state.json records it. */
     async twinSha(pkg) {
       const k = `sha:${pkg}`;
       if (!F.cache.has(k)) F.cache.set(k, fetch(`/api/twinsha?id=${pkg}`).then((r) => r.json()).then((j) => j.sha256).catch(() => null));
@@ -208,16 +208,16 @@ export default (app) => {
       try { const { end, log } = parseActions({ controls }, String(n.params.script?.v || "")); return { ok: true, actions: log.length, ends: +end.toFixed(3), log }; }
       catch (e) { return { ok: false, error: String(e.message || e) }; }
     },
-    /** Replay Archetype's last run of a Twin Function node (its state.json: the exact actions and duration) in kami,
+    /** Replay the flow engine's last run of a Twin Function node (its state.json: the exact actions and duration) in kami,
      *  from the twin's start, and compare every state at the end. */
     async compareTwin(id, scriptText = null) {
       const n = need().info(id), pkg = await F.twinOf(id);
       if (!pkg) throw new Error(`${n.name}: its twin is not a flexo package`);
       const st = await F.result(n.params.output?.v, "state.json");
-      if (!st) throw new Error(`${n.name}: no state.json in its output directory yet (Archetype has not run it)`);
+      if (!st) throw new Error(`${n.name}: no state.json in its output directory yet (the flow engine has not run it)`);
       const now = await F.twinSha(pkg);
       const older = !!(st.sha256 && now && st.sha256 !== now);
-      // the node's own script when it is what Archetype ran (state.json does not record ramps: "over <s>"), else a
+      // the node's own script when it is what the flow engine ran (state.json does not record ramps: "over <s>"), else a
       // rebuild from state.json's actions (ramps then default to 0.1 s, and the comparison says so)
       const own = scriptText ?? String(n.params.script?.v || "");
       let mine = null;
@@ -236,7 +236,7 @@ export default (app) => {
       catch (e) {
         app.setPaused?.(wasPaused);
         if (!older) throw e;
-        const r = { object: pkg, stale: true, why: `Archetype ran an older version of ${pkg}, whose controls differ (${e.message || e}). Run the node in Archetype again, then compare.` };
+        const r = { object: pkg, stale: true, why: `The flow engine ran an older version of ${pkg}, whose controls differ (${e.message || e}). Run the node in the flow engine again, then compare.` };
         F.compared ||= {}; F.compared[id] = r; m.renderProps(); return r;
       }
       const S = { ...s.tw.S }, t = s.world?.t ?? null;
@@ -275,9 +275,9 @@ export default (app) => {
           <select data-add title="Add a node"></select>
           <button class="btn primary" data-run-flow title="Open every object of the flow in the scene, link them, and play their scripts together">▶ Run flow</button>
           <button class="btn" data-fit title="Fit the graph in view">Fit</button>
-          <button class="btn" data-check title="Check the script with Archetype's CLI">Check</button>
-          <button class="btn primary" data-save title="Save (a flow from Archetype is saved as a copy in kami's flows/)">Save</button>
-          <button class="btn" data-save-arch title="Write it back into Archetype's checkout" hidden>Save to Archetype…</button></div>
+          <button class="btn" data-check title="Check the script with the flow engine's CLI">Check</button>
+          <button class="btn primary" data-save title="Save (a flow from the flow engine is saved as a copy in kami's flows/)">Save</button>
+          <button class="btn" data-save-arch title="Write it back into the flow engine's checkout" hidden>Save to the flow engine…</button></div>
         <div class="fl-crumbs"></div>
         <svg class="fl-svg"><g class="vp"></g></svg>
         <div class="fl-msg"></div>
@@ -314,7 +314,7 @@ export default (app) => {
     const q = m.el.querySelector("[data-filter]").value.trim().toLowerCase();
     const fs = F.files.filter((f) => !q || f.name.toLowerCase().includes(q));
     const group = (w, t) => { const xs = fs.filter((f) => f.where === w); return xs.length ? `<li class="h">${t}</li>` + xs.map((f) => `<li data-open="${esc(f.path)}" class="${f.path === F.path ? "on" : ""}"${f.description ? ` title="${esc(f.description)}"` : ""}>${esc(f.name.replace(/^examples\//, ""))}</li>`).join("") : ""; };
-    m.el.querySelector(".fl-files ul").innerHTML = group("examples", "Examples") + group("kami", "kami's flows") + group("archetype", "Archetype examples") || `<li class="h">No flows found.</li>`;
+    m.el.querySelector(".fl-files ul").innerHTML = group("examples", "Examples") + group("kami", "kami's flows") + group("archetype", "Flow engine examples") || `<li class="h">No flows found.</li>`;
   };
   m.renderAdd = () => {
     if (!m.el) return;
@@ -353,7 +353,7 @@ export default (app) => {
     const pinIn = (n, i) => (lr ? [0, (NH * (i + 1)) / (Math.max(n.inputs, 1) + 1)] : [(NW * (i + 1)) / (Math.max(n.inputs, 1) + 1), 0]);
     const pinOut = lr ? [NW, NH / 2] : [NW / 2, NH];
     const at = (n, [px, py]) => [n.pos[0] - NW / 2 + px, n.pos[1] - NH / 2 + py];
-    const known = F.plugins.length ? new Set(F.plugins.map((p) => p.id)) : null;    // the types this Archetype build loads
+    const known = F.plugins.length ? new Set(F.plugins.map((p) => p.id)) : null;    // the types this flow engine build loads
     // the ports the scripts link: a wire between two nodes gives the order they run in, a "# port" line what is plugged in
     const out = new Map(nodes.filter((n) => n.params.output?.v).map((n) => [n.params.output.v, n]));
     const plugs = nodes.flatMap((b) => portLines(b.params.script?.v).filter((p) => out.has(p.out)).map((p) => ({ a: out.get(p.out), b, p })));
@@ -382,7 +382,7 @@ export default (app) => {
       const x = n.pos[0] - NW / 2, y = n.pos[1] - NH / 2, type = n.plugin ? n.plugin.split(".").pop() : n.kind || "?";
       const twin = /twin/.test(n.plugin || "") || n.params.twin, unknown = known && n.plugin && !known.has(n.plugin);
       h += `<g class="node${F.sel === n.id ? " on" : ""}${n.disabled ? " off" : ""}${n.isGroup ? " grp" : ""}${n.unresolved ? " bad" : ""}${twin ? " twin" : ""}${unknown ? " unknown" : ""}" data-node="${n.id}" transform="translate(${x},${y})">
-        <rect width="${NW}" height="${NH}" rx="7"/>${n.pkg ? `<image href="/thumb/${n.pkg}.jpg" x="${NW - 44}" y="4" width="40" height="34" preserveAspectRatio="xMidYMid slice" clip-path="inset(0 round 5px)"/>` : ""}<text x="10" y="17" class="nm">${esc(n.name.slice(0, n.pkg ? 15 : 22))}</text><text x="10" y="33" class="ty">${esc(type)}${n.isGroup ? " · double-click to enter" : ""}</text>${unknown ? `<title>This Archetype build does not load ${esc(n.plugin)}: the node is shown and kept as it is, with its saved parameters.</title>` : ""}
+        <rect width="${NW}" height="${NH}" rx="7"/>${n.pkg ? `<image href="/thumb/${n.pkg}.jpg" x="${NW - 44}" y="4" width="40" height="34" preserveAspectRatio="xMidYMid slice" clip-path="inset(0 round 5px)"/>` : ""}<text x="10" y="17" class="nm">${esc(n.name.slice(0, n.pkg ? 15 : 22))}</text><text x="10" y="33" class="ty">${esc(type)}${n.isGroup ? " · double-click to enter" : ""}</text>${unknown ? `<title>This flow engine build does not load ${esc(n.plugin)}: the node is shown and kept as it is, with its saved parameters.</title>` : ""}
         ${Array.from({ length: n.inputs }, (_, i) => { const [cx, cy] = pinIn(n, i); return `<circle class="pin in" data-in="${n.id}:${i}" cx="${cx}" cy="${cy}" r="5"><title>input ${i}</title></circle>`; }).join("")}
         ${n.kind === "viewer" ? "" : `<circle class="pin out" data-out="${n.id}" cx="${pinOut[0]}" cy="${pinOut[1]}" r="5"><title>output: drag to an input</title></circle>`}</g>`;
     }
@@ -455,7 +455,7 @@ export default (app) => {
     if (!F.sel || !d.nodes.has(F.sel)) {
       const p = d.project || {};
       box.innerHTML = `<h3>Project</h3>${p.fps ? `<div class="kv"><span>Frame rate</span><code>${p.fps[0] / (p.fps[1] || 1)} fps</code></div>` : ""}${p.range ? `<div class="kv"><span>Frames</span><code>${p.range.join(" … ")}</code></div>` : ""}${p.format ? `<div class="kv"><span>Format</span><code>${esc(p.format.name || "")} ${p.format.w}×${p.format.h}</code></div>` : ""}
-        <div class="kv"><span>Nodes</span><code>${d.nodes.size}</code></div><p class="note legend"><span class="sw twin"></span> runs a twin · <span class="sw unknown"></span> a type this Archetype build does not load (shown and kept as it is) · <span class="sw bad"></span> no payload</p><p class="note">Click a node to edit it. Drag from a node's output dot to another's input dot to wire them. Delete removes the selection. Double-click a group to go inside.</p>`;
+        <div class="kv"><span>Nodes</span><code>${d.nodes.size}</code></div><p class="note legend"><span class="sw twin"></span> runs a twin · <span class="sw unknown"></span> a type this flow engine build does not load (shown and kept as it is) · <span class="sw bad"></span> no payload</p><p class="note">Click a node to edit it. Drag from a node's output dot to another's input dot to wire them. Delete removes the selection. Double-click a group to go inside.</p>`;
       return;
     }
     const n = d.info(F.sel), desc = F.describeNow(n.plugin);
@@ -480,7 +480,7 @@ export default (app) => {
     box.innerHTML = `<h3><input type="text" data-rename value="${esc(n.name)}"></h3>
       <p class="dim">${esc(n.plugin || n.kind || "")} · ${n.id}${n.unresolved ? " · no payload (unresolved)" : ""}</p>
       ${special ? `<div class="twin-sec" data-sec-of="${n.id}"><p class="dim">Loading…</p></div>` : ""}
-      ${n.plugin && F.plugins.length && !F.plugins.some((p) => p.id === n.plugin) ? `<p class="note unknown-note">This Archetype build does not load this type, so kami knows only the parameters saved in the file. They can still be edited, and the node is kept as it is.</p>` : ""}
+      ${n.plugin && F.plugins.length && !F.plugins.some((p) => p.id === n.plugin) ? `<p class="note unknown-note">This flow engine build does not load this type, so kami knows only the parameters saved in the file. They can still be edited, and the node is kept as it is.</p>` : ""}
       ${desc?.description ? `<details class="sec"><summary>What it does</summary><p class="note">${esc(desc.description)}</p></details>` : ""}
       ${twin ? `<button class="btn primary" data-run-twin title="Open its object in the scene and run its script live">▶ Run the twin in the scene</button>` : ""}
       <label class="f"><span>Bypassed</span><input type="checkbox" data-disabled ${n.disabled ? "checked" : ""}></label>
@@ -508,13 +508,13 @@ export default (app) => {
             <details class="sec"><summary>Its controls (${controls.length}): click one to add it</summary><div class="chips small">${controls.map((c) =>
               `<button class="chip" data-addline="${esc(c.kind === "button" ? `press ${c.label || c.id}` : c.kind === "toggle" ? `toggle ${c.id}` : `set ${c.id} ${num((c.range[0] + c.range[1]) / 2)} over 0.5`)}" title="${esc(`${c.id} · ${c.kind} · ${c.range.join("…")}`)}">${esc(c.label || c.id)}</button>`).join("")}</div></details>
             <button class="btn primary" data-run-twin title="Open the object in the scene and run this script live">▶ Run live in the scene</button>
-            ${stale ? `<p class="warn small">Archetype's last result is from an older version of this object (its function has changed since): differences may come from that. Run the node in Archetype again for a fair comparison.</p>` : ""}
-            ${st ? `<button class="btn" data-compare title="Replay Archetype's last run (its state.json: the same actions and duration) in kami and compare every state at the end">Compare with Archetype's last run</button>
-              ${chk.ok && sig(chk.log) !== sig(st.actions) ? `<p class="warn small">Archetype's last run used another script than the one above: run the node in Archetype again to compare this one.</p>` : ""}
-              <p class="dim small">Archetype ran it: ${st.actions.length} actions, ${st.frames} frames, ${esc(st.runtime)}${st.actions.length ? ` (${esc(st.actions.slice(0, 6).map((a) => `${a.action} ${a.control}`).join(", "))}${st.actions.length > 6 ? "…" : ""})` : ""}</p>`
-              : `<p class="dim small">No result from Archetype in its output directory yet.</p>`}
+            ${stale ? `<p class="warn small">The flow engine's last result is from an older version of this object (its function has changed since): differences may come from that. Run the node in the flow engine again for a fair comparison.</p>` : ""}
+            ${st ? `<button class="btn" data-compare title="Replay the flow engine's last run (its state.json: the same actions and duration) in kami and compare every state at the end">Compare with the flow engine's last run</button>
+              ${chk.ok && sig(chk.log) !== sig(st.actions) ? `<p class="warn small">The flow engine's last run used another script than the one above: run the node in the flow engine again to compare this one.</p>` : ""}
+              <p class="dim small">The flow engine ran it: ${st.actions.length} actions, ${st.frames} frames, ${esc(st.runtime)}${st.actions.length ? ` (${esc(st.actions.slice(0, 6).map((a) => `${a.action} ${a.control}`).join(", "))}${st.actions.length > 6 ? "…" : ""})` : ""}</p>`
+              : `<p class="dim small">No result from the flow engine in its output directory yet.</p>`}
             ${cmp?.stale ? `<p class="warn small">${esc(cmp.why)}</p>` : ""}
-            ${cmp && !cmp.stale ? `<div class="cmp ${cmp.differ.length ? "err" : "ok"}">${cmp.differ.length ? `✗ ${cmp.differ.length} of ${cmp.same + cmp.differ.length} states differ` : `✓ all ${cmp.same} states match`} after ${cmp.seconds} s (kami: ${esc(cmp.physics)} physics; Archetype: ${esc(cmp.runtime)})${cmp.exact ? "" : `<p class="warn small">Rebuilt from Archetype's record, which keeps no ramps ("over"): set actions ran over 0.1 s, so small differences are expected.</p>`}
+            ${cmp && !cmp.stale ? `<div class="cmp ${cmp.differ.length ? "err" : "ok"}">${cmp.differ.length ? `✗ ${cmp.differ.length} of ${cmp.same + cmp.differ.length} states differ` : `✓ all ${cmp.same} states match`} after ${cmp.seconds} s (kami: ${esc(cmp.physics)} physics; the flow engine: ${esc(cmp.runtime)})${cmp.exact ? "" : `<p class="warn small">Rebuilt from the flow engine's record, which keeps no ramps ("over"): set actions ran over 0.1 s, so small differences are expected.</p>`}
               ${cmp.differ.slice(0, 12).map((d) => `<div class="kv"><span>${esc(d.state)}</span><code>${num(d.archetype, 6)} vs ${num(d.kami, 6)}</code></div>`).join("")}
               <p class="dim small">${esc(cmp.readout)}</p></div>` : ""}` : `<p class="note">Pick the object this node runs.</p>`}`;
       },
@@ -530,11 +530,11 @@ export default (app) => {
             <span class="dim small">${pkg ? `the rig of ${esc(pkg)}` : "no flexo object carries this rig"}</span></div></div>
           <div class="f col"><span>Scenarios</span><div class="chips small">${RIG_SCENARIOS.map(([k, t]) => `<label class="chip ${on.has(k) ? "on" : ""}" title="${esc(t)}"><input type="checkbox" data-scn="${k}" ${on.has(k) ? "checked" : ""} hidden>${k}</label>`).join("")}</div></div>
           ${pkg ? `<button class="btn primary" data-open-rig title="Open the object in the scene with its MuJoCo physics, live: drag its controls and watch it hold">▶ Open it live with physics</button>` : ""}
-          ${met ? `<p class="dim small">Archetype's last run (metrics.json):</p>` + Object.entries(met).map(([k, v]) => `<details class="sec"><summary>${esc(k)} · ${num(v.sim_s, 2)} s simulated, ×${num(v.realtime_factor, 2)} real time</summary>
+          ${met ? `<p class="dim small">The flow engine's last run (metrics.json):</p>` + Object.entries(met).map(([k, v]) => `<details class="sec"><summary>${esc(k)} · ${num(v.sim_s, 2)} s simulated, ×${num(v.realtime_factor, 2)} real time</summary>
               ${v.end_deg ? row("End pose", `${v.end_deg.map((x) => num(x, 2)).join(", ")}°`) : ""}${v.drift_deg ? row("Drift", `${v.drift_deg.map((x) => num(x, 3)).join(", ")}°`) : ""}
               ${v.motion_last_second_deg ? row("Still moving", `${v.motion_last_second_deg.map((x) => num(x, 3)).join(", ")}° in the last second`) : ""}
               ${v.shade_z_start !== undefined ? row("Shade height", `${num(v.shade_z_start)} → ${num(v.shade_z_end)} m`) : ""}${v.base_tilt_max_deg !== undefined ? row("Base tilt", `max ${num(v.base_tilt_max_deg, 3)}°`) : ""}
-              ${v.eq_err_max_m !== undefined ? row("Joint error", `${num(v.eq_err_max_m * 1000, 3)} mm`) : ""}</details>`).join("") : `<p class="dim small">No metrics from Archetype in its output directory yet.</p>`}`;
+              ${v.eq_err_max_m !== undefined ? row("Joint error", `${num(v.eq_err_max_m * 1000, 3)} mm`) : ""}</details>`).join("") : `<p class="dim small">No metrics from the flow engine in its output directory yet.</p>`}`;
       },
     },
   };
@@ -573,7 +573,7 @@ export default (app) => {
     if ("fit" in b.dataset) { F.fit(); m.draw(); return; }
     if ("check" in b.dataset) { F.msg = "Checking…"; m.render(); await F.validate(); F.msg = ""; m.render(); return; }
     if ("save" in b.dataset) { await F.save(); return; }
-    if ("saveArch" in b.dataset) { if (await m.ask(`Write this flow into Archetype's checkout (${F.path.slice(10)})? It replaces the file there.`)) await F.save(F.path, true); return; }
+    if ("saveArch" in b.dataset) { if (await m.ask(`Write this flow into the flow engine's checkout (${F.path.slice(10)})? It replaces the file there.`)) await F.save(F.path, true); return; }
     if ("delete" in b.dataset && F.sel) { F.remove(F.sel); return; }
     if ("unwire" in b.dataset && F.selEdge) { F.disconnect(F.selEdge.to, F.selEdge.input); F.selEdge = null; m.renderProps(); return; }
     if ("runTwin" in b.dataset && F.sel) { await F.runTwin(F.sel); return; }

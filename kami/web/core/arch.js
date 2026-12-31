@@ -1,4 +1,4 @@
-// Archetype's script format (`.arch`, archetype docs/script-format.md): a Mermaid flowchart whose `%%@` comment lines
+// the flow engine's script format (`.arch`, archetype docs/script-format.md): a Mermaid flowchart whose `%%@` comment lines
 // carry the payload. Read and edited LINE BY LINE: the file's own lines are the truth, and an edit changes only the
 // lines it must (a node's payload line, an edge line, a new node's two lines). So an unedited file is written back
 // byte for byte, and an edit is the one-line diff the format is designed for. Pure: no DOM, no three.js.
@@ -18,7 +18,7 @@ export class ArchDoc {
     this.parse();
   }
 
-  /** A new, empty script (what Archetype writes for a new project). */
+  /** A new, empty script (what the flow engine writes for a new project). */
   static empty(fps = 30, range = [1, 100]) {
     return new ArchDoc(['%%{init: {"flowchart": {"curve": "linear"}}}%%',
       '%%@archetype {"format":"archetype-mermaid/1","app":"kami"}',

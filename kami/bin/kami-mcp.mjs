@@ -3,7 +3,7 @@
 // Laid out like flexo's multiplexer (fab/SCHEMA.md «MCP per object»): fixed tools with an optional `object` (default:
 // the selected one), the port tools («Ports and connections»), and kami's own: twin_view (a picture) and twin_video
 // (a film of the session). Each twin's tools come from its USD manifest (twin:mcp:manifest). And the flow_* tools:
-// Archetype flows (.arch) built, edited, checked and saved into kami's flows/ (web/app/flowtools.js); a kami page with
+// flows (.arch) built, edited, checked and saved into kami's flows/ (web/app/flowtools.js); a kami page with
 // that flow open in its Flow tab follows every change.
 //
 //   claude mcp add kami -- node /Volumes/extern/spe/kami/bin/kami-mcp.mjs

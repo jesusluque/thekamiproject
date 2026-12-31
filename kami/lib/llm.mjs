@@ -48,5 +48,5 @@ function mock(messages) {
     const [name, args] = STEPS[done];
     return { role: "assistant", content: "", tool_calls: [{ id: `mock${done}`, type: "function", function: { name, arguments: JSON.stringify(args) } }] };
   }
-  return { role: "assistant", content: "Done: kami:braun-12plus3.arch runs the Braun ET66 typing 12+3= (Twin Function) and renders with Athenea into a viewer. Archetype's check passed." };
+  return { role: "assistant", content: "Done: kami:braun-12plus3.arch runs the Braun ET66 typing 12+3= (Twin Function) and renders with Athenea into a viewer. The flow engine's check passed." };
 }

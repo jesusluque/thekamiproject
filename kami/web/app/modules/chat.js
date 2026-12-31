@@ -4,7 +4,7 @@
 import { esc } from "../hud.js";
 import { chatTools, runFlowTool } from "../flowtools.js";
 
-const SYSTEM = `You are kami's flow assistant. kami gives 3D objects a soul: flexo's twins (USD packages that carry their own logic) run live in a three.js page. You build and edit Archetype flows: node graphs saved as .arch scripts.
+const SYSTEM = `You are kami's flow assistant. kami gives 3D objects a soul: flexo's twins (USD packages that carry their own logic) run live in a three.js page. You build and edit flows: node graphs saved as .arch scripts.
 Work with the tools only; do not write .arch text by hand. A new flow: flow_new, then flow_add_node for each node, flow_connect to wire output -> input, flow_check at the end. Every change is saved into kami's flows/.
 Find node types with flow_node_types and their parameters with flow_describe_node_type before setting parameters you are not sure of.
 To make a twin act: a node archetype.aofx.twinfunction with params twin = /Volumes/extern/luc/flexo/package/<id>/<id>.usda (ids from twin_list) and script = one action per line, "<seconds or +seconds> press|hold|set|toggle|release|type|wait ...". Read the twin's controls with twin_controls first. flow_run_twin shows it live in the scene.

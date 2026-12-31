@@ -2,7 +2,7 @@
 # Copies the JavaScript the plugin runs, unchanged, from its sources (read only):
 #   flexo (kami engine) tools/: twin_runtime.mjs, twin_compat.mjs, twin_sound.mjs, twin_emu.mjs
 #   kami web web/core/:         script, expr, readout, session, world, ports, port_registry, encodings, flowscene, emulator, pictures, screen_fonts, plume_sources
-#   kami web web/flows/:        the example Archetype flows (*.arch, index.json) -> Resources/flows
+#   kami web web/flows/:        the example flows (*.arch, index.json) -> Resources/flows
 # and records the commits they came from in Resources/js/SOURCES.txt.
 set -euo pipefail
 FLEXO=${KAMI_FLEXO:-/Volumes/extern/luc/flexo}

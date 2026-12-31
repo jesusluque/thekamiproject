@@ -3,7 +3,7 @@
 #include "Commandlets/Commandlet.h"
 #include "KamiFlowCommandlet.generated.h"
 
-/** Archetype flows (.arch) as kami scenes, as kami web's bin/kami-arch-scene.mjs writes them:
+/** flows (.arch) as kami scenes, as kami web's bin/kami-arch-scene.mjs writes them:
  *  UnrealEditor-Cmd <project> -run=KamiFlow -packages=<dir> -flows=<dir or .arch> -out=<dir>   -> <out>/<name>.json */
 UCLASS()
 class UKamiFlowCommandlet : public UCommandlet
