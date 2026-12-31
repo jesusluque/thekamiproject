@@ -71,6 +71,7 @@ using FObject = TSharedPtr<FJsonObject>;
 using FValue = TSharedPtr<FJsonValue>;
 
 FSimpleDelegate GOpenConsole;
+FDelegateHandle GProblem;
 TSharedPtr<FSlateStyleSet> GStyle;
 FDelegateHandle GLayout;
 TWeakPtr<SDockTab> GTab;
@@ -1079,6 +1080,7 @@ void KamiPanel::Open()
 void KamiPanel::Register(const FSimpleDelegate& OpenConsole)
 {
 	GOpenConsole = OpenConsole;
+	GProblem = AKamiTwinActor::Problem.AddLambda([](const FString& What) { Tell(What); });
 	const TSharedPtr<IPlugin> Plugin = IPluginManager::Get().FindPlugin(TEXT("KamiTwins"));
 	GStyle = MakeShared<FSlateStyleSet>(TEXT("KamiTwinsStyle"));
 	if (Plugin.IsValid())
@@ -1103,6 +1105,7 @@ void KamiPanel::Register(const FSimpleDelegate& OpenConsole)
 
 void KamiPanel::Unregister()
 {
+	AKamiTwinActor::Problem.Remove(GProblem);
 	if (FLevelEditorModule* Level = FModuleManager::GetModulePtr<FLevelEditorModule>(TEXT("LevelEditor"))) Level->OnRegisterLayoutExtensions().Remove(GLayout);
 	if (FSlateApplication::IsInitialized()) FGlobalTabmanager::Get()->UnregisterNomadTabSpawner(Tab);
 	if (GStyle.IsValid()) FSlateStyleRegistry::UnRegisterSlateStyle(*GStyle);

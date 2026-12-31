@@ -339,6 +339,8 @@ TMap<FString, FExtraTool>& ExtraTools()
 
 	json CallTool(const std::string& Name, const json& A)
 	{
+		if (const int32 Left = Twins() ? Twins()->Opening() : 0; Left > 0 && Name != "list_objects")
+			throw FInputError{"the level's kamis are still opening (" + std::to_string(Left) + " to go): try again in a moment"};
 		if (const FExtraTool* E = ExtraTools().Find(Tstr(Name)))
 		{
 			FString Error;
@@ -363,7 +365,7 @@ TMap<FString, FExtraTool>& ExtraTools()
 				Objects.push_back({{"id", Utf8(D)}, {"usd_mb", double(IFileManager::Get().FileSize(*File)) / 1.0e6}, {"loaded", Loaded.Contains(D)}});
 			}
 			for (const FString& D : Loaded) L.push_back(Utf8(D));
-			return Result({{"objects", Objects}, {"loaded", L}, {"selected", Selected()}, {"packages", Utf8(PackagesDir())}});
+			return Result({{"objects", Objects}, {"loaded", L}, {"opening", S->Opening()}, {"selected", Selected()}, {"packages", Utf8(PackagesDir())}});
 		}
 		if (Name == "remove_object")
 		{

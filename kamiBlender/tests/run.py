@@ -2,6 +2,7 @@
   KAMI_PACKAGES=<folder> blender -b --factory-startup -P tests/run.py -- <the built kami_blender ZIP> [part]"""
 import os
 import shutil
+import socket
 import sys
 import tempfile
 import time
@@ -232,7 +233,10 @@ def finishes():
     ok("another finish", k.variant == v and len(bpy.data.objects) == n and all(m for o in k.obs.values() if o.type == "MESH" for m in o.data.materials), v)
     bpy.ops.kami.studio()
     ok("studio", S.camera is not None)
-    url = live.ask("mcp", on=True, port=18793)["url"]
+    with socket.socket() as free:        # any port nobody has
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    url = live.ask("mcp", on=True, port=port)["url"]
     import json
     import urllib.request
 

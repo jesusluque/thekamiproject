@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "kami_blender"
-version = "1.1.0"
+version = "1.1.1"
 name = "kami"
 tagline = "Working digital twins and their flows, inside Blender"
 maintainer = "jesus luque"

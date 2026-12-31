@@ -31,12 +31,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Kami", meta = (FilePathFilter = "usda"))
 	FFilePath Package;
 
+	// What it is while open (from here on, and the components below) is not the undo's to bring back: an actor that
+	// returns opens again.
 	/** The twin's id once open (its root prim's name). */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, NonTransactional, Category = "Kami")
 	FString TwinId;
 
 	/** What opening it said, when it failed. */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, NonTransactional, Category = "Kami")
 	FString Status;
 
 	/** Multiplies what an emissive effect writes (a twin's lamps and screens are in its own units). */
@@ -52,19 +54,19 @@ public:
 	bool bMovingSmoke = true;
 
 	/** The twin as it is now, for the Details panel (refreshed by the editor): its clock, hh:mm:ss. */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, NonTransactional, Category = "Kami")
 	FString Time;
 
 	/** Each control's position, one per line. */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami", meta = (MultiLine = true))
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, NonTransactional, Category = "Kami", meta = (MultiLine = true))
 	FString Controls;
 
 	/** Each state with its unit, one per line. */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami", meta = (MultiLine = true))
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, NonTransactional, Category = "Kami", meta = (MultiLine = true))
 	FString States;
 
 	/** What a person would see now (the twin's readout sentences). */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Kami", meta = (MultiLine = true))
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, NonTransactional, Category = "Kami", meta = (MultiLine = true))
 	FString Readout;
 
 	/** Opens Package (again). */
@@ -102,16 +104,19 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 #if WITH_EDITOR
 	virtual void PostEditChangeProperty(FPropertyChangedEvent& Event) override;
+	virtual void PostEditUndo() override;
 #endif
+	/** What a person at the editor should be told of (its panel listens). */
+	static TMulticastDelegate<void(const FString&)> Problem;
 
 public:
 	/** World bounds of the meshes under a USD prim (its path, or a path ending as it does); false if none. */
 	bool PrimBounds(const FString& Prim, FBox& Out) const;
 
 private:
-	UPROPERTY(Transient)
+	UPROPERTY(Transient, NonTransactional)
 	TArray<TObjectPtr<USceneComponent>> PrimComponents;
-	UPROPERTY(Transient)
+	UPROPERTY(Transient, NonTransactional)
 	TArray<TObjectPtr<UMaterialInstanceDynamic>> Materials;
 
 	TMap<FString, int32> IndexOf;           ///< prim path -> PrimComponents index
@@ -124,13 +129,13 @@ private:
 public:
 	TArray<FString> Shadowless;             ///< parts that do not shadow the lamps (their emitter, glass, what holds the light)
 private:
-	UPROPERTY(Transient)
+	UPROPERTY(Transient, NonTransactional)
 	TObjectPtr<UTexture2D> FramebufferTexture;
-	UPROPERTY(Transient)
+	UPROPERTY(Transient, NonTransactional)
 	TObjectPtr<UMaterialInstanceDynamic> FramebufferMaterial;
-	UPROPERTY(Transient)
+	UPROPERTY(Transient, NonTransactional)
 	TObjectPtr<UTexture2D> ScreenTexture;
-	UPROPERTY(Transient)
+	UPROPERTY(Transient, NonTransactional)
 	TObjectPtr<UTexture> ScreenCard;        ///< the test card the screen's material came with
 	FString ScreenTarget;                   ///< the screen's material
 	void FlattenScreen(UMaterialInterface* Mid);

@@ -32,6 +32,7 @@ UKamiTwinSubsystem::~UKamiTwinSubsystem() = default;
 
 void UKamiTwinSubsystem::Deinitialize()
 {
+	Waiting.Reset();
 	Player.Reset();
 	Actors.Reset();
 	Super::Deinitialize();
@@ -109,6 +110,16 @@ bool UKamiTwinSubsystem::OpenFor(AKamiTwinActor* Actor, const FString& File, FSt
 	UE_LOG(LogKamiTwin, Display, TEXT("%s open: %d prims, %d materials (stage %.2f s, twin %.2f s)"), *Id, Stage.Prims.Num(),
 		Stage.Materials.Num(), Read - Start, FPlatformTime::Seconds() - Read);
 	return true;
+}
+
+void UKamiTwinSubsystem::OpenSoon(AKamiTwinActor* Actor)
+{
+	Waiting.AddUnique(Actor);
+}
+
+void UKamiTwinSubsystem::OpenNow(AKamiTwinActor* Actor)
+{
+	if (Waiting.Remove(Actor) > 0 && Actor && Actor->TwinId.IsEmpty()) Actor->Open();
 }
 
 void UKamiTwinSubsystem::CloseTwin(const FString& Id)
@@ -229,6 +240,11 @@ bool UKamiTwinSubsystem::PlayFlow(const FString& File, FVector Origin, FString& 
 	if (!FFileHelper::LoadFileToString(Text, *File))
 	{
 		Error = TEXT("cannot read ") + File;
+		return false;
+	}
+	if (Waiting.Num())
+	{
+		Error = FString::Printf(TEXT("the level's kamis are still opening (%d to go): try again in a moment"), Waiting.Num());
 		return false;
 	}
 	const TArray<FString> Missing = FlowMissing(File);
@@ -369,6 +385,20 @@ void UKamiTwinSubsystem::Tick(float DeltaTime)
 				KamiView::AimStudio(World, Eye, Box.GetCenter(), FRotationMatrix(Cam->GetCameraRotation()).GetUnitAxis(EAxis::Y));
 			}
 		}
+	}
+	if (Waiting.Num() && !bInCall)
+	{
+		bool bOpened = false;
+		while (!bOpened && Waiting.Num())
+		{
+			AKamiTwinActor* Next = Waiting[0].Get();
+			Waiting.RemoveAt(0);
+			if (!Next || !Next->TwinId.IsEmpty()) continue;      // deleted meanwhile, or open already
+			Next->Open();
+			bOpened = true;
+		}
+		Accum = 0.0;
+		return;
 	}
 	if (!bLive || bInCall || !Player || !Player->host || Actors.Num() == 0) return;
 	// A sequence holds the clock while it evaluates (it seeks each frame; two quiet frames give it back).

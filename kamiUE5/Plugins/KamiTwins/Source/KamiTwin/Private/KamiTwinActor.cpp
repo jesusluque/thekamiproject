@@ -53,6 +53,12 @@ namespace
 	}
 }
 
+namespace
+{
+	/// What marks a component as a part of the package.
+	const FName PartTag(TEXT("KamiPart"));
+}
+
 AKamiTwinActor::AKamiTwinActor()
 {
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
@@ -74,9 +80,11 @@ FString AKamiTwinActor::PathOf(const USceneComponent* Component) const
 
 void AKamiTwinActor::ClearComponents()
 {
-	for (USceneComponent* C : PrimComponents)
+	// by their mark, not by the list: a duplicate comes with copies of the parts that are in no list
+	TInlineComponentArray<USceneComponent*> Parts(this);
+	for (USceneComponent* C : Parts)
 	{
-		if (C) C->DestroyComponent();
+		if (C->ComponentHasTag(PartTag)) C->DestroyComponent();
 	}
 	PrimComponents.Reset();
 	Materials.Reset();
@@ -219,6 +227,7 @@ void AKamiTwinActor::Build(const FKamiStageData& Stage)
 		{
 			C = NewObject<USceneComponent>(this, Name, RF_Transient);
 		}
+		C->ComponentTags.Add(PartTag);
 		C->SetupAttachment(Parent);
 		C->SetRelativeTransform(P.Local);
 		// USD's lights shine down their -Z; Unreal's spot along its +X.
@@ -616,6 +625,8 @@ void AKamiTwinActor::ApplyFramebuffer(const FString& Json)
 	FramebufferMaterial->SetTextureParameterValue(TEXT("EmissiveTex"), FramebufferTexture);
 }
 
+TMulticastDelegate<void(const FString&)> AKamiTwinActor::Problem;
+
 void AKamiTwinActor::Open()
 {
 	if (bOpening) return;
@@ -627,8 +638,12 @@ void AKamiTwinActor::Open()
 	FString Error;
 	if (!Twins->OpenFor(this, FPaths::ConvertRelativePathToFull(Package.FilePath), Error))
 	{
-		Status = Error;
+		const FString Id = FPaths::GetBaseFilename(Package.FilePath);
+		const AKamiTwinActor* Other = Twins->ActorOf(Id);
+		const bool bTwice = Other && Other != this;
+		Status = bTwice ? FString::Printf(TEXT("%s is in this level already: a level holds one of each object"), *Id) : Error;
 		UE_LOG(LogKamiTwin, Warning, TEXT("%s: %s"), *GetName(), *Error);
+		if (bTwice && GetWorld()->WorldType == EWorldType::Editor) Problem.Broadcast(Status);
 	}
 	else
 	{
@@ -656,7 +671,14 @@ void AKamiTwinActor::PostRegisterAllComponents()
 	if (TwinId.IsEmpty() && !Package.FilePath.IsEmpty() && World && !IsTemplate() && !HasAnyFlags(RF_ClassDefaultObject) &&
 		World->WorldType != EWorldType::EditorPreview && World->WorldType != EWorldType::Inactive)
 	{
-		Open();
+		UKamiTwinSubsystem* Twins = World->GetSubsystem<UKamiTwinSubsystem>();
+		if (Twins && World->WorldType == EWorldType::Editor && !IsRunningCommandlet())
+		{
+			if (bOpening) return;
+			Status = TEXT("opening");
+			Twins->OpenSoon(this);
+		}
+		else Open();          // a game, a render: there from its first frame
 	}
 }
 
@@ -681,6 +703,19 @@ void AKamiTwinActor::PostEditChangeProperty(FPropertyChangedEvent& Event)
 	{
 		Open();
 	}
+}
+
+void AKamiTwinActor::PostEditUndo()
+{
+	Super::PostEditUndo();
+	if (!IsValid(this))          // the undo of placing it
+	{
+		Close();
+		return;
+	}
+	UWorld* World = GetWorld();
+	UKamiTwinSubsystem* Twins = World ? World->GetSubsystem<UKamiTwinSubsystem>() : nullptr;
+	if (Twins && TwinId.IsEmpty() && !Package.FilePath.IsEmpty()) Twins->OpenSoon(this);
 }
 #endif
 

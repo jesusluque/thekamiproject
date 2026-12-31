@@ -6,8 +6,8 @@ Objects that work, inside an Unreal level: press their keys, link them, play flo
 
 ## 1. Install (Windows)
 
-1. Download from the repository's **Releases** the ZIP of your engine: `KamiTwins-0.3.0-UE5.8-Win64.zip` or
-   `KamiTwins-0.3.0-UE5.9-Win64.zip`. They are already built: no Visual Studio needed.
+1. Download from the repository's **Releases** the ZIP of your engine: `KamiTwins-0.3.1-UE5.8-Win64.zip` or
+   `KamiTwins-0.3.1-UE5.9-Win64.zip`. They are already built: no Visual Studio needed.
 2. Close Unreal. Unpack it inside the `Plugins` folder of your project (create it if there is none), so that
    `YourProject/Plugins/KamiTwins/KamiTwins.uplugin` exists.
 3. Open the project and press **Kami** on the toolbar. The panel opens beside the Details.
@@ -76,8 +76,10 @@ It can be turned off in *Project Settings > Plugins > Kami Twins*.
 - Smoke does not go round other objects, as it does in kami web and Blender, and flames keep their fixed shape.
 - An emulated console (Game Boy) runs far slower than real time, about a tenth, because its processor is interpreted: its
   game is slow while live, and a flow loaded with it through MCP keeps the editor busy for minutes.
-- A level with many objects needs a lot of memory: about 200 of them fill a computer of 32 GB. Pictures larger than 2048 pixels are
-  made smaller as they load (*Project Settings > Plugins > Kami Twins > Max Texture Size*; 0 leaves them as they are).
+- A level holds one of each object.
+- A level with many objects needs a lot of memory: all 293 take about 21 GB, on a computer of 32 GB. When a level is opened its
+  objects come in one after another, which for that many takes some seven minutes; the clock and the flows wait for the last.
+  Pictures larger than 2048 pixels are made smaller as they load (*Project Settings > Plugins > Kami Twins > Max Texture Size*; 0 leaves them as they are).
 - Windows only.
 
 ## If something fails

@@ -176,6 +176,7 @@ void UMovieSceneKamiTwinSection::Seek(TSharedRef<FSharedPlaybackState> SharedPla
 		AKamiTwinActor* Twin = Cast<AKamiTwinActor>(Weak.Get());
 		UWorld* World = Twin ? Twin->GetWorld() : nullptr;
 		UKamiTwinSubsystem* Sub = World ? World->GetSubsystem<UKamiTwinSubsystem>() : nullptr;
+		if (Sub && !bEnd) Sub->OpenNow(Twin);
 		if (!Sub || Twin->TwinId.IsEmpty()) continue;
 		if (bEnd)
 		{

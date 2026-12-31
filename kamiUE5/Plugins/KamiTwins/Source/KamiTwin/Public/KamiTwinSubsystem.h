@@ -41,6 +41,13 @@ public:
 
 	/** Opens the package (`<id>.usda`) for `Actor`: the twin joins the world and the actor shows it. */
 	bool OpenFor(AKamiTwinActor* Actor, const FString& File, FString& Error);
+	/** An actor of a level that has just loaded: opened in its turn, one a tick. All at once they take twice the memory, and
+	 *  the editor stands still. The clock waits for the last. */
+	void OpenSoon(AKamiTwinActor* Actor);
+	/** One that waits its turn, now. */
+	void OpenNow(AKamiTwinActor* Actor);
+	/** How many wait. */
+	int32 Opening() const { return Waiting.Num(); }
 	/** Takes the twin out of the world. */
 	void CloseTwin(const FString& Id);
 	/** Spawns an actor for a package, at a place and yaw (degrees), and opens it. */
@@ -84,6 +91,7 @@ private:
 	void Stand(const std::string& Json, const TSet<FString>& Movable);
 	void MakeRoom(const TSet<FString>& Brought);
 	TMap<FString, TWeakObjectPtr<AKamiTwinActor>> Actors;
+	TArray<TWeakObjectPtr<AKamiTwinActor>> Waiting;
 	double Accum = 0.0;
 	TMap<FString, FString> SequenceKeys;   ///< by twin id, while a sequence keys it
 	uint64 SequenceFrame = 0;
