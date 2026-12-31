@@ -4,7 +4,7 @@
 object: the same model, now with the parts that move, its controls, the laws that join them, its documentation and
 its MCP tools, all inside the USD.
 
-**[Download usd-to-kami.skill](skill/usd-to-kami.skill)** (204 KB)
+**[Download usd-to-kami.skill](skill/usd-to-kami.skill)** (206 KB)
 
 ![A pedal bin before and after: stepping on the pedal lifts the lid](img/skill_pedal_bin.jpg)
 
