@@ -39,5 +39,12 @@
   </div>
 </div>
 <script type="module" src="/app/main.js"></script>
+<!-- Visits to the public viewer are counted with Cloudflare Web Analytics (no cookies: thekamiproject.org/COOKIES). A viewer you run yourself does not load it. -->
+<script>
+if (/^(viewer\.thekamiproject\.org|kami\.lucab\.co\.uk)$/.test(location.hostname)) {
+  const s = document.createElement("script"); s.defer = true; s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  s.dataset.cfBeacon = '{"token": "d4d043f9ec2040c0ba271aa6ff5329b3"}'; document.body.append(s);
+}
+</script>
 </body>
 </html>
