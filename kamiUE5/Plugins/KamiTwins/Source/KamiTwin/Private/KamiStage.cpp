@@ -155,6 +155,38 @@ namespace
 		return true;
 	}
 
+	/** Corners with the same place, normal and UV become one vertex: the procedural mesh keeps some 150 bytes of each in
+	 *  memory, and three quarters of them are repeats. */
+	void Weld(FKamiPrimData& P)
+	{
+		struct FCorner
+		{
+			FVector X, N;
+			FVector2D U;
+			bool operator==(const FCorner& O) const { return X == O.X && N == O.N && U == O.U; }
+		};
+		struct FKeys : TDefaultMapKeyFuncs<FCorner, int32, false>
+		{
+			static uint32 GetKeyHash(const FCorner& C) { return HashCombineFast(HashCombineFast(GetTypeHash(C.X), GetTypeHash(C.N)), GetTypeHash(C.U)); }
+		};
+		TMap<FCorner, int32, FDefaultSetAllocator, FKeys> Seen;
+		Seen.Reserve(P.Positions.Num() / 3);
+		int32 Kept = 0;
+		for (int32& T : P.Triangles)
+		{
+			const FCorner C{P.Positions[T], P.Normals[T], P.UVs[T]};
+			if (const int32* I = Seen.Find(C)) { T = *I; continue; }
+			P.Positions[Kept] = C.X;          // Kept never passes T: the corners are read in order
+			P.Normals[Kept] = C.N;
+			P.UVs[Kept] = C.U;
+			Seen.Add(C, Kept);
+			T = Kept++;
+		}
+		P.Positions.SetNum(Kept);
+		P.Normals.SetNum(Kept);
+		P.UVs.SetNum(Kept);
+	}
+
 	void ReadMesh(const UsdGeomMesh& Mesh, double K, FKamiPrimData& P)
 	{
 		VtArray<GfVec3f> Points;
@@ -226,6 +258,7 @@ namespace
 				P.Normals[I] = P.Normals[I + 1] = P.Normals[I + 2] = Nn;
 			}
 		}
+		Weld(P);
 	}
 
 	bool ReadStage(const FString& File, FKamiStageData& Out, FString& Error)
