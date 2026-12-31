@@ -58,6 +58,7 @@ const status = {
 };
 $("#status .dismiss").addEventListener("click", () => status.hide());
 
+const LOG_MAX = 50;                       // the log keeps and shows the last ones; the timeline keeps the history itself
 const app = {
   world, stage, selected: null, busy: false, last: null, act: "", available: [],
   live: UI && Q.get("live") !== "0",      // real time: the world runs on the wall clock and the controls act as touched
@@ -135,8 +136,13 @@ const app = {
   /** A line in the log (and a mark on the timeline). */
   note(e) {
     const s = world.sessions.get(e.id);
-    app.log.push({ t: +world.t.toFixed(4), title: s?.title || e.id, ...e });
-    if (app.log.length > 2000) app.log.splice(0, app.log.length - 1500);
+    const t = +world.t.toFixed(4);
+    if (e.kind === "read") {              // a value that keeps running (a clock's hands, a counter): one line, updated
+      const same = (x) => x.replace(/\d+/g, "#"), last = app.log.findLast((x) => x.id === e.id);
+      if (last?.kind === "read" && t >= last.t && t - last.t < 1.5 && same(last.text) === same(e.text)) { last.text = e.text; last.t = t; app.emit("log"); return; }
+    }
+    app.log.push({ t, title: s?.title || e.id, ...e });
+    if (app.log.length > LOG_MAX) app.log.splice(0, app.log.length - LOG_MAX);
     app.emit("log");
   },
   /** Log every object whose own sentence (twin:doc:readout) changed since the last look. */
