@@ -268,7 +268,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     for k in ("in", "geo", "out"):
         ap.add_argument("--" + k, required=True, dest="d" + k)
-    ap.add_argument("--flexo", default="/Volumes/extern/luc/flexo")
+    ap.add_argument("--flexo", default="kami/data")
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("ids", nargs="*")
     a = ap.parse_args()

@@ -4,7 +4,7 @@
 #   tools/catalogue.sh [5.8|5.9] [batch size]   -> out/catalogue_<ver>/batch_<n>.json, out/catalogue_<ver>.json
 set -euo pipefail
 v=${1:-5.8}; N=${2:-40}
-HERE=$(cd "$(dirname "$0")/.." && pwd); FLEXO=${KAMI_FLEXO:-/Volumes/extern/luc/flexo}
+HERE=$(cd "$(dirname "$0")/.." && pwd); FLEXO=${KAMI_FLEXO:-$HERE/../kami/data}
 HOST=${KAMI_UE_HOST:-ixwin-tb}; ROOT='C:\Users\jesus\kami-unreal'
 case $v in 5.8) E='C:\Program Files\Epic Games\UE_5.8';; 5.9) E='C:\Users\jesus\Epic Games\UE_5.9';; esac
 P="$ROOT\\KamiTest${v/./}\\KamiTest.uproject"; OUT=$HERE/out/catalogue_${v/./}; mkdir -p "$OUT"

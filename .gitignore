@@ -12,3 +12,4 @@ deploy/*/prev/
 deploy/*/keys*.txt
 deploy/*/todo*.txt
 deploy/*/done*.txt
+kami/data/

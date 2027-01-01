@@ -9,7 +9,7 @@ set -euo pipefail
 HOST=${KAMI_UE_HOST:-ixwin-tb}
 ROOT='C:\Users\jesus\kami-unreal'
 HERE=$(cd "$(dirname "$0")/.." && pwd)
-FLEXO=${KAMI_FLEXO:-/Volumes/extern/luc/flexo}
+FLEXO=${KAMI_FLEXO:-$HERE/../kami/data}
 
 engine() {
   case "$1" in
@@ -51,7 +51,7 @@ case "$cmd" in
     mkdir -p "$HERE/out"; scp -q -o BatchMode=yes "$HOST:kami-unreal/examples_${v/./}.json" "$HERE/out/" && echo "-> out/examples_${v/./}.json" ;;
   scenes)   # kami web's flows/scenes (scene + .kami.json) -> kami-unreal\scenes, then runs them
     v=${1:-5.8}; E=$(engine "$v"); P="$ROOT\\KamiTest${v/./}\\KamiTest.uproject"; out="$ROOT\\scenes_${v/./}.json"
-    T=$(mktemp -t kamisc).tgz; (cd "${KAMI_WEB:-/Volumes/extern/spe/kami}/flows/scenes" && COPYFILE_DISABLE=1 tar --no-xattrs -czf "$T" *.json)
+    T=$(mktemp -t kamisc).tgz; (cd "${KAMI_WEB:-$HERE/../kami}/flows/scenes" && COPYFILE_DISABLE=1 tar --no-xattrs -czf "$T" *.json)
     send "$T" "$ROOT\\scenes"; rm -f "$T"
     ps "& '$E\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe' '$P' -run=KamiScene -packages='$ROOT\\packages' -scenes='$ROOT\\scenes' -out='$out' -unattended -nullrhi -nosplash -nosound -stdout -FullStdOutLogOutput 2>&1 | Select-String -Pattern 'LogKamiTwin' | Select-Object -Last 120; \"exit \$LASTEXITCODE\""
     mkdir -p "$HERE/out"; scp -q -o BatchMode=yes "$HOST:kami-unreal/scenes_${v/./}.json" "$HERE/out/" && echo "-> out/scenes_${v/./}.json" ;;

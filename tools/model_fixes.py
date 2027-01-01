@@ -1,6 +1,6 @@
 """Fixes to the packages themselves, on copies (flexo is never written).
 
-    PY=/Volumes/extern/luc/flexo/.venv/bin/python
+    PY=$KAMI_FLEXO/.venv/bin/python
     $PY tools/model_fixes.py <id> <package dir> <out dir> [<facts.json>]
 
 What it writes in <out>/<id>/ (<id>.usda, <id>.usdz, spec.json when it changes; the other files are the package's own):
@@ -16,7 +16,7 @@ import hashlib, json, math, os, re, sys, tempfile, zipfile
 sys.dont_write_bytecode = True
 import numpy as np
 from pxr import Gf, Sdf, Usd, UsdGeom, Vt
-FLEXO = os.environ.get("KAMI_FLEXO", "/Volumes/extern/luc/flexo")
+FLEXO = os.environ.get("KAMI_FLEXO", "kami/data")
 sys.path.insert(0, os.path.join(FLEXO, "tools"))
 import twin_version as TV
 

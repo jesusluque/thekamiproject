@@ -105,7 +105,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", required=True)
     ap.add_argument("--in", required=True, dest="din")
     ap.add_argument("--geo", required=True)
-    ap.add_argument("--flexo", default="/Volumes/extern/luc/flexo")
+    ap.add_argument("--flexo", default="kami/data")
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("ids", nargs="*")
     a = ap.parse_args()

@@ -4,4 +4,4 @@
 %% HP-12C, RPN: ON, 12 ENTER 3 + -> X = 15, then 2 x -> 30.
 flowchart LR
   n1["HP-12C<br/><small>twinfunction</small>"]
-  %%@node n1 {"plugin":"archetype.aofx.twinfunction","name":"HP-12C","inputs":1,"params":{"twin":{"v":"/Volumes/extern/luc/flexo/package/hp12c/hp12c.usda"},"script":{"v":"0.3 press k_on\n+0.3 press k1\n+0.2 press k2\n+0.2 press k_enter\n+0.2 press k3\n+0.2 press k_add\n+0.3 press k2\n+0.2 press k_mul"},"output":{"v":"~/archetype-twins/hp12c"},"runtime":{"v":0},"python":{"v":"/Volumes/extern/luc/flexo/fab/.venv/bin/python"},"frames":{"v":1}},"pos":[0,0]}
+  %%@node n1 {"plugin":"archetype.aofx.twinfunction","name":"HP-12C","inputs":1,"params":{"twin":{"v":"/package/hp12c/hp12c.usda"},"script":{"v":"0.3 press k_on\n+0.3 press k1\n+0.2 press k2\n+0.2 press k_enter\n+0.2 press k3\n+0.2 press k_add\n+0.3 press k2\n+0.2 press k_mul"},"output":{"v":"~/archetype-twins/hp12c"},"runtime":{"v":0},"python":{"v":"python3"},"frames":{"v":1}},"pos":[0,0]}

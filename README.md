@@ -23,7 +23,6 @@ operated both by people (in a web viewer) and by AI agents (every object is an M
 | `kami/` | Web viewer: three.js reads the USD as is and runs the twin's logic live with MuJoCo physics (WASM); driven by MCP tools and a chat |
 | `kamiBlender/` | The Blender add-on: objects and flows inside Blender, animated on its timeline ([README](kamiBlender/README.md)) |
 | `kamiUE5/` | The Unreal Engine 5 plugin, with its panel, flows and Sequencer track ([README](kamiUE5/Plugins/KamiTwins/README.md)) |
-| `deploy/kami/`, `deploy/kamiusd/` | Cloudflare Workers for viewer.thekamiproject.org, kami.lucab.co.uk and kamiusd.lucab.co.uk |
 | `deploy/site/` | Builds the project site from `docs/` for Cloudflare |
 | `docs/` | Project site, specification and catalogue |
 | `examples/scenes/` | Portable scenes (objects, links and script) with their `.kami.json` result |
@@ -116,16 +115,16 @@ stateDiagram-v2
    the program at `$0100`; without one it locks up (phase 4, the black box).
 5. **The game runs on an emulated SoC** (`twin:emulator = gboy.ts`, MIT core), in the players that provide the core. The
    object's logic still governs the physical side (power, boot, batteries) and counts the frames the emulator owes:
-   70,224 cycles of a 4.194304 MHz clock, i.e. 59.7275 Hz. The web viewer
-   and the Unreal plugin run the ROM and draw its 160 × 144, 4-shade picture on the model's screen, without sound.
-   The Blender add-on runs it too. Off means off: without power there is no picture.
+   70,224 cycles of a 4.194304 MHz clock, i.e. 59.7275 Hz. The web viewer,
+   the Blender add-on and the Unreal plugin run the ROM and draw its 160 × 144, 4-shade picture on the model's screen;
+   the web viewer plays its sound too. Off means off: without power there is no picture.
 6. **If the cartridge is pulled while running**, the console crashes (phase 6), like the real one.
 
 Checked in kami with the scenes in [`examples/scenes`](examples/scenes):
 
 | Scene | Final result |
 |---|---|
-| [`gameboy_cartridge_boot`](examples/scenes/gameboy_cartridge_boot.json): batteries + cartridge in + ON | `cart_depth` 60 mm, `cart_in` 1, `phase` 5 (game), `emu_run` 1, `emu_frames` 279 (frames owed to the emulator; this viewer does not run the ROM) |
+| [`gameboy_cartridge_boot`](examples/scenes/gameboy_cartridge_boot.json): batteries + cartridge in + ON | `cart_depth` 60 mm, `cart_in` 1, `phase` 5 (game), `emu_run` 1, `emu_frames` 279 (frames owed to the emulator) |
 | [`gameboy_no_cartridge`](examples/scenes/gameboy_no_cartridge.json): ON with no cartridge | `cart_in` 0, `phase` 4 (locked), `emu_run` 0 |
 
 Four freely licensed ROMs (Tobu Tobu Girl, Libbet and the Magic Floor, 2048‑gb, dmg‑acid2) come as cartridge twins;

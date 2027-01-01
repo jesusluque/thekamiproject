@@ -28,7 +28,7 @@ export const FLOW_TOOLS = [
   { name: "flow_run_twin", description: "Run a Twin Function node's object live in kami's scene: open the flexo package named by its `twin` and run its `script`.", input: S({ node: str("node id") }, ["node"]) },
   { name: "flow_check_script", description: "Check a Twin Function node's script against its object's controls (kami's port of the twin runtime's grammar): ok with the actions, or the first error.", input: S({ node: str("node id") }, ["node"]) },
   { name: "flow_compare_twin", description: "Replay the flow engine's last run of a Twin Function node (its output's state.json: the same actions and duration) in kami, and compare every state at the end. Says when the flow engine's result is from an older version of the object.", input: S({ node: str("node id"), script: str("the script the flow engine ran, when it was not the node's own (e.g. run with --set)") }, ["node"]) },
-  { name: "twin_list", description: "flexo's twin packages kami can open (ids). A Twin Function node's `twin` is /Volumes/extern/luc/flexo/package/<id>/<id>.usda.", input: S({ query: str("filter by id") }) },
+  { name: "twin_list", description: "flexo's twin packages kami can open (ids). A Twin Function node's `twin` is /package/<id>/<id>.usda.", input: S({ query: str("filter by id") }) },
   { name: "twin_controls", description: "A twin's controls (id, label, kind, range) — what a Twin Function script can press, set or type. Opens the object in the scene.", input: S({ id: str("package id, e.g. braun_et66") }, ["id"]) },
 ];
 const MUTATES = new Set(["flow_add_node", "flow_connect", "flow_disconnect", "flow_set_param", "flow_move", "flow_rename", "flow_delete"]);

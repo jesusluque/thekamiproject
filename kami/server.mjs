@@ -32,6 +32,10 @@ import { ROOT, FLEXO, PORT, OUT, SKIP, ARCHETYPE, ARCHETYPE_CLI, FLOWS } from ".
 import * as llm from "./lib/llm.mjs";
 
 const PKG = path.join(FLEXO, "package");
+const packages = () => (fs.existsSync(PKG) ? fs.readdirSync(PKG) : []);
+/** The runner of the twins' JavaScript: the objects folder's own copy, else the one this repository ships with the Unreal plugin. */
+const TOOLS = path.join(ROOT, "..", "kamiUE5", "Plugins", "KamiTwins", "Resources", "js", "flexo");
+const tool = (f) => { const own = path.join(FLEXO, "tools", f); return fs.existsSync(own) ? own : path.join(TOOLS, f); };
 const WEB = path.join(ROOT, "web");
 const THREE_DIR = path.join(ROOT, "node_modules", "three");
 const MUJOCO_DIR = path.join(ROOT, "node_modules", "@mujoco", "mujoco");
@@ -92,14 +96,14 @@ async function send(res, file) {
 const RANK = new Map(JSON.parse(fs.readFileSync(path.join(WEB, "ranking.json"), "utf8")).map((id, i) => [id, i]));
 const rank = (id) => RANK.get(id) ?? Infinity;
 function twins() {
-  return fs.readdirSync(PKG).filter((d) => !SKIP.has(d) && !d.startsWith("simready_") && fs.existsSync(path.join(PKG, d, d + ".usda"))).sort().sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) - rank(b))).map((id) => ({
+  return packages().filter((d) => !SKIP.has(d) && !d.startsWith("simready_") && fs.existsSync(path.join(PKG, d, d + ".usda"))).sort().sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) - rank(b))).map((id) => ({
     id, usda_mb: +(fs.statSync(path.join(PKG, id, id + ".usda")).size / 1e6).toFixed(1),
     hero: fs.existsSync(path.join(PKG, id, "renders", "hero.png")) || fs.existsSync(shot(id)) }));
 }
 
 function simready() {
   const mb = (dir) => fs.readdirSync(dir, { recursive: true }).filter((f) => !f.startsWith("renders")).reduce((n, f) => { const s = fs.statSync(path.join(dir, f)); return n + (s.isFile() ? s.size : 0); }, 0) / 1e6;
-  return fs.readdirSync(PKG).filter((d) => d.startsWith("simready_") && !SKIP.has(d) && fs.existsSync(path.join(PKG, d, "spec.json"))).sort().map((id) => [id, JSON.parse(fs.readFileSync(path.join(PKG, id, "spec.json"), "utf8"))]).map(([id, spec]) => ({
+  return packages().filter((d) => d.startsWith("simready_") && !SKIP.has(d) && fs.existsSync(path.join(PKG, d, "spec.json"))).sort().map((id) => [id, JSON.parse(fs.readFileSync(path.join(PKG, id, "spec.json"), "utf8"))]).map(([id, spec]) => ({
     id, controls: (spec.controls || []).length, name: String(spec.name || id).replace(/\s*\(NVIDIA SimReady\)$/, ""),
     group: id.split("_")[1], mb: +mb(path.join(PKG, id)).toFixed(1), hero: fs.existsSync(path.join(PKG, id, "renders", "hero.png")) }));
 }
@@ -219,8 +223,8 @@ export function start(port = PORT) {
     }
     if (p.startsWith("/api/arch/")) { try { return await archApi(req, res, p, u); } catch (e) { return json(res, { error: String(e.message || e) }, 500); } }
     if (p === "/api/twins") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(u.searchParams.get("set") === "simready" ? simready() : twins())); }
-    if (p === "/flexo/twin_runtime.mjs") return send(res, path.join(FLEXO, "tools", "twin_runtime.mjs"));
-    if (p === "/flexo/twin_compat.mjs") return send(res, path.join(FLEXO, "tools", "twin_compat.mjs"));
+    if (p === "/flexo/twin_runtime.mjs") return send(res, tool("twin_runtime.mjs"));
+    if (p === "/flexo/twin_compat.mjs") return send(res, tool("twin_compat.mjs"));
     if (p.startsWith("/thumb/")) {
       const id = path.basename(p, ".jpg");
       if (!/^[\w-]+$/.test(id) || SKIP.has(id)) { res.writeHead(404); return res.end(); }

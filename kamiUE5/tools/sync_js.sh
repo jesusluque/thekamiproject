@@ -5,8 +5,8 @@
 #   kami web web/flows/:        the example flows (*.arch, index.json) -> Resources/flows
 # and records the commits they came from in Resources/js/SOURCES.txt.
 set -euo pipefail
-FLEXO=${KAMI_FLEXO:-/Volumes/extern/luc/flexo}
-KAMI=${KAMI_WEB:-/Volumes/extern/spe/kami}
+FLEXO=${KAMI_FLEXO:?the folder of the kami engine}
+KAMI=${KAMI_WEB:-$(cd "$(dirname "$0")/../../kami" && pwd)}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 JS=$HERE/Plugins/KamiTwins/Resources/js
 mkdir -p "$JS/flexo" "$JS/kami"

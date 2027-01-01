@@ -18,6 +18,11 @@ npm install
 npm start                       # http://127.0.0.1:8791/
 ```
 
+The objects are not in git. Download the ones you want from
+[kami-objects](https://huggingface.co/datasets/jesusluque/kami-objects) (one ZIP each, `objects/<id>.zip`) and unpack them into
+`data/package/`, so that `data/package/braun_et66/braun_et66.usda` exists. `KAMI_FLEXO=<folder>` reads them from another folder
+that holds `package/`. Needs Node.js 20 or later.
+
 - `/`: the app, a viewer of processes. The scene sits in the middle, framed by modules (panels) in three docks:
   - left: **Objects** (the gallery), **Inspector** (click a part to see its prim, body, joints and effects), **Look**;
   - right: **Controls** (the selected object as a keypad, switches and sliders), **Connections**, **MCP tools** (a form per tool, and the last call);
@@ -26,7 +31,7 @@ npm start                       # http://127.0.0.1:8791/
   Every widget makes a real tool call. Each module can be folded, hidden (the Panels menu brings it back), moved to another dock, and the docks resized. The layout is kept in the browser. `?modules=controls,timeline` shows only those, and `?layout=reset` forgets the saved layout.
 - **Flow** (the tab next to Scene; `?center=flow` opens on it): the flow engine's node graphs, the `.arch` scripts
   (the flow engine's `docs/script-format.md`: a Mermaid flowchart whose `%%@` lines carry the payload).
-  - Open one of the flow engine's examples (read from `KAMI_ARCHETYPE`, by default `/Volumes/extern/spe/archetype`) or one of kami's own flows (`flows/`).
+  - Open one of the flow engine's examples (read from `KAMI_ARCHETYPE`, a checkout of it; without one, the examples shipped here) or one of kami's own flows (`flows/`).
   - Move nodes, wire them (drag from an output dot to an input dot), remove wires and nodes (Delete), add nodes (every type the flow engine's CLI lists, plus viewer, dot, backdrop), edit parameters (their labels, hints and defaults come from `archetype-cli describe`), go into groups.
   - **Check** runs `archetype-cli script --check`. **Save** writes into `flows/`; a flow from the flow engine is saved there as a copy. **Save to the flow engine…** writes it back into the flow engine's checkout, after a yes.
   - Edits are line by line: an unedited file is written back byte for byte, and an edit changes only its own lines (all 87 of the flow engine's examples round-trip).
@@ -71,7 +76,7 @@ npm start                       # http://127.0.0.1:8791/
 ### MCP server
 
 ```sh
-claude mcp add kami -- node /Volumes/extern/spe/kami/bin/kami-mcp.mjs
+claude mcp add kami -- node <this folder>/bin/kami-mcp.mjs
 ```
 
 The MCP server drives the same app headless. It offers `list_objects`, `select_object`, `operate`, `advance`,

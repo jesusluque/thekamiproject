@@ -5,7 +5,7 @@
 %% is on and draws current.
 flowchart LR
   n1["Nokia 3310<br/><small>twinfunction</small>"]
-  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "Nokia 3310", "inputs": 0, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/nokia_3310/nokia_3310.usda"}, "script": {"v": "3 hold key_power 1.5"}, "output": {"v": "~/archetype-twins/kami/nokia-battery/n1"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 8}}, "pos": [0, 0]}
+  %%@node n1 {"plugin": "archetype.aofx.twinfunction", "name": "Nokia 3310", "inputs": 0, "params": {"twin": {"v": "/package/nokia_3310/nokia_3310.usda"}, "script": {"v": "3 hold key_power 1.5"}, "output": {"v": "~/archetype-twins/kami/nokia-battery/n1"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "python3"}, "duration": {"v": 8}}, "pos": [0, 0]}
   n2["Fluke 87V<br/><small>twinfunction</small>"]
-  %%@node n2 {"plugin": "archetype.aofx.twinfunction", "name": "Fluke 87V", "inputs": 1, "params": {"twin": {"v": "/Volumes/extern/luc/flexo/package/fluke_87v/fluke_87v.usda"}, "script": {"v": "# port test_leads_probe <- ~/archetype-twins/kami/nokia-battery/n1 battery_probe\n0 set rotary 2 over 0.3"}, "output": {"v": "~/archetype-twins/kami/nokia-battery/n2"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "/Volumes/extern/luc/flexo/fab/.venv/bin/python"}, "duration": {"v": 8}}, "pos": [240, 0]}
+  %%@node n2 {"plugin": "archetype.aofx.twinfunction", "name": "Fluke 87V", "inputs": 1, "params": {"twin": {"v": "/package/fluke_87v/fluke_87v.usda"}, "script": {"v": "# port test_leads_probe <- ~/archetype-twins/kami/nokia-battery/n1 battery_probe\n0 set rotary 2 over 0.3"}, "output": {"v": "~/archetype-twins/kami/nokia-battery/n2"}, "runtime": {"v": 0}, "frames": {"v": 2}, "python": {"v": "python3"}, "duration": {"v": 8}}, "pos": [240, 0]}
   n1 -->|0| n2

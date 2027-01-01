@@ -32,12 +32,12 @@ export async function complete({ messages, tools }) {
 }
 
 // ---------------------------------------------------------------- the scripted stand-in
-const PKG = "/Volumes/extern/luc/flexo/package/braun_et66/braun_et66.usda";
+const PKG = "/package/braun_et66/braun_et66.usda";
 const STEPS = [
   ["flow_new", { name: "braun-12plus3" }],
   ["twin_controls", { id: "braun_et66" }],
   ["flow_add_node", { plugin: "archetype.aofx.twinfunction", name: "Calculator", x: -300, y: 0, params: { twin: PKG, script: "0.5 press ON\n+0.3 type 12+3=" } }],
-  ["flow_add_node", { plugin: "archetype.aofx.athenea", name: "Render", x: 0, y: 0, params: { splats: "/Volumes/extern/luc/flexo/sim/twin/calculator/twin_final_yup.usda" } }],
+  ["flow_add_node", { plugin: "archetype.aofx.athenea", name: "Render", x: 0, y: 0, params: { splats: "/sim/twin/calculator/twin_final_yup.usda" } }],
   ["flow_add_node", { kind: "viewer", name: "Viewer1", x: 300, y: 0 }],
   ["flow_connect", { from: "n2", to: "n3", input: 0 }],
   ["flow_check", {}],

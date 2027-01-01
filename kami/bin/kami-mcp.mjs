@@ -6,7 +6,7 @@
 // flows (.arch) built, edited, checked and saved into kami's flows/ (web/app/flowtools.js); a kami page with
 // that flow open in its Flow tab follows every change.
 //
-//   claude mcp add kami -- node /Volumes/extern/spe/kami/bin/kami-mcp.mjs
+//   claude mcp add kami -- node <this folder>/kami-mcp.mjs
 import path from "node:path";
 import readline from "node:readline";
 import { execFile } from "node:child_process";

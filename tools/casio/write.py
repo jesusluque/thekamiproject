@@ -210,7 +210,7 @@ def write(tid, out, flexo):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--flexo", default="/Volumes/extern/luc/flexo")
+    ap.add_argument("--flexo", default="kami/data")
     ap.add_argument("ids", nargs="*")
     a = ap.parse_args()
     sys.path[:0] = [os.path.join(a.flexo, "tools"), os.path.join(a.flexo, "fab")]

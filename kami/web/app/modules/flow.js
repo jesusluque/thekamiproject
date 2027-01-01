@@ -544,7 +544,7 @@ export default (app) => {
     const f = e.target, d = F.doc, id = F.sel;
     if (!d || !id) return;
     if (f.matches("[data-rename]")) { F.rename(id, f.value); return; }
-    if (f.matches("[data-pkg]")) { if (f.value) F.setParam(id, "twin", `${app.flexo || "/Volumes/extern/luc/flexo"}/package/${f.value}/${f.value}.usda`); return; }
+    if (f.matches("[data-pkg]")) { if (f.value) F.setParam(id, "twin", `${app.flexo || ""}/package/${f.value}/${f.value}.usda`); return; }
     if (f.matches("[data-scn]")) {
       const on = [...f.closest(".chips").querySelectorAll("[data-scn]")].filter((x) => x.checked).map((x) => x.dataset.scn);
       F.setParam(id, "scenarios", on.join(",")); return;

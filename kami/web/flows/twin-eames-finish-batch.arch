@@ -5,4 +5,4 @@
 %% Finish is visual only: the run is the same in every finish; the layers it writes select the variant.
 flowchart LR
   n1["Eames 670<br/><small>twinfunction</small>"]
-  %%@node n1 {"plugin":"archetype.aofx.twinfunction","name":"Eames 670","inputs":1,"params":{"twin":{"v":"/Volumes/extern/luc/flexo/package/eames_lounge_670/eames_lounge_670.usda"},"finish":{"v":"vitra_cherry_cognac"},"output":{"v":"~/archetype-twins/eames"},"runtime":{"v":0},"python":{"v":"/Volumes/extern/luc/flexo/fab/.venv/bin/python"},"duration":{"v":1.0},"frames":{"v":1}},"pos":[0,0]}
+  %%@node n1 {"plugin":"archetype.aofx.twinfunction","name":"Eames 670","inputs":1,"params":{"twin":{"v":"/package/eames_lounge_670/eames_lounge_670.usda"},"finish":{"v":"vitra_cherry_cognac"},"output":{"v":"~/archetype-twins/eames"},"runtime":{"v":0},"python":{"v":"python3"},"duration":{"v":1.0},"frames":{"v":1}},"pos":[0,0]}
