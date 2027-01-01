@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
 	"Version": 3,
-	"VersionName": "0.3.1",
+	"VersionName": "0.3.2",
 	"FriendlyName": "kami twins",
 	"Description": "kami for Unreal: flexo's executable USD twins come alive in the level. Each runs its own logic (twin:script:js) on one clock, shows its effects, and serves its MCP tools.",
 	"Category": "Simulation",

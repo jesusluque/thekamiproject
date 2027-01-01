@@ -6,8 +6,8 @@ Objects that work, inside an Unreal level: press their keys, link them, play flo
 
 ## 1. Install (Windows)
 
-1. Download from the repository's **Releases** the ZIP of your engine: `KamiTwins-0.3.1-UE5.8-Win64.zip` or
-   `KamiTwins-0.3.1-UE5.9-Win64.zip`. They are already built: no Visual Studio needed.
+1. Download from the repository's **Releases** the ZIP of your engine: `KamiTwins-0.3.2-UE5.8-Win64.zip` or
+   `KamiTwins-0.3.2-UE5.9-Win64.zip`. They are already built: no Visual Studio needed.
 2. Close Unreal. Unpack it inside the `Plugins` folder of your project (create it if there is none), so that
    `YourProject/Plugins/KamiTwins/KamiTwins.uplugin` exists.
 3. Open the project and press **Kami** on the toolbar. The panel opens beside the Details.

@@ -14,11 +14,11 @@ and rendered. **Kami Flow**, the node editor where several objects are linked an
 
    | ZIP | for |
    |---|---|
-   | `kami_blender-1.1.1-windows-x64.zip` | Windows |
-   | `kami_blender-1.1.1-macos-arm64.zip` | Mac with Apple silicon |
-   | `kami_blender-1.1.1-macos-x64.zip` | Mac with Intel |
-   | `kami_blender-1.1.1-linux-x64.zip` | Linux |
-   | `kami_blender-1.1.1.zip` | any of them, if you have Node.js 20 or later installed |
+   | `kami_blender-1.1.2-windows-x64.zip` | Windows |
+   | `kami_blender-1.1.2-macos-arm64.zip` | Mac with Apple silicon |
+   | `kami_blender-1.1.2-macos-x64.zip` | Mac with Intel |
+   | `kami_blender-1.1.2-linux-x64.zip` | Linux |
+   | `kami_blender-1.1.2.zip` | any of them, if you have Node.js 20 or later installed |
 
 2. In Blender (5.2 or later): *Edit > Preferences > Add-ons > ⌄ > Install from Disk…* and choose the ZIP, without unpacking it.
 3. In the add-on's preferences set **Packages**: the folder that holds your kami objects, one folder each
@@ -77,7 +77,7 @@ Blender never waits for it. Objects therefore reach the same states as in kami w
 ```sh
 npm install && node build.mjs                 # dist/kami_blender-<version>.zip
 node build.mjs --node <folder>                # also one ZIP per system, with <folder>/<platform>/node inside
-KAMI_PACKAGES=<folder> blender -b --factory-startup -P tests/run.py -- dist/kami_blender-1.1.1.zip objects
+KAMI_PACKAGES=<folder> blender -b --factory-startup -P tests/run.py -- dist/kami_blender-1.1.2.zip objects
 ```
 
 The parts of `tests/run.py` are `objects`, `animate`, `pictures`, `air`, `finishes`, `flows` and `run`. `tests/sweep.py` opens the whole catalogue.
