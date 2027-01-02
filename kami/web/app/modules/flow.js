@@ -5,17 +5,25 @@
 // The same model is driven by automation (window.kami.flow, kami-mcp's flow_* tools, the chat).
 import { ArchDoc } from "/core/arch.js";
 import { parseActions } from "/core/script.js";
-import { flowPlan, packageOf, portLines } from "/core/flowscene.js";
+import { flowPlan, packageOf, portLines, timed } from "/core/flowscene.js";
 import { esc } from "../hud.js";
+import { actionText } from "../names.js";
 
-const NW = 156, NH = 42;                         // a node's box
+let NW = 204, NH = 72;                           // a node's box; the small one for a graph whose nodes stand closer (F.open)
 const SVGNS = "http://www.w3.org/2000/svg";
 
+const cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+/** A name on one line, or on two when it is long. */
+const lines = (s, n) => {
+  if (s.length <= n) return [s];
+  const at = s.lastIndexOf(" ", n); return at < 1 ? [cut(s, n)] : [s.slice(0, at), cut(s.slice(at + 1), n)];
+};
 const sig = (acts) => acts.map((a) => `${(+a.t).toFixed(2)} ${a.action === "type" ? "press" : a.action} ${a.control}`).join("|");
 
 export default (app) => {
   const F = {
     doc: null, path: null, dirty: false, level: null, sel: null, selEdge: null, msg: "", check: null,
+    edit: false, stage: false, running: null, turn: 0,      // editing; the scene beside the graph; a run in progress and its number
     files: [], plugins: [], kinds: ["viewer", "dot", "backdrop"], desc: new Map(), view: { x: 0, y: 0, k: 1 }, cache: new Map(),
   };
   const m = { id: "flow", title: "Flow", dock: "center" };
@@ -34,19 +42,24 @@ export default (app) => {
         const ex = await fetch("/flows/index.json").then((x) => x.json()).catch(() => ({ flows: [] }));
         files.push(...ex.flows.map((f) => ({ name: f.title, path: `web:${f.file}`, where: "examples", description: f.description, twins: f.twins })));
       }
-      F.files = files; m.renderFiles(); return files;
+      F.files = files; m.renderCover(); return files;
     },
     async open(path) {
+      await F.stopFlow();
       const r = await fetch(path.startsWith("web:") ? `/flows/${encodeURIComponent(path.slice(4))}` : `/api/arch/file?path=${encodeURIComponent(path)}`);
       if (!r.ok) throw new Error(`cannot open ${path}`);
       F.mtime = await F.stat(path);
       F.doc = new ArchDoc(await r.text()); F.path = path; F.dirty = false; F.level = null; F.sel = null; F.selEdge = null; F.check = null;
-      F.fit(); m.render(); app.emit("flow");
+      F.stage = false; F.run = null; F.edit = false; m.size();
+      m.render(); F.fit(); m.draw(); m.address(); app.emit("flow");
       return F.summary();
     },
+    /** Back to the cards: no flow open. */
+    async shut() { await F.stopFlow(); F.doc = null; F.path = null; F.dirty = false; F.run = null; F.stage = false; F.edit = false; F.sel = null; m.render(); m.address(); return true; },
     create(name = "untitled") {
       F.doc = ArchDoc.empty(); F.path = `kami:${String(name).replace(/[^\w. -]/g, "_").replace(/\.arch$/, "")}.arch`;
       F.dirty = true; F.level = null; F.sel = null; F.check = null; F.view = { x: 0, y: 0, k: 1 };
+      F.stage = false; F.run = null; F.edit = true; m.size();
       m.render(); app.emit("flow");
       return F.summary();
     },
@@ -96,6 +109,7 @@ export default (app) => {
     },
     async describe(id) {
       if (!id) return null;
+      if (F.readOnly) return null;      // the public site has no flow engine to ask
       if (!F.desc.has(id)) F.desc.set(id, fetch(`/api/arch/describe?id=${encodeURIComponent(id)}`).then((r) => r.json()).catch(() => null));
       const d = await F.desc.get(id);
       F.desc.set(id, Promise.resolve(d)); F.descNow ||= new Map(); F.descNow.set(id, d);
@@ -119,7 +133,7 @@ export default (app) => {
       const n = need().info(id), tw = String(n.params.twin?.v || ""), pk = /\/package\/([^/]+)\/\1\.usd[acz]?$/.exec(tw);
       if (!pk) throw new Error(`${n.name}: its twin (${tw || "none"}) is not a flexo package`);
       const script = String(n.params.script?.v || "");
-      app.shell?.setCenter("scene");
+      m.showScene();
       app.picker?.closePicker();
       await app.open(pk[1], true);
       const finish = String(n.params.finish?.v || "");
@@ -135,21 +149,21 @@ export default (app) => {
           dur: +(n.params.duration?.v ?? 6), finish: String(n.params.finish?.v || "") }));
     },
     /** Every twin node's object in an emptied scene, in its finish, linked as the scripts' "# port" lines say, at t = 0. */
-    async startFlow() {
+    async startFlow(go = () => true) {
       const nodes = F.twinNodes();
       if (!nodes.length) throw new Error("this flow has no twin nodes to run");
       const p = flowPlan(nodes);
-      app.shell?.setCenter("scene");
+      m.showScene();
       app.picker?.closePicker();
       app.stands = null;
       for (const id of [...app.world.sessions.keys()]) app.close(id, false);
-      if (app.live) app.setLive(false);              // the flow's own clock, not the wall's
-      for (const n of nodes) await app.open(n.pkg, true);
+      if (app.live) { F.wasLive = true; app.setLive(false); }      // the flow's own clock, not the wall's
+      for (const n of nodes) { await app.open(n.pkg, true); if (!go()) return null; }
       app.world.reset();
       app.stands = p.stands; app.arrange();
       for (const [pkg, name] of Object.entries(p.variants)) await app.call(pkg, "set_variant", { name }, true);
       for (const l of p.links) { const [from, to] = l.split("->").map((x) => x.trim()); await app.call(from.split(".")[0], "twin_connect", { from, to }, true); }
-      F.run = { ...p, i: 0 };
+      F.run = { ...p, i: 0, last: {} };
       return { objects: nodes.map((n) => n.pkg), links: p.links, actions: p.acts.length, seconds: p.end };
     },
     /** The actions that are due now, then the world on to the next one (at most `max` frames): {t, done}. */
@@ -159,7 +173,8 @@ export default (app) => {
       for (; r.i < r.acts.length && fr(r.acts[r.i][0]) <= w.frame; r.i++) {
         const [, pkg, a] = r.acts[r.i];
         w.get(pkg).schedule(`+0 ${a}`);
-        act = `${pkg}: ${a}`; app.note({ id: pkg, kind: "call", t: w.t, text: a });
+        const s = w.get(pkg), say = actionText(s, a);
+        act = `${s.title || pkg}: ${say}`; r.last[pkg] = say; r.now = pkg; app.note({ id: pkg, kind: "call", t: w.t, text: say });
       }
       if (act && w.frame === 0) w.reset(true);       // frame 0 under the script's t = 0 controls, as a script alone does
       const next = r.i < r.acts.length ? fr(r.acts[r.i][0]) : end;
@@ -168,10 +183,21 @@ export default (app) => {
     },
     /** Run the whole flow in the scene: every script on one clock, each action at its own time. */
     async runFlow() {
-      const s = await F.startFlow();
-      while (!(await F.stepFlow()).done);
-      return s;
+      const me = ++F.turn, mine = () => me === F.turn;           // a newer run, or Stop, ends this one at its next step
+      await F.running?.catch(() => {});
+      if (!mine()) return null;
+      F.running = (async () => {
+        while (app.busy) await new Promise((r) => setTimeout(r, 50));
+        const s = await F.startFlow(mine);
+        m.render();
+        while (s && mine() && !(await F.stepFlow()).done);
+        return s;
+      })();
+      m.render();
+      try { return await F.running; } finally { F.running = null; m.render(); }
     },
+    /** Stop the flow being played, where it is. */
+    async stopFlow() { F.turn++; await F.running?.catch(() => {}); return true; },
     /** The flexo package a twin node names ({id} or null): Twin Function by its `twin`, Rig Physics by its rig's file. */
     async twinOf(id) {
       const n = need().info(id);
@@ -192,6 +218,7 @@ export default (app) => {
     /** A result the node's tool left under flexo/sim (state.json, metrics.json), or null. */
     async result(dir, file) {
       if (!dir) return null;
+      if (F.readOnly) return null;
       try { const r = await fetch(`/api/sim?path=${encodeURIComponent(String(dir).replace(/\/$/, "") + "/" + file)}`); return r.ok ? await r.json() : null; } catch { return null; }
     },
     /** The twin's function hash today (twin:script:sha256), as the flow engine's state.json records it. */
@@ -259,6 +286,12 @@ export default (app) => {
       if (!lv.length || !host || !host.width) { F.view = { x: (host?.width || 800) / 2, y: (host?.height || 600) / 2, k: 1 }; return; }
       const xs = lv.map((n) => n.pos[0]), ys = lv.map((n) => n.pos[1]);
       const x0 = Math.min(...xs) - NW, x1 = Math.max(...xs) + NW, y0 = Math.min(...ys) - NH * 2, y1 = Math.max(...ys) + NH * 2;
+      if (!F.edit) {        // beside the scene: as large as the strip allows, still legible on a phone (then it starts at the first node)
+        const [l, r, u, d] = [Math.min(...xs) - NW / 2 - 14, Math.max(...xs) + NW / 2 + 14, Math.min(...ys) - NH / 2 - 14, Math.max(...ys) + NH / 2 + (m.plugged ? 46 : 14)];
+        const k = Math.min(1.5, host.height / (d - u), Math.max(0.72, host.width / (r - l))), wide = (r - l) * k > host.width + 1;
+        F.view = { k, x: wide ? -l * k : host.width / 2 - ((l + r) / 2) * k, y: host.height / 2 - ((u + d) / 2) * k };
+        return;
+      }
       const k = Math.min(1.4, Math.max(0.15, Math.min(host.width / (x1 - x0), host.height / (y1 - y0))));
       F.view = { k, x: host.width / 2 - ((x0 + x1) / 2) * k, y: host.height / 2 - ((y0 + y1) / 2) * k };
     },
@@ -268,16 +301,20 @@ export default (app) => {
   m.mount = (el) => {
     m.el = el;
     el.innerHTML = `<div class="flow">
-      <aside class="fl-files"><div class="fl-h"><b>Flows</b><button class="btn" data-new title="A new, empty flow in kami's flows/">New</button></div>
-        <input type="search" placeholder="Filter…" data-filter><ul></ul></aside>
+      <div class="fl-cover"><header><div><h1>Objects that work together</h1><p>Each flow joins real objects and plays what happens between them. Pick one and press Run.</p></div>
+        <span class="grow"></span><input type="search" placeholder="Search…" aria-label="Search flows" data-filter><button class="btn" data-new title="A new, empty flow in kami's flows/">New flow</button></header>
+        <div class="fl-cards"></div></div>
       <div class="fl-main">
-        <div class="fl-bar"><span class="fl-path"></span><span class="grow"></span>
-          <select data-add title="Add a node"></select>
-          <button class="btn primary" data-run-flow title="Open every object of the flow in the scene, link them, and play their scripts together">▶ Run flow</button>
-          <button class="btn" data-fit title="Fit the graph in view">Fit</button>
-          <button class="btn" data-check title="Check the script with the flow engine's CLI">Check</button>
-          <button class="btn primary" data-save title="Save (a flow from the flow engine is saved as a copy in kami's flows/)">Save</button>
-          <button class="btn" data-save-arch title="Write it back into the flow engine's checkout" hidden>Save to the flow engine…</button></div>
+        <div class="fl-bar"><button class="btn" data-cover title="Back to every flow">← All flows</button><div class="fl-name"></div><span class="grow"></span>
+          <select data-add class="ed" title="Add a node"></select>
+          <button class="btn ed" data-fit title="Fit the graph in view">Fit</button>
+          <button class="btn ed" data-check title="Check the script with the flow engine's CLI">Check</button>
+          <button class="btn ed" data-save title="Save (a flow from the flow engine is saved as a copy in kami's flows/)">Save</button>
+          <button class="btn ed" data-save-arch title="Write it back into the flow engine's checkout" hidden>Save to the flow engine…</button>
+          <button class="btn" data-edit title="Move, wire and edit the nodes"></button>
+          <button class="btn primary run" data-run-flow></button></div>
+        <div class="fl-scene"><div class="fl-poster"></div></div>
+        <div class="fl-now"><i></i><span></span></div>
         <div class="fl-crumbs"></div>
         <svg class="fl-svg"><g class="vp"></g></svg>
         <div class="fl-msg"></div>
@@ -285,7 +322,7 @@ export default (app) => {
       <aside class="fl-props"></aside></div>`;
     m.svg = el.querySelector("svg"); m.vp = el.querySelector(".vp");
     el.addEventListener("click", (e) => m.onClick(e).catch((x) => { F.msg = String(x.message || x); m.render(); }));
-    el.querySelector("[data-filter]").addEventListener("input", () => m.renderFiles());
+    el.querySelector("[data-filter]").addEventListener("input", () => m.renderCover());
     el.querySelector("[data-add]").addEventListener("change", (e) => {
       const v = e.target.value; e.target.value = "";
       if (!v || !F.doc) return;
@@ -295,7 +332,7 @@ export default (app) => {
     el.querySelector(".fl-props").addEventListener("change", (e) => m.onProp(e));
     m.svgEvents();
     addEventListener("keydown", (e) => {
-      if (!m.el?.isConnected || m.el.hidden || /input|textarea|select/i.test(document.activeElement?.tagName)) return;
+      if (!F.edit || !m.el?.isConnected || m.el.hidden || /input|textarea|select/i.test(document.activeElement?.tagName)) return;
       if ((e.key === "Delete" || e.key === "Backspace") && F.doc) {
         if (F.selEdge) { F.disconnect(F.selEdge.to, F.selEdge.input); F.selEdge = null; }
         else if (F.sel) F.remove(F.sel);
@@ -304,17 +341,67 @@ export default (app) => {
     F.list().catch(() => {});
     setInterval(() => { if (!m.el.hidden && m.el.isConnected) F.follow(); }, 1500);
     fetch("/api/arch/plugins").then((r) => r.json()).then((j) => { F.plugins = j.plugins || []; F.kinds = j.kinds || F.kinds; m.renderAdd(); m.draw(); m.renderProps(); }).catch(() => {});
-    new ResizeObserver(() => { if (F.doc && !m.fitted) { F.fit(); m.fitted = true; } m.draw(); }).observe(m.svg);
+    new ResizeObserver(() => { if (F.doc && (!m.fitted || !F.edit)) { F.fit(); m.fitted = true; } m.draw(); }).observe(m.svg);
+    new ResizeObserver(() => m.place()).observe(el.querySelector(".fl-scene"));
+    addEventListener("scroll", () => m.place(), { passive: true });
     m.render();
   };
-  m.update = (what) => { if (what === "flow-ext") m.render(); };
+  m.update = (what, data) => {
+    if (what === "flow-ext") m.render();
+    if (what === "available") { m.renderCover(); m.render(); }
+    if (what === "center") {
+      m.place(); m.address();
+      if (data.id === "scene" && F.wasLive && !F.running) { F.wasLive = false; app.setLive(true); }      // out of the flow: the objects answer in real time again
+    }
+    if (F.run && F.stage && (what === "call" || what === "busy")) m.mark();
+  };
+  /** The node's box: the large one, unless nodes of this graph would overlap with it. */
+  m.size = () => {
+    const ns = F.doc ? [...F.doc.nodes.keys()].map((id) => F.doc.info(id)) : [];
+    const tight = ns.some((a, i) => ns.some((b, j) => j > i && a.group === b.group && Math.abs(a.pos[0] - b.pos[0]) < 214 && Math.abs(a.pos[1] - b.pos[1]) < 84));
+    [NW, NH] = tight ? [156, 42] : [204, 72];
+  };
+  /** The scene for a flow that runs: over the graph when the Flow tab is open, else the Scene tab, as it was. */
+  m.showScene = () => {
+    if (!app.shell) return;
+    if (app.shell.center !== "flow") { app.shell.setCenter("scene"); return; }
+    F.edit = false; F.stage = true; m.render(); F.fit(); m.draw();
+  };
+  /** Puts the one 3D view of the page where the Flow tab wants it, and the panels out of the way while it is not editing. */
+  m.place = () => {
+    const st = document.getElementById("stage"), on = app.shell?.center === "flow", see = on && !F.edit;
+    if (!st || !m.el) return;
+    document.body.classList.toggle("flowing", see);
+    if (!on) { for (const k of ["left", "top", "right", "bottom", "width", "height", "zIndex"]) st.style[k] = ""; return; }
+    st.hidden = !(see && F.doc && F.stage);
+    if (st.hidden) return;
+    const r = m.el.querySelector(".fl-scene").getBoundingClientRect(), c = st.parentNode.getBoundingClientRect();
+    Object.assign(st.style, { left: `${r.left - c.left}px`, top: `${r.top - c.top}px`, right: "auto", bottom: "auto", width: `${r.width}px`, height: `${r.height}px`, zIndex: 1 });
+  };
+  /** The page's address is the open flow's own link. */
+  m.address = () => {
+    if (!m.el || !app.shell) return;
+    const q = new URLSearchParams(location.search), on = app.shell.center === "flow";
+    for (const k of ["flow", "run", "center"]) q.delete(k);
+    if (on) { if (F.path?.startsWith("web:")) q.set("flow", F.path.slice(4).replace(/\.arch$/, "")); else q.set("center", "flow"); }
+    try { history.replaceState(null, "", location.pathname + (q.size ? `?${q}` : "") + location.hash); } catch { /* a sandboxed page */ }
+  };
 
-  m.renderFiles = () => {
+  const nameOf = (pkg) => (app.available || []).find((x) => x.id === pkg)?.name || pkg;
+  const photo = (pkg) => `<img loading="lazy" src="/thumb/${esc(pkg)}.jpg" alt="${esc(nameOf(pkg))}">`;
+  const titleOf = (f) => f.name.replace(/^examples\//, "");
+  m.renderCover = () => {
     if (!m.el) return;
     const q = m.el.querySelector("[data-filter]").value.trim().toLowerCase();
-    const fs = F.files.filter((f) => !q || f.name.toLowerCase().includes(q));
-    const group = (w, t) => { const xs = fs.filter((f) => f.where === w); return xs.length ? `<li class="h">${t}</li>` + xs.map((f) => `<li data-open="${esc(f.path)}" class="${f.path === F.path ? "on" : ""}"${f.description ? ` title="${esc(f.description)}"` : ""}>${esc(f.name.replace(/^examples\//, ""))}</li>`).join("") : ""; };
-    m.el.querySelector(".fl-files ul").innerHTML = group("examples", "Examples") + group("kami", "kami's flows") + group("archetype", "Flow engine examples") || `<li class="h">No flows found.</li>`;
+    const fs = F.files.filter((f) => `${f.name} ${f.description || ""} ${(f.twins || []).map(nameOf).join(" ")}`.toLowerCase().includes(q));
+    const card = (f) => {        // the products first, the adapters and leads after them; three photos at most
+      const tw = [...(f.twins || [])].sort((a, b) => /^util_/.test(a) - /^util_/.test(b)), n = Math.min(tw.length, 3);
+      return `<button class="card" data-open="${esc(f.path)}">${n ? `<span class="pics n${n}">${tw.slice(0, 3).map(photo).join("")}</span>` : ""}
+        <span class="name">${esc(titleOf(f))}</span>${f.description ? `<span class="size">${esc(f.description)}</span>` : ""}</button>`;
+    };
+    const sets = [["examples", "Examples"], ["kami", "kami's flows"], ["archetype", "Flow engine examples"]].map(([w, h]) => [h, fs.filter((f) => f.where === w)]).filter(([, x]) => x.length);
+    m.el.querySelector(".fl-cards").innerHTML = sets.map(([h, x]) => (sets.length > 1 ? `<h2>${h}</h2>` : "") + x.map(card).join("")).join("")
+      || `<p class="dim">${F.files.length ? "No flow matches." : "Loading the flows…"}</p>`;
   };
   m.renderAdd = () => {
     if (!m.el) return;
@@ -327,10 +414,18 @@ export default (app) => {
   m.render = () => {
     if (!m.el) return;
     const d = F.doc;
-    m.el.querySelector(".fl-path").innerHTML = d ? `<code>${esc(F.path)}</code>${F.dirty ? ' <span class="dirty">● unsaved</span>' : ""}${d.errors.length ? ` <span class="err">${d.errors.length} problem(s)</span>` : ""}` : `<span class="dim">Open a flow on the left, or make a new one.</span>`;
-    for (const b of m.el.querySelectorAll(".fl-bar button, .fl-bar select")) b.disabled = !d;
-    for (const b of m.el.querySelectorAll("[data-save], [data-check], [data-new]")) b.hidden = !!F.readOnly;
-    m.el.querySelector("[data-run-flow]").hidden = !(d && F.twinNodes().length);   // nowhere to save or check on the public site
+    const flow = m.el.querySelector(".flow"), file = F.files.find((f) => f.path === F.path), twins = d ? F.twinNodes() : [], play = m.el.querySelector("[data-run-flow]");
+    flow.classList.toggle("open", !!d); flow.classList.toggle("edit", !!d && F.edit); flow.classList.toggle("shown", F.stage);
+    m.el.querySelector(".fl-name").innerHTML = !d ? "" : `<b>${esc(file ? titleOf(file) : F.path)}</b>`
+      + (F.edit && !F.readOnly ? `<code>${esc(F.path)}</code>` : `<span class="dim">${esc(file?.description || "")}</span>`)
+      + `${F.dirty ? ' <span class="dirty">● unsaved</span>' : ""}${d.errors.length ? ` <span class="err">${d.errors.length} problem(s)</span>` : ""}`;
+    for (const b of m.el.querySelectorAll("[data-save], [data-check], [data-new]")) b.hidden = !!F.readOnly;      // nowhere to save or check on the public site
+    m.el.querySelector("[data-edit]").textContent = F.edit ? "Done" : "Edit";
+    play.hidden = !twins.length;
+    play.textContent = F.running ? "■ Stop" : F.stage && F.run ? "↻ Run again" : "▶ Run";
+    play.title = F.running ? "Stop here" : "Open every object of the flow, link them, and play their scripts together";
+    m.el.querySelector(".fl-poster").innerHTML = d && !F.stage && twins.length ? `<div class="pics">${[...new Set(twins.map((n) => n.pkg))].slice(0, 6).map(photo).join("")}</div><button class="btn primary run" data-run-flow>▶ Run</button>` : "";
+    m.place();
     m.el.querySelector("[data-save-arch]").hidden = !(d && F.path?.startsWith("archetype:"));
     const crumbs = [];
     for (let g = F.level; g; g = d.nodes.get(g)?.group) crumbs.unshift(g);
@@ -338,9 +433,28 @@ export default (app) => {
     const chk = F.check;
     m.el.querySelector(".fl-msg").innerHTML = (chk ? `<span class="${chk.ok ? "ok" : "err"}">${chk.ok ? "✓ " : "✗ "}${esc(chk.out)}</span>` : "") + (F.msg ? ` <span class="dim">${esc(F.msg)}</span>` : "")
       + (d?.errors.length ? `<span class="err"> ${d.errors.map((e) => `line ${e.line}: ${esc(e.error)}`).join(" · ")}</span>` : "");
-    m.renderFiles();
     m.draw();
     m.renderProps();
+    m.mark();
+  };
+  /** What the run is doing, on the graph and under the scene: the object that acts, the links that carry something, the time. */
+  m.mark = () => {
+    if (!m.el || !F.doc) return;
+    const r = F.stage && F.run, w = app.world, now = m.el.querySelector(".fl-now span"), plan = r || (F.twinNodes().length ? flowPlan(F.twinNodes()) : null);
+    for (const g of m.vp.querySelectorAll("[data-pkg-node]")) {
+      const id = g.dataset.pkgNode;
+      g.classList.toggle("now", !!F.running && r?.now === id);
+      if (r?.last?.[id]) g.querySelector(".ty").textContent = cut(r.last[id], 20);
+    }
+    const on = new Set(r ? w.links.filter((l) => w.inView(l.dst, l.dport).receiving).map((l) => `${l.src.id}>${l.dst.id}`) : []);
+    for (const e of m.vp.querySelectorAll("[data-link]")) e.classList.toggle("live", on.has(e.dataset.link));
+    const secs = (x) => (x < 60 ? `${Math.round(x)} s` : `${Math.floor(x / 60)} min ${Math.round(x % 60)} s`);
+    now.textContent = !plan ? "" : !r ? `${F.twinNodes().length} object${F.twinNodes().length > 1 ? "s" : ""} · ${plan.acts.length} step${plan.acts.length === 1 ? "" : "s"} · ${secs(plan.end)}`
+      : F.running ? `Step ${Math.min(r.i, r.acts.length)} of ${r.acts.length}${r.now ? ` · ${w.sessions.get(r.now)?.title || r.now}: ${r.last[r.now]}` : ""}` : w.t >= r.end - 0.05 ? "Done. Turn the objects around with the mouse, or run it again." : "Stopped.";
+    if (F.running && !m.ticking) {
+      const bar = m.el.querySelector(".fl-now i"), t = () => { m.ticking = !!F.running; bar.style.width = `${F.run ? Math.min(100, (100 * w.t) / F.run.end) : 0}%`; if (m.ticking) requestAnimationFrame(t); };
+      m.ticking = true; t();
+    } else if (!r) m.el.querySelector(".fl-now i").style.width = "0";
   };
 
   m.draw = () => {
@@ -358,11 +472,13 @@ export default (app) => {
     const out = new Map(nodes.filter((n) => n.params.output?.v).map((n) => [n.params.output.v, n]));
     const plugs = nodes.flatMap((b) => portLines(b.params.script?.v).filter((p) => out.has(p.out)).map((p) => ({ a: out.get(p.out), b, p })));
     const wires = d.edgesOf(F.level), wired = (a, b) => wires.some((e) => e.from === a.id && e.to === b.id);
+    const pk = (n) => packageOf(n.params.twin?.v) || "", link = (a, b) => ` data-link="${esc(`${pk(a)}>${pk(b)}`)}"`;
+    m.plugged = plugs.some(({ a, b }) => !wired(a, b));
     let h = "";
     for (const { a, b, p } of plugs) {
       if (wired(a, b)) continue;
       const [x1, y1] = [a.pos[0], a.pos[1] + (lr ? NH / 2 : 0)], [x2, y2] = [b.pos[0], b.pos[1] + (lr ? NH / 2 : 0)], k = 24 + 0.16 * Math.hypot(x2 - x1, y2 - y1);
-      h += `<path class="plug" d="${lr ? `M${x1},${y1} C${x1},${y1 + k} ${x2},${y2 + k} ${x2},${y2}` : `M${x1 + NW / 2},${y1} C${x1 + NW / 2 + k},${y1} ${x2 + NW / 2 + k},${y2} ${x2 + NW / 2},${y2}`}"><title>${esc(`${a.name} ${p.from} → ${b.name} ${p.to}`)}</title></path>`;
+      h += `<path class="plug"${link(a, b)} d="${lr ? `M${x1},${y1} C${x1},${y1 + k} ${x2},${y2 + k} ${x2},${y2}` : `M${x1 + NW / 2},${y1} C${x1 + NW / 2 + k},${y1} ${x2 + NW / 2 + k},${y2} ${x2 + NW / 2},${y2}`}"><title>${esc(`${a.name} ${p.from} → ${b.name} ${p.to}`)}</title></path>`;
     }
     for (const e of wires) {
       const a = by.get(e.from), b = by.get(e.to); if (!a || !b) continue;
@@ -371,7 +487,7 @@ export default (app) => {
       const c = lr ? Math.max(40, Math.abs(x2 - x1) / 2) : Math.max(40, Math.abs(y2 - y1) / 2);
       const dpath = lr ? `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}` : `M${x1},${y1} C${x1},${y1 + c} ${x2},${y2 - c} ${x2},${y2}`;
       const via = plugs.filter((q) => q.a === a && q.b === b), order = plugs.length && !via.length;
-      h += `<path class="edge${on ? " on" : ""}${order ? " order" : ""}" data-edge="${e.to}:${e.input}" d="${dpath}"><title>${esc(via.map((q) => `${a.name} ${q.p.from} → ${b.name} ${q.p.to}`).join("\n") || `${a.name} runs before ${b.name}`)}</title></path>`;
+      h += `<path class="edge${on ? " on" : ""}${order ? " order" : ""}" data-edge="${e.to}:${e.input}"${via.length ? link(a, b) : ""} d="${dpath}"><title>${esc(via.map((q) => `${a.name} ${q.p.from} → ${b.name} ${q.p.to}`).join("\n") || `${a.name} runs before ${b.name}`)}</title></path>`;
     }
     for (const n of nodes) {
       const tv = String(n.params.twin?.v || ""), pm = /\/package\/([^/]+)\/\1\.usd[acz]?$/.exec(tv);
@@ -381,12 +497,17 @@ export default (app) => {
       n.pkg = pid && (app.available || []).find((t) => t.id === pid)?.hero ? pid : null;
       const x = n.pos[0] - NW / 2, y = n.pos[1] - NH / 2, type = n.plugin ? n.plugin.split(".").pop() : n.kind || "?";
       const twin = /twin/.test(n.plugin || "") || n.params.twin, unknown = known && n.plugin && !known.has(n.plugin);
-      h += `<g class="node${F.sel === n.id ? " on" : ""}${n.disabled ? " off" : ""}${n.isGroup ? " grp" : ""}${n.unresolved ? " bad" : ""}${twin ? " twin" : ""}${unknown ? " unknown" : ""}" data-node="${n.id}" transform="translate(${x},${y})">
-        <rect width="${NW}" height="${NH}" rx="7"/>${n.pkg ? `<image href="/thumb/${n.pkg}.jpg" x="${NW - 44}" y="4" width="40" height="34" preserveAspectRatio="xMidYMid slice" clip-path="inset(0 round 5px)"/>` : ""}<text x="10" y="17" class="nm">${esc(n.name.slice(0, n.pkg ? 15 : 22))}</text><text x="10" y="33" class="ty">${esc(type)}${n.isGroup ? " · double-click to enter" : ""}</text>${unknown ? `<title>This flow engine build does not load ${esc(n.plugin)}: the node is shown and kept as it is, with its saved parameters.</title>` : ""}
+      const big = NH > 60, tx = n.pkg ? 76 : 12, nm = lines(n.name, n.pkg ? 17 : 26), acts = twin && !F.edit ? timed(n.params.script?.v).length : 0;
+      const sub = n.isGroup ? `${type} · double-click to enter` : twin && !F.edit ? (acts ? `${acts} step${acts > 1 ? "s" : ""}` : "connected") : twin ? "object" : { athenea: "makes a picture", viewer: "shows the result" }[type] || type;
+      h += `<g${pk(n) ? ` data-pkg-node="${esc(pk(n))}"` : ""} class="node${F.sel === n.id ? " on" : ""}${n.disabled ? " off" : ""}${n.isGroup ? " grp" : ""}${n.unresolved ? " bad" : ""}${twin ? " twin" : ""}${unknown ? " unknown" : ""}" data-node="${n.id}" transform="translate(${x},${y})">
+        <rect width="${NW}" height="${NH}"/>${n.pkg ? (big ? `<image href="/thumb/${n.pkg}.jpg" x="6" y="6" width="60" height="60" preserveAspectRatio="xMidYMid slice"/>` : `<image href="/thumb/${n.pkg}.jpg" x="${NW - 44}" y="4" width="40" height="34" preserveAspectRatio="xMidYMid slice"/>`) : ""}${big
+          ? `${nm.map((s, i) => `<text x="${tx}" y="${(nm.length > 1 ? 23 : 32) + 16 * i}" class="nm">${esc(s)}</text>`).join("")}<text x="${tx}" y="${nm.length > 1 ? 57 : 50}" class="ty">${esc(cut(sub, n.pkg ? 20 : 30))}</text>`
+          : `<text x="10" y="17" class="nm">${esc(n.name.slice(0, n.pkg ? 15 : 22))}</text><text x="10" y="33" class="ty">${esc(sub)}</text>`}${unknown ? `<title>This flow engine build does not load ${esc(n.plugin)}: the node is shown and kept as it is, with its saved parameters.</title>` : ""}
         ${Array.from({ length: n.inputs }, (_, i) => { const [cx, cy] = pinIn(n, i); return `<circle class="pin in" data-in="${n.id}:${i}" cx="${cx}" cy="${cy}" r="5"><title>input ${i}</title></circle>`; }).join("")}
         ${n.kind === "viewer" ? "" : `<circle class="pin out" data-out="${n.id}" cx="${pinOut[0]}" cy="${pinOut[1]}" r="5"><title>output: drag to an input</title></circle>`}</g>`;
     }
     vp.innerHTML = h + `<path class="edge temp" d="" />`;
+    if (F.run) m.mark();
   };
 
   m.svgEvents = () => {
@@ -396,6 +517,7 @@ export default (app) => {
       if (!F.doc) return;
       svg.setPointerCapture(e.pointerId);
       const out = e.target.closest("[data-out]"), node = e.target.closest("[data-node]"), edge = e.target.closest("[data-edge]");
+      if (!F.edit) { act = { kind: "pan", x: e.clientX - F.view.x, y: e.clientY - F.view.y }; return; }
       if (out) { act = { kind: "wire", from: out.dataset.out }; return; }
       if (edge) { const [to, i] = edge.dataset.edge.split(":"); F.selEdge = { to, input: +i }; F.sel = null; m.draw(); m.renderProps(); act = null; return; }
       if (node) {
@@ -454,7 +576,7 @@ export default (app) => {
     }
     if (!F.sel || !d.nodes.has(F.sel)) {
       const p = d.project || {};
-      box.innerHTML = `<h3>Project</h3>${p.fps ? `<div class="kv"><span>Frame rate</span><code>${p.fps[0] / (p.fps[1] || 1)} fps</code></div>` : ""}${p.range ? `<div class="kv"><span>Frames</span><code>${p.range.join(" … ")}</code></div>` : ""}${p.format ? `<div class="kv"><span>Format</span><code>${esc(p.format.name || "")} ${p.format.w}×${p.format.h}</code></div>` : ""}
+      box.innerHTML = F.readOnly ? `<h3>Edit the flow</h3><p class="note">Click a node to change what its object does. Drag from a node's right dot to another's left dot to join them. Delete removes what is selected. Your changes stay in this page: press Run to see them.</p>` : `<h3>Project</h3>${p.fps ? `<div class="kv"><span>Frame rate</span><code>${p.fps[0] / (p.fps[1] || 1)} fps</code></div>` : ""}${p.range ? `<div class="kv"><span>Frames</span><code>${p.range.join(" … ")}</code></div>` : ""}${p.format ? `<div class="kv"><span>Format</span><code>${esc(p.format.name || "")} ${p.format.w}×${p.format.h}</code></div>` : ""}
         <div class="kv"><span>Nodes</span><code>${d.nodes.size}</code></div><p class="note legend"><span class="sw twin"></span> runs a twin · <span class="sw unknown"></span> a type this flow engine build does not load (shown and kept as it is) · <span class="sw bad"></span> no payload</p><p class="note">Click a node to edit it. Drag from a node's output dot to another's input dot to wire them. Delete removes the selection. Double-click a group to go inside.</p>`;
       return;
     }
@@ -478,19 +600,19 @@ export default (app) => {
     const special = SPECIAL[n.plugin], own = special ? names.filter((k) => special.fields.includes(k)) : [], rest = names.filter((k) => !own.includes(k));
     const twin = !special && n.params.twin?.v && /\/package\/([^/]+)\//.test(n.params.twin.v);
     box.innerHTML = `<h3><input type="text" data-rename value="${esc(n.name)}"></h3>
-      <p class="dim">${esc(n.plugin || n.kind || "")} · ${n.id}${n.unresolved ? " · no payload (unresolved)" : ""}</p>
+      <p class="dim"${F.readOnly ? " hidden" : ""}>${esc(n.plugin || n.kind || "")} · ${n.id}${n.unresolved ? " · no payload (unresolved)" : ""}</p>
       ${special ? `<div class="twin-sec" data-sec-of="${n.id}"><p class="dim">Loading…</p></div>` : ""}
       ${n.plugin && F.plugins.length && !F.plugins.some((p) => p.id === n.plugin) ? `<p class="note unknown-note">This flow engine build does not load this type, so kami knows only the parameters saved in the file. They can still be edited, and the node is kept as it is.</p>` : ""}
       ${desc?.description ? `<details class="sec"><summary>What it does</summary><p class="note">${esc(desc.description)}</p></details>` : ""}
       ${twin ? `<button class="btn primary" data-run-twin title="Open its object in the scene and run its script live">▶ Run the twin in the scene</button>` : ""}
       <label class="f"><span>Bypassed</span><input type="checkbox" data-disabled ${n.disabled ? "checked" : ""}></label>
-      ${special ? `<details class="sec"><summary>More settings (${rest.length})</summary>${rest.map(field).join("")}</details>` : rest.map(field).join("")}
+      ${special ? `<details class="sec"><summary>More settings (${rest.length})</summary>${rest.map(field).join("")}</details>`.repeat(F.readOnly ? 0 : 1) : rest.map(field).join("")}
       <button class="btn" data-delete>Delete the node</button>`;
-    if (special) special.render(n, box.querySelector(".twin-sec"), field).catch((e) => { box.querySelector(".twin-sec").innerHTML = `<p class="err">${esc(e.message || e)}</p>`; });
+    if (special) special.render(n, box.querySelector(".twin-sec"), field).catch((e) => { const el = box.querySelector(`[data-sec-of="${n.id}"]`); if (el) el.innerHTML = `<p class="err">${esc(e.message || e)}</p>`; });
   };
 
   // ---------------------------------------------------------------- the twin nodes, worked in full
-  const pkgSelect = (cur) => `<select data-pkg>${cur ? "" : `<option value="">Choose an object…</option>`}${[...(app.available || [])].sort((a, b) => a.id.localeCompare(b.id)).map((t) => `<option value="${esc(t.id)}" ${t.id === cur ? "selected" : ""}>${esc(t.id)}</option>`).join("")}</select>`;
+  const pkgSelect = (cur) => `<select data-pkg>${cur ? "" : `<option value="">Choose an object…</option>`}${[...(app.available || [])].sort((a, b) => F.readOnly ? (a.name || a.id).localeCompare(b.name || b.id) : a.id.localeCompare(b.id)).map((t) => `<option value="${esc(t.id)}" ${t.id === cur ? "selected" : ""}>${esc(F.readOnly ? t.name || t.id : t.id)}</option>`).join("")}</select>`;
   const thumb = (pkg) => (pkg && (app.available || []).find((t) => t.id === pkg)?.hero ? `<img class="twin-thumb" src="/thumb/${pkg}.jpg" alt="">` : "");
   const num = (v, d = 3) => (Number.isFinite(+v) ? String(+(+v).toFixed(d)) : "–");
   const SPECIAL = {
@@ -502,9 +624,9 @@ export default (app) => {
         const stale = st && st.sha256 && sha && st.sha256 !== sha;
         if (!el.isConnected || F.sel !== n.id) return;
         el.innerHTML = `<div class="twin-obj">${thumb(pkg)}<div><span class="dim">Object</span>${pkgSelect(pkg)}</div></div>
-          ${pkg ? `<div class="f col"><span>Script <span class="dim">· one action per line: <code>+0.3 press 7</code>, <code>set vol 0.8 over 1</code>, <code>type 12+3=</code></span></span>
+          ${pkg ? `${F.readOnly ? `<details class="sec" data-steps ${m.stepsOpen ? "open" : ""}><summary>Its steps, as text (${chk.ok ? chk.actions : "!"})</summary>` : ""}<div class="f col"><span>Script <span class="dim">· one action per line: <code>+0.3 press 7</code>, <code>set vol 0.8 over 1</code>, <code>type 12+3=</code></span></span>
             <textarea rows="6" data-p="script" data-ty="str">${esc(n.params.script?.v || "")}</textarea></div>
-            <p class="${chk.ok ? "ok" : "err"} small">${chk.ok ? `✓ ${chk.actions} actions, the last at ${chk.ends} s` : `✗ ${esc(chk.error)}`}</p>
+            <p class="${chk.ok ? "ok" : "err"} small">${chk.ok ? `✓ ${chk.actions} actions, the last at ${chk.ends} s` : `✗ ${esc(chk.error)}`}</p>${F.readOnly ? "</details>" : ""}
             <details class="sec"><summary>Its controls (${controls.length}): click one to add it</summary><div class="chips small">${controls.map((c) =>
               `<button class="chip" data-addline="${esc(c.kind === "button" ? `press ${c.label || c.id}` : c.kind === "toggle" ? `toggle ${c.id}` : `set ${c.id} ${num((c.range[0] + c.range[1]) / 2)} over 0.5`)}" title="${esc(`${c.id} · ${c.kind} · ${c.range.join("…")}`)}">${esc(c.label || c.id)}</button>`).join("")}</div></details>
             <button class="btn primary" data-run-twin title="Open the object in the scene and run this script live">▶ Run live in the scene</button>
@@ -512,11 +634,12 @@ export default (app) => {
             ${st ? `<button class="btn" data-compare title="Replay the flow engine's last run (its state.json: the same actions and duration) in kami and compare every state at the end">Compare with the flow engine's last run</button>
               ${chk.ok && sig(chk.log) !== sig(st.actions) ? `<p class="warn small">The flow engine's last run used another script than the one above: run the node in the flow engine again to compare this one.</p>` : ""}
               <p class="dim small">The flow engine ran it: ${st.actions.length} actions, ${st.frames} frames, ${esc(st.runtime)}${st.actions.length ? ` (${esc(st.actions.slice(0, 6).map((a) => `${a.action} ${a.control}`).join(", "))}${st.actions.length > 6 ? "…" : ""})` : ""}</p>`
-              : `<p class="dim small">No result from the flow engine in its output directory yet.</p>`}
+              : F.readOnly ? "" : `<p class="dim small">No result from the flow engine in its output directory yet.</p>`}
             ${cmp?.stale ? `<p class="warn small">${esc(cmp.why)}</p>` : ""}
             ${cmp && !cmp.stale ? `<div class="cmp ${cmp.differ.length ? "err" : "ok"}">${cmp.differ.length ? `✗ ${cmp.differ.length} of ${cmp.same + cmp.differ.length} states differ` : `✓ all ${cmp.same} states match`} after ${cmp.seconds} s (kami: ${esc(cmp.physics)} physics; the flow engine: ${esc(cmp.runtime)})${cmp.exact ? "" : `<p class="warn small">Rebuilt from the flow engine's record, which keeps no ramps ("over"): set actions ran over 0.1 s, so small differences are expected.</p>`}
               ${cmp.differ.slice(0, 12).map((d) => `<div class="kv"><span>${esc(d.state)}</span><code>${num(d.archetype, 6)} vs ${num(d.kami, 6)}</code></div>`).join("")}
               <p class="dim small">${esc(cmp.readout)}</p></div>` : ""}` : `<p class="note">Pick the object this node runs.</p>`}`;
+        el.querySelector("[data-steps]")?.addEventListener("toggle", (e) => { m.stepsOpen = e.target.open; });
       },
     },
     "archetype.aofx.rigphysics": {
@@ -559,17 +682,22 @@ export default (app) => {
   };
 
   m.onClick = async (e) => {
-    const b = e.target.closest("button, li[data-open]"); if (!b) return;
+    const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.open) {
       if (F.dirty && F.doc && !(await m.ask(`Discard the unsaved changes to ${F.path}?`))) return;
       await F.open(b.dataset.open); m.fitted = true; return;
     }
+    if ("cover" in b.dataset) {
+      if (F.dirty && F.doc && !F.readOnly && !(await m.ask(`Discard the unsaved changes to ${F.path}?`))) return;
+      await F.shut(); F.list().catch(() => {}); return;
+    }
+    if ("edit" in b.dataset) { await F.stopFlow(); F.edit = !F.edit; if (F.edit) F.stage = false; else F.sel = F.selEdge = null; F.msg = ""; m.render(); F.fit(); m.draw(); return; }
     if ("new" in b.dataset) {
       if (F.dirty && F.doc && !(await m.ask(`Discard the unsaved changes to ${F.path}?`))) return;
       F.create(`flow-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}`); F.fit(); m.draw(); return;
     }
     if (b.dataset.level !== undefined) { F.level = b.dataset.level || null; F.sel = null; F.fit(); m.render(); return; }
-    if ("runFlow" in b.dataset) { F.msg = "Running the flow in the scene…"; m.render(); await F.runFlow(); F.msg = ""; m.render(); return; }
+    if ("runFlow" in b.dataset) { F.msg = ""; if (F.running) await F.stopFlow(); else await F.runFlow(); return; }
     if ("fit" in b.dataset) { F.fit(); m.draw(); return; }
     if ("check" in b.dataset) { F.msg = "Checking…"; m.render(); await F.validate(); F.msg = ""; m.render(); return; }
     if ("save" in b.dataset) { await F.save(); return; }

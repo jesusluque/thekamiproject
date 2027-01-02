@@ -369,7 +369,7 @@ if (UI) {
     const [w, h] = size(); if (w === W && h === H) return;
     [W, H] = [w, h]; stage.resize(W, H); app.render();
   }).observe(host);
-  fetch("/api/twins").then((r) => r.json()).then((t) => { app.available = t; if (!$("#picker").hidden) app.picker?.renderPicker(); });
+  fetch("/api/twins").then((r) => r.json()).then((t) => { app.available = t; app.emit("available"); if (!$("#picker").hidden) app.picker?.renderPicker(); });
 } else flowModule(app);           // headless: the flow model without its view (kami-mcp's flow_* tools)
 
 // ------------------------------------------------------------------ automation API (MCP server, films)

@@ -29,8 +29,10 @@ that holds `package/`. Needs Node.js 20 or later.
   - bottom: **Timeline** (pause, speed, drag to look at any past frame, every action marked), **Plots** (pinned states over time), **Log** (every action and every change of an object's own sentence, in words; click a line to go to that moment).
 
   Every widget makes a real tool call. Each module can be folded, hidden (the Panels menu brings it back), moved to another dock, and the docks resized. The layout is kept in the browser. `?modules=controls,timeline` shows only those, and `?layout=reset` forgets the saved layout.
+- The page opens with the object, its controls and the light. The panels with inner names, data and tools (Inspector, Connections, MCP tools, Timeline, Plots, Log, Chat) are off until asked for: **Panels > Technical details**. Touching a part shows its controls in a bar at the foot of the scene.
 - **Flow** (the tab next to Scene; `?center=flow` opens on it): the flow engine's node graphs, the `.arch` scripts
   (the flow engine's `docs/script-format.md`: a Mermaid flowchart whose `%%@` lines carry the payload).
+  - The tab starts with a card per flow. An open flow shows the scene above and its graph below, played together: the object that acts is marked and the links that carry something move. Its address is the flow's own link (`?flow=twin-espresso-lever`). **Edit** brings the editor and the panels.
   - Open one of the flow engine's examples (read from `KAMI_ARCHETYPE`, a checkout of it; without one, the examples shipped here) or one of kami's own flows (`flows/`).
   - Move nodes, wire them (drag from an output dot to an input dot), remove wires and nodes (Delete), add nodes (every type the flow engine's CLI lists, plus viewer, dot, backdrop), edit parameters (their labels, hints and defaults come from `archetype-cli describe`), go into groups.
   - **Check** runs `archetype-cli script --check`. **Save** writes into `flows/`; a flow from the flow engine is saved there as a copy. **Save to the flow engine…** writes it back into the flow engine's checkout, after a yes.

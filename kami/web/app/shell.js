@@ -6,7 +6,9 @@
 import { creditOf, packObject, shareUrl } from "/core/share.js";
 import { esc } from "./hud.js";
 
-const KEY = "kami.layout.v1";
+const KEY = "kami.layout.v2";
+// Panels with the objects' inner names, data and tools: out of sight until somebody asks for them (Panels > Technical details)
+const TECH = ["inspector", "connections", "mcp", "timeline", "plots", "log", "chat"];
 const DOCKS = ["left", "right", "bottom"];
 const MOVE = { left: "◧", right: "◨", bottom: "⬓" };
 
@@ -25,7 +27,7 @@ export class Shell {
     for (const f of factories) { const m = f(app); this.mods.set(m.id, m); }
     const saved = Q.get("layout") === "reset" ? null : load();
     const only = (Q.get("modules") || "").split(",").filter(Boolean);
-    this.L = { docks: { left: [], right: [], bottom: [] }, hidden: [], folded: [], size: { left: 300, right: 360, bottom: 210 }, ...(saved || {}) };
+    this.L = { docks: { left: [], right: [], bottom: [] }, hidden: [...TECH], folded: [], size: { left: 300, right: 360, bottom: 210 }, ...(saved || {}) };
     // every module has a place: the saved one, else its own dock (new modules appear where they belong)
     const placed = new Set(DOCKS.flatMap((d) => this.L.docks[d] || []));
     for (const d of DOCKS) this.L.docks[d] = (this.L.docks[d] || []).filter((id) => this.mods.has(id));
@@ -80,7 +82,9 @@ export class Shell {
       if (t) { this.setCenter(t.dataset.tab); return; }
       if (e.target.closest("[data-reset]")) { localStorage.removeItem(KEY); location.search = location.search.replace(/[?&]?layout=reset/, "") + (location.search ? "&" : "?") + "layout=reset"; }
     });
-    drop.addEventListener("change", (e) => { const id = e.target.dataset.mod; if (id) this.show(id, e.target.checked); });
+    drop.addEventListener("change", (e) => { const id = e.target.dataset.mod; if (id) this.show(id, e.target.checked);
+      if ("tech" in e.target.dataset) { this.L.hidden = [...this.L.hidden.filter((x) => !TECH.includes(x)), ...(e.target.checked ? [] : TECH)]; this.save(); this.render(); }
+      if (!drop.hidden) this.renderMenu(); });
     addEventListener("pointerdown", (e) => { if (!drop.parentNode.contains(e.target)) drop.hidden = true; if (!share.parentNode.contains(e.target)) share.hidden = true; });
     const vol = top.querySelector(".snd input"); vol.value = this.app.sound.volume;
     vol.addEventListener("input", () => { this.app.sound.setVolume(+vol.value); if (!this.app.sound.on && +vol.value > 0) this.app.sound.setOn(true); this.renderSound(true); });
@@ -134,8 +138,10 @@ export class Shell {
   }
   renderMenu() {
     const drop = this.el.top.querySelector(".drop.panels");
-    drop.innerHTML = [...this.mods.values()].filter((m) => m.dock !== "center").map((m) =>
-      `<label><input type="checkbox" data-mod="${m.id}" ${this.L.hidden.includes(m.id) ? "" : "checked"}> ${m.title}</label>`).join("")
+    const row = (m) => `<label><input type="checkbox" data-mod="${m.id}" ${this.L.hidden.includes(m.id) ? "" : "checked"}> ${m.title}</label>`;
+    const all = [...this.mods.values()].filter((m) => m.dock !== "center"), tech = all.filter((m) => TECH.includes(m.id)), on = tech.some((m) => !this.L.hidden.includes(m.id));
+    drop.innerHTML = all.filter((m) => !TECH.includes(m.id)).map(row).join("")
+      + `<label class="tech"><input type="checkbox" data-tech ${on ? "checked" : ""}> Technical details</label>` + (on ? tech.map(row).join("") : "")
       + `<button class="btn" data-reset>Reset the layout</button>`;
   }
   /** Focus: the docks out of the way, the centre takes the page. */

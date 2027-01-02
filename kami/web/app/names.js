@@ -3,7 +3,7 @@
 
 /** The object's name as its summary opens: "The Braun ET66 (type 4776) is the pocket calculator…" -> "Braun ET66". */
 export function objectTitle(s, fallback) {
-  let t = String(s.doc?.["summary:en"] || "").slice(0, 200).replace(/\s*\([^)]*\)/g, "").replace(/\s*[«“"][^»”"]*[»”"]/g, "");
+  let t = String(s.doc?.["summary:en"] || "").slice(0, 200).replace(/^Utility twin:\s*/i, "").replace(/\s*\([^)]*\)/g, "").replace(/\s*[«“"][^»”"]*[»”"]/g, "");
   const m = /^(?:(?:the|a|an)\s+)?(.+?)(?:\s+(?:is|are|was|were)\s|,\s|\.\s+[A-Z]|$)/i.exec(t);
   t = m?.[1]?.trim();
   return t && t.length <= 60 && !/^generic$/i.test(t) ? t[0].toUpperCase() + t.slice(1) : fallback;
@@ -23,6 +23,15 @@ export function callText(s, name, args = {}) {
   }
   const x = TOOLS[t?._meta?.["twin/compat"] || name];
   return x ? `${x.t}${args.keys ? " " + args.keys : args.seconds ? ` ${args.seconds} s` : ""}` : name;
+}
+
+/** A line of a flow's script, for a person: "set crank 0.17 over 10" -> "crank → 0.17", "press k3" -> "press 3". */
+export function actionText(s, line) {
+  const [verb, id = "", ...rest] = String(line).trim().split(/\s+/), v = verb.toLowerCase(), c = s?.ctl?.[id];
+  const n = (c ? controlName(s, c) : id).replace(/_/g, " ");
+  if (v === "set" && c?.kind === "toggle") return `${n} ${+rest[0] > 0.5 ? "on" : "off"}`;
+  if (v === "set") return `${n} → ${Number.isFinite(+rest[0]) ? +(+rest[0]).toFixed(3) : rest[0] ?? ""}`;
+  return `${v} ${v === "type" ? [id, ...rest].join(" ") : n}`;
 }
 
 /** Plain titles and field names for the MCP tools; their descriptions come from the twin's manifest. */

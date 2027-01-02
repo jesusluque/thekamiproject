@@ -98,6 +98,7 @@ export default (app) => {
         if (!m.touched) return;
         m.card = document.createElement("div"); m.card.className = "touch-card"; m.card.setAttribute("role", "group"); m.card.setAttribute("aria-label", "Controls of the part you touched");
         document.querySelector("#stage").append(m.card); m.wire(m.card);
+        new ResizeObserver(() => document.querySelector("#stage").style.setProperty("--bar", `${m.card.hidden ? 0 : m.card.offsetHeight}px`)).observe(m.card);
         m.card.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) m.touch(null); });
       }
       const s = m.touched && app.world.sessions.get(m.touched.id);
@@ -117,7 +118,7 @@ export default (app) => {
       else if (verb === "toggle") w = `<label class="switch"><input type="checkbox" data-t="${t.name}" data-k="toggle" ${v > 0.5 ? "checked" : ""}><span></span></label>`;
       else w = `<input type="range" min="${lo}" max="${hi}" step="${(hi - lo) / 400}" value="${v}" data-t="${t.name}" data-k="set">
         <input type="number" min="${lo}" max="${hi}" step="any" value="${num(v)}" data-t="${t.name}" data-k="setn">`;
-      return `<div class="ctl" data-c="${c.id}"><div class="head"><span class="lab" title="${esc([c.desc, t.name].filter(Boolean).join(" · "))}">${esc(controlName(s, c))}</span><span class="val">${num(v)}</span></div>
+      return `<div class="ctl" data-c="${c.id}"><div class="head"><span class="lab" title="${esc(c.desc || "")}">${esc(controlName(s, c))}</span><span class="val">${num(v)}</span></div>
         <div class="w">${w}</div>${c.desc && (holdOf(c) || c.range?.[1] > 1) ? `<p class="dim say">${esc(c.desc)}</p>` : ""}</div>`;
     },
     /** The long press of a key, as a key of its own: held for as long as it takes. */
@@ -125,7 +126,7 @@ export default (app) => {
     /** A push button as a key: down while held (live), or one press call. */
     keyButton(s, c, t) {
       const lab = controlName(s, c);
-      return `<button class="btn key${lab.length > 5 ? " wide" : ""}" data-c="${c.id}" data-t="${t.name}" data-press="${c.id}" title="${esc([c.desc, t.name].filter(Boolean).join(" · "))}">${esc(lab)}</button>${m.holdKey(c, t)}`;
+      return `<button class="btn key${lab.length > 5 ? " wide" : ""}" data-c="${c.id}" data-t="${t.name}" data-press="${c.id}" title="${esc(c.desc || "")}">${esc(lab)}</button>${m.holdKey(c, t)}`;
     },
     onClick(e) {
       const b = e.target.closest("button"); if (!b || app.busy) return;
